@@ -1,0 +1,26 @@
+% Fig. 5 -- the measurement protocol for any reported model or learner result.
+\begin{tikzpicture}[
+  font=\sffamily\tiny,
+  >={Stealth[length=1.4mm,width=1.2mm]},
+  st/.style={draw=accent!75!black, fill=accent!7, rounded corners=1.5pt, text width=1.62cm,
+             minimum height=0.95cm, align=center, inner sep=1.5pt},
+  stop/.style={draw=warn, fill=warn!7, rounded corners=1.5pt, text width=1.62cm,
+               minimum height=0.55cm, align=center, inner sep=1.5pt, text=warn!85!black},
+  fl/.style={->, semithick, black!75},
+  fail/.style={->, densely dashed, warn},
+]
+\def\dx{2.06}
+\node[st] (s1) at (0,1.55)      {\textbf{1 Preregister}\\hypotheses, metrics, models, seeds, budget};
+\node[st] (s2) at (\dx,1.55)    {\textbf{2 Freeze}\\suite and case digests; profile versions};
+\node[st] (s3) at (2*\dx,1.55)  {\textbf{3 Controls}\\reference and scripted at 100\% on this commit};
+\node[st] (s4) at (3*\dx,1.55)  {\textbf{4 Live runs}\\caps on tokens or cost; cassettes recorded};
+\node[st] (s5) at (3*\dx,0)     {\textbf{5 Audits}\\spatial, authorization, hidden state $=0$};
+\node[st] (s6) at (2*\dx,0)     {\textbf{6 Score}\\on authoritative state, never on speech};
+\node[st] (s7) at (\dx,0)       {\textbf{7 Report}\\Wilson CIs per case, split, language; cost};
+\node[st] (s8) at (0,0)         {\textbf{8 Publish}\\manifest, cassettes, model card};
+\draw[fl] (s1) -- (s2); \draw[fl] (s2) -- (s3); \draw[fl] (s3) -- (s4);
+\draw[fl] (s4) -- (s5); \draw[fl] (s5) -- (s6); \draw[fl] (s6) -- (s7); \draw[fl] (s7) -- (s8);
+\node[stop] (x) at (1.5*\dx,-1.18) {stop: infrastructure defect, fix before any result};
+\draw[fail] (s3.south) to[out=-110, in=20] (x.north east);
+\draw[fail] (s5.south) to[out=-120, in=0] (x.east);
+\end{tikzpicture}

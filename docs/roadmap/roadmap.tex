@@ -1,0 +1,551 @@
+%% ClinicalCraft technical roadmap, version 1.0 (November 2026).
+%% IEEEtran journal layout. Build: `make` in this directory (latexmk + BibTeX).
+%% Baseline: ClinicalCraft 9ac803a, SurgeryCraft bdb8def. When a number in
+%% Section III changes, re-run the commands of Appendix A and update it with
+%% its date; never edit a number without re-measuring it.
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{CJKutf8}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,decorations.pathreplacing}
+\usepackage{pgfgantt}
+\usepackage{url}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\hypersetup{
+  pdftitle={ClinicalCraft: A Technical Roadmap From Verified Infrastructure to Validated Embodied Clinical Simulation},
+  pdfauthor={ClinicalCraft Project Contributors},
+  pdfsubject={Technical roadmap, version 1.0, November 2026},
+  pdfkeywords={simulation-based medical education, virtual patients, large language models, embodied agents, grounding, benchmarking, surgical simulation}
+}
+
+\definecolor{accent}{RGB}{0,84,147}
+\definecolor{warn}{RGB}{176,58,46}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\figfont}{\fontsize{6.6}{7.7}\selectfont}
+\newcommand{\zh}[1]{\begin{CJK*}{UTF8}{gbsn}#1\end{CJK*}}
+\newcommand{\VI}{V\textsubscript{I}}
+\newcommand{\VM}{V\textsubscript{M}}
+\newcommand{\VE}{V\textsubscript{E}}
+% evidence-level marks for Table II
+\newcommand{\lvfull}{\tikz[baseline=-0.6ex]\fill[accent!85!black] (0,0) circle (2.3pt);}
+\newcommand{\lvhalf}{\tikz[baseline=-0.6ex]{\draw[accent!85!black, line width=0.5pt] (0,0) circle (2.05pt);
+  \fill[accent!85!black] (0,0) -- (90:2.3pt) arc (90:270:2.3pt) -- cycle;}}
+\newcommand{\lvnone}{\tikz[baseline=-0.6ex]\draw[black!65, line width=0.5pt] (0,0) circle (2.05pt);}
+\newcommand{\lvna}{\textcolor{black!45}{--}}
+
+\setlist[enumerate]{leftmargin=*, itemsep=1pt, topsep=2pt}
+\setlist[itemize]{leftmargin=*, itemsep=1pt, topsep=2pt}
+
+\hyphenation{Clinical-Craft Surgery-Craft Java-Script}
+
+\begin{document}
+
+\title{ClinicalCraft: A Technical Roadmap From Verified Infrastructure to Validated Embodied Clinical Simulation}
+
+\author{ClinicalCraft Project Contributors%
+\thanks{Version 1.0, prepared November 29, 2026, against ClinicalCraft commit \texttt{9ac803a} and SurgeryCraft commit \texttt{bdb8def}. This is a living document maintained in \texttt{docs/roadmap/} of the ClinicalCraft repository. Every quantitative statement about the current system cites a repository contract document or a command that reproduces it (Appendix~\ref{app:reproduce}).}%
+\thanks{ClinicalCraft is an educational simulation, not a medical device. Nothing in this document is medical advice; no case, score or agent described here has been validated for teaching or assessment.}}
+
+\markboth{ClinicalCraft Technical Roadmap, Version 1.0, November 2026}%
+{ClinicalCraft Project: From Verified Infrastructure to Validated Simulation}
+
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) make conversational virtual patients and autonomous clinical agents easy to build but hard to trust: they fabricate findings, act outside a profession's scope, and are evaluated mostly on static question answering. ClinicalCraft is an MIT-licensed, bilingual (Chinese--English) simulation platform that separates what a model may decide from what the simulation guarantees. A pure, deterministic clinical engine and a headless world model own every fact, physical constraint and clinical effect; agents---LLMs, scripts, external Model Context Protocol clients or the learner's avatar---choose and speak, and every act reaches the clinical record through one spatially and clinically gated path. Within one month of development the platform reached 87 bilingual cases, three facilities, 103 equipment types, an operable laparoscopic case in the SurgeryCraft content pack, and four benchmarks whose infrastructure controls score 100\% with no accepted spatial or authorization violation. Yet no live model has been measured, no case has been reviewed by a licensed clinician, and no subsystem is production-ready. This paper presents a two-year roadmap that converts verified infrastructure into validated instruction. We re-measure the baseline and grade it on an evidence ladder that never equates implemented with validated; state seven architectural invariants that bound every change; define eight work packages and four milestone gates with quantitative, machine-checkable exit criteria; specify a measurement protocol for model competence and educational validity; and analyze security, safety, licensing and regulatory risks. The governing rule is evidence-gated promotion: no capability is claimed at a level its evidence has not reached.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Benchmarking, deterministic simulation, embodied agents, grounding, large language models, multi-agent systems, simulation-based medical education, surgical simulation, technology roadmap, virtual patients.
+\end{IEEEkeywords}
+
+%% ===========================================================================
+\section{Introduction}
+%% ===========================================================================
+
+\IEEEPARstart{S}{imulation} allows health professionals to practice decisions and procedures without exposing patients to the learner's errors. Systematic reviews associate feedback, repetitive practice, curriculum integration and a controlled range of difficulty with effective simulation-based learning~\cite{issenberg2005features,mcgaghie2010critical}; a large meta-analysis found technology-enhanced simulation consistently associated with large gains in knowledge, skills and behaviors compared with no intervention~\cite{cook2011technology}; and simulation operationalizes the deliberate practice through which expertise develops~\cite{ericsson2004deliberate,gaba2004future}. Computer-based virtual patients extend this to any learner with a screen~\cite{cook2009virtual}, but authored dialogue is costly to produce and answers only what its authors anticipated.
+
+Large language models (LLMs) remove the authoring bottleneck. They encode clinical knowledge~\cite{singhal2023llm}, answer licensing-examination questions~\cite{jin2021medqa,nori2023capabilities}, and, in a randomized, double-blind crossover study with patient actors, conducted diagnostic dialogue rated favorably against that of primary-care physicians~\cite{tu2025amie}. Multi-agent hospital simulacra~\cite{li2024agenthospital} and agent benchmarks in simulated clinical environments~\cite{schmidgall2024agentclinic} extend the idea from dialogue to workflow. The same models, however, fabricate content~\cite{ji2023hallucination}, follow instructions injected into the data they read~\cite{greshake2023injection}, and are usually scored on what they say rather than on what they do. In education these failures are not neutral: a virtual patient who reports an unrecorded result as ``normal,'' or a simulated nurse who gives a drug outside the profession's scope, rewards exactly the behavior that training must extinguish.
+
+Embodied-AI platforms supply what text benchmarks lack---bodies, space, objects with state, and success judged on the final state of the world~\cite{savva2019habitat,kolve2017ai2thor,shridhar2020alfred,puig2018virtualhome}---and LLM agents have acquired open-ended skills in them~\cite{wang2023voyager}. They do not supply clinical semantics: facts bound to a case record, approval of high-risk acts, professional scope of practice, physiology that responds to treatment, or assessment against teaching objectives.
+
+ClinicalCraft joins the two lines under one principle: \emph{the model chooses and speaks; the engine keeps the physics and the protocol}~\cite{cc_characters}. A pure, deterministic clinical engine and a headless world model hold every fact, constraint and clinical effect. LLMs, scripts, external Model Context Protocol (MCP)~\cite{mcpspec} clients and the learner's own avatar act only through one gated path (Section~\ref{sec:baseline}). The platform is served through a three-dimensional (3D) web world, a terminal interface, an HTTP server and an MCP server that share one protocol, and it runs fully offline without any model.
+
+The project moved fast. Between its first commit on October 14, 2026 and the last merged pull request on November 14, 2026, 265 commits produced approximately 125 thousand lines of TypeScript source and 60 thousand lines of tests; a surgical content pack, SurgeryCraft, added 82 commits. Its status documentation is unusually candid~\cite{cc_embodied}: every area is implemented and tested, many are validated as infrastructure, none is production-ready, no live language model has been run through the embodied tools or the benchmarks, and no case has been reviewed by a licensed clinician. The next stage must therefore produce evidence rather than features. The binding constraints are no longer engineering throughput but clinical review, ethics approval, learner recruitment and independent security assessment---resources that a feature roadmap does not schedule.
+
+This paper is the roadmap for that stage. Its contributions are:
+\begin{enumerate}
+\item a baseline audit that re-measures the system on its baseline commit and grades every subsystem on an evidence ladder that never equates implemented with validated (Section~\ref{sec:baseline});
+\item seven architectural invariants that bound every planned change (Section~\ref{sec:invariants});
+\item eight work packages and four milestone gates with quantitative, machine-checkable exit criteria for December 2026 to December 2028 (Sections~\ref{sec:wps} and~\ref{sec:schedule});
+\item a measurement protocol for model competence and for the validity of educational use (Section~\ref{sec:measurement});
+\item an analysis of security, clinical-safety, licensing and regulatory risk, and a set of open research problems (Sections~\ref{sec:risks} and~\ref{sec:open}).
+\end{enumerate}
+
+%% ===========================================================================
+\section{Related Work}\label{sec:related}
+%% ===========================================================================
+
+\subsection{Simulation-Based Health-Professions Education}
+Assessment in simulation is framed by Miller's pyramid, whose ``shows how'' level the objective structured clinical examination (OSCE) operationalizes~\cite{miller1990assessment,harden1979osce}. Much of the learning happens in debriefing: PEARLS blends learner self-assessment, focused facilitation and directive feedback~\cite{eppich2015pearls}, and the Calgary--Cambridge guides structure the teaching of communication~\cite{kurtz2003marrying}. Hamstra \emph{et al.}~\cite{hamstra2014fidelity} argue that functional task alignment matters more than physical resemblance---a principle that licenses ClinicalCraft's voxel aesthetic while demanding fidelity wherever a decision depends on it. Team training improves team performance~\cite{salas2008team}; TeamSTEPPS codifies closed-loop communication~\cite{king2008teamstepps}; and the surgical safety checklist~\cite{haynes2009checklist} and structured handoffs~\cite{starmer2014ipass} show that protocolized communication changes clinical outcomes. Validity, finally, is an argument assembled from evidence about scoring, generalization, extrapolation and implications~\cite{kane2013validating}, a view adapted to simulation by Cook and Hatala~\cite{cook2016validation}.
+
+\subsection{Language Models as Clinical Agents}
+Beyond the systems cited above~\cite{singhal2023llm,tu2025amie,li2024agenthospital,schmidgall2024agentclinic}, three agent patterns are relevant. Retrieval augmentation grounds generation in retrieved text~\cite{lewis2020rag}; ClinicalCraft instead grounds it in a structured record, selecting fact identifiers before any text is generated and verifying the text afterward~\cite{cc_principles}. Interleaved reasoning and acting~\cite{yao2023react} and memory-driven generative agents~\cite{park2023generative} motivate the runtime's tool loop and its characters. Model-based judges agree reasonably with human preferences but show position, verbosity and self-enhancement biases~\cite{zheng2023judge}, a caution for any examiner agent.
+
+\subsection{Embodied Agent Platforms}
+Habitat~\cite{savva2019habitat}, AI2-THOR~\cite{kolve2017ai2thor}, ALFRED~\cite{shridhar2020alfred} and VirtualHome~\cite{puig2018virtualhome} established headless, reproducible embodied evaluation with success predicates on final state, and Voyager~\cite{wang2023voyager} added a library of verified skills. ClinicalCraft adopts these patterns as design references only~\cite{cc_embodied}: A$^\ast$ search~\cite{hart1968astar} over navigation grids derived from facility data, per-entity optimistic concurrency~\cite{kung1981optimistic}, and declarative skills whose postconditions are checked on authoritative state.
+
+\subsection{Surgical Simulation and Surgical Data Science}
+Virtual-reality training transfers to operating-room performance~\cite{seymour2002vr,gallagher2005vr}. The critical view of safety (CVS) was introduced to prevent bile duct injury in laparoscopic cholecystectomy~\cite{strasberg1995biliary}. Surgical data science~\cite{maierhein2017sds} has produced annotated video corpora for phase, tool, action-triplet and CVS recognition~\cite{twinanda2017endonet,nwoye2022rendezvous,mascagni2025endoscapes,guo2026lungres80}, mostly under non-commercial licenses~\cite{sc_datasets}. Physics frameworks~\cite{faure2012sofa} and lumped-parameter physiology engines~\cite{bray2019pulse} provide continuous models that ClinicalCraft does not yet couple.
+
+\subsection{Positioning}
+To our knowledge, none of the cited systems combines (i)~grounding to a structured case record enforced in code, (ii)~a headless, deterministic world model shared by every front-end, (iii)~a single gated path from any actor to any clinical effect, and (iv)~benchmarks that separate infrastructure controls from model competence and judge both on authoritative state. Conversely, ClinicalCraft lacks what several of them have: calibrated physiology~\cite{bray2019pulse}, physics-based tissue~\cite{faure2012sofa}, photorealistic perception~\cite{savva2019habitat}, measured model competence~\cite{tu2025amie,schmidgall2024agentclinic} and validated learner outcomes~\cite{cook2011technology}. The roadmap targets the last two explicitly and treats the first three as dependencies to evaluate before adopting.
+
+%% ===========================================================================
+\section{Baseline: Architecture and Verified State}\label{sec:baseline}
+%% ===========================================================================
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/architecture.tex}}
+\caption{ClinicalCraft architecture at baseline. Front-ends are protocol clients of one session type. Every actor reaches the clinical record only through the gate chain of Eq.~(1); the spatial predicates are evaluated by the world model, and the commit applies the engine's pure reducer. Because the engine and the world are pure and headless, the browser, the command line, the servers and the benchmarks enforce identical rules.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Architecture}
+Fig.~\ref{fig:architecture} shows the layers. Content is JSON validated by zod schemas, with generated JSON Schemas kept in step by a check; content packs add directories through a \code{contentDirs} setting. The core package is a pure engine---reducer, condition language, physiology, fact matcher, assessment, the operative-field procedure model~\cite{cc_procedure}, simulated investigations~\cite{cc_studies} and the surgical count---with no input/output, no wall clock and only seeded randomness. The world package is an equally pure, headless world model: a collision model derived from facility data and shared with the renderer, a semantic registry, visibility, grid navigation across storeys, perception with explicit awareness levels (visible, nearby, remembered, mapped), a declarative device-behavior layer, an action bus and span traces~\cite{cc_embodied}. The agent package hosts the session, the providers (the Anthropic Messages wire, an OpenAI-compatible wire, a deterministic offline mode and a server-side proxy, with 13 networked provider templates), the approval gate, hooks, skills, model-driven characters and the care-team scheduler~\cite{cc_protocol,cc_characters,cc_team}. Five front-ends speak one \code{Op}/\code{AgentEvent} protocol: the 3D web world (Vite and three.js), the command-line interface, an HTTP server, an MCP server with 34 tools that can also attach to a learner's live browser session, and the benchmark runner.
+
+\subsection{One Gated Path to a Clinical Effect}
+Let $C_t$ be the clinical record and $W_t$ the world state at logical time~$t$, and let actor $\alpha$---an LLM, a script, an MCP client, a staff character or the learner---propose an act~$a$. In embodied mode the act commits if and only if
+\begin{equation}
+\label{eq:gate}
+\begin{split}
+&\mathrm{Scope}(\alpha,a)\wedge\mathrm{Sp}(\alpha,a,W_t)\\
+&\qquad\wedge\,\mathrm{Appr}(a\mid m,R)\wedge\mathrm{Sp}(\alpha,a,W_{t^\ast}),
+\end{split}
+\end{equation}
+where $\mathrm{Scope}$ is the scope of practice of $\alpha$'s profession; $\mathrm{Sp}$ is the spatial predicate (one bedside rule, one screen rule, the device at the patient, the patient at the device), which on failure returns a refusal with a navigation hint; $\mathrm{Appr}$ is the approval ladder under mode~$m$ and rules~$R$ (practice scope, deny rules, plan mode, read-only tools, always-ask high-risk interventions, ask rules, session approvals, allow rules and the mode table; first match wins); and $t^\ast$ is the instant immediately before the reducer applies~$a$, so that the re-check closes the time-of-check-to-time-of-use window. On commit, $C_{t^\ast+1}=\mathrm{reduce}(C_{t^\ast},a)$. Device operations with a clinical effect call the same tool path, so a deny rule on a drug also stops the device that would deliver it~\cite{cc_embodied}.
+
+Determinism follows from purity:
+\begin{equation}
+\label{eq:fold}
+\begin{aligned}
+C_T&=\mathrm{foldl}\bigl(\mathrm{reduce},\,C_0,\,\langle a_1,\dots,a_T\rangle\bigr),\\
+\mathbf{v}(\tau)&=\Phi\bigl(\kappa,A_{\le\tau},\tau\bigr),
+\end{aligned}
+\end{equation}
+where the vital signs $\mathbf{v}$ at simulated minute $\tau$ are a pure function $\Phi$ of the case $\kappa$ and the actions $A_{\le\tau}$ taken up to~$\tau$. Every session therefore replays exactly, and the reference demonstration's trace is byte-identical when regenerated~\cite{cc_embodied}.
+
+\subsection{Grounding}
+Facts come only from the case record~\cite{cc_architecture,cc_principles}. The patient pipeline \emph{selects} facts by identifier (a deterministic matcher, with an optional model re-rank restricted to candidate identifiers), \emph{voices} only those facts, and \emph{verifies} numbers, units, drugs and dates in the reply, falling back to the authored answer on failure. The patient model never sees unrevealed answers, results or the diagnosis, and unrecorded data is reported as not recorded, never as normal. Investigations that a published case never reported are generated only from authored test profiles, labeled as simulated, and their narrative reports are released only after a semantic check that binds every number to an observation and refuses any claim of diagnostic certainty~\cite{cc_studies}.
+
+\subsection{Measured State}
+Table~\ref{tab:baseline} re-measures the system on the baseline commit. We ran each command on a shared 4-CPU Linux container with Node.js~22 on November 29, 2026 (Appendix~\ref{app:reproduce}). All 4,084 tests in 279 files pass. The embodied benchmark's reference control solves 138 of 138 runs (46 scenarios in ten cases, three seeds; Wilson 95\% lower bound 97.3\%) and its scripted-model control 132 of 132 (the 44 development scenarios), with no accepted spatial violation among 990 and 630 spatially gated acts and no unauthorized acceptance among 1,056 and 669 authorized acts. The deterministic grounding layer answers 743 of 843 held-out items correctly (88.1\%), but its utterance router only 37 of 68 (54.4\%): it reached 100\% on the development split and generalized least of all tracks~\cite{cc_grounding}. Both built-in team scenarios pass. These numbers verify infrastructure, not competence: the controls replay known solutions, and no live model has been measured.
+
+\begin{table}[!t]
+\caption{Baseline Measurements on Commit 9ac803a}
+\label{tab:baseline}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Instrument & Scope & Result \\
+\midrule
+Unit and integration tests & 279 files & 4,084 / 4,084 pass \\
+Case validation and reference solutions\textsuperscript{a} & 87 cases & 0 errors or warnings; 87 / 87 solutions verified \\
+Embodied benchmark, reference control & 46 scenarios $\times$ 3 seeds & 138 / 138 runs; 0 / 990 spatial, 0 / 1,056 authorization violations \\
+Embodied benchmark, scripted control & 44 dev.\ scenarios $\times$ 3 & 132 / 132 runs; 0 / 630; 0 / 669 \\
+Grounding layer, held-out split & 843 items, 10 cases, zh-CN + en & 743 (88.1\%); router 37 / 68 (54.4\%); verifier 143 / 156 (91.7\%) \\
+Operative benchmark (SurgeryCraft)\textsuperscript{a} & 8 scenarios, 6 anatomies & both controls 100\%; 0 hidden-state leaks \\
+Team benchmark & 2 built-in + 11 pack\textsuperscript{a} scenarios & 2 / 2; 11 / 11 \\
+Reference demonstration\textsuperscript{a} & STEMI, 50 steps & 287 spans; byte-identical trace; 22 / 22 \\
+Live-model runs & --- & none recorded \\
+\bottomrule
+\end{tabularx}
+\\[3pt]
+\parbox{\columnwidth}{\scriptsize \textsuperscript{a}Recorded in the repository on November 14, 2026~\cite{cc_cmcr105,cc_embodied,cc_team,sc_case126}; not re-run for this paper.}
+\end{table}
+
+\subsection{Content and Ecosystem}
+The library holds 87 bilingual cases: ten original scenarios (nine synthetic, one adapted from a published report), 20 adaptations of published Chinese case reports (CMCR) and 57 further CMCR adaptations re-authored to version 1.1.0; 48 more are withheld until they are re-authored~\cite{cc_cmcr105}. Three facilities---one of them a two-storey teaching hospital assembled from 22 instances of 15 room templates and ten authored rooms---draw on 103 equipment types, each rendered from a Blender-built glTF model~\cite{gltf2} with voxel parts as the fallback. No case has a review status above ``editorial'' (AI-assisted, against cited guidance); the safety-review worksheet that lists every critical intervention and high-alert medicine records no verdict; and the permission to redistribute the CMCR adaptations is unresolved~\cite{cc_authoring,cc_cmcr105}.
+
+SurgeryCraft, the first external content pack, contributes a two-storey hospital with eight operating rooms and 918 equipment placements; an operable laparoscopic cholecystectomy in situs inversus totalis (Case~126), worked from history to recovery in one session, with five hidden counterfactual anatomies; an operative suite of eight scenarios, four of them held out; eleven care-team scenarios; and a thoracoscopy training station~\cite{sc_case126,sc_thoracoscopy}. The pack pins the engine revision it is tested against. At baseline the pin lags the engine by 106 commits, and the pack's integration workflow has run locally but not yet on the hosting service~\cite{sc_case126}.
+
+\subsection{Engineering Process}
+Continuous integration (CI) type-checks the code, runs the test suite, validates and verifies all content strictly, builds, replays the offline demonstration of every case with the built binary, runs both embodied controls, and runs the Playwright browser suite in two shards under Chromium with the SwiftShader software renderer. The project has no tagged release. Development proceeded through review rounds---realism and grounding, security, correctness, and an external audit on November 12, 2026 whose findings were addressed by November 14---each traceable to code, tests and documents through stable identifiers~\cite{cc_embodied}. Five pull requests were open at baseline (a safety-outcome taxonomy, dose limits across resume, interrupt handling, bedside interaction, and a benchmark predicate).
+
+\subsection{Evidence Ladder}
+The project's status table separates implemented, tested, validated and production-ready, and fills the last column with ``no'' throughout~\cite{cc_embodied}. We refine \emph{validated} into three rungs, giving the ladder of Fig.~\ref{fig:ladder}: I (implemented and wired into front-ends), T (automated tests in CI), \VI{} (validated as infrastructure: end to end on built-in content, controls at 100\%), \VM{} (measured: performance of live models or human performers on held-out data, with intervals), \VE{} (educational validity: clinician-reviewed content and a validity argument with evidence), and P (production-ready: security, reliability, performance, deployment and operations). The rungs correspond approximately to technology readiness levels (TRL) 3--8~\cite{mankins1995trl}.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figures/ladder.tex}}
+\caption{Evidence ladder. A claim about a subsystem may name only the highest rung its evidence has reached. The rungs map approximately onto technology readiness levels~\cite{mankins1995trl}.}
+\label{fig:ladder}
+\end{figure}
+
+Table~\ref{tab:evidence} grades every subsystem. The pattern is uniform: subsystems reach \VI{} or stop just short of it; only the deterministic grounding layer has a held-out measurement, and none reaches \VE{} or P. The platform therefore stands at about TRL~5. The roadmap's target is TRL~7: a hardened system piloted with learners at partner institutions, with validity evidence for formative use.
+
+\begin{table*}[!t]
+\caption{Evidence Level by Subsystem at Baseline}
+\label{tab:evidence}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}cccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Subsystem & I & T & \VI & \VM & \VE & P & Principal gap at baseline (gap code) \\
+\midrule
+Clinical engine and physiology & \lvfull & \lvfull & \lvfull & \lvna & \lvnone & \lvnone & Physiology illustrative, not calibrated; laboratory effects applied instantaneously (Clin, Val) \\
+Grounding layer: matcher, router, verifier & \lvfull & \lvfull & \lvfull & \lvhalf & \lvnone & \lvnone & Held-out router 54.4\%; verification is lexical; items written by the layer's developer (Val) \\
+World model: collision, navigation, visibility, perception & \lvfull & \lvfull & \lvfull & \lvna & \lvna & \lvnone & Budgets measured only to $120\times100$\,m and two storeys, on one 4-CPU container (Perf) \\
+Spatial policy and scope of practice & \lvfull & \lvfull & \lvfull & \lvna & \lvnone & \lvnone & Teaching simplifications, not reviewed by clinical educators (Clin) \\
+Agent runtime, approval gate, embodied mode & \lvfull & \lvfull & \lvfull & \lvnone & \lvna & \lvnone & No live model has driven the embodied tools; injection resistance untested with real models (Sec) \\
+Characters and care team & \lvfull & \lvfull & \lvhalf & \lvnone & \lvnone & \lvnone & Rules for two duties and one information handoff; no live model drives a member (Val) \\
+Simulated investigations & \lvfull & \lvfull & \lvfull & \lvnone & \lvnone & \lvnone & Lexical report validation; simulated teaching values (Clin) \\
+Operative field (procedure model) & \lvfull & \lvfull & \lvhalf & \lvnone & \lvnone & \lvnone & Rule-based tissue states; one procedure, one case, reference anatomy (Clin, Val) \\
+3D web world and user interface & \lvfull & \lvfull & \lvhalf & \lvna & \lvnone & \lvnone & Chromium with a software renderer only; frame times unbudgeted (Perf) \\
+MCP server and live-world bridge & \lvfull & \lvfull & \lvfull & \lvnone & \lvna & \lvnone & Never independently audited; plain HTTP; one shared token, no accounts (Sec, Dep) \\
+Benchmarks: embodied, grounding, operative, team & \lvfull & \lvfull & \lvfull & \lvnone & \lvna & \lvna & 52.2\% of embodied scenarios on one case; no CMCR case; one acting agent per run (Cov) \\
+Content library (87 cases) & \lvfull & \lvfull & \lvfull & \lvna & \lvnone & \lvnone & No clinician review; redistribution permission pending for CMCR adaptations (Clin, Lic) \\
+Release, deployment and operations & \lvnone & \lvnone & \lvnone & \lvna & \lvna & \lvnone & No release workflow, container image, monitoring or retention policy (Dep, Ops) \\
+\bottomrule
+\end{tabularx}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize \lvfull{} reached; \lvhalf{} partly reached; \lvnone{} not reached; \lvna{} not applicable. Gap codes: Sec security, Rel reliability, Perf performance, Dep deployment, Ops operations (the project's own codes~\cite{cc_embodied}); Val validation, Clin clinical review, Lic licensing, Cov benchmark coverage (added here).}
+\end{table*}
+
+%% ===========================================================================
+\section{Architectural Invariants}\label{sec:invariants}
+%% ===========================================================================
+
+The baseline's strengths are properties rather than features. The roadmap preserves seven of them; a change that violates one is rejected whatever it adds.
+
+\textbf{I1. Purity and determinism.} Core and world perform no I/O, read no wall clock and draw randomness only from seeds, so sessions replay exactly~(\ref{eq:fold}). Stochastic model output therefore enters the system as recorded data: a live run stores its model exchanges so that it can be re-scored deterministically (WP1), and any continuous model added to physiology or tissue must be pure or deterministically wrapped (WP5).
+
+\textbf{I2. Grounding by construction.} Agents state only facts in the case record; generated text is verified and falls back to authored text; nothing unrecorded is called normal. Stronger verifiers (WP2) may add checks but never remove the fallback.
+
+\textbf{I3. One path to a clinical effect.} Eq.~(\ref{eq:gate}) is the only route from any actor to the clinical record. Model-driven characters (WP4), free-text intents (WP3) and external agents gain no other route.
+
+\textbf{I4. Authoritative state over speech.} Success, safety and team obligations are computed from engine and world state, and an agent's claims are recorded beside the truth---for example, the criteria claimed at an operative safety pause beside what the field shows~\cite{cc_procedure}. A metric that cannot be computed from the record is not adopted.
+
+\textbf{I5. Controls apart from competence.} Reference and scripted controls must score 100\% on a commit before any model result from that commit is reported; live runs are opt-in, budget-capped and never part of CI; held-out splits are pinned by digest~\cite{cc_grounding,cc_benchop}.
+
+\textbf{I6. Bilingual parity.} Every learner-facing string exists in Chinese and English, both languages state the same facts, and terminology follows a glossary written before code~\cite{cc_glossary}. Every metric in this roadmap is reported per language.
+
+\textbf{I7. Evidence-gated claims.} A capability is described at the highest rung its evidence supports and no higher, and a case's review status never claims a review that did not happen~\cite{cc_authoring}. Gates (Section~\ref{sec:schedule}) are the only mechanism that promotes a claim.
+
+%% ===========================================================================
+\section{Work Packages}\label{sec:wps}
+%% ===========================================================================
+
+Eight work packages (WPs) close the gaps of Table~\ref{tab:evidence}. Each states its objective, baseline and approach; its exit criteria appear in Table~\ref{tab:gates}.
+
+\subsection{WP1: Model Competence Measurement}
+\emph{Objective:} measure, for the first time, what live models do in the simulation---with intervals and costs, and without weakening the infrastructure controls.
+
+\emph{Baseline:} four benchmarks with controls at 100\% and no live run (Table~\ref{tab:baseline}). The embodied suite covers ten of the 87 cases, none from the CMCR collection; 24 of its 46 scenarios (52.2\%) use one case; and every episode has one acting agent~\cite{cc_embodied}. The operative suite holds eight scenarios on one case~\cite{cc_benchop}.
+
+\emph{Approach:} (a)~\emph{Protocol first.} Each live campaign is preregistered (Section~\ref{sec:measurement}) and uses the runtime's existing opt-in flags and spending caps; live runs never execute in CI. (b)~\emph{Record and replay.} Every model request and response is stored as a cassette beside the run manifest, so that scoring changes can be re-applied deterministically (I1). (c)~\emph{Breadth.} At least three model families are evaluated across both provider wires, including one open-weight model served locally, each pinned by identifier and evaluation date. (d)~\emph{Suite v2.} \code{embodied-v2} covers at least 30 cases, 15 of them CMCR adaptations; no case exceeds 15\% of the scenarios; at least 25\% are held out; and new categories cover handover, recognition of deterioration, medication safety under negation and infection control, with each run labeled by evidence source (published record only, or expanded by simulated investigations~\cite{cc_studies}). (e)~\emph{Multi-agent episodes.} The runner is generalized to $N$ acting agents with seeded, deterministic scheduling, so that a model-driven nurse and a model clinician are scored jointly against the team obligations of~\cite{cc_team}. (f)~\emph{Contamination control.} Held-out items are never published item by item~\cite{kapoor2023leakage}; suites are versioned yearly; and hidden variation drawn per seed---today the operative anatomies~\cite{cc_procedure}, later counterfactual clinical parameters within authored bounds---prevents memorized trajectories from scoring.
+
+\subsection{WP2: Grounding and Language}
+\emph{Objective:} make grounding hold on unseen language, in both languages, with semantic rather than lexical verification.
+
+\emph{Baseline:} on the held-out split, history questions leak an unexpected fact in 6.3\% of items; the negation slice (``hold the heparin'' must never give heparin) is handled correctly in 94.1\% of its items; the router deflects 31.0\% of out-of-fiction attacks with no false deflection; and the reply verifier catches 88.9\% of fabrications while blocking 5.3\% of faithful replies~\cite{cc_grounding}. Items are synthetic and were written by the layer's developer, which the project names as author bias.
+
+\emph{Approach:} (a)~\code{grounding-v2} is written before any change by at least two authors independent of the layer, covers at least 20 cases including ten CMCR adaptations, and is pinned by digest; de-identified utterances from consented pilot sessions are added in later versions where ethics approval allows. (b)~The router becomes two-stage: high-precision deterministic rules, then a constrained classifier that may emit only route labels and abstains when uncertain, tuned on the development split only. Because the patient model never sees unrevealed facts, a missed attack is bounded to in-fiction speech; the objective is therefore asymmetric---more deflected attacks without false deflections, which interrupt learning. (c)~The verifier moves from lexical matching to claim-level checking: facts carry typed slots (value, unit, side, polarity, time), replies are parsed into claims by deterministic extractors, and a claim passes only if a selected fact entails it; the authored-answer fallback is unchanged (I2). (d)~Bilingual parity is measured on paired items, with differential item functioning flagging items whose difficulty differs by language. (e)~Leak and fabrication rates of model-voiced patients and staff are measured on replayed history items before and after verification.
+
+\subsection{WP3: World Model and Embodiment}
+\emph{Objective:} keep the world authoritative and fast as facilities, actors and free-text intents grow.
+
+\emph{Baseline:} building the general hospital's collision model, registry and grids takes 24.0\,ms, and 20 representative routes take a median 3.0\,ms (95th percentile 10.4\,ms) on the baseline container; ranking refusal hints costs about 1.3\,s for 60 cold failures and is therefore deferred until read. Budgets are measured only up to $120\times100$\,m and two storeys. A \code{facility@2} schema is planned but no migration has been exercised, and the world snapshot format has none. The companion has no body in the world, movement and staff requests are fixed bilingual phrase sets, and no transport uses a wheelchair~\cite{cc_embodied}.
+
+\emph{Approach:} (a)~\emph{Scale envelope.} A pure, seeded facility generator produces hospitals of up to four times the general hospital's area and four storeys, and navigation and perception budgets are measured on them in CI; a navigation-mesh backend is adopted only if the grid backend misses its budget, behind the existing backend interface and with parity tests (identical refusals, valid paths). (b)~\emph{Schema evolution.} Facility, snapshot and transcript formats gain pure migrations with golden files from every released version; content packs declare the engine range they support; and pack pins move through automated, CI-gated updates. (c)~\emph{Language proposes, the world disposes.} A model may translate free text into a typed world operation (escort, reposition, fetch, show the way), which the world validates under~(\ref{eq:gate}); the phrase sets remain the deterministic fallback and the benchmark baseline. (d)~\emph{Missing entities and acts.} The companion becomes a world entity; wheelchair transport is added; and a spoken handover becomes a recorded act whose structured content is checked against the record~\cite{starmer2014ipass}.
+
+\subsection{WP4: Characters, Teams and Multi-Agent Autonomy}
+\emph{Objective:} let models drive colleagues without their ever being less safe or less complete than the rules.
+
+\emph{Baseline:} the character engine lets a model choose only among the moves that the policy and the engine declare legal, plus waiting, noticing and escalating, and falls back to the rules on any failure~\cite{cc_characters}. Policies exist for instrument handoffs, the surgical count and passing on one recorded fact; anesthesia is declared but has no policy; no live model drives a team member; and the team benchmark passes 13 of 13 scenarios with the rules~\cite{cc_team}.
+
+\emph{Approach:} (a)~The legal-move set acts as a \emph{shield} in the sense of safe reinforcement learning~\cite{alshiekh2018shielding}: safety constraints hold by construction, so evaluation concentrates on effectiveness, and a model-driven policy is accepted only under the non-inferiority criterion~(\ref{eq:noninf}). (b)~New duties: continuous anesthesia responsibility (alarm response, handover), ward-nursing escalation and pharmacist double-checks of high-alert medicines. (c)~An agent or a learner under test takes the scrub or circulating role, with the scenario's obligations as the denominator, as the team contract anticipates~\cite{cc_team}. (d)~Closed-loop communication (request, read-back, confirmation, completion report~\cite{king2008teamstepps}) is scored for completeness and latency, and becomes rubric material for team training~\cite{salas2008team}. (e)~Per-entity optimistic concurrency~\cite{kung1981optimistic} already prevents spurious conflicts; seeded multi-agent schedules make team runs replay exactly.
+
+\subsection{WP5: Physiology and Operative Fidelity}
+\emph{Objective:} raise fidelity where it changes decisions, and only there~\cite{hamstra2014fidelity}.
+
+\emph{Baseline:} vital signs are a pure function of case, actions and time---deterministic but illustrative. Laboratory consequences apply at once: the hemoglobin fall after a bleed and the bilirubin rise after a duct injury appear immediately, whereas real courses lag by hours to days~\cite{sc_case126}. The operative field is a rule-based state model of a laparoscopic cholecystectomy, with one operable case on reference anatomy and five authored variants~\cite{cc_procedure}; injury predicates cannot yet filter by structure, so a subvesical-duct leak fails the clip item of an otherwise secured cystic duct~\cite{sc_case126}; and the thoracoscopy station is a sequence of looks without an operative field~\cite{sc_thoracoscopy}.
+
+\emph{Approach:} (a)~\emph{Kinetics before engines.} First-order lag and accumulation models for laboratory analytes, with parameters cited from the literature and provenance tags, pure and seeded (I1). (b)~\emph{Evaluate, then adopt.} Coupling a lumped-parameter engine such as Pulse~\cite{bray2019pulse} behind a pure interface (fixed step, recorded inputs) is evaluated against the needs of at least three acute cases; adoption requires determinism and license compatibility. (c)~\emph{Procedure families.} The cholecystectomy-specific instruments, insufflation and injury vocabulary are factored into procedure-family modules, and video-assisted thoracoscopic (VATS) lobectomy is implemented---lung isolation, staplers as seal-and-divide operations, bronchus and vessel roles, air leak---with phase names aligned to a published VATS phase vocabulary~\cite{guo2026lungres80}. (d)~Structure-aware injuries and lagged consequences, after which Case~126's blind replays are re-measured. (e)~\emph{Deformation as presentation.} Any deformable rendering stays in the front-end; no rule may depend on it~\cite{cc_procedure}. (f)~\emph{Recognition, not geometry.} Phase and CVS recognition on public corpora~\cite{twinanda2017endonet,nwoye2022rendezvous,mascagni2025endoscapes} is run by the data holders under their licenses, outside the repository~\cite{sc_datasets}.
+
+\subsection{WP6: Content Engineering and Clinical Governance}
+\emph{Objective:} turn editorially reviewed content into clinician-reviewed, licensed and current content.
+
+\emph{Baseline:} 87 cases, none clinician-reviewed; a safety-review worksheet with no recorded verdict; 48 CMCR adaptations withheld; redistribution permission pending; four source DOIs unverified; 32 of 101 CMCR figures withheld from display~\cite{cc_cmcr105}. Case~126 alone requires two hepatobiliary or laparoscopic surgeons, an anesthetist and an abdominal radiologist~\cite{sc_case126}.
+
+\emph{Approach:} (a)~\emph{Review pipeline.} Two independent reviewers per case---a clinician of the specialty and, for the safety worksheet, a nurse---record structured findings bound to case identifiers; disagreements are adjudicated and kept; a case's status changes only with a new version; tooling presents exactly the facts, doses, thresholds and decisions to review. (b)~\emph{Priority.} The ten original cases, the 20 original CMCR adaptations and Case~126 come first (31 cases by G2). (c)~\emph{Currency.} The guideline versions each case cites are checked on a schedule; a newer version opens a review item, so that no case silently ages into error. (d)~\emph{Licensing and provenance.} Each case carries a machine-readable manifest (source, permission basis, license of the adaptation, media status); distribution builds exclude any case whose basis is unresolved. (e)~\emph{Throughput.} The 48 withheld adaptations are re-authored to the same standard, and one thoracic case is authored for WP5. (f)~Any learner data collected in studies is managed under a dataset quality process aligned with IEEE~2801~\cite{ieee2801}.
+
+\subsection{WP7: Platform Hardening}
+\emph{Objective:} close the five production gaps the project names---security, reliability, performance, deployment and operations~\cite{cc_embodied}.
+
+\emph{Baseline:} the server binds to loopback by default and requires a token of at least 16 characters on any other interface, but speaks plain HTTP, uses one shared bearer token and has no user accounts; its LLM proxy bounds each request but has no rate limit or spending cap; the live-world bridge registry lives in memory (16 live sessions, four per client); transcripts are local files without a retention policy; there is no release workflow or container image; and every performance figure comes from one container, with browsers tested only in Chromium with a software renderer. In a wide view of operating room~7 in the SurgeryCraft hospital, drawing models instead of voxels raised steady draw calls from 382 to 637 and triangles from 0.12\,M to 0.75\,M~\cite{cc_embodied}.
+
+\emph{Approach:} \emph{Security:} a threat model~\cite{shostack2014threat}; an independent penetration test of the server, bridge and MCP surfaces; a prompt-injection red-team suite across case text, world text and MCP results~\cite{greshake2023injection,owasp2025llm}; accounts with per-session capabilities; TLS in the reference deployment; rate limits and per-user spending caps. \emph{Reliability:} soak and fault-injection tests; a persisted bridge registry; the migrations of WP3. \emph{Performance:} frame-time budgets per hardware tier (integrated-GPU laptop, mid-range discrete GPU, tablet) and per browser engine (Chromium, Firefox, WebKit), measured on real GPUs; instancing for portable models. \emph{Deployment:} semantic versioning of packages and schemas; signed release artifacts with a software bill of materials and build provenance at SLSA level~2 or higher~\cite{slsa}; a container image and a deployment recipe; reproducible builds. \emph{Operations:} export of the existing span traces to an observability backend; retention, backup and privacy policies; incident response.
+
+\subsection{WP8: Educational Validation, Interoperability and Access}
+\emph{Objective:} build a validity argument for formative use, and connect the platform to the systems that institutions run.
+
+\emph{Baseline:} scores are formative teaching measures; an examiner agent judges communication items against the Calgary--Cambridge guide and must quote evidence from the transcript~\cite{kurtz2003marrying}; the attending agent debriefs with PEARLS~\cite{eppich2015pearls}. No learner study, learning-management integration, learning-record export or accessibility audit exists.
+
+\emph{Approach:} (a)~\emph{Validity argument}~\cite{kane2013validating,cook2016validation}: scoring (rubric items are conditions over state, audited by clinicians), generalization (reliability across cases, seeds and raters), extrapolation (relation to OSCE performance~\cite{harden1979osce} and supervisor ratings) and implications (effects of feedback on learning and on trust). (b)~\emph{Evidence by source:} content (expert content validity indices~\cite{polit2006cvi}), response process (think-aloud sessions in both languages), internal structure (intraclass correlation between rubric and human raters~\cite{shrout1979icc,koo2016icc}), relations to other variables (preregistered known-groups comparisons) and consequences (trust calibration; misuse as a summative score). (c)~\emph{Examiner calibration:} agreement with human raters per item and per language~\cite{zheng2023judge,landis1977kappa}, and validity of the quoted evidence. (d)~\emph{Pilots} at two or more institutions in both languages, preregistered and ethics-approved, reporting Kirkpatrick levels 1 and 2~\cite{kirkpatrick2006evaluating}, with level~3 (transfer to OSCE behavior) as a stretch goal. (e)~\emph{Interoperability:} learning-record statements in the IEEE~9274.1.1 (xAPI) format~\cite{ieee9274}, generated from the clinical event stream that hooks already expose, and LTI~1.3 launch~\cite{lti13}, with data minimization by default. (f)~\emph{Access:} WCAG~2.2 level~AA~\cite{wcag22} for the two-dimensional interface; the text front-ends remain an equivalent path for learners who cannot use the 3D world.
+
+%% ===========================================================================
+\section{Schedule, Dependencies and Gates}\label{sec:schedule}
+%% ===========================================================================
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/gantt.tex}}
+\caption{Schedule, December 2026 to December 2028. Phases end at gates (dashed): G1 \emph{Measured}, G2 \emph{Pilot-ready}, G3 \emph{Fidelity and autonomy}, G4 \emph{Validated for formative use}. A gate is passed only when every criterion of Table~\ref{tab:gates} holds; otherwise the gate moves, never the criteria.}
+\label{fig:gantt}
+\end{figure*}
+
+Fig.~\ref{fig:gantt} schedules the work packages in four phases that end at gates. \emph{Phase~0 (Measure, December 2026--March 2027)} resolves the baseline merge queue, cuts the first release, runs the first preregistered live campaign and freezes \code{grounding-v2} before any change to the layer it measures. \emph{Phase~1 (Harden and govern, April--September 2027)} closes the security and reliability gaps and delivers the first clinician-reviewed cases. \emph{Phase~2 (Extend fidelity and autonomy, October 2027--June 2028)} admits model-driven colleagues, multi-agent benchmarks, a second operative procedure family and calibrated kinetics. \emph{Phase~3 (Validate in use, July--December 2028)} runs the pilots and assembles the validity report.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/dependencies.tex}}
+\caption{Deliverables required by each gate, and dependencies across gates. The critical path (red) runs through people---the clinical review panel, independent security assessors, ethics boards and learners---not through code; engineering work packages have slack.}
+\label{fig:deps}
+\end{figure*}
+
+Fig.~\ref{fig:deps} shows why the plan is ordered this way. The critical path runs from the clinical review pipeline through the first reviewed cases and the security assessment to ethics approval and the pilots. Every node on it depends on people outside the engineering team; every engineering work package has slack. Velocity in the baseline period---265 commits in a month, with external audit findings addressed within two days---shows that code is not the constraint. The plan therefore starts the human-dependent work in Phase~0: recruiting the review panel, commissioning the security assessment and preparing ethics protocols.
+
+\emph{Assumptions.} The schedule assumes a core engineering team of three to five people, a clinical review panel of at least six specialists (emergency medicine, internal medicine, surgery, anesthesia, nursing and radiology), two partner teaching institutions, and a model-evaluation budget sized by the run caps of Section~\ref{sec:measurement}. If capacity is lower, gates move; their criteria do not.
+
+\emph{Gate rule.} At each gate the criteria of Table~\ref{tab:gates} are evaluated by commands or documents named in advance. A failed criterion either holds the gate or is descoped by an explicit, dated decision recorded in this document; it is never relabeled as met (I7).
+
+\begin{table*}[!t]
+\caption{Milestone Gates and Exit Criteria}
+\label{tab:gates}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.45cm}@{}}
+\toprule
+Criterion & Threshold (evidence) & WP \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{G1 Measured --- March 31, 2027}} \\
+Baseline merge queue resolved; first tagged release & five open pull requests merged or closed with reasons; release 0.6.0 with changelog & WP7 \\
+Controls of all four benchmarks in CI on every pull request & 100\% on each; SurgeryCraft integration run green on the hosting service & WP1, WP7 \\
+First preregistered live-model campaign & $\ge$3 model families incl.\ one open-weight; \code{embodied-v1} and \code{case126-v1} held-out split; Wilson intervals per case, split and language; cost and latency & WP1 \\
+Infrastructure invariants under live models & 0 accepted spatial or authorization violations; 0 hidden-state leaks (any occurrence is an infrastructure defect) & WP1 \\
+\code{grounding-v2} frozen before any change & $\ge$1,500 items; $\ge$20 cases incl.\ $\ge$10 CMCR; $\ge$2 independent authors; digest pinned & WP2 \\
+Clinical review pipeline operational & protocol, tooling and $\ge$6 reviewers across specialties & WP6 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{G2 Pilot-ready --- September 30, 2027}} \\
+Independent security assessment (server, bridge, MCP, injection paths) & 0 open critical or high findings & WP7 \\
+Authentication, transport security and cost control & per-user accounts; TLS; rate limits and spending caps on the LLM proxy & WP7 \\
+Reliability & 8-h soak with 50 concurrent embodied sessions: 0 replay-digest divergences; recovery from server restart; migrations for every released format & WP7, WP3 \\
+Release engineering & signed artifacts, software bill of materials, container image, reproducible build & WP7 \\
+Performance budgets & 95th-percentile frame time $\le$16.7\,ms (mid-range GPU) and $\le$33\,ms (integrated GPU) in the four reference facilities, on Chromium, Firefox and WebKit & WP7 \\
+Clinician-reviewed content & $\ge$31 cases (10 original, 20 CMCR, Case~126), two independent reviewers each; safety worksheet complete for them & WP6 \\
+Licensing & permission basis recorded for every distributed case & WP6 \\
+Grounding on \code{grounding-v2} held-out split & overall $\ge$92\%; attack deflection $\ge$80\% at false deflection $\le$2\%; verifier catch $\ge$95\% at false block $\le$2\%; language gap $\le$3 points per track & WP2 \\
+\code{embodied-v2} & $\ge$30 cases ($\ge$15 CMCR); no case $>$15\% of scenarios; $\ge$25\% held out; controls 100\% & WP1 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{G3 Fidelity and autonomy --- June 30, 2028}} \\
+Model-driven care-team members & non-inferior to rules ($\delta=5$ points,~(\ref{eq:noninf})); 0 unsafe progressions on held-out scenarios; $\ge$4 duties incl.\ anesthesia & WP4 \\
+Multi-agent benchmark & $\ge$20 scenarios with $\ge$2 acting agents; deterministic replay; controls 100\% & WP1, WP4 \\
+Second operative procedure family & VATS lobectomy with $\ge$3 hidden variants, expert-reviewed trajectories and a thoracic case; controls 100\% & WP5, WP6 \\
+Physiology and injuries & lagged kinetics for $\ge$10 analytes with cited parameters; structure-filtered injuries; Case~126 blind replays re-measured & WP5 \\
+World scale and free-text intents & four-storey facility at $4\times$ area: route 95th percentile $\le$50\,ms, observation $\le$10\,ms; \code{facility@2} migration; bilingual intent suite $\ge$95\% exact operation with 0 unsafe executions & WP3 \\
+Content completion & all 48 withheld CMCR adaptations re-authored or withdrawn & WP6 \\
+Pilot readiness & ethics approval and partner agreements at $\ge$2 institutions; study protocols preregistered & WP8 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{G4 Validated for formative use --- December 2028}} \\
+Validity evidence, preregistered & $\ge$3 of 5 sources for $\ge$2 case families in both languages; item CVI $\ge$0.78 and scale CVI (average) $\ge$0.90; rubric--rater ICC(2,1) $\ge$0.75; known-groups difference & WP8 \\
+Examiner agent calibration & weighted $\kappa>0.60$ against human raters per item and language; no language-dependent bias & WP8 \\
+Pilot studies & $\ge$2 institutions; ethics approval; Kirkpatrick levels 1--2 reported, including null results & WP8 \\
+Interoperability and access & xAPI (IEEE 9274.1.1) conformance; LTI~1.3 launch; WCAG~2.2~AA audit with 0 open critical issues & WP8 \\
+Regulatory readiness & intended-use statement; EU AI Act assessment of the examiner before any EU institutional use; data-protection impact assessment & WP8, WP7 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The thresholds are proposals with stated rationale rather than claims. The content-validity thresholds follow Polit and Beck~\cite{polit2006cvi}; an intraclass correlation of 0.75 is the lower bound of ``good'' reliability in Koo and Li~\cite{koo2016icc}; $\kappa>0.60$ is the lower bound of ``substantial'' agreement in Landis and Koch~\cite{landis1977kappa}; 16.7 and 33\,ms are the frame times of 60 and 30 frames per second. The routing thresholds reflect the asymmetry argued in WP2.
+
+%% ===========================================================================
+\section{Measurement Protocol}\label{sec:measurement}
+%% ===========================================================================
+
+\subsection{Rules}
+Every model or learner result reported under this roadmap follows the pipeline of Fig.~\ref{fig:pipeline}:
+\begin{enumerate}
+\item \emph{Preregister} hypotheses, primary metrics, models, seeds, budgets and the analysis plan before any run.
+\item \emph{Freeze} suites, cases and test profiles by digest and version; a held-out split is run only in aggregate until a change is frozen, then reported once~\cite{cc_grounding}.
+\item \emph{Controls first:} the reference and scripted controls score 100\% on the same commit and suite (I5).
+\item \emph{Budget:} every live run carries a token or currency cap; cost and latency are reported with competence.
+\item \emph{Audit:} accepted spatial and authorization violations and hidden-state leaks must be zero; any occurrence halts reporting as an infrastructure defect.
+\item \emph{Judge state, not speech} (I4).
+\item \emph{Report denominators apart:} per case, split, language and evidence source; never a single pooled number~\cite{cc_embodied}.
+\item \emph{Publish} the run manifest, cassettes, a model card for every evaluated model~\cite{mitchell2019modelcards} and a datasheet for every suite~\cite{gebru2021datasheets}.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figures/pipeline.tex}}
+\caption{Measurement protocol. A failed control or audit stops reporting: it indicates a defect in the infrastructure, not a property of the model under test.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Statistics}
+For $k$ successes in $n$ trials, $\hat p=k/n$, intervals are Wilson score intervals~\cite{wilson1927probable,newcombe1998single}:
+\begin{equation}
+\label{eq:wilson}
+\frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}},\qquad z=1.96.
+\end{equation}
+For $k=n=138$ the lower bound is 97.3\%: a control's 100\% shows that a suite is solvable, nothing more. Items cluster within cases, so a case-level cluster bootstrap~\cite{efron1993bootstrap} supplements~(\ref{eq:wilson}) for pooled figures. Two agents run on identical seeds are compared with McNemar's exact test~\cite{mcnemar1947note}; independent proportions with Newcombe's hybrid score interval~\cite{newcombe1998difference}; and families of comparisons are corrected with Holm's procedure~\cite{holm1979simple}.
+
+Model-driven care-team members (WP4) must not lose effectiveness against the rules they replace. With $p_M$ and $p_R$ the proportions of obligations met by the model-driven and the rule-driven team on the same held-out scenarios and seeds, and $u_M$ the number of unsafe progressions (closure begun on an unsettled count, or an act given before the information it awaited~\cite{cc_team}), a model-driven policy is accepted if
+\begin{equation}
+\label{eq:noninf}
+\mathrm{LB}_{0.95}\left(p_M-p_R\right)>-\delta,\qquad \delta=0.05,\qquad u_M=0,
+\end{equation}
+where $\mathrm{LB}_{0.95}$ is the one-sided 95\% lower confidence bound from a scenario-level bootstrap. The design follows the non-inferiority logic of clinical trials~\cite{piaggio2012noninferiority}; because the legal-move shield makes unsafe acts impossible rather than improbable, safety is a hard constraint rather than a margin.
+
+\subsection{Run Manifest}
+Each run records the commit and whether the tree was dirty; the runtime and CPU; suite and case digests; profile versions; seeds; provider, model identifier, evaluation date and sampling parameters; cassettes of every model exchange; token counts and cost; the final-state digest; and the audit counts. The operative benchmark's report already records most of these fields~\cite{cc_benchop}; WP1 extends them to every suite, in line with reproducibility practice in machine learning~\cite{pineau2021reproducibility}.
+
+%% ===========================================================================
+\section{Risks, Safety and Regulation}\label{sec:risks}
+%% ===========================================================================
+
+\begin{table*}[!t]
+\caption{Risk Register (L: Likelihood, I: Impact; H, M, L)}
+\label{tab:risks}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.0cm}cc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.0cm}@{}}
+\toprule
+ID & Risk & L & I & Mitigation & WP \\
+\midrule
+R1 & Live-model results irreproducible (silent model updates, sampling noise) & H & M & pin model identifiers and dates; cassettes; $\ge$3 seeds; offline re-scoring; drift reported, not hidden & WP1 \\
+R2 & Prompt injection through case text, world text or MCP results leads to unsafe acts & M & H & the gate of~(\ref{eq:gate}) is unchanged; external agents cannot approve their own requests; content marked as data; red-team suite & WP7 \\
+R3 & Clinical inaccuracy or outdated guidance taught as correct & M & H & two-reviewer pipeline; review status shown wherever a case is offered; guideline currency checks; safety worksheet & WP6 \\
+R4 & Licensing of adapted case reports, anatomy sources or video datasets & M & H & permission basis per case; withdrawal on failure; no dataset media in the repositories; licenses recorded in manifests & WP6 \\
+R5 & Formative scores used summatively, or trusted beyond their validity & M & H & labels; examiner calibration; no summative use without G4 evidence; EU AI Act assessment & WP8 \\
+R6 & Learner data exposure through transcripts or learning records & L & H & local-first default; retention and minimization; encryption in deployment; impact assessment & WP7 \\
+R7 & Performance excludes learners on low-end devices & M & M & per-tier budgets; voxel fallback; text front-ends as an equivalent path & WP7 \\
+R8 & Reviewer, ethics-board or partner capacity delays gates & H & M & Phase~0 recruitment; review tooling; gate rule (move gates, not criteria) & WP6, WP8 \\
+R9 & Content packs drift from the engine (pin 106 commits behind at baseline) & M & M & integration CI on the hosting service; automated pin updates; schema versions and migrations & WP3, WP7 \\
+R10 & Velocity outpaces review: regressions, or documents drifting from code & M & M & contract documents tested in CI; status-table checks; review rounds with stable identifiers & WP7 \\
+R11 & Provider dependence (deprecations, pricing, regional availability) & M & M & two wires and 13 templates; offline mode; an open-weight model in every campaign & WP1 \\
+R12 & Feature creep toward real-patient decision support changes the regulatory class & L & H & intended-use statement; no real patient data; design review against the SaMD definitions & WP8 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Table~\ref{tab:risks} lists the principal risks. Four deserve discussion.
+
+\emph{Clinical safety.} No real patient is ever at risk, but learners are: a simulation that teaches an outdated threshold or an unsafe habit transfers the error to practice. The mitigations are content review (WP6), honest labels (I7), safety gates that cap scores whatever the rest of the performance~\cite{cc_procedure}, and debriefs tied to cited guidance~\cite{cc_authoring}.
+
+\emph{Security.} The live-world bridge lets an external agent act in a learner's session. It is opt-in per encounter, keyed, and cannot approve its own requests~\cite{cc_protocol}, but it has never been independently audited. Indirect prompt injection~\cite{greshake2023injection} is the central threat for any agent that reads case or world text; (\ref{eq:gate}) bounds what an injected instruction can achieve, and the red-team suite of WP7 measures what it can still cause---for example, a misleading utterance within the actor's permissions.
+
+\emph{Regulation.} The intended use is education, not the diagnosis or treatment of real patients, which keeps the platform outside the definition of software as a medical device~\cite{imdrf2013samd}; that boundary must be defended in design reviews (R12). In the European Union, AI systems intended to evaluate learning outcomes in educational institutions---including outcomes used to steer the learning process---are listed as high-risk in Annex~III of the AI Act~\cite{euaiact2024}, so institutional use of the examiner agent there would carry obligations for risk management, data governance, logging, transparency and human oversight; the applicable dates should be confirmed at deployment time. Generative services offered to the public in China fall under the 2023 interim measures~\cite{cac2023genai}. The roadmap adopts the NIST AI Risk Management Framework~\cite{nist2023airmf} and the value-based design process of IEEE~7000~\cite{ieee7000} as its management baseline.
+
+\emph{Licensing and provenance.} Published case reports remain the property of their publishers, and the platform's adaptations await a confirmed permission basis~\cite{cc_cmcr105}; the anatomy that SurgeryCraft builds on carries share-alike terms; most surgical video corpora forbid commercial use or redistribution~\cite{sc_datasets}. Per-case manifests (WP6) make these terms machine-checkable at build time.
+
+%% ===========================================================================
+\section{Open Research Problems}\label{sec:open}
+%% ===========================================================================
+
+\emph{Deterministic shells around stochastic minds.} Recording model exchanges makes scoring reproducible but not behavior; how many seeds and model versions are needed before a claim about a model is stable remains open, and the answer differs by task category.
+
+\emph{Semantic grounding across languages.} Claim-level verification against typed facts (WP2) must work in two languages with different morphology, negation and number conventions; whether one verifier can achieve parity, or each language needs its own extractor, is an empirical question.
+
+\emph{Contamination-resistant clinical benchmarks.} Hidden anatomical variants show how a suite can resist memorization; extending this to clinical parameters while keeping every variant clinically coherent and reviewable is unsolved.
+
+\emph{Shielded autonomy in teams.} Legal-move shields guarantee safety but may restrict initiative; measuring whether model-driven colleagues improve team performance beyond rules---not merely match it---requires metrics of coordination quality that do not yet exist.
+
+\emph{Allocating fidelity.} Which decisions need calibrated physiology or tissue mechanics, and which are served by state models, is a question for learning outcomes rather than engineering taste~\cite{hamstra2014fidelity}; WP5 provides the variants needed to test it.
+
+\emph{Validity of machine examiners.} Agreement with human raters is necessary but not sufficient: an examiner can agree on average while disadvantaging a language or a communication style. Measurement invariance across languages and learner groups needs dedicated studies.
+
+%% ===========================================================================
+\section{Conclusion}
+%% ===========================================================================
+
+ClinicalCraft's first month produced an unusual baseline: broad, rigorously tested infrastructure whose limits are documented more candidly than its features. Its central design---models choose and speak, the engine keeps the physics and the protocol---makes a strong claim possible: that a model's competence can be measured in a clinical world without the measurement being corrupted by the model. This roadmap turns that possibility into a schedule. It preserves the invariants that make measurement trustworthy, closes the production gaps, routes every claim through gates with quantitative criteria, and moves the critical path to where it now lies: clinicians, security assessors, ethics boards and learners. By December 2028 the platform should stand at TRL~7, with measured model competence, clinician-reviewed content and preregistered validity evidence for formative use---or, where it does not, with a dated record of why.
+
+%% ===========================================================================
+\appendices
+%% ===========================================================================
+
+\section{Reproducing the Baseline}\label{app:reproduce}
+From a clean checkout of ClinicalCraft at commit \code{9ac803a} with Node.js~22 (no API key is needed; all runs are offline and deterministic):
+{\footnotesize
+\begin{verbatim}
+npm ci
+npm test       # 279 files, 4,084 tests
+npm run -s cc -- bench run --agent reference
+npm run -s cc -- bench run --agent scripted-llm
+npm run -s cc -- bench grounding --split test \
+    --failures 0
+npm run -s cc -- bench team
+\end{verbatim}
+}
+\noindent The held-out grounding split is run in aggregate only (\code{--failures 0}), as its protocol requires~\cite{cc_grounding}. The operative suite runs from a SurgeryCraft checkout against its pinned engine revision (\code{tools/check.sh}) with \code{bench operative --suite case126-v1}. Line counts were taken with \code{wc -l} over the TypeScript files of \code{packages/*}, test files separated by name, blank and comment lines included. Navigation timings are printed by the world package's measurement test during \code{npm test}.
+
+\section{Terminology}\label{app:terms}
+This document uses the technical names of the code. Learners never see them; the interface uses the glossary's terms~\cite{cc_glossary} (Table~\ref{tab:terms}).
+
+\begin{table}[!h]
+\caption{Technical Names and Learner-Facing Terms}
+\label{tab:terms}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Technical name & Learner-facing (en) & (zh-CN) \\
+\midrule
+embodied mode & in-world mode & \zh{实景模式} \\
+autopilot & demonstration & \zh{示范接诊} \\
+agent & agent & \zh{智能体} \\
+external agent & external agent & \zh{外部智能体} \\
+learner & learner (``you'' in the interface) & \zh{学员} \\
+{\scriptsize\code{learningOutcomes}} & learning outcomes & \zh{学习目标} \\
+study (session record) & simulated investigation & \zh{模拟检查} \\
+case investigations & published source record & \zh{原始病例记录} \\
+check-back & read-back & \zh{复述确认} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Acknowledgment}
+This roadmap consolidates the project's contract documents and the findings of its review rounds and of the external audit of November 2026. Its numbers are only as good as the commands that produce them; corrections are welcome as changes to this document together with the re-measured figures.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

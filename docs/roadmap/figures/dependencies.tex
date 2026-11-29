@@ -1,0 +1,78 @@
+% Fig. 4 -- what each gate needs, and what feeds what across gates.
+% Row 1 is the critical path; it runs through people (review panel, security
+% assessors, ethics boards, learners), not through code. Arrows only join
+% adjacent columns, so no arrow crosses a node.
+\begin{tikzpicture}[
+  font=\sffamily\figfont,
+  >={Stealth[length=1.5mm,width=1.3mm]},
+  d/.style={draw=black!55, rounded corners=1.5pt, fill=white, text width=3.62cm,
+            minimum height=0.66cm, align=left, inner sep=2.4pt},
+  dc/.style={d, draw=warn, fill=warn!7, line width=0.7pt},
+  col/.style={draw=black!25, fill=black!3, rounded corners=3pt, inner sep=5pt},
+  gatenode/.style={draw=accent!80!black, fill=accent!85!black, text=white, rounded corners=2pt,
+                   font=\sffamily\small\bfseries, minimum width=3.9cm, minimum height=0.6cm, align=center},
+  dep/.style={->, black!50, semithick},
+  crit/.style={->, warn, thick},
+  wp/.style={font=\sffamily\figfont\bfseries, text=black!55},
+]
+\def\dx{4.80}
+\def\dy{0.86}
+\newcommand{\deliv}[3]{#1\hfill{\sffamily\figfont\bfseries\color{black!55}#3}}% #2 unused
+% rows: 1 critical path; 2--5 engineering
+\node[dc] (a1) at (0,0)          {\deliv{Clinical review panel and pipeline}{}{WP6}};
+\node[d]  (a2) at (0,-\dy)       {\deliv{Security assessment commissioned; release 0.6}{}{WP7}};
+\node[d]  (a3) at (0,-2*\dy)     {\deliv{Live-run report v1, $\ge$3 model families}{}{WP1}};
+\node[d]  (a4) at (0,-3*\dy)     {\deliv{\texttt{grounding-v2} frozen before changes}{}{WP2}};
+\node[d]  (a5) at (0,-4*\dy)     {\deliv{All benchmark controls in CI}{}{WP1, 7}};
+\node[dc] (b1) at (\dx,0)        {\deliv{31 cases clinician-reviewed}{}{WP6}};
+\node[dc] (b2) at (\dx,-\dy)     {\deliv{Independent security review closed}{}{WP7}};
+\node[d]  (b3) at (\dx,-2*\dy)   {\deliv{\texttt{embodied-v2}; live campaign v2}{}{WP1}};
+\node[d]  (b4) at (\dx,-3*\dy)   {\deliv{Router and verifier targets met}{}{WP2}};
+\node[d]  (b5) at (\dx,-4*\dy)   {\deliv{Soak, migrations, performance budgets}{}{WP7}};
+\node[dc] (c1) at (2*\dx,0)      {\deliv{Ethics approval at $\ge$2 institutions}{}{WP8}};
+\node[d]  (c2) at (2*\dx,-\dy)   {\deliv{Model-driven team, non-inferior}{}{WP4}};
+\node[d]  (c3) at (2*\dx,-2*\dy) {\deliv{Multi-agent benchmark}{}{WP1, 4}};
+\node[d]  (c4) at (2*\dx,-3*\dy) {\deliv{VATS procedure model; thoracic case}{}{WP5, 6}};
+\node[d]  (c5) at (2*\dx,-4*\dy) {\deliv{Kinetics; scale envelope; \texttt{facility@2}}{}{WP5, 3}};
+\node[dc] (e1) at (3*\dx,0)      {\deliv{Pilot studies at $\ge$2 institutions}{}{WP8}};
+\node[dc] (e2) at (3*\dx,-\dy)   {\deliv{Validity report, preregistered}{}{WP8}};
+\node[d]  (e3) at (3*\dx,-2*\dy) {\deliv{Examiner calibrated against raters}{}{WP8}};
+\node[d]  (e4) at (3*\dx,-3*\dy) {\deliv{xAPI, LTI 1.3, WCAG 2.2 AA}{}{WP8}};
+\node[d]  (e5) at (3*\dx,-4*\dy) {\deliv{Regulatory readiness}{}{WP8, 7}};
+% column frames
+\begin{scope}[on background layer]
+  \node[col, fit=(a1)(a5)] (ca) {};
+  \node[col, fit=(b1)(b5)] (cb) {};
+  \node[col, fit=(c1)(c5)] (cc) {};
+  \node[col, fit=(e1)(e5)] (ce) {};
+\end{scope}
+% gates
+\foreach \col/\g/\t in {ca/G1/{G1 Measured, Mar.\ 2027}, cb/G2/{G2 Pilot-ready, Sep.\ 2027},
+                        cc/G3/{G3 Fidelity, Jun.\ 2028}, ce/G4/{G4 Validated, Dec.\ 2028}}{
+  \node[gatenode, anchor=north] (\g) at ([yshift=-0.38cm]\col.south) {\t};
+  \draw[->, black!45, line width=1.1pt] (\col.south) -- (\g.north);
+}
+\draw[->, accent!85!black, line width=1.1pt] (G1) -- (G2);
+\draw[->, accent!85!black, line width=1.1pt] (G2) -- (G3);
+\draw[->, accent!85!black, line width=1.1pt] (G3) -- (G4);
+% critical path (row 1) and its feeders
+\draw[crit] (a1) -- (b1);
+\draw[crit] (b1) -- (c1);
+\draw[crit] (c1) -- (e1);
+\draw[crit] (a2) -- (b2);
+\draw[crit] (b2.east) -- (c1.west);
+\draw[crit] (e1) -- (e2);
+% engineering dependencies between adjacent columns
+\draw[dep] (a3) -- (b3);
+\draw[dep] (b3) -- (c3);
+\draw[dep] (b3.east) -- (c2.west);
+\draw[dep] (a4) -- (b4);
+\draw[dep] (b1.east) -- (c4.west);
+\draw[dep] (a5) -- (b5);
+\draw[dep] (c2.east) -- (e3.west);
+% legend
+\node[anchor=north west, text=warn] at ([yshift=-0.22cm]G1.south west) {%
+  \tikz[baseline=-0.6ex]\draw[crit] (0,0) -- (0.6,0); critical path: review panel, security assessors, ethics boards, learners};
+\node[anchor=north east, text=black!60] at ([yshift=-0.22cm]G4.south east) {%
+  \tikz[baseline=-0.6ex]\draw[dep] (0,0) -- (0.6,0); dependency between deliverables};
+\end{tikzpicture}

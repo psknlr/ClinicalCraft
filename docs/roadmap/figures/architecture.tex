@@ -1,0 +1,95 @@
+% Fig. 1 -- ClinicalCraft architecture at baseline (commit 9ac803a).
+% Left to right: who acts -> the runtime that gates every act -> the pure state
+% that holds the truth -> the content it is built from.
+\begin{tikzpicture}[
+  font=\sffamily\figfont,
+  >={Stealth[length=1.6mm,width=1.4mm]},
+  panel/.style={draw=black!60, rounded corners=2pt, fill=#1},
+  panel/.default=black!3,
+  ptitle/.style={font=\sffamily\small\bfseries, anchor=north west, inner sep=0pt},
+  pkg/.style={font=\ttfamily\figfont, text=black!55, anchor=north east, inner sep=0pt},
+  items/.style={font=\sffamily\figfont, anchor=north west, align=left, inner sep=0pt,
+                text width=#1},
+  items/.default=3.75cm,
+  fe/.style={draw=black!55, rounded corners=1.5pt, fill=white, minimum width=3.25cm,
+             minimum height=1.02cm, align=center, inner sep=1pt},
+  gate/.style={draw=accent, fill=accent!8, rounded corners=1.5pt, minimum width=1.12cm,
+               minimum height=0.95cm, align=center, inner sep=1pt},
+  commit/.style={gate, fill=accent!30, font=\sffamily\figfont\bfseries},
+  sub/.style={draw=black!45, rounded corners=1.5pt, fill=white, minimum height=1.3cm,
+              align=center, inner sep=1.5pt},
+  flow/.style={->, semithick, black!75},
+  biflow/.style={<->, semithick, black!75},
+  spatial/.style={->, densely dashed, accent!85!black, semithick},
+]
+% ------------------------------------------------------------------ front-ends
+\node[font=\sffamily\small\bfseries, anchor=south west, inner sep=0pt] at (0,6.72) {Front-ends};
+\foreach \i/\y/\t in {1/6.02/{3D web world\\(Vite, three.js)},
+                       2/4.77/{Command line\\REPL, \texttt{exec}, \texttt{eval}},
+                       3/3.52/{HTTP server: content API,\\LLM proxy, live-world bridge},
+                       4/2.27/{MCP server: 34 tools;\\\texttt{--attach} to a live session},
+                       5/1.02/{Benchmark runner: embodied,\\grounding, operative, team}}{
+  \node[fe] (fe\i) at (1.625,\y) {\t};
+  \draw[biflow] (fe\i.east) -- (3.95,\y);
+}
+% ------------------------------------------------------------------ runtime
+\draw[panel] (3.95,0.25) rectangle (10.75,6.62);
+\node[ptitle] at (4.10,6.50) {Agent runtime};
+\node[pkg] at (10.62,6.48) {agent};
+\node[sub, minimum width=6.5cm, minimum height=0.95cm] at (7.35,5.55)
+  {\textbf{ClinicalSession}: one protocol, \texttt{Op} in, \texttt{AgentEvent} out\\
+   acts proposed by an LLM, a script, an MCP client,\\a staff character or the learner's avatar};
+\node[font=\sffamily\figfont\itshape, text=accent!85!black] at (7.35,4.62) {the only path to a clinical effect, Eq.~(1)};
+\node[gate]   (g1) at (4.73,3.80) {Scope of\\practice};
+\node[gate]   (g2) at (6.07,3.80) {Spatial\\gate};
+\node[gate]   (g3) at (7.41,3.80) {Approval\\ladder};
+\node[gate]   (g4) at (8.75,3.80) {Spatial\\re-check};
+\node[commit] (g5) at (10.09,3.80) {Commit:\\reduce};
+\foreach \a/\b in {g1/g2,g2/g3,g3/g4,g4/g5}{\draw[flow] (\a) -- (\b);}
+\node[sub, minimum width=2.1cm] at (5.20,1.10) {Providers:\\Anthropic,\\OpenAI-compatible,\\offline, proxy};
+\node[sub, minimum width=2.1cm] at (7.40,1.10) {Characters and\\care team: model\\chooses legal moves;\\rules fall back};
+\node[sub, minimum width=2.1cm] at (9.60,1.10) {Hooks, skills,\\approval rules,\\transcripts,\\span traces};
+% ------------------------------------------------------------------ core + world
+\draw[panel=accent!4] (11.55,3.55) rectangle (15.55,6.62);
+\node[ptitle] at (11.70,6.50) {Clinical engine};
+\node[pkg] at (15.42,6.48) {core};
+\node[items] at (11.70,6.00) {%
+  pure reducer over the clinical record\\
+  condition language; fact matcher\\
+  physiology $\mathbf{v}(\tau)=\Phi(\kappa,A_{\le\tau},\tau)$\\
+  assessment; safety gates\\
+  operative field; studies; count\\
+  simulated clock; order turnaround};
+\draw[panel=accent!4] (11.55,0.25) rectangle (15.55,3.25);
+\node[ptitle] at (11.70,3.13) {World model};
+\node[pkg] at (15.42,3.11) {world};
+\node[items] at (11.70,2.63) {%
+  collision model from facility data\\
+  registry; A$^\ast$ across storeys\\
+  visibility; perception\\
+  spatial policy; device behaviours\\
+  action bus; per-entity versions\\
+  span traces; snapshots};
+\node[draw=black!50, densely dotted, rounded corners=3pt, fit={(11.48,0.17) (15.62,6.70)}, inner sep=0pt] (pure) {};
+\node[text=black!70, align=center, anchor=north] at (13.55,0.12)
+  {pure, deterministic, headless: no I/O, no wall clock, seeded PRNG};
+% ------------------------------------------------------------------ content
+\draw[panel] (16.65,0.25) rectangle (19.65,6.62);
+\node[ptitle] at (16.80,6.50) {Content};
+\node[items=2.75cm] at (16.80,6.00) {%
+  JSON validated by zod;\\JSON Schemas\\[4pt]
+  87 bilingual cases\\[4pt]
+  3 facilities;\\15 room templates\\[4pt]
+  103 equipment types\\(glTF, voxel fallback)\\[4pt]
+  benchmark suites\\[4pt]
+  packs via \texttt{contentDirs}\\(SurgeryCraft)};
+% ------------------------------------------------------------------ arrows
+\draw[flow, accent!85!black, thick] (g5.north) -- (10.09,4.95) -- (11.55,4.95);
+\draw[spatial] (11.55,2.45) -- (8.75,2.45) -- (g4.south);
+\draw[spatial] (8.75,2.45) -- (6.07,2.45) -- (g2.south);
+\node[text=accent!85!black, anchor=north] at (7.41,2.36) {spatial predicates $\mathrm{Sp}(\alpha,a,W)$, evaluated by the world};
+\draw[biflow] (10.75,0.80) -- (11.55,0.80);
+\node[rotate=90, anchor=center] at (11.15,1.75) {observe, act};
+\draw[flow] (16.65,5.05) -- (15.55,5.05) node[midway, above] {load};
+\draw[flow] (16.65,1.75) -- (15.55,1.75) node[midway, above] {compile};
+\end{tikzpicture}

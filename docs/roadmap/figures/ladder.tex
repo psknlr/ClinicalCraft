@@ -1,0 +1,34 @@
+% Fig. 2 -- the evidence ladder used to grade every subsystem (Table II).
+\begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
+  \def\w{1.26}\def\g{0.10}
+  \foreach \i/\lab/\desc/\trl in {%
+      0/I/{implemented,\\wired}/3,
+      1/T/{tested\\in CI}/4,
+      2/{V\textsubscript{I}}/{infra-\\structure\\validated}/5,
+      3/{V\textsubscript{M}}/{measured:\\live models,\\humans}/6,
+      4/{V\textsubscript{E}}/{educational\\validity}/7,
+      5/P/{production-\\ready}/8}{
+    \pgfmathsetmacro{\h}{0.95+0.36*\i}
+    \pgfmathtruncatemacro{\shade}{10+13*\i}
+    \pgfmathsetmacro{\x}{\i*(\w+\g)}
+    \fill[accent!\shade] (\x,0) rectangle ++(\w,\h);
+    \draw[accent!70!black, line width=0.4pt] (\x,0) rectangle ++(\w,\h);
+    \pgfmathtruncatemacro{\dark}{\i>2 ? 1 : 0}
+    \ifnum\dark=1
+      \node[font=\sffamily\small\bfseries, text=white, anchor=north] at (\x+\w/2,\h-0.04) {\lab};
+      \node[font=\sffamily\tiny, text=white, align=center, anchor=north] at (\x+\w/2,\h-0.40) {\desc};
+    \else
+      \node[font=\sffamily\small\bfseries, anchor=north] at (\x+\w/2,\h-0.04) {\lab};
+      \node[font=\sffamily\tiny, align=center, anchor=north] at (\x+\w/2,\h-0.40) {\desc};
+    \fi
+    \node[font=\sffamily\tiny, text=black!70] at (\x+\w/2,-0.20) {TRL \trl};
+  }
+  % baseline bracket over I..V_I
+  \draw[decorate, decoration={brace, amplitude=4pt}, thick, black!75]
+    (0,1.98+0.12) -- (3*\w+2*\g,1.98+0.12)
+    node[midway, above=4pt, align=center, font=\sffamily\tiny] {baseline (Nov.\ 2026):\\most subsystems reach V\textsubscript{I}};
+  % target marker over V_E..P
+  \draw[decorate, decoration={brace, amplitude=4pt}, thick, warn]
+    (4*\w+4*\g,2.75+0.12) -- (6*\w+5*\g,2.75+0.12)
+    node[midway, above=4pt, align=center, font=\sffamily\tiny, text=warn] {G4 target (Dec.\ 2028):\\pilot at TRL 7};
+\end{tikzpicture}

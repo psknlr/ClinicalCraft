@@ -33,6 +33,7 @@ headless runs, an HTTP server and an MCP server that all speak one protocol.
 [Architecture & contracts](docs/ARCHITECTURE.md) ·
 [Agent protocol](docs/PROTOCOL.md) ·
 [Embodied design & status](docs/EMBODIED.md) ([中文](docs/zh-CN/EMBODIED.md)) ·
+[Technical roadmap 2027–2028](docs/roadmap/README.md) ([PDF](docs/roadmap/roadmap.pdf)) ·
 [Benchmark samples](docs/bench/) ·
 [Grounding benchmark](docs/GROUNDING.md) ·
 [Case authoring](docs/CASE_AUTHORING.md) ·

@@ -1,0 +1,83 @@
+% Fig. 3 -- schedule of the eight work packages, December 2026 to December 2028.
+% Each row starts with an invisible one-slot bar that carries the row's name in
+% the label column; the visible segments carry inline labels.
+\newcommand{\rowname}[1]{\ganttbar[bar/.append style={draw=none, fill=none}]{#1}{2026-12}{2026-12}}
+\begin{ganttchart}[
+    time slot format=isodate-yearmonth,
+    time slot unit=month,
+    x unit=0.60cm,
+    y unit title=0.42cm,
+    y unit chart=0.47cm,
+    title/.append style={draw=black!30, fill=black!4},
+    title label font=\sffamily\figfont\bfseries,
+    title height=1,
+    hgrid={draw=black!7},
+    vgrid={*2{draw=none}, *1{draw=black!14, dashed}},
+    canvas/.append style={draw=black!30},
+    bar height=0.64,
+    bar top shift=0.18,
+    bar/.append style={draw=accent!75!black, fill=accent!22, rounded corners=1pt},
+    bar label font=\sffamily\scriptsize,
+    bar label node/.append style={align=right, text width=3.6cm},
+    bar inline label node/.append style={font=\sffamily\figfont, text=black},
+    bar inline label anchor=center,
+    vrule/.append style={warn, semithick, densely dashed},
+    vrule offset=1,
+    vrule label font=\sffamily\scriptsize\bfseries\color{warn},
+    vrule label node/.append style={anchor=north, yshift=-1pt},
+  ]{2026-12}{2028-12}
+  \gantttitlecalendar{year} \\
+  \gantttitle{Q4}{1} \gantttitle{Q1}{3} \gantttitle{Q2}{3} \gantttitle{Q3}{3} \gantttitle{Q4}{3}
+  \gantttitle{Q1}{3} \gantttitle{Q2}{3} \gantttitle{Q3}{3} \gantttitle{Q4}{3} \\
+  % phases
+    \rowname{\textbf{Phases}}
+  \ganttbar[inline, bar/.append style={fill=black!18, draw=black!55}, bar inline label node/.append style={font=\sffamily\figfont\bfseries}]{P0 Measure}{2026-12}{2027-03}
+  \ganttbar[inline, bar/.append style={fill=black!18, draw=black!55}, bar inline label node/.append style={font=\sffamily\figfont\bfseries}]{P1 Harden \& govern}{2027-04}{2027-09}
+  \ganttbar[inline, bar/.append style={fill=black!18, draw=black!55}, bar inline label node/.append style={font=\sffamily\figfont\bfseries}]{P2 Extend fidelity \& autonomy}{2027-10}{2028-06}
+  \ganttbar[inline, bar/.append style={fill=black!18, draw=black!55}, bar inline label node/.append style={font=\sffamily\figfont\bfseries}]{P3 Validate in use}{2028-07}{2028-12} \\
+  % WP1
+  \rowname{WP1 Model competence}
+  \ganttbar[inline]{live runs v1}{2026-12}{2027-03}
+  \ganttbar[inline]{embodied-v2}{2027-04}{2027-09}
+  \ganttbar[inline]{multi-agent suite}{2027-10}{2028-06}
+  \ganttbar[inline]{rotation}{2028-07}{2028-12} \\
+  % WP2
+  \rowname{WP2 Grounding \& language}
+  \ganttbar[inline]{grounding-v2}{2026-12}{2027-02}
+  \ganttbar[inline]{router, verifier, live voices}{2027-03}{2027-09}
+  \ganttbar[inline]{parity (DIF)}{2028-01}{2028-06} \\
+  % WP3
+  \rowname{WP3 World \& embodiment}
+  \ganttbar[inline]{migrations}{2027-01}{2027-06}
+  \ganttbar[inline]{scale envelope}{2027-07}{2027-12}
+  \ganttbar[inline]{intents, entities}{2028-01}{2028-06} \\
+  % WP4
+  \rowname{WP4 Characters \& teams}
+  \ganttbar[inline]{live model-driven members}{2027-04}{2027-09}
+  \ganttbar[inline]{new duties; agent in a role}{2027-10}{2028-06} \\
+  % WP5
+  \rowname{WP5 Physiology \& operative}
+  \ganttbar[inline]{kinetics, injuries}{2027-02}{2027-06}
+  \ganttbar[inline]{VATS procedure model; calibration}{2027-07}{2028-06} \\
+  % WP6
+  \rowname{WP6 Content governance}
+  \ganttbar[inline]{pipeline}{2026-12}{2027-02}
+  \ganttbar[inline]{31 cases reviewed}{2027-03}{2027-09}
+  \ganttbar[inline]{48 re-authored; thoracic case}{2027-10}{2028-06}
+  \ganttbar[inline]{currency}{2028-07}{2028-12} \\
+  % WP7
+  \rowname{WP7 Platform hardening}
+  \ganttbar[inline]{release, CI}{2026-12}{2027-03}
+  \ganttbar[inline]{security, reliability, deploy}{2027-04}{2027-09}
+  \ganttbar[inline]{performance, operations}{2027-10}{2028-12} \\
+  % WP8
+  \rowname{WP8 Validation \& interop.}
+  \ganttbar[inline]{protocol, ethics}{2027-06}{2027-12}
+  \ganttbar[inline]{xAPI, LTI}{2028-01}{2028-04}
+  \ganttbar[inline]{pilot studies, report}{2028-05}{2028-12}
+  % gates
+  \ganttvrule{G1}{2027-03}
+  \ganttvrule{G2}{2027-09}
+  \ganttvrule{G3}{2028-06}
+  \ganttvrule{G4}{2028-12}
+\end{ganttchart}
