@@ -223,6 +223,16 @@ test.describe("embodied mode (en): doors", () => {
     await expect.poll(() => page.evaluate((id) => (window as any).__QA__.world.debug.doors.find((d: any) => d.id === id).locked, door.id)).toBe(true);
     // in the corridor, facing the door: E
     await placeAvatar(page, door.x, door.z + 1.6, { x: door.x, z: door.z });
+    // Teleport is a QA setup operation: wait for the next detail-culling pass to reveal the nearby door leaves.
+    await expect
+      .poll(
+        () => page.evaluate((id) => {
+          const d = (window as any).__QA__.world.debug.doors.find((item: any) => item.id === id);
+          return d?.leaves.every((leaf: any) => leaf.pivot.visible) ?? false;
+        }, door.id),
+        { timeout: 5_000 },
+      )
+      .toBe(true);
     const aimed = await page.evaluate(() => {
       const w = (window as any).__QA__.world;
       w.debug.updateAim();
