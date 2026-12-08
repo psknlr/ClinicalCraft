@@ -215,7 +215,7 @@ export interface WorldOptions {
 
 export interface WorldApi {
   /** A conversation portrait made from the person's authored appearance, or null when unavailable. */
-  portrait(kind: "patient" | "companion" | "staff", id: string): string | null;
+  portrait(kind: "patient" | "companion" | "staff", id: string): Promise<string | null>;
   start(): void;
   pause(paused: boolean): void;
   /** Hotbar slot (V4: 0 talk, 1 journal, 2 map, 3-6 blocks wood/stone/glass/lamp, 7 inventory, 8 help). */
