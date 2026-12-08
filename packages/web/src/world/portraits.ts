@@ -6,7 +6,7 @@ import { buildPerson, buildStaffPerson, disposeRig, PATIENT_WEAR, type PersonRig
 const WIDTH = 320, HEIGHT = 240;
 
 /** Render a bust on a transparent background in a temporary target on the world's existing GPU context. */
-function headshot(renderer: WebGLRenderer, rig: PersonRig): string | null {
+async function headshot(renderer: WebGLRenderer, rig: PersonRig): Promise<string | null> {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -33,8 +33,12 @@ function headshot(renderer: WebGLRenderer, rig: PersonRig): string | null {
     renderer.setRenderTarget(target);
     renderer.setClearColor(0, 0);
     renderer.render(scene, camera);
+    // Restore the live world's target before awaiting the asynchronous PBO readback.
+    // This keeps the animation loop rendering to its normal framebuffer while the GPU finishes.
+    renderer.setRenderTarget(previous);
+    renderer.setClearColor(colour, alpha);
     const pixels = new Uint8Array(WIDTH * HEIGHT * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, WIDTH, HEIGHT, pixels);
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, WIDTH, HEIGHT, pixels);
     const frame = ctx.createImageData(WIDTH, HEIGHT);
     const row = WIDTH * 4;
     for (let y = 0; y < HEIGHT; y++) {
@@ -51,8 +55,8 @@ function headshot(renderer: WebGLRenderer, rig: PersonRig): string | null {
 
 /** Cache one still per person for this world. Clinical observations and live camera frames use their own paths. */
 export function conversationPortraits(opts: WorldOptions, renderer: WebGLRenderer): WorldApi["portrait"] {
-  const images = new Map<string, string>();
-  return (kind, id) => {
+  const images = new Map<string, Promise<string | null>>();
+  return async (kind, id) => {
     const key = `${kind}:${id}`;
     const cached = images.get(key);
     if (cached) return cached;
@@ -67,12 +71,17 @@ export function conversationPortraits(opts: WorldOptions, renderer: WebGLRendere
       if (!appearance) return null;
       rig = buildPerson(appearance, { posture: "standing", seed: key, wear: kind === "patient" ? PATIENT_WEAR : undefined });
     }
-    try {
-      const image = headshot(renderer, rig);
-      if (image) images.set(key, image);
-      return image;
-    } finally {
-      disposeRig(rig);
-    }
+    const pending = headshot(renderer, rig).finally(() => disposeRig(rig));
+    images.set(key, pending);
+    // An unavailable or failed optional portrait must not poison the cache; callers keep the CSS fallback.
+    void pending.then(
+      (image) => {
+        if (image === null && images.get(key) === pending) images.delete(key);
+      },
+      () => {
+        if (images.get(key) === pending) images.delete(key);
+      },
+    );
+    return pending;
   };
 }

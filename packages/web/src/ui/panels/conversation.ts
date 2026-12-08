@@ -346,17 +346,26 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
       const look = isPatient ? (args.agent === "companion" && companion?.appearance ? { ...c.patient.appearance, ...companion.appearance } : c.patient.appearance) : { ...(STAFF_COLOURS[staffRole] ?? { shirt: "#6d9fba" }), hair: "#3b3027" };
       const person = isPatient ? game.slotId : staff?.staffId;
       const portraitKind = isPatient ? (args.agent === "companion" ? "companion" : "patient") : "staff";
-      const image = person ? app.world.api?.portrait(portraitKind, person) : null;
+      const portraitNode = portrait(look, caption);
       const tags = isPatient ? c.patient.tags.map((x) => h("span", { class: "tag" }, ct(x))) : [];
       const side = h(
         "div",
         { class: "convo-side" },
-        portrait(look, caption, { image }),
+        portraitNode,
         tags.length ? h("div", { class: "tags" }, tags) : null,
         isPatient ? h("p", { class: "small muted" }, ct((c.extensions?.v4 as { patientPanel?: { note?: never } } | undefined)?.patientPanel?.note) || tr("conv.note")) : null,
         badge,
         grounded,
       );
+      // Keep the immediate CSS portrait responsive; upgrade it when the GPU's async readback completes.
+      const pendingPortrait = person ? app.world.api?.portrait(portraitKind, person) : null;
+      if (pendingPortrait) {
+        void pendingPortrait.then((image) => {
+          if (image) portraitNode.replaceWith(portrait(look, caption, { image }));
+        }).catch(() => {
+          // The accessible CSS portrait remains as a safe fallback if optional image rendering fails.
+        });
+      }
       const main = h(
         "div",
         { class: "convo-main" },
