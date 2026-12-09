@@ -49,6 +49,34 @@ function render(caseDef: CaseDefinition, actions: Parameters<typeof replay>[1], 
 describe("CLI EventRenderer separates blocked checklist attempts from contraindicated interventions", () => {
   const c = checklistCase();
 
+  it.each([
+    ["en", "Safety Checklist", "not performed", "contraindicated intervention given"],
+    ["zh-CN", "安全核查", "未执行", "给予了禁忌的处置"],
+  ])("live warnings distinguish a blocked attempt, valid retry and real harm (%s)", (locale, name, blocked, warning) => {
+    let out = "";
+    const renderer = new EventRenderer({
+      out: { write: (s: string) => ((out += s), true) },
+      palette: createPalette(false), caseDef: c, locale: () => locale, interactive: false,
+    });
+    const run = replay(c, [{ type: "start" }, ...["pre-check", "monitor", "pre-check", "fluid-restrict"].map(
+      (interventionId) => ({ type: "intervene" as const, interventionId }),
+    )]);
+    expect(run.rejections).toEqual([]);
+    const lines = run.events.filter((e) => e.type === "intervention.applied").map((event, i) => {
+      out = "";
+      renderer.handle({ id: String(i), seq: i + 1, msg: { type: "clinical_event", event } });
+      return out.toLowerCase();
+    });
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toContain(name.toLowerCase());
+    expect(lines[0]).toContain(blocked);
+    expect(lines[0]).not.toContain(warning);
+    expect(lines[0]).not.toContain("☠");
+    expect(lines[2]).toBe("");
+    expect(lines[3]).toContain(warning);
+    expect(lines[3]).toContain("☠");
+  });
+
   it("out-of-order checklist attempt only: prints invalid-attempt line, never contraindicated given", () => {
     const en = render(c, [{ type: "start" }, { type: "intervene", interventionId: "pre-check" }], "en");
     expect(en).toContain("Out-of-order checklist attempts (not applied): 1.");

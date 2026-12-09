@@ -9,6 +9,7 @@ import {
   criticalMissLines,
   decisionNumber,
   findProviderTemplate,
+  interventionNameText,
   investigationName,
   noReading,
   objectiveTitle,
@@ -555,6 +556,11 @@ export class EventRenderer {
         if (event.severity === "critical") this.line(p.bold(p.red(`‼ ${m(L, "render.scenario")}`)));
         return;
       case "intervention.applied":
+        if (event.invalid) {
+          const name = sanitizeTerminal(interventionNameText(c, event.interventionId, L));
+          this.line(p.yellow(`⚠ ${name} — ${rt(L, "intervene.blocked")}`));
+          return;
+        }
         if (event.appropriateness === "contraindicated") this.line(p.bold(p.red(`☠ ${m(L, event.critical ? "render.criticalFailure" : "render.contraindicated")}`)));
         return;
       case "dose.error":
