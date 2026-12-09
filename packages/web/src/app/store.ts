@@ -6,7 +6,7 @@
  * second history array anywhere in the UI (DESIGN_PRINCIPLES "UI derives
  * from the event log").
  */
-import { doseChallengeText, interventionNameText, rt, type AgentEvent, type AgentRole, type ApprovalDecision, type EventMsg, type Op, type PlanItem, type TurnPhase } from "@clinicalcraft/agent";
+import { blockedChecklistText, doseChallengeText, interventionNameText, rt, type AgentEvent, type AgentRole, type ApprovalDecision, type EventMsg, type Op, type PlanItem, type TurnPhase } from "@clinicalcraft/agent";
 import type { WorldActionResult } from "@clinicalcraft/world";
 import { commandRefusal, learnerText, refusalLead, SPATIAL_CODES } from "./spatial.js";
 import { createSession as createEngineState, historyVoice, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
@@ -541,7 +541,7 @@ export class SessionStore {
       }
       case "intervention.applied": {
         if (event.invalid) {
-          const text = rt(L, "intervene.blocked");
+          const text = blockedChecklistText(c, event.interventionId, L);
           if (submissionId && !this.failures.has(submissionId)) this.failures.set(submissionId, text);
           this.chat.push({ key: this.key("i"), role: "system", agent: "patient", speaker: interventionNameText(c, event.interventionId, L), text, grounded: [], streaming: false, tone: "error", at });
           break;

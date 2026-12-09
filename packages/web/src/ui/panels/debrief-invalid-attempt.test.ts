@@ -117,6 +117,7 @@ describe("debrief distinguishes blocked invalid checklist attempts from applied 
     const card = store.chat.at(-1)!;
     expect(card).toMatchObject({ speaker: name, tone: "error" });
     expect(card.text).toContain(blocked);
+    expect(card.text).toContain(locale === "en" ? "Wrong order" : "顺序错误");
     expect(card.text).not.toContain(done);
     expect(card.text).not.toContain(warning);
     expect(store.failureOf("early")).toContain(blocked);

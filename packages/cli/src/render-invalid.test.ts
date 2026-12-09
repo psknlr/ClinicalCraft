@@ -22,6 +22,7 @@ function checklistCase(): CaseDefinition {
       kind: "consult",
       risk: "none",
       checklist: true,
+      harm: L("Monitoring must come first.", "请先连接监护。"),
       maxDoses: 1,
       contraindicatedWhen: { not: { intervened: "monitor" } },
       indicatedWhen: { intervened: "monitor" },
@@ -70,6 +71,7 @@ describe("CLI EventRenderer separates blocked checklist attempts from contraindi
     expect(lines).toHaveLength(4);
     expect(lines[0]).toContain(name.toLowerCase());
     expect(lines[0]).toContain(blocked);
+    expect(lines[0]).toContain(locale === "en" ? "monitoring must come first" : "请先连接监护");
     expect(lines[0]).not.toContain(warning);
     expect(lines[0]).not.toContain("☠");
     expect(lines[2]).toBe("");

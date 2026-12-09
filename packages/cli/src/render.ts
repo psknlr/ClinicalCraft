@@ -6,6 +6,7 @@
  */
 import { progress as caseProgress, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
 import {
+  blockedChecklistText,
   criticalMissLines,
   decisionNumber,
   findProviderTemplate,
@@ -558,7 +559,7 @@ export class EventRenderer {
       case "intervention.applied":
         if (event.invalid) {
           const name = sanitizeTerminal(interventionNameText(c, event.interventionId, L));
-          this.line(p.yellow(`⚠ ${name} — ${rt(L, "intervene.blocked")}`));
+          this.line(p.yellow(`⚠ ${name} — ${sanitizeTerminal(blockedChecklistText(c, event.interventionId, L))}`));
           return;
         }
         if (event.appropriateness === "contraindicated") this.line(p.bold(p.red(`☠ ${m(L, event.critical ? "render.criticalFailure" : "render.contraindicated")}`)));

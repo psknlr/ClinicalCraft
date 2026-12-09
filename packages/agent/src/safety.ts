@@ -7,7 +7,7 @@
  * (`critical.ts`) it names only what the learner did, so it may show mid-case too.
  */
 import { safetyPassed, t, type AssessedDoseError, type AssessmentReport, type CaseDefinition, type LocalizedText } from "@clinicalcraft/core";
-import { isZh, rt } from "./session/i18n.js";
+import { isZh, joinSentences, rt } from "./session/i18n.js";
 import { againstRange, doseRatioText, doseText, interventionNameText } from "./tools/dose-order.js";
 
 /**
@@ -19,6 +19,13 @@ export interface SafetyOfReport {
   criticalFailures?: readonly { interventionId: string; at: number; harm?: LocalizedText }[];
   doseErrors?: readonly AssessedDoseError[];
   verdict?: AssessmentReport["safety"]["verdict"];
+}
+
+/** For blocked checklists the case's harm text explains the wrong order (as in the intervention tool). */
+export function blockedChecklistText(c: CaseDefinition, id: string, locale: string): string {
+  const step = c.interventions.find((iv) => iv.id === id);
+  const reason = step?.checklist && step.harm ? t(step.harm, locale) : "";
+  return joinSentences(locale, [rt(locale, "intervene.blocked"), reason]);
 }
 
 /** A critical safety failure in words. */
