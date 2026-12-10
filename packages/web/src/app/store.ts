@@ -6,7 +6,7 @@
  * second history array anywhere in the UI (DESIGN_PRINCIPLES "UI derives
  * from the event log").
  */
-import { doseChallengeText, rt, type AgentEvent, type AgentRole, type ApprovalDecision, type EventMsg, type Op, type PlanItem, type TurnPhase } from "@clinicalcraft/agent";
+import { blockedChecklistText, doseChallengeText, interventionNameText, rt, type AgentEvent, type AgentRole, type ApprovalDecision, type EventMsg, type Op, type PlanItem, type TurnPhase } from "@clinicalcraft/agent";
 import type { WorldActionResult } from "@clinicalcraft/world";
 import { commandRefusal, learnerText, refusalLead, SPATIAL_CODES } from "./spatial.js";
 import { createSession as createEngineState, historyVoice, LEARNER_BODY, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
@@ -386,6 +386,11 @@ export class SessionStore {
         }
         break;
       case "state_snapshot":
+        // Resume may supply only the snapshot. Rebuild without replaying chat or counting attempts.
+        this.interventions.clear();
+        for (const record of msg.state.interventions) {
+          if (!record.invalid) this.countIntervention(record.interventionId, record.appropriateness, record.at);
+        }
         this.snapshot = { state: msg.state, progress: msg.progress, vitals: msg.vitals, waypoint: msg.waypoint };
         break;
       case "turn_phase":
@@ -503,7 +508,7 @@ export class SessionStore {
         break;
       case "clinical_event":
         if (msg.event.type === "action.rejected" && ev.id && !this.failures.has(ev.id)) this.failures.set(ev.id, msg.event.message);
-        this.foldDomain(msg.event, at, L);
+        this.foldDomain(msg.event, at, L, ev.id);
         break;
       case "warning":
       case "error": {
@@ -547,7 +552,12 @@ export class SessionStore {
     for (const fn of this.changeListeners) fn();
   }
 
-  private foldDomain(event: DomainEvent, at: number, L: string): void {
+  private countIntervention(id: string, appropriateness: InterventionOutcome["appropriateness"], at: number): void {
+    const count = (this.interventions.get(id)?.count ?? 0) + 1;
+    this.interventions.set(id, { appropriateness, count, at });
+  }
+
+  private foldDomain(event: DomainEvent, at: number, L: string, submissionId: string): void {
     const c = this.caseDef;
     switch (event.type) {
       case "exam.performed": {
@@ -556,15 +566,20 @@ export class SessionStore {
         break;
       }
       case "intervention.applied": {
+        if (event.invalid) {
+          const text = blockedChecklistText(c, event.interventionId, L);
+          if (submissionId && !this.failures.has(submissionId)) this.failures.set(submissionId, text);
+          this.chat.push({ key: this.key("i"), role: "system", agent: "patient", speaker: interventionNameText(c, event.interventionId, L), text, grounded: [], streaming: false, tone: "error", at });
+          break;
+        }
         const iv = c.interventions.find((x) => x.id === event.interventionId);
-        const prev = this.interventions.get(event.interventionId);
-        this.interventions.set(event.interventionId, { appropriateness: event.appropriateness, count: (prev?.count ?? 0) + 1, at: this.snapshot?.state.clock ?? 0 });
+        this.countIntervention(event.interventionId, event.appropriateness, this.snapshot?.state.clock ?? 0);
         if (iv) {
           const harm = event.appropriateness === "contraindicated" && iv.harm ? t(iv.harm, L) : "";
           // a critical safety failure says so first, and is never shown in the colours of a treatment given (PROTOCOL §3.2)
-          const critical = event.critical ? rt(L, "safety.criticalFailureNow") : "";
-          const text = [critical, iv.dose ? t(iv.dose, L) : "", iv.response ? t(iv.response, L) : "", harm].filter(Boolean).join(" ");
-          this.chat.push({ key: this.key("i"), role: "system", agent: "patient", speaker: t(iv.name, L), text, grounded: [], streaming: false, tone: harm || critical ? "harm" : "treat", at });
+          const warning = event.critical ? rt(L, "safety.criticalFailureNow") : event.appropriateness === "contraindicated" ? rt(L, "safety.contraindicatedNow") : "";
+          const text = [warning, iv.dose ? t(iv.dose, L) : "", iv.response ? t(iv.response, L) : "", harm].filter(Boolean).join(" ");
+          this.chat.push({ key: this.key("i"), role: "system", agent: "patient", speaker: t(iv.name, L), text, grounded: [], streaming: false, tone: warning ? "harm" : "treat", at });
         }
         break;
       }

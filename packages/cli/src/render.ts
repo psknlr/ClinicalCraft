@@ -6,9 +6,11 @@
  */
 import { progress as caseProgress, LEARNER_BODY, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
 import {
+  blockedChecklistText,
   criticalMissLines,
   decisionNumber,
   findProviderTemplate,
+  interventionNameText,
   investigationName,
   noReading,
   objectiveTitle,
@@ -576,6 +578,11 @@ export class EventRenderer {
         if (event.severity === "critical") this.line(p.bold(p.red(`‼ ${m(L, "render.scenario")}`)));
         return;
       case "intervention.applied":
+        if (event.invalid) {
+          const name = sanitizeTerminal(interventionNameText(c, event.interventionId, L));
+          this.line(p.yellow(`⚠ ${name} — ${sanitizeTerminal(blockedChecklistText(c, event.interventionId, L))}`));
+          return;
+        }
         if (event.appropriateness === "contraindicated") this.line(p.bold(p.red(`☠ ${m(L, event.critical ? "render.criticalFailure" : "render.contraindicated")}`)));
         return;
       case "dose.error":
@@ -636,6 +643,7 @@ export class EventRenderer {
     }
     if (report.investigations.lowValue.length) this.line(p.dim(m(L, "assess.lowValue", { list: report.investigations.lowValue.map((id) => investigationName(c, id, L)).join(", ") })));
     if (report.safety.contraindicated.length) this.line(p.red(m(L, "assess.unsafe", { count: report.safety.contraindicated.length })));
+    if (report.safety.invalidAttempts?.length) this.line(p.yellow(m(L, "assess.invalidAttempts", { count: report.safety.invalidAttempts.length })));
     // Critical items missed, prominently — once the case is complete (mid-case they would be an answer key).
     if (final) for (const line of criticalMissLines(c, report, L)) this.line(p.bold(p.red(line)));
     for (const j of judged) this.line(`  ${j.met ? p.green("✓") : p.yellow("·")} ${j.id}${j.evidence ? p.dim(` — ${truncate(j.evidence, 100)}`) : ""}`);

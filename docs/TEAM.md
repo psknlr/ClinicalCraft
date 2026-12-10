@@ -178,7 +178,9 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   in the team: first assistant." "Done by the team before you joined (not credited to you): history (2 question(s));
   …" —, and its objectives are only those left to the learner when they joined; the browser's debrief marks an item of
   another place "Not scored in your place" ("This item is another place's.", core `scoresPlace`), never that its
-  situation did not arise.
+  situation did not arise. The safety events — an act given while contraindicated, a checklist step attempted out of
+  order (`invalidAttempts`, listed apart: it applied nothing) — are the encounter's too, whoever's act it was; the
+  benchmark's audits count none of the join's (nobody's act).
 
 In the engine the stand-in's steps are the operator's — recorded with no actor (docs/PROCEDURE.md §3) — and an
 `operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call with
@@ -946,7 +948,9 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   the count's names); `bench/src/audit-scope.test.ts` (a team scrub nurse's pass through the authorisation audit; the
   team's own steps — an assistant's traction in strict mode, the stand-in's clip with its call-out approved — read
   with the team's rung; a place started through the learner's own path in strict mode, the join nobody's act and the
-  stand-in's whole operation authorised).
+  stand-in's whole operation authorised; in a place, a checklist step the join tried out of order in neither safety
+  list, the learner's own attempt an invalid attempt — never contraindicated — and their act given while
+  contraindicated one, the assessment keeping the encounter's).
 - The browser, on the web's own session of the world's theatre fixture (`web/src/ui/panels/__fixtures__/team-play.ts`:
   a learner who plays their place with the panel's own answers): `ui/panels/team.test.ts` (answers to the learner's
   member in every place — the stand-in's camera and pass requests read back or declined —, none while observing and
@@ -974,7 +978,10 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   steps fix left to press), `ui/scrub-bar.test.ts` (the instrument still asked for after the read-back and the
   confirmation; nothing offered while observing; what is carried handed to the stand-in), `ui/panels/debrief.test.ts`
   (the first-try metric of the learner's own decisions; an item of another place "Not scored in your place", never that
-  its situation did not arise), `world/npc.test.ts` (the gloved hand; name tags by the
+  its situation did not arise), `ui/panels/debrief-invalid-attempt.test.ts` (a place's debrief: the place, another
+  place's items, a checklist step attempted out of order — not applied — apart from an act given while contraindicated),
+  `ui/panels/treat-row.test.ts` (a place's Treat rows count the doses the engine counts, across a reload: what the team
+  gave before the learner joined given, an attempt out of order none), `world/npc.test.ts` (the gloved hand; name tags by the
   facility's position); world `offers.test.ts` (a device out of the learner's sight — wheeled away, then looked for and missing — refused where they believe it is, as the action bus refuses it); e2e `places.spec.ts` (no place row for any built-in case; a team case's
   places and a first assistant started from the case card's own Enter, at the table, gloved, the team gone on at its
   own pace once entered and the encounter saved so, the demonstration's buttons — the HUD's, the pause menu's, the

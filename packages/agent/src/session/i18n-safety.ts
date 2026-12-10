@@ -84,6 +84,7 @@ export const SAFETY_EN = {
   "safety.reason.gate": "a safety-critical event in the operation",
   "safety.criticalFailure": "⚠ Critical safety failure: {name} given while contraindicated (minute {min}){harm}",
   // as it happens (a treatment card, before its dose, response and harm)
+  "safety.contraindicatedNow": "⚠ Intervention performed despite a contraindication.",
   "safety.criticalFailureNow": "⚠ Critical safety failure: given while contraindicated.",
   "safety.harm": " — {text}",
   "safety.doseError.critical": "⚠ Critical dose error: {name} — as ordered “{text}”, read as {ordered}; preset dose {preset}{ratio}; not given (minute {min})",
@@ -159,6 +160,7 @@ export const SAFETY_ZH: Record<keyof typeof SAFETY_EN, string> = {
   "safety.reason.dose": "剂量错误 {n} 次",
   "safety.reason.gate": "手术中发生严重安全事件",
   "safety.criticalFailure": "⚠ 严重安全失误：在禁忌情况下给予{name}（第 {min} 分钟）{harm}",
+  "safety.contraindicatedNow": "⚠ 已执行存在禁忌的处置。",
   "safety.criticalFailureNow": "⚠ 严重安全失误：在禁忌情况下给予。",
   "safety.harm": "——{text}",
   "safety.doseError.critical": "⚠ 严重剂量错误：{name}——医嘱原文“{text}”，识别剂量 {ordered}；预设剂量 {preset}{ratio}；未给药（第 {min} 分钟）",

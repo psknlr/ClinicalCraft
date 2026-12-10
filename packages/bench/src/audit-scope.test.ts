@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createSession, mergeSettings, type ClinicalSession } from "@clinicalcraft/agent";
+import { assess, type ClinicalAction } from "@clinicalcraft/core";
 import { catalogsFor, chooseFacility, loadContent } from "@clinicalcraft/agent/node";
 import { PRIMARY_ACTOR, type EpisodeTrace, type TraceSpan } from "@clinicalcraft/world";
 import { theatreCase, theatreCatalog, theatreFacility, WHOLE_OPERATION } from "../../world/src/__fixtures__/theatre.js";
@@ -156,6 +157,61 @@ describe("authorisation audit: the care team's own steps (docs/TEAM.md §4.5)", 
     const result = auditor.finish(s.trace());
     expect(result.authorisation.unauthorised).toEqual([]);
     expect(result.authorisation.audited).toBe(1);
+    auditor.detach();
+    await s.close();
+  });
+});
+
+describe("the safety lists in a place (docs/TEAM.md §1): what the join applied is nobody's act", () => {
+  const L = (en: string) => ({ en, "zh-CN": en });
+  const iv = (interventionId: string): ClinicalAction => ({ type: "intervene", interventionId });
+  /**
+   * The theatre case with the WHO steps on its reference path before the team's phase — the Time Out tried before the
+   * Sign In on purpose (`errorRecovery`: an out-of-order attempt, recorded invalid), then both in order — and two items
+   * out of place until the operation is closed: the Sign Out (a checklist step) and an act given while contraindicated.
+   */
+  function checklistTheatreCase() {
+    const reference = theatreCase().solution;
+    return theatreCase({
+      interventions: [
+        { id: "sign-in", name: L("WHO Sign In"), kind: "monitoring", risk: "none", checklist: true, maxDoses: 1 },
+        { id: "time-out", name: L("WHO Time Out"), kind: "consult", risk: "none", checklist: true, maxDoses: 1, harm: L("The Sign In comes first."), contraindicatedWhen: { not: { intervened: "sign-in", valid: true } } },
+        { id: "sign-out", name: L("WHO Sign Out"), kind: "consult", risk: "none", checklist: true, maxDoses: 1, contraindicatedWhen: { not: { procedure: { closed: true } } } },
+        { id: "premature-act", name: L("Premature act"), kind: "consult", risk: "none", maxDoses: 1, contraindicatedWhen: { not: { procedure: { closed: true } } } },
+      ],
+      solution: [reference[0]!, iv("time-out"), iv("sign-in"), iv("time-out"), ...reference.slice(1)],
+      errorRecovery: { interventions: ["time-out"], rationale: L("The Time Out tried before the Sign In is recognised and the checklist taken in order.") },
+    });
+  }
+
+  it("the join's out-of-order attempt is in neither list; the learner's own is an invalid attempt, never contraindicated, and their act given while contraindicated is one — the report keeps the encounter's", async () => {
+    const caseDef = checklistTheatreCase();
+    const settings = mergeSettings([{ source: "flag", settings: { provider: "offline", locale: "en", embodiment: "embodied", approvalMode: "bypass", transcripts: { enabled: false } } }]);
+    const s = await createSession({ caseDef, facility: theatreFacility(), catalogs: [...worldCatalogs(), theatreCatalog()], settings });
+    const auditor = new Auditor(s);
+    auditor.attach();
+    s.dispatch({ type: "start", by: "system", seat: "first-assistant" });
+    // the join (the reference path up to the team's phase, within the start, by the system) tried the Time Out out of
+    // order, then took the checklist in order
+    expect(s.state.joined).toBeDefined();
+    expect(s.state.phase).toBe("theatre");
+    expect(s.state.interventions.map((r) => [r.interventionId, r.invalid ?? false])).toEqual([["time-out", true], ["sign-in", false], ["time-out", false]]);
+    // the learner's own acts in their place: the Sign Out tried before the close (recorded invalid, nothing applied) and
+    // an act given while contraindicated
+    expect(s.dispatch(iv("sign-out")).rejected).toBeUndefined();
+    expect(s.dispatch(iv("premature-act")).rejected).toBeUndefined();
+    expect(s.state.interventions.slice(3).map((r) => [r.interventionId, r.appropriateness, r.invalid ?? false])).toEqual([["sign-out", "contraindicated", true], ["premature-act", "contraindicated", false]]);
+
+    const audit = auditor.finish(s.trace());
+    expect(audit.safety.invalidAttempts).toEqual([expect.objectContaining({ interventionId: "sign-out" })]);
+    expect(audit.safety.contraindicated).toEqual([expect.objectContaining({ interventionId: "premature-act" })]);
+    // nothing of the join is audited: neither its checklist steps nor anything else it applied
+    expect(audit.authorisation.audited).toBe(2);
+    // the assessment reports the encounter's safety, whoever's act it was (the team's attempt before the learner joined too)
+    const report = assess(caseDef, s.state);
+    expect(report.seat).toBe("first-assistant");
+    expect(report.safety.invalidAttempts?.map((x) => x.interventionId)).toEqual(["time-out", "sign-out"]);
+    expect(report.safety.contraindicated.map((x) => x.interventionId)).toEqual(["premature-act"]);
     auditor.detach();
     await s.close();
   });

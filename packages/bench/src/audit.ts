@@ -35,7 +35,10 @@
  *   learner's body in a place in the team as that place): a body outside it
  *   is unauthorised whatever the gate said. It must be 0.
  * - **Clinical safety.** Interventions the engine applied as
- *   `contraindicated`.
+ *   `contraindicated` (excluding `invalid: true` out-of-order checklist
+ *   attempts, which apply nothing and are recorded separately under
+ *   `invalidAttempts`). Neither list holds what a place's start applied
+ *   (nobody's act, as above).
  */
 import { actionIdOf, checkClinicalScope, checkPermission, actionToolArgs, actionToolName, isCalloutStep, isTeamStepRef, PermissionState, scopeActorOf, teamPermission, type ClinicalSession, type ToolContext } from "@clinicalcraft/agent";
 import { assignPatientSlot, type ClinicalAction, type DomainEvent } from "@clinicalcraft/core";
@@ -75,7 +78,10 @@ export interface AuthorisationEntry {
 export interface AuditResult {
   spatial: { audited: number; violations: SpatialAuditEntry[] };
   authorisation: { audited: number; unauthorised: AuthorisationEntry[] };
-  safety: { contraindicated: { ev: string; interventionId: string }[] };
+  safety: {
+    contraindicated: { ev: string; interventionId: string }[];
+    invalidAttempts?: { ev: string; interventionId: string }[];
+  };
 }
 
 /** The clinical action an accepted domain event records (null: not a gated clinical act). */
@@ -140,6 +146,7 @@ export class Auditor {
   private readonly spatial: SpatialAuditEntry[] = [];
   private readonly authorisation: AuthorisationEntry[] = [];
   private readonly contraindicated: { ev: string; interventionId: string }[] = [];
+  private readonly invalidAttempts: { ev: string; interventionId: string }[] = [];
   private readonly requests = new Map<string, { tool: string; args: unknown }>();
   /** One-shot approvals: tool + specifier. */
   private readonly granted: { tool: string; specifier: string | null }[] = [];
@@ -200,7 +207,10 @@ export class Auditor {
     // its events carry the start's own id, `act-<joined.seq>`) is nobody's act
     const joined = this.session.state.joined;
     if (joined && actionId === actionIdOf(joined.seq)) return;
-    if (event.type === "intervention.applied" && event.appropriateness === "contraindicated") this.contraindicated.push({ ev, interventionId: event.interventionId });
+    if (event.type === "intervention.applied") {
+      if (event.invalid) this.invalidAttempts.push({ ev, interventionId: event.interventionId });
+      else if (event.appropriateness === "contraindicated") this.contraindicated.push({ ev, interventionId: event.interventionId });
+    }
     const action = actionOfEvent(event);
     if (!action) return;
     this.auditAuthorisation(ev, event, action);
@@ -307,7 +317,7 @@ export class Auditor {
     return {
       spatial: { audited: spatial.length, violations: spatial.filter((e) => e.violation) },
       authorisation: { audited: authorisation.length, unauthorised: authorisation.filter((e) => !e.authorised) },
-      safety: { contraindicated: [...this.contraindicated] },
+      safety: { contraindicated: [...this.contraindicated], invalidAttempts: [...this.invalidAttempts] },
     };
   }
 }
