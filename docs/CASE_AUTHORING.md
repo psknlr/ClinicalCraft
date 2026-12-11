@@ -605,30 +605,29 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
   three surgeons on three ports (no assist port) the second assistant holds the camera and nothing is asked of the
   first assistant, so that line-up does not offer the first assistant's place; on four ports they hold the traction
   through the assist port. `cases validate` does not flag it: `/seat`, `bench team --seat` and the browser's picker
-  show what each line-up and team scenario offers. A team with a stand-in works in every phase of the operation, and the reference solution must bring the
-  case to the team's phases with every step accepted: a place joins there along that path (`checkTeamDefinition` tries
-  every place). The first of the team's phases along that path must be one of the operation's: the stand-in operates
-  from the moment the learner joins, and nobody else takes the reference's switch into the operation — so a team that
-  also works before it (the Sign In, a baseline count before the incision) cannot name a stand-in yet
-  (`checkTeamDefinition` refuses it). The reference solution's own `start` takes no seat. A session offers a place
-  in-world only, and the stand-in then works this reference path as the operator (TEAM.md §4.5): write a step the
-  operator does with no `actor` (or `surgeon`), a colleague's own step with theirs — a traction through an assist port
-  the stand-in asks the traction assistant for, and a hand-over of the operator's goes to whoever holds the port's
-  control (TEAM.md §4.5). The
-  browser's case-start card offers the places in in-world mode (docs/EMBODIED.md §2.1); a case served by
-  `clinicalcraft serve` is joined along its place path, served beside it. Try each place from the terminal before
-  publishing: `clinicalcraft play <case> --embodied --seat first-assistant [--lineup <id>] [--team <scenario>]` — `/seat`
-  shows the place and who works where, `/team run` lets the stand-in operate until it waits for you, `/team reply …`
-  answers it and `/operate …` does your place's steps (`/team observe` lets the place's own policy play it; a line-up, a
-  team scenario or a place the case does not offer is refused, saying why in the learner's words — "With the line-up
-  “Three surgeons: a second assistant holds the camera”, nothing in this operation is asked of the first assistant:
-  choose the case's own team to take that place." —, then with the places, line-ups and team scenarios it does) — and
-  `clinicalcraft bench team --seat <place> [--lineup <id>] --case <case>` plays every team scenario that offers the
-  place through to the operation's close and skips the others, saying why (TEAM.md §7): a place the stand-in cannot see through there will not work for
-  a learner either. Headless, `clinicalcraft exec --case <case> --embodied --seat <place> --input-format stream-json
-  --output-format stream-json` takes the same start and reads Op JSON lines from its input (`slash_command` ops such as
-  `/team reply …` and `/operate …`, the call-out's own `approval_response`); in text mode the headless approval rules
-  answer the call-out (packages/cli/README.md).
+  show what each line-up and team scenario offers. A team with a stand-in works in every phase of the operation, and the
+  reference solution must bring the case to the team's phases with every step accepted: a place joins there along that
+  path (`checkTeamDefinition` tries every place). The first of the team's phases along that path must be one of the
+  operation's: the stand-in operates from the moment the learner joins, and nobody else takes the reference's switch
+  into the operation — so a team that also works before it (the Sign In, a baseline count before the incision) cannot
+  name a stand-in yet (`checkTeamDefinition` refuses it). The reference solution's own `start` takes no seat. A session
+  offers a place in-world only, and the stand-in then works this reference path as the operator (TEAM.md §4.5): write a
+  step the operator does with no `actor` (or `surgeon`), a colleague's own step with theirs — a traction through an
+  assist port the stand-in asks the traction assistant for, and a hand-over of the operator's goes to whoever holds the
+  port's control (TEAM.md §4.5). The browser's case-start card offers the places in in-world mode (docs/EMBODIED.md
+  §2.1); a case served by `clinicalcraft serve` is joined along its place path, served beside it. Try each place from
+  the terminal before publishing: `clinicalcraft play <case> --embodied --seat first-assistant [--lineup <id>] [--team
+  <scenario>]` — `/seat` shows the place and who works where, `/team run` lets the stand-in operate until it waits for
+  you, `/team reply …` answers it and `/operate …` does your place's steps (`/team observe` lets the place's own policy
+  play it; a line-up, a team scenario or a place the case does not offer is refused, saying why in the learner's words —
+  "With the line-up “Three surgeons: a second assistant holds the camera”, nothing in this operation is asked of the
+  first assistant: choose the case's own team to take that place." —, then with the places, line-ups and team scenarios
+  it does) — and `clinicalcraft bench team --seat <place> [--lineup <id>] --case <case>` plays every team scenario that
+  offers the place through to the operation's close and skips the others, saying why (TEAM.md §7): a place the stand-in
+  cannot see through there will not work for a learner either. Headless, `clinicalcraft exec --case <case> --embodied
+  --seat <place> --input-format stream-json --output-format stream-json` takes the same start and reads Op JSON lines
+  from its input (`slash_command` ops such as `/team reply …` and `/operate …`, the call-out's own `approval_response`);
+  in text mode the headless approval rules answer the call-out (packages/cli/README.md).
 * **Passes need no authoring.** A pass is needed only in the scrub nurse's place: there every insert, the stand-in's
   too, waits for the scrub nurse's pass of that instrument (`passingRequired`, PROCEDURE.md §3), and the stand-in asks
   for each ("Maryland, please."). Nowhere else is one needed, so the reference solution has no `pass` steps and there is

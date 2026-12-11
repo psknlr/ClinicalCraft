@@ -178,9 +178,9 @@ pass carries one; the older steps' own refusals (an unknown port for a dissectio
 say the English only. A refused `start` carries a reason of its own, from a disjoint list (`START_REFUSALS`:
 `place-no-member`, `place-away`, `place-no-part`…; docs/TEAM.md §1, docs/PROTOCOL.md §3.1) — a place's member away is
 `place-away` at the start and `member-absent` only in the field —, and a start's words stand alone, while a field
-refusal's words are followed by the engine's English message. An `operate` action's `ref` (a short lower-case token) is informational: no rule reads it, and
-an accepted step records it in `ProcedureState.refs` (so a team member's progress is read from the record;
-docs/TEAM.md).
+refusal's words are followed by the engine's English message. An `operate` action's `ref` (a short lower-case token) is
+informational: no rule reads it, and an accepted step records it in `ProcedureState.refs` (so a team member's progress
+is read from the record; docs/TEAM.md).
 
 **Whose step a session's `operate` is.** Without a place the learner is the operator, as always: an `operate` with no
 `actor` is the learner's step as the operator. Holding a place in the team (docs/TEAM.md §1, §4.4), the learner's

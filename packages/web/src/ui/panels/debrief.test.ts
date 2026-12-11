@@ -87,4 +87,3 @@ describe("the debrief's score: an encounter nothing scores says so, never 0%", (
     expect(scoreMetric({ procedure: {} as never }, scrub, false)).toEqual({ value: "—", hint: null });
   });
 });
-

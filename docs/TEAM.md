@@ -160,15 +160,16 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   the first assistant — the second holds the camera — and their place is not offered; on four ports they hold the
   traction on the assist port, and a team scenario that sends the second assistant away gives them the camera back. A
   case with no `procedure`, or no reference steps to read, keeps the places its team has members for. A place is a
-  base member's or a line-up assistant's, never a relief colleague's. A case served without its reference solution (the content API's `publicCase` / `learnerCase`, what the
-  browser loads under `serve`) offers the operating surgeon's place only, and its start refuses another — unless it
-  starts in one of the team's phases (nothing to join along: it is joined at once) — and in either case the stand-in
-  surgeon would have no reference steps to work from. So its **place path** is put in as its solution: the content API
-  serves it beside the case (`GET /api/content/cases/:id/place-path`, core `placePath`: the solution's start, the
-  actions a place's start applies to join the team, then the operator's operative steps the stand-in works from —
-  nothing else of the solution), and with it the case offers the full case's places, a start in a place joins exactly
-  as the full case's does and the stand-in works from the same plan (`withPlacePath`; the web fetches it for every
-  start in a place, or saved encounter in one, of a served case whose team names a stand-in).
+  base member's or a line-up assistant's, never a relief colleague's. A case served without its reference solution (the
+  content API's `publicCase` / `learnerCase`, what the browser loads under `serve`) offers the operating surgeon's place
+  only, and its start refuses another — unless it starts in one of the team's phases (nothing to join along: it is
+  joined at once) — and in either case the stand-in surgeon would have no reference steps to work from. So its **place
+  path** is put in as its solution: the content API serves it beside the case (`GET /api/content/cases/:id/place-path`,
+  core `placePath`: the solution's start, the actions a place's start applies to join the team, then the operator's
+  operative steps the stand-in works from — nothing else of the solution), and with it the case offers the full case's
+  places, a start in a place joins exactly as the full case's does and the stand-in works from the same plan
+  (`withPlacePath`; the web fetches it for every start in a place, or saved encounter in one, of a served case whose
+  team names a stand-in).
 - A place is taken at the start of an **untouched encounter**: nothing accepted before the start — not a phase
   switched to, a note or a flag —, else the start is refused, because the join follows the reference path from its
   beginning.
@@ -205,17 +206,17 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
 `{key, params}`; core `START_REFUSALS`, disjoint from the operative field's `FIELD_REFUSALS`): the encounter already
 started, a variant, team scenario or line-up the case does not have (`asked`: as typed), no care team, no stand-in, not
 an untouched encounter, no reference steps, a variant, the team with that line-up has no member in that place
-(`place-no-member`), the member away in the team scenario (`place-away`, the member's staff id), nothing in the operation
-asked of the place (`place-no-part`) — the last two with the first team that offers the place in this encounter
-(`offered`: the case's own team, else a line-up) —, or a reference path that cannot bring the team to where the place
-joins. Every front-end words it from the reason in the learner's language (agent `startRefusalText`): people by name,
-places and line-ups by their own words, never an id — "The case's own team has no second assistant: choose the line-up
-“Three surgeons: a second assistant holds the camera” to take that place." / "病例原有团队中没有第二助手：选择团队配置“三名医生：二助扶镜”才能担任该岗位。";
-"With the line-up “…”, nothing in this operation is asked of the first assistant: choose the case's own team to take
-that place." / "团队配置“……”下，本手术中没有需要第一助手做的事：选择病例原有团队才能担任该岗位。". The session says "Not
-possible: {words}" / "无法执行：{words}" and nothing more; the engine's English message stays in the refusal's event and
-the transcript. The terminal and MCP print what the case offers after it, by the ids their flags and `start_case` take
-(nothing for a case with no care team).
+(`place-no-member`), the member away in the team scenario (`place-away`, the member's staff id), nothing in the
+operation asked of the place (`place-no-part`) — the last two with the first team that offers the place in this
+encounter (`offered`: the case's own team, else a line-up) —, or a reference path that cannot bring the team to where
+the place joins. Every front-end words it from the reason in the learner's language (agent `startRefusalText`): people
+by name, places and line-ups by their own words, never an id — "The case's own team has no second assistant: choose the
+line-up “Three surgeons: a second assistant holds the camera” to take that place." /
+"病例原有团队中没有第二助手：选择团队配置“三名医生：二助扶镜”才能担任该岗位。"; "With the line-up “…”, nothing in this operation is asked of the first
+assistant: choose the case's own team to take that place." / "团队配置“……”下，本手术中没有需要第一助手做的事：选择病例原有团队才能担任该岗位。". The session
+says "Not possible: {words}" / "无法执行：{words}" and nothing more; the engine's English message stays in the refusal's
+event and the transcript. The terminal and MCP print what the case offers after it, by the ids their flags and
+`start_case` take (nothing for a case with no care team).
 
 In the engine the stand-in's steps are the operator's — recorded with no actor (docs/PROCEDURE.md §3) — and an
 `operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call
@@ -255,10 +256,10 @@ member it makes absent), in in-world mode (docs/EMBODIED.md §2.1); a place chos
 with why ("Offered with: the case's own team." / "提供该岗位的团队配置：病例原有团队。"; "Not offered in this encounter's
 team scenario."; "This case does not offer it."), and no new encounter starts in it: "Enter the world" and "Start over"
 are disabled (a save's "Continue" keeps its own place), and the one gate every new start passes (`app.startCase`: those
-two buttons, a double-click on a case, `?seat=`, `__QA__.start`) holds it back — nothing is sent, and the intro says why. A start in a place it
-offers runs before the encounter is entered — its team paused until then, so the stand-in's first call-out finds its
-card (§5) —, and a refusal is shown in the learner's words: the engine's from its reason (`startRefusalText`), any
-other (not in-world, the settings) as the session words it.
+two buttons, a double-click on a case, `?seat=`, `__QA__.start`) holds it back — nothing is sent, and the intro says
+why. A start in a place it offers runs before the encounter is entered — its team paused until then, so the stand-in's
+first call-out finds its card (§5) —, and a refusal is shown in the learner's words: the engine's from its reason
+(`startRefusalText`), any other (not in-world, the settings) as the session words it.
 
 ### Checks
 
@@ -967,10 +968,11 @@ in the run's language (the start's refusal worded by `startRefusalText`; the rep
 the place a part runs (`second-away`: the first assistant holds the camera with three surgeons). No case offering the
 place is a usage error ("…with a member in that position who has a part in its operation)." / "…并有该岗位且在手术中有分工的成员）。"
 — the first assistant with three surgeons on a three-port case among them), and so are `--lineup` without `--seat` (the
-line-up is a run by place's) and a `--lineup` none of the cases declares (named with the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the scenario
-is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a place itself does —
-read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place credits the place's own
-steps and its count (`steps` and the count's `by`, §1).
+line-up is a run by place's) and a `--lineup` none of the cases declares (named with the line-ups they have). The
+default run (no place) is unchanged: the bench's own replay up to the moment the scenario is about (`bringTo`), the
+simulated surgeon, no operation owed. The benchmark does not score what a place itself does — read-backs answered,
+traction held, how soon the camera follows (§9); a case's rubric by place credits the place's own steps and its count
+(`steps` and the count's `by`, §1).
 
 ## 8. Tested
 
@@ -991,19 +993,20 @@ steps and its count (`steps` and the count's `by`, §1).
   ports: the traction, with the second assistant away: the camera; a case with no operation or no reference keeps its
   places); `core/src/engine/places.test.ts` (each start refusal's reason, `START_REFUSALS` disjoint from
   `FIELD_REFUSALS`, `isScored`); `agent/src/start-words.test.ts` (every reason in both languages — people by name, by
-  position without a facility —, never an id; a reason that is not a start's worded by nobody); the learner's path saying
-  a start's words alone (`agent/src/session/team/places.test.ts`); `agent/src/library.test.ts` (the index's places equal
-  to `seatsOf` over the library and the fixtures); `cli/src/place.test.ts` and `mcp/src/team.test.ts` (the words, then
-  what the case offers); "not scored", never 0 %, in every front-end (`agent/src/agents/joined.test.ts`,
+  position without a facility —, never an id; a reason that is not a start's worded by nobody); the learner's path
+  saying a start's words alone (`agent/src/session/team/places.test.ts`); `agent/src/library.test.ts` (the index's
+  places equal to `seatsOf` over the library and the fixtures); `cli/src/place.test.ts` and `mcp/src/team.test.ts` (the
+  words, then what the case offers); "not scored", never 0 %, in every front-end (`agent/src/agents/joined.test.ts`,
   `cli/src/not-scored.test.ts`, `mcp/src/not-scored.test.ts`, web `ui/panels/debrief.test.ts`); the web's picker and its
   gate (`app/places.test.ts`: `placeUnavailable` and its words; `app/start-gate.test.ts`: a place not offered never
   sent, the engine's refusal worded from its reason; e2e `places.spec.ts`: shown so, why, Enter disabled).
 - A team walk that ends where its step works: `world/src/operation-goal.test.ts` (the plan to `{interact, id,
   operation}`: the actor's own cell, the nearest free cell — the refusal's hint the same point —, `clear` respected,
   the walk ending at the patient, named and faced, for an operation the patient alone places, reach-only and an
-  operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's shape); `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than
-  the stand-in stands at the table: walked to once, the gas started, no failed attempt); the team window's receipts by
-  the world's names, a failure with why (web `ui/panels/team.test.ts`).
+  operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's shape);
+  `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than the
+  stand-in stands at the table: walked to once, the gas started, no failed attempt); the team window's receipts by the
+  world's names, a failure with why (web `ui/panels/team.test.ts`).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
   reach or of what they are in, kept by a snapshot.
 - `agent/src/session/team/policy.test.ts`: every rule above on hand-built views — and at the operating table: an
@@ -1194,9 +1197,10 @@ steps and its count (`steps` and the count's `by`, §1).
 - `bench/src/team/run.test.ts`, the benchmark by place on the agent's theatre fixture: the first assistant's place in
   both scenarios, the second assistant's with three surgeons and the scrub nurse's where their member is present —
   each run in the place with the operation closed and the obligations met —, a scenario in which the place is not
-  offered skipped, saying why in the run's language (the start's refusal in the learner's words); the default run as before (no operation owed); the scorer's recipients through core
-  `memberBody` (the surgeon the stand-in's body in a place, the learner's without one); the operation named in the
-  report by the case's own name for its procedure, in both languages, never its id.
+  offered skipped, saying why in the run's language (the start's refusal in the learner's words); the default run as
+  before (no operation owed); the scorer's recipients through core `memberBody` (the surgeon the stand-in's body in a
+  place, the learner's without one); the operation named in the report by the case's own name for its procedure, in both
+  languages, never its id.
 - `agent/src/commands-team.test.ts`: `/seat` in a place and operating (both languages); `/team` status, a run to where
   the stand-in waits on the learner and not started while their answer is owed, a reply with no message, the learner's
   own step with `/operate` and dissection refused for the first assistant (a body-less call is the learner's body, §1),
