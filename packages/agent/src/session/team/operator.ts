@@ -297,11 +297,14 @@ function haltStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask): Par
   return null;
 }
 
-/** To the room, where the world pointed after a refusal, and the operating table. */
+/**
+ * To the room, where the world pointed after a refusal, and the operating table — on a spot no other body stands on
+ * (`clear`: never onto the learner placed there at a place's start).
+ */
 function walkStep(v: MemberView, task: TeamTask): Proposal | null {
   if (!v.me.inRoom) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "room", id: v.room } };
   if (task.goal) return { kind: "act", task: task.id, operation: "navigate", goal: task.goal, patch: [{ id: task.id, set: { goal: undefined } }] };
-  if (!v.atTable && v.patient) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: v.patient } };
+  if (!v.atTable && v.patient) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: v.patient }, parameters: { clear: true } };
   return null;
 }
 

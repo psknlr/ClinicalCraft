@@ -310,6 +310,28 @@ describe("the learner's body joins the team at the table", () => {
     expect(spots[1]).toEqual(spots[0]);
   });
 
+  it("…and the stand-in's walk to the table in the same start ends beside them, never on them: it stood near the learner's spot, it walks to the table on a spot no other body stands on — at the table, still apart every round after", async () => {
+    const t = await theatreSession({ settingsPatch: { approvalMode: "bypass" } });
+    const w = t.session.world()!;
+    const walk = w.plan(PRIMARY_ACTOR, { kind: "interact", id: patientOf(t) });
+    if (!walk.ok) throw new Error(walk.message);
+    // the stand-in 0.7 m east of where the learner will be put: not at the table, its own walk there to come
+    t.session.submit({ type: "world_pose", actorId: STAFF.standIn, pose: { ...walk.target, x: walk.target.x + 0.7 } });
+    const started = await t.session.run({ type: "clinical_action", action: { ...FIRST } });
+    expect(msgsOf(started, "error")).toEqual([]);
+    const apart = () => Math.hypot(w.actor(PRIMARY_ACTOR)!.pose.x - w.actor(STAFF.standIn)!.pose.x, w.actor(PRIMARY_ACTOR)!.pose.z - w.actor(STAFF.standIn)!.pose.z);
+    expect(w.actor(PRIMARY_ACTOR)!.pose).toMatchObject({ x: walk.target.x, z: walk.target.z });
+    // its walk to the table done (the team's first round): at the table, apart from the learner
+    expect(t.session.team()!.state.receipts.some((r) => r.actor === STAFF.standIn && r.operation === "navigate" && r.outcome === "completed")).toBe(true);
+    expect(w.checkSpatial(STAFF.standIn, { tool: "operate", kind: "operate" }).ok).toBe(true);
+    expect(apart()).toBeGreaterThanOrEqual(0.6);
+    for (let i = 0; i < 5; i++) {
+      await t.session.run({ type: "team", action: "step" });
+      expect(apart()).toBeGreaterThanOrEqual(0.6);
+    }
+    await t.session.close();
+  });
+
   it("without a place the learner's body is not moved at the start", async () => {
     const t = await theatreSession();
     const before = t.session.world()!.actor(PRIMARY_ACTOR)!.pose;

@@ -128,6 +128,32 @@ describe("navigation", () => {
     // carts cannot be moved by someone who is not at them
     expect(await w.act({ actorId: N, operation: "move_to", targetId: "ed-glucometer", goal: { kind: "room", id: "ed-station" } })).toMatchObject({ errorCode: "NOT_IN_RANGE", hint: { goal: { kind: "interact", id: "eq:ed-glucometer" } } });
   });
+
+  it("a walk to where the body will stand and work (`parameters.clear`): it ends on a spot no other body stands on — a plain walk ends where it would, bodies meet", async () => {
+    const goal = { kind: "interact", id: "" } as const;
+    const best = (w: TestWorld) => {
+      const p = w.runtime.plan(N, { ...goal, id: w.patientId });
+      if (!p.ok) throw new Error(p.message);
+      return p.target;
+    };
+    // the learner standing where the nurse's walk to the patient would end
+    const plain = makeWorld("stemi-inferior-rv");
+    const spot = best(plain);
+    plain.runtime.updatePose(A, { ...spot });
+    expect(await plain.act({ actorId: N, operation: "navigate", goal: { ...goal, id: plain.patientId } })).toMatchObject({ status: "completed" });
+    expect(plain.runtime.actor(N)!.pose).toMatchObject({ x: spot.x, z: spot.z });
+    const clear = makeWorld("stemi-inferior-rv");
+    clear.runtime.updatePose(A, { ...best(clear) });
+    expect(await clear.act({ actorId: N, operation: "navigate", goal: { ...goal, id: clear.patientId }, parameters: { clear: true } })).toMatchObject({ status: "completed" });
+    const me = clear.runtime.actor(N)!.pose;
+    const them = clear.runtime.actor(A)!.pose;
+    expect(Math.hypot(me.x - them.x, me.z - them.z)).toBeGreaterThanOrEqual(0.6);
+    // nobody in the way: the same walk as a plain one
+    const alone = makeWorld("stemi-inferior-rv");
+    const there = best(alone);
+    expect(await alone.act({ actorId: N, operation: "navigate", goal: { ...goal, id: alone.patientId }, parameters: { clear: true } })).toMatchObject({ status: "completed" });
+    expect(alone.runtime.actor(N)!.pose).toMatchObject({ x: there.x, z: there.z });
+  });
 });
 
 describe("idempotency", () => {

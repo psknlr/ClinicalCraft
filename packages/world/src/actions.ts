@@ -676,8 +676,12 @@ export class ActionBus implements EffectsHost, TransportHost {
     const hidden = goalIds(goal).find((id) => { const r = this.resolve(id); return !!r && isConcealed(this, r); });
     if (hidden) return failed("TARGET_NOT_FOUND", navMessage("TARGET_NOT_FOUND", L, { target: hidden }));
     const unplanned = (code: NavigationRecord["code"]) => ({ actionId: request.actionId, actorId: actor.id, goal, ok: false, ...(code ? { code } : {}), length: 0, replans: 0, travelSeconds: 0, arrivalError: 0, path: [] });
+    // a walk to where the body will stand and work (`parameters.clear`): it ends on a spot no other body stands on, as
+    // `plan`'s `clear` — else where it would end
+    const occupied = request.parameters?.clear === true ? this.d.store.actors().filter((x) => x.id !== actor.id).map((x) => ({ level: x.pose.level, x: x.pose.x, z: x.pose.z })) : undefined;
+    const clear = occupied ? this.planAs(actor, goal, { occupied }) : null;
     // where the actor believes things are (EMBODIED §4, audit P1-8): a thing it knows to be missing leads nowhere
-    const { plan, goal: usable, beliefs } = this.planAs(actor, goal);
+    const { plan, goal: usable, beliefs } = clear?.plan?.ok ? clear : this.planAs(actor, goal);
     if (!plan || !usable) {
       const [id, b] = [...beliefs].find(([, x]) => x.kind === "missing")!;
       return failed("STALE_DESTINATION", this.unknownMessage(actor, id), { navigation: unplanned("STALE_DESTINATION"), hint: null, belief: { entityId: id, kind: "missing", room: b.room, found: "unknown" } });

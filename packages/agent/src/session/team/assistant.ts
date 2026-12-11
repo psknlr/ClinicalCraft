@@ -249,8 +249,8 @@ function workStep(v: MemberView, task: TeamTask): Proposal | null {
   // called in from outside: to the room first; the world pointed somewhere after a refusal: walk there first
   if (!v.me.inRoom) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "room", id: v.room } };
   if (task.goal) return { kind: "act", task: task.id, operation: "navigate", goal: task.goal, patch: [{ id: task.id, set: { goal: undefined } }] };
-  // to the operating table, beside the patient (an operative step is done there)
-  if (!v.atTable) return v.patient ? { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: v.patient } } : null;
+  // to the operating table, beside the patient (an operative step is done there), on a spot no other body stands on
+  if (!v.atTable) return v.patient ? { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: v.patient }, parameters: { clear: true } } : null;
   const f = v.field;
   if (!f) return decline(v, task, "no-field", phrase("decline.noField"));
   if (ask.op === "release") return releaseStep(v, f, task);

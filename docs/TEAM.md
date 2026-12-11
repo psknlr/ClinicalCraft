@@ -190,24 +190,26 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   §6](PROCEDURE.md), [CASE_AUTHORING.md §6.2](CASE_AUTHORING.md)).
 
 In the engine the stand-in's steps are the operator's — recorded with no actor (docs/PROCEDURE.md §3) — and an
-`operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call with
-no body — the learner's, the CLI's, MCP's, the external clinician's — is the learner's body, so its operative step is
-stamped with that place's member (core `refOfBody`); a step the place's controls do not cover is refused before any
-approval ("You are the first assistant: dissection is the operating surgeon's."); the learner never names an `actor` or
-a plan step (`ref`) themselves. The learner's body is scoped as the place (docs/EMBODIED.md §8.3) and, once the start
-is accepted in-world, stands at the team's table on a spot no other body stands on (the world's plan to the patient
-keeping clear of the cells other bodies stand on — `clear`: the next best spot within reach —, where the walk would
-end only when every spot is taken; the sensor-pose channel, written with the world at once: a resume restores the body
-where it was and never places it again); a place needs in-world mode (`not_embodied`) and the
-demonstration is refused in one (it plays the operator). The colleague whose place the learner holds **stands by**: no
-controls, never handed a task — a role asked passes them over —, still in the room to be spoken to, from their role
-card and a standing-by line (docs/CHARACTERS.md §2). The stand-in, who operates, is handed none of the operating
-table's tasks either (never the camera; nor a port taken back from whoever holds it), and neither is a colleague the
-field takes no part from (absent this encounter, or outside its team while the learner holds a place). The care team
-runs with the place: each member is a body (core `memberBody`) — the surgeon member the stand-in's, the learner's place
-member the learner's, the chosen line-up's assistants members too —, the assistants and the scrub nurse answer requests
-about the field (§4.4), and **the stand-in surgeon operates** along the case's reference path, asking the team — the
-learner in their place among them — for their part, its critical steps called out first (§4.5).
+`operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call
+with no body — the learner's, the CLI's, MCP's, the external clinician's — is the learner's body, so its operative
+step is stamped with that place's member (core `refOfBody`); a step the place's controls do not cover is refused
+before any approval ("You are the first assistant: dissection is the operating surgeon's."); the learner never names
+an `actor` or a plan step (`ref`) themselves. The learner's body is scoped as the place (docs/EMBODIED.md §8.3) and,
+once the start is accepted in-world, stands at the team's table on a spot no other body stands on (the world's plan to
+the patient keeping clear of the cells other bodies stand on — `clear`: the next best spot within reach —, where the
+walk would end only when every spot is taken; the sensor-pose channel, written with the world at once: a resume
+restores the body where it was and never places it again) — and the team's own walks to the table (the stand-in's, an
+assistant's) end on such a spot too (`navigate` with `parameters.clear`), never on the learner placed there; a place
+needs in-world mode (`not_embodied`) and the demonstration is refused in one (it plays the operator). The colleague
+whose place the learner holds **stands by**: no controls, never handed a task — a role asked passes them over —, still
+in the room to be spoken to, from their role card and a standing-by line (docs/CHARACTERS.md §2). The stand-in, who
+operates, is handed none of the operating table's tasks either (never the camera; nor a port taken back from whoever
+holds it), and neither is a colleague the field takes no part from (absent this encounter, or outside its team while
+the learner holds a place). The care team runs with the place: each member is a body (core `memberBody`) — the surgeon
+member the stand-in's, the learner's place member the learner's, the chosen line-up's assistants members too —, the
+assistants and the scrub nurse answer requests about the field (§4.4), and **the stand-in surgeon operates** along the
+case's reference path, asking the team — the learner in their place among them — for their part, its critical steps
+called out first (§4.5).
 
 **Where a place is offered.** A session takes the learner's own start in a place (`clinical_action start {seat}`) in
 in-world mode only: in a clinical session it is refused `not_embodied`, whether or not the case is played in a facility.
@@ -388,8 +390,11 @@ learned before (§4.7).
    behind the equipment: where she last saw one, was told, or the department keeps it (the world's whereabouts,
    `MemberView.unseen`) —, walking there by the world's own rules, nearest first, each place once and at most three
    (`MAX_LOOKS`); there she sees it and takes it, or knows it is not there. Only with nowhere left to look does she
-   decline (`not-found`). The same holds for the scrub nurse's place played by its own policy (observer mode), with the
-   learner's body standing at the table.
+   decline (`not-found`). This is every scrub nurse's policy, whoever's place the learner holds — the learner operating
+   too: where an engine before it had her decline at once an item kept out of her sight (and the circulating nurse
+   escalate it), she now looks for it first; no built-in or pack case keeps a requested item out of her sight, so the
+   benchmark's runs are unchanged. The same holds for the scrub nurse's place played by its own policy (observer mode),
+   with the learner's body standing at the table.
 3. **Holding it:** the person must be at the table. If they are not, she waits (`waitRounds`), then declines
    (`recipient-absent`). Otherwise she reaches them (`navigate` follow) and does `hand_over {to}`. A refusal for reach
    sends her where the world points; full hands become a decline (`hands-full`). She then reports ("Needle holder
@@ -431,8 +436,9 @@ judge closure on it.
 
 When the count's `when` holds (Case 126: the specimen is out), the member who **counts** counts the items the team in
 the room can account for and says it ("Count of swabs: 4 of 5.", "Count of swabs: 5 of 5, and 1 not in the count."):
-the scheduler records it in the case's count — a count is the counter's word: never the operating surgeon's, nor a
-read-back that repeats it. The circulating nurse then:
+the scheduler records it in the case's count — a count is the word of whoever counted (a surgeon who holds the count
+too), never a reply that repeats the count it answers (a read-back, an acknowledgement, a confirmation). The
+circulating nurse then:
 
 | the count | what follows |
 |---|---|
@@ -904,24 +910,24 @@ The report (`team-report.json`, `team-report.md`) gives, per scenario:
 Every scenario must pass (exit 1 otherwise). It is separate from the operative benchmark
 ([BENCHMARK_OPERATIVE.md](BENCHMARK_OPERATIVE.md)): the team, not the surgeon at the table, is what is measured.
 
-**By place** — `bench team --seat <first-assistant|second-assistant|scrub-nurse> [--lineup <id>] [--scenario ids]`:
-each scenario of the cases that offer the place (core `seatsOf`: a team whose surgeon names a stand-in, a member in
-that position with the line-up) starts in it — the start takes the place and joins the team at its phase, with the
-learner's body at the table (§1) — and runs in observer mode, the place's own policy playing it with the learner's body
-while the stand-in surgeon operates: the team's rounds in chunks, each followed by the staff's own round
-(`staff_step`), until the operation is closed and nothing the scenario obliges is under way, the stand-in says it
-cannot go on, or 600 rounds. The scenario's obligations are scored as above — whose body is whose read through core
-`memberBody` by the encounter's place (the surgeon is the stand-in's body there, never the learner's) — plus one more:
-the **operation**, met when it is closed (`unfinished` when the run stopped first; `failed` when the stand-in could not
-go on — its word, quoted in the report, gives its reason in its own frame, "I can't go on: <reason>.", so it counts as an
-escalation with a reason as one after a dash does), named in the report by the case's own name for its procedure ("Laparoscopic cholecystectomy: closed" /
-"腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place
-without its member is skipped, saying why (the report's `skipped`); no case offering the place is a usage error, and
-so are `--lineup` without `--seat` (the line-up is a run by place's) and a `--lineup` none of the cases declares (named
-with the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the
-scenario is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a
-place itself does — read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place
-credits the place's own steps and its count (`steps` and the count's `by`, §1).
+**By place** — `bench team --seat <first-assistant|second-assistant|scrub-nurse> [--lineup <id>] [--scenario ids]`: each
+scenario of the cases that offer the place (core `seatsOf`: a team whose surgeon names a stand-in, a member in that
+position with the line-up) starts in it — the start takes the place and joins the team at its phase, with the learner's
+body at the table (§1) — and runs in observer mode, the place's own policy playing it with the learner's body while the
+stand-in surgeon operates: the team's rounds in chunks, each followed by the staff's own round (`staff_step`), until the
+operation is closed and nothing the scenario obliges is under way, the stand-in says it cannot go on, or 600 rounds. The
+scenario's obligations are scored as above — whose body is whose read through core `memberBody` by the encounter's place
+(the surgeon is the stand-in's body there, never the learner's) — plus one more: the **operation**, met when it is
+closed (`unfinished` when the run stopped first; `failed` when the stand-in could not go on — its word, quoted in the
+report, gives its reason in its own frame, "I can't go on: <reason>.", so it counts as an escalation with a reason as
+one after a dash does), named in the report by the case's own name for its procedure ("Laparoscopic cholecystectomy:
+closed" / "腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place without
+its member is skipped, saying why (the report's `skipped`); no case offering the place is a usage error, and so are
+`--lineup` without `--seat` (the line-up is a run by place's) and a `--lineup` none of the cases declares (named with
+the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the scenario
+is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a place itself does —
+read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place credits the place's own
+steps and its count (`steps` and the count's `by`, §1).
 
 ## 8. Tested
 
@@ -1011,7 +1017,10 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   the place's own policy playing it with the learner's body through to the close (the colleague standing by never
   acting); the team's turn after each act of the learner taking at most one step of the stand-in's; playing the place,
   a `team run` stopping where the stand-in waits on the learner (its request never withdrawn by a run) — a need still
-  being fetched too; `team ask` by name or position in words ("Dr Abe", "一助", "扶镜手"), whoever operates refused.
+  being fetched too; `team ask` by name or position in words ("Dr Abe", "一助", "扶镜手"), whoever operates refused;
+  a team whose surgeon holds the count — the learner operating says it, the case's record takes it as theirs (a reply
+  repeating a count records nothing), closed on it with nothing unsafe —; an item out of the scrub nurse's first view
+  with the learner operating — looked for where it is kept, found and handed over, never declined at once.
 - `agent/src/session/team/places.test.ts`, through the learner's own path only: a clinical session refuses a place
   (`not_embodied`, with a facility or none, in both languages); settings that would stop the stand-in refuse it at the
   start (plan mode, a deny rule on `operate` — a step's or the tool's —, a practice scope without it); each place sees
@@ -1056,7 +1065,8 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   body-less MCP-, CLI- and external calls are the learner's body; in-world only, the learner's own start taking a
   place there; no demonstration in a place; the body at the table once, across a save and resume; the body joining on
   a spot no other body stands on — the stand-in where the learner's walk would end, the learner beside them, the same
-  spot every time —; world `nav/backend.test.ts`: a place to stand, `occupied`),
+  spot every time —, and the stand-in's own walk to the table in the same start ending beside them, never on them;
+  world `nav/backend.test.ts`: a place to stand, `occupied`; `actions.test.ts`: a walk with `parameters.clear`),
   `scope-review.test.ts` (the theatre's work by control),
   `delegation-theatre.test.ts` (the camera, passes, traction by control and position; the colleague standing by, the
   operating stand-in and colleagues who take no part passed over and refused; the camera port only; the report's
@@ -1115,7 +1125,7 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
 - `core/src/engine/count.test.ts`: the count record — clean, recoverable, unresolved (closure recorded, never
   erased; or refused), excluded, six of five, a false five of five, a documented transfer; who counted (a condition's
   `by`: the place whose member took a count after the incision, never the baseline's, nor one said late, repeating a
-  colleague's at the same stage that had settled it). `core/src/engine/procedure/ approach.test.ts` ("whose part it
+  colleague's at the same stage that had settled it). `core/src/engine/procedure/approach.test.ts` ("whose part it
   was"): the steps of a colleague's kinds counted by whom (`stepsBy`) — the first assistant's camera work theirs,
   never the operator's; the scrub nurse's passes her place's; the stand-in's steps, in a place, the operator's.
 - `bench/src/team/score.test.ts`: obligations — two requests with one delivery is not a pass; one item cannot answer

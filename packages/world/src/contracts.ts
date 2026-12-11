@@ -1092,6 +1092,11 @@ export interface WorldActionRequest {
   operation: WorldOperation;
   targetId?: EntityId;
   goal?: NavGoal;
+  /**
+   * The operation's parameters. `navigate`: `clear: true` — a walk to where the body will stand and work (the care
+   * team's walk to the operating table): it ends on a spot no other body stands on (`WorldRuntime.plan`'s `clear`),
+   * else where it would end.
+   */
   parameters?: Record<string, unknown>;
   /** Strict global check (rarely needed). */
   expectedWorldVersion?: number;
