@@ -28,8 +28,8 @@ export function woundStep(v: MemberView): Proposal | null {
     if (task.kind !== "wound" || task.status !== "accepted" || !v.patient) continue;
     if (task.goal) return { kind: "act", task: task.id, operation: "navigate", goal: task.goal, patch: [{ id: task.id, set: { goal: undefined } }] };
     if (task.step !== "searched") return { kind: "act", task: task.id, operation: "search", targetId: v.patient };
-    // what the search brought to light is taken out (and so counted) — never an item it did not reveal, one lying on the
-    // Mayo stand nearby (a wound check saved before its finds were kept: what lies near) —; then the wound is reported checked
+    // what the search brought to light is taken out (and so counted), never an item it did not reveal (a swab lying on
+    // the Mayo stand nearby) — a check saved before its finds were kept: what lies near —; then the wound is reported checked
     const brought = (s: { id: string; distance: number }) => (task.found ? task.found.includes(s.id) : s.distance <= 2.5);
     const out = v.count && v.me.holding.length < 2 ? v.items(v.count.item).find((s) => s.perceived && !s.holder && brought(s)) : undefined;
     if (out) return { kind: "act", task: task.id, operation: out.inReach ? "pick_up" : "approach", targetId: out.id };

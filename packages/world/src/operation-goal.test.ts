@@ -101,8 +101,7 @@ describe("a walk to an operation ends where the world's check of it passes", () 
     // walked there — arrived at the patient, by their name —, the operation works at the first attempt
     const walked = await w.act({ actorId: A, operation: "navigate", goal: START });
     expect(walked.status).toBe("completed");
-    expect(walked.message).toContain(`"${w.runtime.inspect(A, w.patientId)!.name}"`);
-    expect(walked.message).not.toContain("Insufflator");
+    expect(walked.message).toMatch(/^Arrived at "Test patient" \(/u);
     const here = w.runtime.actor(A)!.pose;
     expect([here.x, here.z]).toEqual([plan.target.x, plan.target.z]);
     expect(fromPatient(w, A)).toBeLessThanOrEqual(1.4);

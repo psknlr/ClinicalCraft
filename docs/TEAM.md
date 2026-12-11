@@ -716,7 +716,8 @@ Each round, at most one thing, in this order:
    plan step's ref — `ClinicalCaller.stepRef`), else at the table; every other step the `operate` tool with its own
    body. Before a device's step it walks, once for that step and keeping clear of the other bodies, to where the step
    works when it is not there already (the world's plan to `{interact, id, operation}`: the nearest free spot where the
-   operation's placement rule and the bedside rule both hold — docs/EMBODIED.md §7), so the step is never tried first
+   operation's placement rule and the bedside rule both hold — round the table when the spots beside it are taken, as on
+   Case 126 where the first assistant stands on the only one —, docs/EMBODIED.md §7), so the step is never tried first
    from where it cannot work; no such spot, it takes the step where it stands and the world's refusal is said.
 A step the field refuses is tried again once what it needs is secured; three refusals of one step in a row — a walk that
 leaves it away from the table counts as one — stop it there: it says why, with the field's reason ("I can't go on: …
@@ -799,7 +800,7 @@ watches it played.
 - **Observer mode** (`team surgeon simulated`), without a place: a simulated surgeon answers instead (`surgeon.ts`):
   - reads a hold back, and information told to them (§4.7);
   - checks the wound (`search` of the patient);
-  - takes out what it finds;
+  - takes out what it finds — what that search brought to light, never an item lying near that it did not reveal;
   - reports "Wound checked.";
   - acknowledges an escalation.
 
@@ -999,8 +1000,8 @@ steps and its count (`steps` and the count's `by`, §1).
   sent, the engine's refusal worded from its reason; e2e `places.spec.ts`: shown so, why, Enter disabled).
 - A team walk that ends where its step works: `world/src/operation-goal.test.ts` (the plan to `{interact, id,
   operation}`: the actor's own cell, the nearest free cell — the refusal's hint the same point —, `clear` respected,
-  reach-only and an operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's
-  shape); `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than
+  the walk ending at the patient, named and faced, for an operation the patient alone places, reach-only and an
+  operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's shape); `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than
   the stand-in stands at the table: walked to once, the gas started, no failed attempt); the team window's receipts by
   the world's names, a failure with why (web `ui/panels/team.test.ts`).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
