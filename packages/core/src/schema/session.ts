@@ -107,6 +107,7 @@ export const START_REFUSALS = [
   "place-no-part",
   "place-join",
 ] as const;
+/** The key of a start's refusal reason (`START_REFUSALS`). */
 export type StartRefusal = (typeof START_REFUSALS)[number];
 
 export const ClinicalActionSchema = z.discriminatedUnion("type", [

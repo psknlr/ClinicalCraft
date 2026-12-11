@@ -37,6 +37,8 @@ describe("places in the care team of a served case", () => {
           expect(r.rejected, `${seat} ${lineup}`).toEqual({
             code: "invalid",
             message: "this case was loaded without its reference solution, which a place in the team joins along: only the operating surgeon's place is offered",
+            // the reason a front-end words for the learner (agent `startRefusalText`)
+            reason: { key: "place-no-reference", params: { place: seat } },
           });
         }
         expect(reduce(served, createSession(served), { type: "start", seat: "surgeon", ...(lineup ? { lineup } : {}) }).rejected).toBeUndefined();

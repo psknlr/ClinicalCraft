@@ -381,7 +381,8 @@ describe("bench team --seat", () => {
     const three = await run(["bench", "team", "--seat", "second-assistant", "--lineup", "three-surgeons", "--case", CASE, "--out", out, "--lang", "en"], box);
     expect(three.code, three.stderr).toBe(0);
     expect(three.stdout).toMatch(/1 of 1 team scenarios passed\./u);
-    expect(three.stderr).toMatch(/– cli-lap-chole-team · second-away: the second assistant's place is not offered in this scenario/u);
+    // why, in the run's language as the session words the start's refusal: the member by name, the place by its title
+    expect(three.stderr).toMatch(/– cli-lap-chole-team · second-away: Dr Sato is not here in this encounter: the second assistant's place is not offered\./u);
     // the operating surgeon's place is the default run's
     const surgeon = await run(["bench", "team", "--seat", "surgeon", "--out", out, "--lang", "en"], box);
     expect(surgeon.code).toBe(2);

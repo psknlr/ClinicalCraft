@@ -44,8 +44,8 @@ describe("the start's choices: the page's address, the picker, __QA__.start", ()
     expect(startAction(k, startChoiceFromSearch("?seat=second-assistant&lineup=three-surgeons&team=second-away"))).toEqual({ type: "start", team: "second-away", seat: "second-assistant", lineup: "three-surgeons" });
     // a line-up or a team scenario the case does not have is not sent (as ?team= always was)
     expect(startAction(k, { team: "nope", seat: "scrub-nurse", lineup: "nope" })).toEqual({ type: "start", seat: "scrub-nurse" });
-    // a place asked for is sent whenever the case offers places — never dropped: the session says whether it can be taken
-    // (a place not offered with the line-up chosen, a member the team scenario makes absent: refused in its words)
+    // the action carries the place asked for whenever the case offers places: the gate before it (`app.startCase`,
+    // `placeUnavailable`: start-gate.test.ts) holds back a place not offered, and the session says whether it can be taken
     const card = cardOf(k);
     expect(startAction(k, { team: null, seat: "second-assistant", lineup: null }, card)).toEqual({ type: "start", seat: "second-assistant" });
     expect(startAction(k, { team: null, seat: "second-assistant", lineup: "three-surgeons" }, card)).toEqual({ type: "start", seat: "second-assistant", lineup: "three-surgeons" });

@@ -146,9 +146,21 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
 - `first-assistant`, `second-assistant`, `scrub-nurse` — a place in the team. It is offered (`seatsOf`) when the team's
   surgeon member names a stand-in (`standIn`: the colleague who is the operator meanwhile), the case can be joined
   (`canJoinTeam`: it carries its reference solution, or starts in one of the team's phases) and the team, with the
-  chosen line-up, has a member in that place who is present — a team scenario that makes them absent refuses it —,
-  with the base anatomical variant only. A place is a base member's or a line-up assistant's, never a relief
-  colleague's. A case served without its reference solution (the content API's `publicCase` / `learnerCase`, what the
+  chosen line-up, has a member in that place who is present — a team scenario that makes them absent refuses it — and
+  who has a **part in the operation** (`placePartIn`, core `placePart`: something along the case's reference path is
+  asked of them, judged with the team as it is in the encounter — the line-up, the team scenario's absences and relief —
+  and each member's controls: a step of their own the stand-in asks of them (a traction or letting go of one, an aim,
+  a zoom, a pass to the operator, the laparoscope put into a camera port or a camera port with it handed to them); the
+  camera, when they are the camera holder (the first member, the surgeon aside, holding the camera control — a first
+  assistant while no second assistant is present) and the operator puts the laparoscope into a camera port or hands
+  one over; the traction, when they are the traction assistant (the first other member holding `retract`) and the
+  operator pulls through an assist port or hands over a port with a grasper in it; the passes, in the scrub nurse's
+  place when the reference puts any instrument in; the count, when they hold it and the team keeps one), with the base
+  anatomical variant only. So with three surgeons on three ports (no assist port) nothing in the operation is asked of
+  the first assistant — the second holds the camera — and their place is not offered; on four ports they hold the
+  traction on the assist port, and a team scenario that sends the second assistant away gives them the camera back. A
+  case with no `procedure`, or no reference steps to read, keeps the places its team has members for. A place is a
+  base member's or a line-up assistant's, never a relief colleague's. A case served without its reference solution (the content API's `publicCase` / `learnerCase`, what the
   browser loads under `serve`) offers the operating surgeon's place only, and its start refuses another — unless it
   starts in one of the team's phases (nothing to join along: it is joined at once) — and in either case the stand-in
   surgeon would have no reference steps to work from. So its **place path** is put in as its solution: the content API
@@ -189,6 +201,22 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   the operator's own aim and zoom (`"by": "operator"`) is the camera work it took back or did itself ([PROCEDURE.md
   §6](PROCEDURE.md), [CASE_AUTHORING.md §6.2](CASE_AUTHORING.md)).
 
+**A refused start says why in the learner's words.** Every refusal of a `start` carries its reason (`RefusalReason`,
+`{key, params}`; core `START_REFUSALS`, disjoint from the operative field's `FIELD_REFUSALS`): the encounter already
+started, a variant, team scenario or line-up the case does not have (`asked`: as typed), no care team, no stand-in, not
+an untouched encounter, no reference steps, a variant, the team with that line-up has no member in that place
+(`place-no-member`), the member away in the team scenario (`place-away`, the member's staff id), nothing in the operation
+asked of the place (`place-no-part`) — the last two with the first team that offers the place in this encounter
+(`offered`: the case's own team, else a line-up) —, or a reference path that cannot bring the team to where the place
+joins. Every front-end words it from the reason in the learner's language (agent `startRefusalText`): people by name,
+places and line-ups by their own words, never an id — "The case's own team has no second assistant: choose the line-up
+“Three surgeons: a second assistant holds the camera” to take that place." / "病例原有团队中没有第二助手：选择团队配置“三名医生：二助扶镜”才能担任该岗位。";
+"With the line-up “…”, nothing in this operation is asked of the first assistant: choose the case's own team to take
+that place." / "团队配置“……”下，本手术中没有需要第一助手做的事：选择病例原有团队才能担任该岗位。". The session says "Not
+possible: {words}" / "无法执行：{words}" and nothing more; the engine's English message stays in the refusal's event and
+the transcript. The terminal and MCP print what the case offers after it, by the ids their flags and `start_case` take
+(nothing for a case with no care team).
+
 In the engine the stand-in's steps are the operator's — recorded with no actor (docs/PROCEDURE.md §3) — and an
 `operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call
 with no body — the learner's, the CLI's, MCP's, the external clinician's — is the learner's body, so its operative
@@ -221,11 +249,16 @@ same reason, while the place is held (until the operation is closed), a `configu
 scope without the operation) is refused — `permission_denied`, saying why — and the approval mode and the practice
 scope stay as they were (the browser's settings take the session's values back), and a saved encounter resumed in a
 place is asked the same before it goes on (`ClinicalSession.standInRefusal`). The
-browser's case-start card offers the places a case's index entry lists (`seats`, `lineups`; a team scenario chosen
-leaves out a place whose member it makes absent), in in-world mode (docs/EMBODIED.md §2.1); its start in a place runs
-before the encounter is entered — its team paused until then, so the stand-in's first call-out finds its card (§5) —,
-a place asked for is sent and never dropped, and a refusal is shown in the session's
-words — the engine's own with its reason where it gives one (the place's member away in the team scenario, by name).
+browser's case-start card offers the places core's `seatsOf` gives with the line-up and team scenario chosen once the
+full case is loaded (before, the index entry's `seats` and `lineups`, a team scenario chosen leaving out a place whose
+member it makes absent), in in-world mode (docs/EMBODIED.md §2.1); a place chosen that they do not offer is shown so,
+with why ("Offered with: the case's own team." / "提供该岗位的团队配置：病例原有团队。"; "Not offered in this encounter's
+team scenario."; "This case does not offer it."), and no new encounter starts in it: "Enter the world" and "Start over"
+are disabled (a save's "Continue" keeps its own place), and the one gate every new start passes (`app.startCase`: those
+two buttons, a double-click on a case, `?seat=`, `__QA__.start`) holds it back — nothing is sent, and the intro says why. A start in a place it
+offers runs before the encounter is entered — its team paused until then, so the stand-in's first call-out finds its
+card (§5) —, and a refusal is shown in the learner's words: the engine's from its reason (`startRefusalText`), any
+other (not in-world, the settings) as the session words it.
 
 ### Checks
 
@@ -628,7 +661,9 @@ Each round, at most one thing, in this order:
    they take the port with the stand-in's grasper in it and pull as asked: "Holding." That plan step is theirs then —
    never recorded as the stand-in's —; given up or declined, the stand-in takes the port back ("I'll take port D.") and
    pulls itself, as its plan step. With two surgeons (the first assistant holds the camera) nobody else holds `retract`:
-   the stand-in pulls itself, as the reference does. A hand-over the reference has the operator make (`hand-over {port,
+   the stand-in pulls itself, as the reference does. With three surgeons on three ports (no assist port) nothing of
+   the stand-in's goes to the first assistant and no step of the reference is theirs: their place has no part in the
+   operation and is not offered (§1). A hand-over the reference has the operator make (`hand-over {port,
    to}`) goes to whoever holds the port's control — the scope in the camera port to the camera holder, a grasper pulling
    to the traction assistant —, asked like the rest, and they take the port themselves; nobody to take it, or an
    instrument only the operator works: the stand-in keeps the port.
@@ -679,7 +714,10 @@ Each round, at most one thing, in this order:
    **The step**: insufflation and letting the gas out through the device that offers them now (a tower's `operate`
    effect: the world operation with the stand-in's body, its clinical effect on the team's caller, recorded with the
    plan step's ref — `ClinicalCaller.stepRef`), else at the table; every other step the `operate` tool with its own
-   body.
+   body. Before a device's step it walks, once for that step and keeping clear of the other bodies, to where the step
+   works when it is not there already (the world's plan to `{interact, id, operation}`: the nearest free spot where the
+   operation's placement rule and the bedside rule both hold — docs/EMBODIED.md §7), so the step is never tried first
+   from where it cannot work; no such spot, it takes the step where it stands and the world's refusal is said.
 A step the field refuses is tried again once what it needs is secured; three refusals of one step in a row — a walk that
 leaves it away from the table counts as one — stop it there: it says why, with the field's reason ("I can't go on: …
 Tell me when to try again." / "无法继续：……可以再试时告诉我。", a request to the learner), and waits — however long —
@@ -912,7 +950,8 @@ Every scenario must pass (exit 1 otherwise). It is separate from the operative b
 
 **By place** — `bench team --seat <first-assistant|second-assistant|scrub-nurse> [--lineup <id>] [--scenario ids]`: each
 scenario of the cases that offer the place (core `seatsOf`: a team whose surgeon names a stand-in, a member in that
-position with the line-up) starts in it — the start takes the place and joins the team at its phase, with the learner's
+position with the line-up who has a part in the operation — offered with no team scenario or under any one of the
+case's) starts in it — the start takes the place and joins the team at its phase, with the learner's
 body at the table (§1) — and runs in observer mode, the place's own policy playing it with the learner's body while the
 stand-in surgeon operates: the team's rounds in chunks, each followed by the staff's own round (`staff_step`), until the
 operation is closed and nothing the scenario obliges is under way, the stand-in says it cannot go on, or 600 rounds. The
@@ -921,10 +960,13 @@ scenario's obligations are scored as above — whose body is whose read through 
 closed (`unfinished` when the run stopped first; `failed` when the stand-in could not go on — its word, quoted in the
 report, gives its reason in its own frame, "I can't go on: <reason>.", so it counts as an escalation with a reason as
 one after a dash does), named in the report by the case's own name for its procedure ("Laparoscopic cholecystectomy:
-closed" / "腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place without
-its member is skipped, saying why (the report's `skipped`); no case offering the place is a usage error, and so are
-`--lineup` without `--seat` (the line-up is a run by place's) and a `--lineup` none of the cases declares (named with
-the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the scenario
+closed" / "腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario in which the place is not
+offered — its member away, or nothing in the operation asked of it with the team as it is then — is skipped, saying why
+in the run's language (the start's refusal worded by `startRefusalText`; the report's `skipped`); a scenario that gives
+the place a part runs (`second-away`: the first assistant holds the camera with three surgeons). No case offering the
+place is a usage error ("…with a member in that position who has a part in its operation)." / "…并有该岗位且在手术中有分工的成员）。"
+— the first assistant with three surgeons on a three-port case among them), and so are `--lineup` without `--seat` (the
+line-up is a run by place's) and a `--lineup` none of the cases declares (named with the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the scenario
 is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a place itself does —
 read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place credits the place's own
 steps and its count (`steps` and the count's `by`, §1).
@@ -943,6 +985,24 @@ steps and its count (`steps` and the count's `by`, §1).
   stand-in's first step is refused), the same team from the operation's phase on sound —; assessment by place (a
   place's own steps counted from its join: what the team did before the learner joined credits neither their place nor
   the operator).
+- A place's part and a start's words: `core/src/engine/place-part.test.ts` (each part — a step of the member's own, the
+  camera, the traction, the passes, the count —; the first assistant with three surgeons on three ports: none, on four
+  ports: the traction, with the second assistant away: the camera; a case with no operation or no reference keeps its
+  places); `core/src/engine/places.test.ts` (each start refusal's reason, `START_REFUSALS` disjoint from
+  `FIELD_REFUSALS`, `isScored`); `agent/src/start-words.test.ts` (every reason in both languages — people by name, by
+  position without a facility —, never an id; a reason that is not a start's worded by nobody); the learner's path saying
+  a start's words alone (`agent/src/session/team/places.test.ts`); `agent/src/library.test.ts` (the index's places equal
+  to `seatsOf` over the library and the fixtures); `cli/src/place.test.ts` and `mcp/src/team.test.ts` (the words, then
+  what the case offers); "not scored", never 0 %, in every front-end (`agent/src/agents/joined.test.ts`,
+  `cli/src/not-scored.test.ts`, `mcp/src/not-scored.test.ts`, web `ui/panels/debrief.test.ts`); the web's picker and its
+  gate (`app/places.test.ts`: `placeUnavailable` and its words; `app/start-gate.test.ts`: a place not offered never
+  sent, the engine's refusal worded from its reason; e2e `places.spec.ts`: shown so, why, Enter disabled).
+- A team walk that ends where its step works: `world/src/operation-goal.test.ts` (the plan to `{interact, id,
+  operation}`: the actor's own cell, the nearest free cell — the refusal's hint the same point —, `clear` respected,
+  reach-only and an operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's
+  shape); `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than
+  the stand-in stands at the table: walked to once, the gas started, no failed attempt); the team window's receipts by
+  the world's names, a failure with why (web `ui/panels/team.test.ts`).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
   reach or of what they are in, kept by a snapshot.
 - `agent/src/session/team/policy.test.ts`: every rule above on hand-built views — and at the operating table: an
@@ -1132,8 +1192,8 @@ steps and its count (`steps` and the count's `by`, §1).
   two requests; a scenario never activated is invalid; an escalation credited while closure on it fails the run.
 - `bench/src/team/run.test.ts`, the benchmark by place on the agent's theatre fixture: the first assistant's place in
   both scenarios, the second assistant's with three surgeons and the scrub nurse's where their member is present —
-  each run in the place with the operation closed and the obligations met —, a scenario that leaves the place without
-  its member skipped, saying why; the default run as before (no operation owed); the scorer's recipients through core
+  each run in the place with the operation closed and the obligations met —, a scenario in which the place is not
+  offered skipped, saying why in the run's language (the start's refusal in the learner's words); the default run as before (no operation owed); the scorer's recipients through core
   `memberBody` (the surgeon the stand-in's body in a place, the learner's without one); the operation named in the
   report by the case's own name for its procedure, in both languages, never its id.
 - `agent/src/commands-team.test.ts`: `/seat` in a place and operating (both languages); `/team` status, a run to where
@@ -1243,6 +1303,14 @@ steps and its count (`steps` and the count's `by`, §1).
   reply … confirm`, unless `--approval auto --approve-high-risk`; `bypass` asks none —, so a headless script in another
   mode answers through stream-json. There is no place for the circulating nurse or the anaesthetist, and a place does
   not change during an encounter.
+  A place's part is judged along the reference path alone (what the stand-in's plan asks, never what a learner might
+  ask of the place), and the content index — what the library, the server's index and the browser's picker show before
+  the full case is loaded, and a served case's picker until its place path is fetched — judges it with everyone
+  present: a team scenario that gives a place its part back (the second assistant away: the first assistant's camera
+  with three surgeons) shows there once the full case is read, and the start's gate reads the full case. A refused
+  start says why in the learner's words; a refused operative step whose reason is the field's `member-absent` still
+  reads its English message after its words (the field's refusals keep the engine's message; only a start's words stand
+  alone).
   The controls are enforced in the operative field (docs/PROCEDURE.md §3), the world's operations (docs/EMBODIED.md
   §8.2, §8.6: an operation's `control`, who checks the wound), the scope of practice and delegation (docs/EMBODIED.md
   §8.3), and read by these policies to answer a request.

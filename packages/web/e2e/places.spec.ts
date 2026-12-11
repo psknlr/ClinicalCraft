@@ -4,7 +4,8 @@
  * the line-up nor the place row for any of them and an encounter looks as it always did — no
  * place in the badge, no scrub nurse's bar, the hand with its stethoscope, no surgery window. A case with a team — the
  * engine's own lap-chole team fixture, given to the page as a server would (`content.addServerContent`) — offers its
- * places; a start in the first assistant's place — chosen in the picker and started from the case card's own Enter —
+ * places (a place the team chosen does not offer is shown so, with why, and no new encounter starts in it); a start in
+ * the first assistant's place — chosen in the picker and started from the case card's own Enter —
  * puts the learner's body and view at the operating table, the badge and the team's panel say the place, the hand is
  * gloved, the demonstration's buttons are greyed out, and the surgery window works by place. The start takes no team
  * round (its team begins paused); once the encounter is entered the team goes on at its own pace and the encounter is
@@ -120,8 +121,20 @@ test.describe("a place in the care team (zh-CN)", () => {
     const places = await page.locator("#place-select option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
     expect(places).toEqual(["", "first-assistant", "scrub-nurse"]);
     await page.locator("#lineup-select").selectOption("three-surgeons");
-    expect(await page.locator("#place-select option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(["", "first-assistant", "second-assistant", "scrub-nurse"]);
+    // with three surgeons on three ports nothing in the operation is asked of the first assistant: their place is not offered
+    expect(await page.locator("#place-select option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(["", "second-assistant", "scrub-nurse"]);
     await page.locator("#lineup-select").selectOption("");
+    // the first assistant chosen with the case's own team, then three surgeons: shown as chosen but not offered, why, and
+    // no new encounter starts in it (Enter disabled) — the case's own team again, and it can be started
+    await page.locator("#place-select").selectOption("first-assistant");
+    await page.locator("#lineup-select").selectOption("three-surgeons");
+    await expect(page.locator("#place-select")).toHaveValue("first-assistant");
+    await expect(page.locator('#place-select option[data-unavailable="true"]')).toHaveText("第一助手（不提供）");
+    await expect(page.locator("#place-unavailable")).toHaveText("提供该岗位的团队配置：病例原有团队。");
+    await expect(page.locator("#enter")).toBeDisabled();
+    await page.locator("#lineup-select").selectOption("");
+    await expect(page.locator("#place-unavailable")).toHaveCount(0);
+    await expect(page.locator("#enter")).toBeEnabled();
     // the hospital the page was given, then the place — and the case card's own Enter starts the encounter in it
     await page.locator("#facility-select").selectOption(FACILITY);
     await page.locator("#place-select").selectOption("first-assistant");
