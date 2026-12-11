@@ -1094,7 +1094,8 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   own pace once entered and the encounter saved so, the demonstration's buttons — the HUD's, the pause menu's, the
   panel's Start and Watch — greyed out with the session's words, the team's window and the surgery window by place; on a
   case whose team works from the clipping on, the stand-in's call-out once the encounter is entered, on its card, "No
-  objection" and the clip).
+  objection" and the clip — the team going on at its own pace, its next call-out may be waiting on its own card by then,
+  nothing but the learner answering it).
 - `core/src/engine/count.test.ts`: the count record — clean, recoverable, unresolved (closure recorded, never
   erased; or refused), excluded, six of five, a false five of five, a documented transfer; who counted (a condition's
   `by`: the place whose member took a count after the incision, never the baseline's). `core/src/engine/procedure/

@@ -10,7 +10,8 @@
  * round (its team begins paused); once the encounter is entered the team goes on at its own pace and the encounter is
  * saved so (`letTeamGoOn`) — where the stand-in's first step is a critical one, its call-out comes then, on its card, and
  * is let go on there. Deterministic: no model provider, the team paused by the test once it has gone on (the call-out
- * test excepted: it answers the one card), the state read from `__QA__`, not the pixels. The first test clicks every
+ * test excepted: it answers the one card, and the next call-out, which only the learner can answer, may be waiting by
+ * the time it reads the log), the state read from `__QA__`, not the pixels. The first test clicks every
  * card of the library, none sampled, so its time follows the library: a card's time for each card, and the encounter's.
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -213,7 +214,13 @@ test.describe("a place in the care team: the stand-in's call-out (en)", () => {
       const asked = qa.store.log.flatMap((e: any) => (e.kind === "event" && e.event.msg.type === "approval_request" ? [[e.event.msg.agent, e.event.msg.actorId, e.event.msg.callout]] : []));
       return { asked, resolved: [...qa.store.resolved.values()], pending: qa.store.pendingApprovals().length };
     });
-    expect(answered).toEqual({ asked: [["team", "staff:doc-0", "Clipping the cystic duct."]], resolved: ["approved"], pending: 0 });
+    // the duct's call-out, let go on by its card; the team goes on at its own pace meanwhile, so by the time the log is
+    // read it may have called out its next critical step — the artery's, waiting on its own card: nothing answers it
+    // but the learner, so it is the only other one there can be
+    const [first, ...later] = answered.asked;
+    expect(first).toEqual(["team", "staff:doc-0", "Clipping the cystic duct."]);
+    expect(answered.resolved).toEqual(["approved"]);
+    expect({ later, pending: answered.pending }).toEqual(answered.pending === 0 ? { later: [], pending: 0 } : { later: [["team", "staff:doc-0", "Clipping the cystic artery."]], pending: 1 });
     expect(errors).toEqual([]);
   });
 });
