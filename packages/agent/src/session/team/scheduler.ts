@@ -1049,6 +1049,7 @@ export class TeamScheduler {
       gasControl: (step) => this.gasControl(step),
       countSettled: count && record ? countSettled(record) : null,
       countStatus: count && record ? countStatus(record) : null,
+      countScans: count && record ? record.entries.filter((e) => e.op === "scan").length : 0,
       scanControl: () => (count && record ? this.scanControl() : null),
       refOf: (who) => refOfBody(c, s, who) ?? undefined,
       bodyOf: (ref) => memberBody(c, s, ref ?? "surgeon"),

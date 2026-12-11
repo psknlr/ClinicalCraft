@@ -134,6 +134,7 @@ const PHRASES = {
   "standin.reason.countOpen": { en: "the count of {item} is still not settled, and I won't close on an open count", "zh-CN": "{item}清点仍未核对无误，清点未解决时我不关闭" },
   "standin.reason.unresolved": { en: "the count of {item} is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves", "zh-CN": "{item}清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片" },
   "standin.reason.view": { en: "I don't have the view for the safety pause — the traction on {structure} through port {port} has gone", "zh-CN": "没有安全暂停所需的视野——{port} 孔对{structure}的牵引已松开" },
+  "standin.reason.exposure": { en: "I don't have the view to {step} — the traction on {structure} through port {port} has gone", "zh-CN": "没有{step}所需的视野——{port} 孔对{structure}的牵引已松开" },
   // clauses (filled into the sentences above; never capitalised)
   "clause.the": { en: "the {name}", "zh-CN": "{name}" },
   "clause.learner": { en: "the {position} (you)", "zh-CN": "{position}（你）" },
@@ -154,6 +155,10 @@ const PHRASES = {
   "clause.bailout.subtotal-reconstituting": { en: "subtotal cholecystectomy (reconstituting)", "zh-CN": "胆囊次全切除（重建式）" },
   "clause.bailout.convert-open": { en: "converting to open", "zh-CN": "中转开腹" },
   "clause.bailout.abandon-refer": { en: "abandoning and referring", "zh-CN": "终止手术并转诊" },
+  // a step that cannot be undone, named (the stand-in's reason it cannot go on: `standin.reason.exposure`)
+  "clause.step.clip": { en: "clip {structure}", "zh-CN": "夹闭{structure}" },
+  "clause.step.divide": { en: "divide {structure}", "zh-CN": "离断{structure}" },
+  "clause.step.coagulate": { en: "coagulate {structure}", "zh-CN": "电凝{structure}" },
 } as const;
 
 export type TeamPhrase = keyof typeof PHRASES;

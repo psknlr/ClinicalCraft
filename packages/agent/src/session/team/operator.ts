@@ -36,17 +36,20 @@
  * 7. **What the next step needs**: a port a colleague holds — "I'll take port B." / "B 孔我来。", then taken back (the
  *    camera port before the extraction through it too); on tissue and before the safety pause, the reference's traction
  *    (lost on a port a colleague holds, or on an assist port while a traction assistant is there: asked of them first;
- *    else pulled again itself — before the pause, none of that giving it back, it stops there: "I can't go on: I don't
- *    have the view for the safety pause — …", never a view documented without it); on tissue, the camera on the step's region
- *    ("Camera on the cystic plate."; held by nobody, it aims it itself); "Closer." before the safety pause, "Wider."
- *    right after it; the instrument the reference has in the port (put back after the suction); in the scrub nurse's
- *    place every instrument asked for ("Maryland, please.") and waited for — never put in without the pass.
+ *    else pulled again itself — before the pause, a clip, a division or a coagulation, none of that giving it back, it
+ *    stops there: "I can't go on: I don't have the view for the safety pause — …", never a view documented, nor a step
+ *    that cannot be undone taken, without it); on tissue, the camera on the step's region ("Camera on the cystic
+ *    plate."; held by nobody, it aims it itself); "Closer." before the safety pause, "Wider." right after it; the
+ *    instrument the reference has in the port (put back after the suction); in the scrub nurse's place every instrument
+ *    asked for ("Maryland, please.") and waited for — never put in without the pass.
  * 8. **The call-out**, one round before a clip, a division, a coagulation or a bail-out ("Clipping the cystic duct." /
  *    "正在夹闭胆囊管。", `about.callout`); in a supervised approval mode the session asks the learner then (No
  *    objection / Stop). Stopped, it looks at the field (`observe_field`), says "Stopped — tell me what you see." / "停下
  *    了——告诉我你看到了什么。" and waits for the learner's confirmation; then the same step again, its call-out first.
- * 9. **Closure** only once the count is settled. **The step**: the gas through the device that offers it, else the
- *    `operate` tool with its own body; recorded with the plan step's ref.
+ * 9. **Closure** only once the count is settled — never waited on in silence (`countStep`): what the count needs (a
+ *    count, a recount, a scan of the patient with the RF wand) asked of whoever in the team can give it, each at most
+ *    twice; nothing in the team giving it, it stops there and says why. **The step**: the gas through the device that
+ *    offers it, else the `operate` tool with its own body; recorded with the plan step's ref.
  * A step the field refuses three times in a row stops it there: it says why ("I can't go on: …") and waits for the
  * learner's word to try again.
  */
@@ -70,6 +73,9 @@ const MAX_TRIES = 3;
 const COUNT_ASKS = 2;
 /** The most extra steps of a kind for one plan step (a port taken back, the camera worked, an instrument put back…). */
 const BOUND: Readonly<Record<string, number>> = { take: 3, aim: 2, zoom: 2, recognise: 3, suction: 2, irrigate: 1, insert: 3, retract: 2, insufflate: 3 };
+
+/** Steps on tissue that cannot be undone: never taken without the reference's exposure (docs/TEAM.md §4.5). */
+const IRREVERSIBLE: ReadonlySet<ProcedureOp["op"]> = new Set(["clip", "divide", "coagulate"]);
 
 /** The ports a step works on, which a colleague's hold on gets in the way (taken back first). */
 const PORT_STEPS: ReadonlySet<ProcedureOp["op"]> = new Set(["insert", "withdraw", "retract", "dissect", "isolate", "clip", "divide", "coagulate", "suction", "irrigate", "image", "bag", "extract"]);
@@ -242,11 +248,15 @@ function cameraStep(v: MemberView, task: TeamTask, f: FieldView, k: number, ask:
 /** The call-out of a critical step, in both languages (the structure named as the operator identified it, else its handle). */
 function calloutText(v: MemberView, op: ProcedureOp): Bilingual {
   if (op.op === "bailout") return phrase("callout.bailout", { strategy: phrase(`clause.bailout.${op.strategy}`) });
+  return phrase(`callout.${op.op as "clip" | "divide" | "coagulate"}`, { structure: structureWords(v, op) });
+}
+
+/** The structure a step on a tube works on, by the name the operator gave it (else its handle): "the cystic duct". */
+function structureWords(v: MemberView, op: ProcedureOp): Bilingual {
   const handle = "handle" in op ? op.handle : "";
   const named = v.field?.tubes.find((t) => t.handle === handle)?.namedAs;
   const label = named ? v.label(named) : null;
-  const structure = label && label.en !== named ? theWords(label) : plain(handle);
-  return phrase(`callout.${op.op as "clip" | "divide" | "coagulate"}`, { structure });
+  return label && label.en !== named ? theWords(label) : plain(handle);
 }
 
 /** What the call-out is about (`about.callout`): the step and its handle — a bail-out's strategy. */
@@ -394,10 +404,11 @@ function handOnStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, ne
 /**
  * What the next step needs (in order): a port a colleague holds, taken back; on tissue and before the safety pause, the
  * reference's traction kept — lost on a port a colleague holds, or on an assist port while a traction assistant is
- * there, asked of them first (`exposure:<k>`), else pulled again itself; before the pause, when nothing in the team gave
- * it back, it stops there and says why (`cannot:<k>`: never a view documented without its exposure) —; on tissue the
- * camera on the region; the camera close before the safety pause and wide right after it; the instrument the reference
- * has in the port; in the scrub nurse's place, the pass for an insert.
+ * there, asked of them first (`exposure:<k>`), else pulled again itself; before the pause, a clip, a division or a
+ * coagulation, when nothing in the team gave it back, it stops there and says why (`cannot:<k>`: never a view documented,
+ * nor a step that cannot be undone taken, without its exposure) —; on tissue the camera on the region; the camera close
+ * before the safety pause and wide right after it; the instrument the reference has in the port; in the scrub nurse's
+ * place, the pass for an insert.
  */
 function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, next: NextStep): Part {
   const f = v.field;
@@ -437,8 +448,12 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
           if (p) return p;
         } else if (q?.instrument) return step(task, { op: "retract", port: lost.port, structure: lost.structure, direction: lost.direction, force: lost.force }, extraRef(k, "retract", n + 1), k);
       }
-      // nothing in the team gave it back: the view the pause would document is not there — never documented without it
-      if (op.op === "safety-pause") return cannotGoOn(v, task, k, phrase("standin.reason.view", { structure: theWords(v.label(lost.structure)), port: plain(lost.port) }), "no-view");
+      // nothing in the team gave it back: the view the pause would document is not there — never documented without it —,
+      // nor the view a clip, a division or a coagulation needs — none taken without it (dissection goes on with the
+      // exposure it has: the field measures it, and the pause comes before what cannot be undone)
+      const gone = { structure: theWords(v.label(lost.structure)), port: plain(lost.port) };
+      if (op.op === "safety-pause") return cannotGoOn(v, task, k, phrase("standin.reason.view", gone), "no-view");
+      if (IRREVERSIBLE.has(op.op)) return cannotGoOn(v, task, k, phrase("standin.reason.exposure", { ...gone, step: phrase(`clause.step.${op.op as "clip" | "divide" | "coagulate"}`, { structure: structureWords(v, op) }) }), "no-view");
     }
   }
   if (TISSUE_OPS.has(op.op)) {

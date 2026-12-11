@@ -4,7 +4,8 @@
  * operation whose clinical effect is the count's `scan`), walks to the patient, scans within its reach (the world
  * records what it finds in the count), puts it down, and says what the record then holds — none retained (the count
  * settled: excluded), or one found: the wound to check again (a hold), then the count taken again (a check of hers, the
- * room searched already). Pure: from her view only (`MemberView`).
+ * room searched already). The scan done is read from the count's record (one more scan than it held when she was
+ * asked), so a team restored older than the record never scans again. Pure: from her view only (`MemberView`).
  */
 import { phrase, type Bilingual } from "./i18n.js";
 import type { MemberView } from "./policy.js";
@@ -19,7 +20,7 @@ export function scanAsked(v: MemberView, m: TeamMessage): Proposal {
   const read: TaskPatch = { read: m.id };
   if (v.tasks.some((t) => t.kind === "scan" && !TERMINAL.has(t.status))) return { kind: "update", patch: [read] };
   const item = m.about.item ?? v.count?.item ?? "";
-  const task: TeamTask = { id: v.newId("task"), kind: "scan", need: "count", item, for: m.from, owner: v.me.id, initiator: m.from, thread: m.thread, status: "accepted", since: v.round, tried: [], acts: 0 };
+  const task: TeamTask = { id: v.newId("task"), kind: "scan", need: "count", item, for: m.from, owner: v.me.id, initiator: m.from, thread: m.thread, status: "accepted", since: v.round, tried: [], acts: 0, counted: v.countScans ?? 0 };
   const name = v.count?.name ?? v.itemName(item);
   return { kind: "say", to: m.from, message: { thread: m.thread, kind: "readback", text: phrase("scanReadback", { item: name }), about: { item, scan: true }, evidence: [], replyTo: m.id }, patch: [read, { create: task }] };
 }
@@ -37,7 +38,8 @@ function cannot(v: MemberView, task: TeamTask, reason: string, words: Bilingual)
 /** Her scan task's next step (null: nothing now). */
 export function scanStep(v: MemberView, task: TeamTask): Proposal | null {
   const device = v.scanControl?.() ?? null;
-  if (task.step === "scanned") return scanned(v, task, device?.id ?? null);
+  // scanned: as her task says, or as the count's record does (a scan more than it held when she was asked)
+  if (task.step === "scanned" || (v.countScans ?? 0) > (task.counted ?? 0)) return scanned(v, task, device?.id ?? null);
   if (!device || !v.count || !v.patient) return cannot(v, task, "not-found", phrase("why.scanNoDevice"));
   if (!v.me.inRoom) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "room", id: v.room } };
   if (task.goal) return { kind: "act", task: task.id, operation: "navigate", goal: task.goal, patch: [{ id: task.id, set: { goal: undefined } }] };

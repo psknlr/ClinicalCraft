@@ -238,7 +238,7 @@ export interface TeamTask {
   step?: string;
   /** `deliver`: the items looked for where the member believed they lay out of sight (each once, `lookFor`). */
   looked?: string[];
-  /** `count`: the number counted; `check`: the discrepancy's progress. */
+  /** `count`: the number counted; `scan`: the scans the count's record held when it was asked; `check`: the discrepancy's progress. */
   counted?: number;
   count?: CountCheck;
   /** Where the world pointed after a refusal for reach or sight (walk there, then act again). */

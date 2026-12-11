@@ -169,9 +169,12 @@ describe("the reference path, whatever the camera does", () => {
   const variants = [undefined, ...k.procedure!.variants.map((v) => v.id)];
   const ops = LAP_CHOLE_SOLUTION.flatMap((a) => (a.type === "operate" ? [(a as { op: ProcedureOp }).op] : []));
 
-  /** The field's clinical outcome: everything but the camera, the colleagues' own steps, the refs and who holds a port. */
+  /**
+   * The field's clinical outcome: everything but the camera, the colleagues' own steps (and whose step each was,
+   * `stepsBy`), the refs and who holds a port.
+   */
   function outcome(s: SessionState) {
-    const { camera: _camera, refs: _refs, counters, pauses, ports, ...rest } = s.procedure as ProcedureState;
+    const { camera: _camera, refs: _refs, stepsBy: _stepsBy, counters, pauses, ports, ...rest } = s.procedure as ProcedureState;
     const { colleague: _colleague, offView: _offView, steps, ...counted } = counters;
     return {
       ...rest,
@@ -238,6 +241,9 @@ describe("the reference path, whatever the camera does", () => {
         expect(refusedCamera).toBe(0);
         expect(none.procedure!).toMatchObject({ closed: true, specimen: "extracted", injuries: [], unsafe: [] });
         expect(aimed.procedure!.counters.offView).toBeGreaterThan(0);
+        // whose step each was: the camera's aims the first assistant's, never the operator's
+        expect(aimed.procedure!.stepsBy?.colleagues?.["doc-1"]?.aim ?? 0).toBeGreaterThan(0);
+        expect(aimed.procedure!.stepsBy?.operator?.aim ?? 0).toBe(0);
       }
     }
   });

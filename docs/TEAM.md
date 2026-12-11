@@ -454,9 +454,10 @@ circulating nurse for what the count needs (`policy.ts` `countAsked`, `scan.ts`)
   wand, walks to the patient, scans within its reach, puts it down and says what the record then holds — "Scan done: no
   swabs retained in the patient." (the count `excluded`: settled), or "The scan finds one of the swabs in the patient —
   please hold closure and check the wound." (a hold: the wound checked brings it out, recorded as recovered, and she
-  takes the count again, the room already searched). With nothing in the room to scan with, the wand in someone else's
-  hands or her own hands full she declines, saying why ("I can't scan the patient: my hands are full." / "无法扫描患者：
-  我手里拿满了。").
+  takes the count again, the room already searched). The scan done is read from the count's record — a scan more than
+  it held when she was asked —, so a team restored older than the record never scans again. With nothing in the room to
+  scan with, the wand in someone else's hands or her own hands full she declines, saying why ("I can't scan the patient:
+  my hands are full." / "无法扫描患者：我手里拿满了。").
 
 ### 4.4 At the operating table: requests about the field (`assist`, the scrub nurse's passes, `team ask`, `team count`)
 
@@ -627,8 +628,11 @@ Each round, at most one thing, in this order:
    stand-in (twice at most before one step); before the pause, nothing in the team giving it back, it stops there ("I
    can't go on: I don't have the view for the safety pause — the traction on the infundibulum through port B has gone.
    Tell me when to try again." / "无法继续：没有安全暂停所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。"): a
-   critical view is never documented without its exposure —; on tissue, the camera on the step's region — "Camera on
-   the cystic plate." when a colleague holds it aimed elsewhere; held by nobody, the stand-in aims it itself; given up,
+   critical view is never documented without its exposure —, and so before a clip, a division or a coagulation, which
+   cannot be undone ("I can't go on: I don't have the view to clip the cystic duct — …" /
+   "无法继续：没有夹闭胆囊管所需的视野——…"); a dissection goes on with the exposure it has (the field measures it, and
+   the pause comes before what cannot be undone) —; on tissue, the camera on the step's region — "Camera on the cystic
+   plate." when a colleague holds it aimed elsewhere; held by nobody, the stand-in aims it itself; given up,
    the camera port taken back first —; "Closer." before the safety pause (camera on the region worked, close up, when
    it looks at the whole field), "Wider." right after it (a close view later on — the clips watched close up — is the
    camera holder's to keep); the instrument the reference has in the port; and in the scrub nurse's place (core
@@ -919,7 +923,9 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
 - `core/src/engine/places.test.ts`: the operating surgeon's seat recorded as no place; what a place needs; the join at
   the team's phase (the reference path's events and state) and a transcript replaying to the same state; the reference
   path's checks — with an operation, a team working from a phase before it refused (the place would join where the
-  stand-in's first step is refused), the same team from the operation's phase on sound —; assessment by place.
+  stand-in's first step is refused), the same team from the operation's phase on sound —; assessment by place (a
+  place's own steps counted from its join: what the team did before the learner joined credits neither their place nor
+  the operator).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
   reach or of what they are in, kept by a snapshot.
 - `agent/src/session/team/policy.test.ts`: every rule above on hand-built views — and at the operating table: an
@@ -937,8 +943,9 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   first, each place once and at most three, only then none here; the circulating nurse asked about the count at
   closure — she counts herself (correct to the surgeon; short, the hold and her check), a check of hers under way
   answers it, after one a recount (reconciled, or escalated again), asked to scan: read back, the wand fetched, the
-  patient scanned within its reach, the wand put down and what the record holds said, nothing to scan with or her
-  hands full said in both languages; the same view, the same proposal. The stand-in surgeon: its plan from the field's record (a
+  patient scanned within its reach, the wand put down and what the record holds said, the scan done read from the
+  count's record (a team restored older than it never scans again), nothing to scan with or her hands full said in both
+  languages; the same view, the same proposal. The stand-in surgeon: its plan from the field's record (a
   colleague's steps never move it; the steps the learner's start applied done); the operator's own names in the
   reference (`surgeon`, the stand-in's id) its own steps; a step the reference gives the place's member asked of them
   and waited for, its cursor going on after it — given up, the traction pulled by the stand-in itself; a colleague's
@@ -959,7 +966,9 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   gas lost mid-operation waited for, then the abdomen insufflated again; the scope out, the camera holder asked to put
   it back, else put back itself; the gas through the tower; the safety pause after the reference's exposure — a
   traction gone restored first (asked of its holder, else pulled again), and when nothing gives it back it stops and
-  says why, never documenting a view it does not have; closure only on a settled count, never waited for in silence —
+  says why, never documenting a view it does not have —, nor a clip without it (pulled again first; nothing giving it
+  back, it stops), a dissection going on with the exposure it has; closure only on a settled count, never waited for in
+  silence —
   nothing counted yet: whoever counts waited for (said once), then the circulating nurse asked, once more, then given
   up: it stops and says why in both languages; whom it asks (nobody: it stops at once; no circulating nurse: whoever
   counts; the learner's place that counts: theirs to say); a discrepancy: the hold, search and recount waited for, then
@@ -1221,9 +1230,10 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   theirs to answer (§4.5) —, and an assist port's traction it hands on before it is pulled. It closes only on a settled
   count and, scrubbed, never fetches the RF wand itself: it asks the team for the count or a scan (§4.5, 9.); with
   nothing in the team to settle it — an escalated count in a room without a device that scans — it stops and says an
-  X-ray is needed before the patient leaves, and nobody in the team orders or takes one. Before the safety pause it
-  pulls a traction of the reference's again at most twice; past that, with nobody giving it back, it stops rather than
-  pause without the view — on tissue it goes on, as before, with the traction it has. A reference
+  X-ray is needed before the patient leaves, and nobody in the team orders or takes one. Before the safety pause, a
+  clip, a division or a coagulation it pulls a traction of the reference's again at most twice; past that, with nobody
+  giving it back, it stops rather than take the step without the view — a dissection goes on, as before, with the
+  traction it has. A reference
   step the reference gives a colleague it asks of them; one no request about the field names (a colleague's suction)
   is passed over, done by nobody, and a hand-over of the reference's nobody may take leaves the port the stand-in's. It
   reads the gas from the tower only when the tower offers the step in the state it is in, and sees a gas fault on the
