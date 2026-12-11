@@ -153,8 +153,8 @@ export class WorldStateStore implements WorldDynamics {
     if (!this.levelIds.has(level)) throw new Error(`${context}: unknown level "${level}" in facility "${this.facilityId}"`);
   }
 
-  private requireFiniteCoordinates(values: readonly (number | undefined)[], context: string): void {
-    if (!values.every((value) => value === undefined || Number.isFinite(value))) {
+  private requireFiniteCoordinates(values: readonly number[], context: string): void {
+    if (!values.every(Number.isFinite)) {
       throw new Error(`${context}: position coordinates and rotation must be finite`);
     }
   }
@@ -227,7 +227,9 @@ export class WorldStateStore implements WorldDynamics {
   private validateEntityRuntimeState(id: EntityId, state: EntityRuntimeState, context: string): void {
     if (state.position) {
       this.requireLevel(state.position.level, `${context}.position`);
-      this.requireFiniteCoordinates([state.position.x, state.position.y, state.position.z, state.position.rot], `${context}.position`);
+      const coordinates = [state.position.x, state.position.y, state.position.z];
+      if (state.position.rot !== undefined) coordinates.push(state.position.rot);
+      this.requireFiniteCoordinates(coordinates, `${context}.position`);
     }
     if (state.door) this.requireEntityKind(id, "door", `${context}.door`);
     if (state.patient) this.validatePatientPlace(id, state.patient, `${context}.patient`);
@@ -246,7 +248,9 @@ export class WorldStateStore implements WorldDynamics {
     for (const [id, place] of Object.entries(a.lastSeen ?? {})) {
       const placeContext = `${context}.lastSeen["${id}"]`;
       this.requireLevel(place.level, placeContext);
-      this.requireFiniteCoordinates([place.x, place.y, place.z, place.rot], placeContext);
+      const coordinates = [place.x, place.y, place.z];
+      if (place.rot !== undefined) coordinates.push(place.rot);
+      this.requireFiniteCoordinates(coordinates, placeContext);
     }
     for (const [id, place] of Object.entries(a.missed ?? {})) {
       const placeContext = `${context}.missed["${id}"]`;
