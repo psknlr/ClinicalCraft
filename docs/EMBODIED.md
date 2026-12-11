@@ -2600,8 +2600,8 @@ waits the autopilot inserts were verified as failed.
   integration, `npm test`) and Playwright (`packages/web/e2e`). CI runs both
   (`.github/workflows/ci.yml`: the `build-test` job also validates and
   verifies the content, builds, smoke-tests the offline autopilot and runs
-  both infrastructure benchmark agents; the `e2e` job runs Playwright in two
-  shards).
+  both infrastructure benchmark agents; the `e2e` job runs Playwright in
+  three shards).
 * **Validated** — checked end to end on the built-in content against the
   acceptance criteria: CLI runs, the benchmark, the reference
   demonstration, the web e2e suite, measurements. The column also says what
