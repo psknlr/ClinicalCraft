@@ -38,6 +38,13 @@ const PHRASES = {
   recount: { en: "{to}, please recount the {item}.", "zh-CN": "{to}，请重新清点{item}。" },
   woundChecked: { en: "Wound checked.", "zh-CN": "术野已检查。" },
   countReconciled: { en: "Recount correct: {n} of {of} {item} — you may close.", "zh-CN": "复点无误：{item}{n}/{of}——可以关闭。" },
+  scanClear: { en: "Scan done: no {item} retained in the patient.", "zh-CN": "扫描完成：患者体内无{item}遗留。" },
+  scanReadback: { en: "Scanning the patient for retained {item}.", "zh-CN": "扫描患者有无{item}遗留。" },
+  scanDetected: { en: "The scan finds one of the {item} in the patient — please hold closure and check the wound.", "zh-CN": "扫描发现患者体内有{item}遗留——请暂停关闭，检查术野。" },
+  scanCannot: { en: "I can't scan the patient: {reason}.", "zh-CN": "无法扫描患者：{reason}。" },
+  scanNoDevice: { en: "there's nothing here to scan with", "zh-CN": "这里没有可用于扫描的设备" },
+  scanHandsFull: { en: "my hands are full", "zh-CN": "我手里拿满了" },
+  scanHeld: { en: "someone else has the {device}", "zh-CN": "{device}在别人手里" },
   countUnresolved: { en: "Still {n} of {of} {item} after searching the room — an X-ray before the patient leaves.", "zh-CN": "全面查找后{item}仍只有{n}/{of}——患者离开前需拍 X 线片。" },
   // information a colleague holds (docs/TEAM.md §4.7): asked for, reported back, told to the person, read back
   infoNotice: { en: "{info} for {for} — {holder} has it; I'm getting it.{blocked}", "zh-CN": "{for}需要的{info}在{holder}那里，我去问。{blocked}" },
@@ -119,6 +126,12 @@ const PHRASES = {
   "standin.wait.count": { en: "I'll close once the count is settled.", "zh-CN": "清点核对无误后我再关闭。" },
   "standin.cannot": { en: "I can't go on: {reason}. Tell me when to try again.", "zh-CN": "无法继续：{reason}。可以再试时告诉我。" },
   "standin.reason.table": { en: "I can't get to the patient at the operating table", "zh-CN": "我到不了手术台旁的患者身边" },
+  "standin.count.count": { en: "{to}, count the {item}, please — I'll close once the count is settled.", "zh-CN": "{to}，请清点{item}——清点核对无误后我再关闭。" },
+  "standin.count.scan": { en: "{to}, scan the patient for retained {item}, please — the count is still open, and I'll close once none is found.", "zh-CN": "{to}，请扫描患者有无{item}遗留——清点仍未解决，排除遗留后我再关闭。" },
+  "standin.reason.noCounter": { en: "nobody here can count the {item}, and I won't close before the count is settled", "zh-CN": "这里没有人能清点{item}，清点核对无误前我不关闭" },
+  "standin.reason.uncounted": { en: "the {item} have not been counted, and I won't close before the count is settled", "zh-CN": "{item}还没有清点，清点核对无误前我不关闭" },
+  "standin.reason.countOpen": { en: "the count of {item} is still not settled, and I won't close on an open count", "zh-CN": "{item}清点仍未核对无误，清点未解决时我不关闭" },
+  "standin.reason.unresolved": { en: "the count of {item} is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves", "zh-CN": "{item}清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片" },
   "standin.reason.view": { en: "I don't have the view for the safety pause — the traction on {structure} through port {port} has gone", "zh-CN": "没有安全暂停所需的视野——{port} 孔对{structure}的牵引已松开" },
   // clauses (filled into the sentences above; never capitalised)
   "clause.the": { en: "the {name}", "zh-CN": "{name}" },
@@ -149,8 +162,9 @@ export function phrase(key: TeamPhrase, params: Params = {}): Bilingual {
   const fill = (text: string, lang: "en" | "zh-CN") => text.replace(/\{(\w+)\}/g, (m, name: string) => params[name]?.[lang] ?? m);
   const p = PHRASES[key];
   const en = fill(p.en, "en");
-  // a sentence starts with a capital ("The surgeon needs…"); a clause (`why.*`, `clause.*`) is left as it is
-  const clause = key.startsWith("why.") || key.startsWith("clause.");
+  // a sentence starts with a capital ("The surgeon needs…"); a clause (`why.*`, `clause.*`, the stand-in's reasons
+  // `standin.reason.*`) is left as it is
+  const clause = key.startsWith("why.") || key.startsWith("clause.") || key.startsWith("standin.reason.");
   return { en: clause ? en : en.charAt(0).toUpperCase() + en.slice(1), "zh-CN": fill(p["zh-CN"], "zh-CN") };
 }
 

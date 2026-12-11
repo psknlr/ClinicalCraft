@@ -12,11 +12,12 @@ import { describe, expect, it } from "vitest";
 import { createSession as freshState, reduce, refOfBody, type ClinicalAction, type ProcedureOp } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { placesCase } from "../../../../core/src/engine/__fixtures__/team-places.js";
+import { LAP_CHOLE_TEAM } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { makeSession, msgsOf, type TestSession } from "../../__fixtures__/harness.js";
 import type { AgentEvent } from "../../protocol.js";
 import { MemoryTranscript, replayTranscript } from "../../transcript.js";
 import { parseCatalog } from "@clinicalcraft/core";
-import { theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
+import { SWAB, theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
 import { catalogs } from "../../../../world/src/__fixtures__/world.js";
 import { operatorSteps, sendToScrubRoom, STAFF, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
 import type { TeamMessage } from "./types.js";
@@ -678,6 +679,29 @@ describe("the exposure the safety pause needs", () => {
     const refs = standInRefs(t);
     expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeGreaterThan(-1);
     expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeLessThan(refs.indexOf(`standin:${pause}`));
+    await t.session.close();
+  });
+});
+
+describe("the scrub nurse's place played by its own policy: an item out of its first view", () => {
+  it("asked for a swab kept on a far side of the theatre, out of sight from the table: read back, looked for there — the world's rules lead the walk —, found and handed over; never declined at once", async () => {
+    const team = { ...structuredClone(LAP_CHOLE_TEAM), room: THEATRE, scenarios: [...structuredClone(LAP_CHOLE_TEAM.scenarios), { id: "swab-needed", name: { en: "A swab for the anaesthetist", "zh-CN": "麻醉医生要纱布" }, summary: { en: "The anaesthetist needs a swab.", "zh-CN": "麻醉医生需要一块纱布。" }, provenance: "authored", needs: [{ id: "swab", item: "test-swab", for: "anaes-1", name: { en: "swab", "zh-CN": "纱布" } }], expect: { delivered: true } }] };
+    // the swab kept far from the table, behind the learner's first view
+    const facility = theatreFacility();
+    Object.assign(facility.placements.find((p) => p.id === "t-swab")!, { x: -31, z: -5 });
+    const t = await inPlace({ type: "start", seat: "scrub-nurse", team: "swab-needed" } as Start, { caseDef: theatreCase({ team }), facility } as never);
+    const w = t.session.world()!;
+    expect(w.canSee(PRIMARY_ACTOR, SWAB)).toBe(false);
+    expect(w.whereabouts(PRIMARY_ACTOR, SWAB)).toMatchObject({ kind: "usual", room: THEATRE, inSight: false });
+    await t.session.run({ type: "team", action: "surgeon", surgeon: "simulated" });
+    await t.session.run({ type: "team", action: "run", rounds: 40 });
+    const st = t.session.team()!.state;
+    const said = st.messages.filter((m) => m.about.item === "test-swab").map((m) => [m.from, m.kind]);
+    expect(said).toEqual(expect.arrayContaining([[PRIMARY_ACTOR, "readback"], [PRIMARY_ACTOR, "report"]]));
+    expect(said).not.toContainEqual([PRIMARY_ACTOR, "decline"]);
+    // looked for once where it is kept, then taken there and handed over
+    expect(st.tasks.find((x) => x.kind === "deliver")).toMatchObject({ status: "done", looked: [SWAB] });
+    expect(w.actor(STAFF.anaesthetist)!.holding).toEqual([SWAB]);
     await t.session.close();
   });
 });

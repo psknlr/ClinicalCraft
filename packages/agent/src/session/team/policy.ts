@@ -31,11 +31,12 @@
  * now (a remembered one may have been moved since: she looks where she last saw it, in the room she is in,
  * and it is not there).
  */
-import { informBlocks, type Controls, type FieldView, type TeamDuty } from "@clinicalcraft/core";
+import { informBlocks, type Controls, type CountStatus, type FieldView, type TeamDuty } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type NavGoal } from "@clinicalcraft/world";
 import { answerField, assist, fieldWork, isFieldMessage } from "./assistant.js";
 import { bothList, phrase, type Bilingual, type TeamPhrase } from "./i18n.js";
 import { operator } from "./operator.js";
+import { afterScan, scanAsked, scanStep } from "./scan.js";
 import { surgeon } from "./surgeon.js";
 import type { KnownInform, KnownNeed, MemberId, MemberState, PlanStep, Proposal, SeenInjury, TaskPatch, TeamMessage, TeamTask } from "./types.js";
 
@@ -176,6 +177,14 @@ export interface MemberView {
   gasControl(step: "insufflate" | "desufflate"): DeviceStep | null;
   /** The case's count is settled (correct, reconciled or excluded); null: the team keeps no count. */
   countSettled: boolean | null;
+  /** The count record's status (core `countStatus`): what an open count needs; absent or null: the team keeps no count. */
+  countStatus?: CountStatus | null;
+  /**
+   * A device in the team's room that scans the patient for a retained item of the count (an operation whose clinical
+   * effect is the count's `scan`: the RF wand), with its type; null or absent: none — a retained item is excluded only
+   * by an X-ray before the patient leaves.
+   */
+  scanControl?(): (DeviceStep & { type: string }) | null;
   /** The field's name for a body (a hand-over's or a pass's `to`); undefined for the operator. */
   refOf(who: MemberId): string | undefined;
   /** The body a field reference works with (undefined: the operator's). */
@@ -275,6 +284,8 @@ function circulate(v: MemberView): Proposal | null {
   for (const m of v.inbox) {
     // a count, from whoever counts (never the surgeon's word for one)
     if (m.kind === "report" && m.about.count !== undefined && m.about.of !== undefined && m.from !== surgeonOf(v)) return countReported(v, m);
+    // the surgeon's ask at closure on a count not settled (the stand-in's): the count, or a scan of the patient
+    if (m.kind === "request" && m.from === surgeonOf(v) && (m.about.recount || m.about.scan)) return m.about.scan ? scanAsked(v, m) : countAsked(v, m);
     const check = v.tasks.find((t) => t.thread === m.thread && t.kind === "check" && !TERMINAL.has(t.status));
     if (check) return checkMessage(v, check, m);
     const inform = v.tasks.find((t) => t.thread === m.thread && t.kind === "inform");
@@ -302,10 +313,14 @@ function circulate(v: MemberView): Proposal | null {
   }
   // 2b. information needed: an inform task, said aloud to the person — with what it holds up meanwhile
   for (const n of v.informs ?? []) return noticeInform(v, n);
-  // 3. a count discrepancy under way: search, then the recount
+  // 3. a count discrepancy under way: search, then the recount; a scan of the patient the surgeon asked for
   for (const task of v.tasks) {
     if (task.kind === "check" && task.status === "open") {
       const p = searchStep(v, task);
+      if (p) return p;
+    }
+    if (task.kind === "scan" && !TERMINAL.has(task.status)) {
+      const p = scanStep(v, task);
       if (p) return p;
     }
   }
@@ -588,6 +603,31 @@ function countReported(v: MemberView, m: TeamMessage): Proposal {
   return { kind: "say", to: surgeon, message: { thread: task.thread, kind: "request", text, about: { ...about, hold: true }, evidence: [m.id] }, patch: [{ read: m.id }, { create: task }] };
 }
 
+/**
+ * The surgeon asks for the count at closure (the stand-in, on a count not settled, docs/TEAM.md §4.5): a check of hers
+ * under way — its search and recount answer it; else she counts herself and says it like any count, heard as one — a
+ * first count (the check follows: correct, or the hold and the search), or, after a check of hers, a recount:
+ * reconciled ("you may close"), or still open and escalated.
+ */
+function countAsked(v: MemberView, m: TeamMessage): Proposal {
+  const read: TaskPatch = { read: m.id };
+  const count = v.count;
+  if (!count || v.tasks.some((t) => t.kind === "check" && !TERMINAL.has(t.status))) return { kind: "update", patch: [read] };
+  const checked = v.tasks.some((t) => t.kind === "check");
+  const said = countMessage(count, checked ? "recount" : "closing");
+  if (!checked) {
+    const self: TeamMessage = { id: "self", thread: m.thread, from: v.me.id, to: v.me.id, kind: "report", text: said.text, about: said.about, room: v.room, patient: null, at: 0, round: v.round, evidence: [], delivered: true, read: false };
+    const p = countReported(v, self);
+    return { ...p, patch: [read, ...(p.patch ?? [])] } as Proposal;
+  }
+  const missing = said.about.missing ?? [];
+  const unexpected = said.about.unexpected ?? [];
+  const params = { item: count.name, n: num(said.n), of: num(count.of), k: num(unexpected.length) };
+  if (!missing.length && !unexpected.length) return { kind: "say", to: m.from, message: { thread: m.thread, kind: "report", text: phrase("countReconciled", params), about: said.about, evidence: [m.id], replyTo: m.id }, patch: [read] };
+  const text = missing.length ? phrase("countUnresolved", params) : phrase("countUnresolvedExtra", params);
+  return { kind: "say", to: m.from, message: { thread: m.thread, kind: "escalate", text, about: said.about, evidence: [m.id], replyTo: m.id }, patch: [read] };
+}
+
 /** The surgeon answers in the check's thread: the hold read back (confirmed: check-back), or the wound checked. */
 function checkMessage(v: MemberView, check: TeamTask, m: TeamMessage): Proposal {
   const c = check.count!;
@@ -688,6 +728,7 @@ function lookFor(v: MemberView, task: TeamTask): Proposal | null {
 
 /** After an act: what the member does with its outcome (a refusal they cannot recover from is said, with the reason). */
 export function afterAct(v: MemberView, task: TeamTask, outcome: { status: string; code?: string; message: string; operation: string; hint?: NavGoal }): Proposal | null {
+  if (task.kind === "scan") return afterScan(v, task, outcome);
   const release = task.itemId ? [{ release: task.itemId }] : [];
   if (outcome.status === "completed") {
     if (outcome.operation === "search" && task.kind === "wound") return { kind: "update", patch: [{ id: task.id, set: { step: "searched" } }] };

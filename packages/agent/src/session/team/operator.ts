@@ -57,7 +57,7 @@ import { CALLOUT_OPS } from "./callout.js";
 import { phrase, type Bilingual } from "./i18n.js";
 import { askOf, cameraHolder, fieldShows, going, handedAsk, handedIn, here, nextAsk, over, request, requestDone, sameAsk, scrubNurse, stale, stepOfRef, tractionAssistant } from "./operator-asks.js";
 import { colleagueSteps, expectedInstruments, expectedTractions, EXPOSURE_OPS, extraRef, extras, furthestDone, instrumentPort, lastOwn, needsPicture, nextStep, planRef, TISSUE_OPS, tractionShown, type Handed, type NextStep } from "./operator-plan.js";
-import type { MemberView } from "./policy.js";
+import type { ColleagueView, MemberView } from "./policy.js";
 import { surgeonAnswer, woundStep } from "./surgeon.js";
 import type { FieldAsk, MemberId, PlanStep, Proposal, StandInRequest, TaskPatch, TeamMessage, TeamTask } from "./types.js";
 
@@ -66,6 +66,8 @@ const plain = (text: string): Bilingual => ({ en: text, "zh-CN": text });
 
 /** Refusals of one step in a row before the stand-in stops there and asks the learner for their word. */
 const MAX_TRIES = 3;
+/** How often it asks one colleague for what the count needs at closure before it gives up on them (docs/TEAM.md §4.5). */
+const COUNT_ASKS = 2;
 /** The most extra steps of a kind for one plan step (a port taken back, the camera worked, an instrument put back…). */
 const BOUND: Readonly<Record<string, number>> = { take: 3, aim: 2, zoom: 2, recognise: 3, suction: 2, irrigate: 1, insert: 3, retract: 2, insufflate: 3 };
 
@@ -467,11 +469,83 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
   return undefined;
 }
 
+/**
+ * Closure on a count that is not settled (docs/TEAM.md §4.3, §4.5): never closed on it, and never waited on in silence —
+ * what the count needs is said and asked of whoever in the team can give it, in turn, each at most twice
+ * (`COUNT_ASKS`, `waitRounds × 3` apart), given up on then; when nothing in the team can give it, it stops there and
+ * says why ("I can't go on: …", `cannot:<k>`), and the learner's word starts the asks again:
+ * - nothing counted since it fell due: whoever counts in the room waited for a while (`waitRounds × 3`: they count once
+ *   it is due); then the count asked — of the learner's place when it counts (theirs to say, once due), else of the
+ *   circulating nurse (she counts herself), else of whoever counts; nobody: nobody here can count them;
+ * - a discrepancy: the circulating nurse's hold, search and recount, waited for (`waitRounds × 10`), then a recount
+ *   asked as above;
+ * - escalated (`unresolved`): a scan of the patient that excludes a retained item, asked of the circulating nurse when
+ *   the room has a device that scans (the RF wand); none — an X-ray before the patient leaves.
+ */
+function countStep(v: MemberView, task: TeamTask, k: number): Proposal | null {
+  const count = v.count;
+  const status = v.countStatus;
+  // (a view with no count to read: waiting, said once)
+  if (!count || !status) return waitFor(v, task, "count", phrase("standin.wait.count"));
+  const item = count.name;
+  let ask = task.countAsk;
+  // the count moved on since it asked (counted, escalated, scanned): what it needs now, asked from the start
+  if (ask && ask.at !== status) return { kind: "update", patch: [{ id: task.id, set: { countAsk: undefined, reason: undefined, reasonText: undefined, since: v.round } }] };
+  const here = (c: ColleagueView) => c.present && !c.absent;
+  const circulator = v.colleagues.find((c) => c.duties.includes("circulate") && here(c) && !c.relief);
+  const counter = v.colleagues.find((c) => c.id !== v.learner && c.duties.includes("count") && here(c));
+  const need = status === "unresolved" ? "scan" : "count";
+  // what the team does by itself first, waited for a while (said once): the count of whoever counts once it is due; the
+  // circulating nurse's hold, search and recount on a discrepancy
+  const own = status === "baseline" ? (count.due && counter ? 3 : 0) : status === "discrepancy" && circulator ? 10 : 0;
+  if (own > 0 && !ask) {
+    if (task.reason !== "count") return waitFor(v, task, "count", phrase("standin.wait.count"));
+    if (v.round - task.since < v.waitRounds * own) return null;
+  }
+  // whom to ask, in turn — the learner's place only for the count theirs to say (due, and nothing counted yet)
+  const learner = status === "baseline" && count.due ? v.colleagues.find((c) => c.id === v.learner && here(c) && c.duties.includes("count")) : undefined;
+  const turn = (need === "scan" ? [v.scanControl?.() ? circulator : undefined] : [learner, circulator ?? counter]).filter((c): c is ColleagueView => c !== undefined).map((c) => c.id);
+  const gaveUp = [...(ask?.gaveUp ?? [])];
+  if (ask && turn.includes(ask.to) && (ask.times < COUNT_ASKS || v.round - ask.since < v.waitRounds * 3)) {
+    // asked: waited for, then asked once more
+    if (v.round - ask.since < v.waitRounds * 3) return null;
+    return countAsk(v, task, ask.to, { ...ask, times: ask.times + 1, since: v.round });
+  }
+  if (ask && !gaveUp.includes(ask.to)) gaveUp.push(ask.to);
+  ask = undefined;
+  const to = turn.find((id) => !gaveUp.includes(id));
+  if (to) return countAsk(v, task, to, { need, at: status, to, times: 1, since: v.round, gaveUp });
+  // nothing in the team can give it: it stops there, and says why
+  const reason =
+    need === "scan"
+      ? phrase("standin.reason.unresolved", { item })
+      : gaveUp.length === 0
+        ? phrase("standin.reason.noCounter", { item })
+        : phrase(status === "baseline" ? "standin.reason.uncounted" : "standin.reason.countOpen", { item });
+  return cannotGoOn(v, task, k, reason, "count", { countAsk: undefined });
+}
+
+/**
+ * What the count needs asked of `to` (`countAsk`): the learner's place, to count (theirs to say: `team count`); a
+ * colleague, to count (`recount`) or to scan the patient (`scan`). The plan task waits on the count meanwhile.
+ */
+function countAsk(v: MemberView, task: TeamTask, to: MemberId, ask: NonNullable<TeamTask["countAsk"]>): Proposal {
+  const count = v.count!;
+  const text = phrase(ask.need === "scan" ? "standin.count.scan" : "standin.count.count", { to: v.name(to), item: count.name });
+  const about: TeamMessage["about"] = to === v.learner ? { item: count.item } : ask.need === "scan" ? { item: count.item, scan: true } : { item: count.item, recount: true };
+  return {
+    kind: "say",
+    to,
+    message: { thread: v.newId("thread"), kind: "request", text, about, evidence: [] },
+    patch: [{ id: task.id, set: { status: "waiting", reason: "count", reasonText: text, countAsk: ask } }],
+  };
+}
+
 /** The step itself: closure once the count is settled; the call-out one round before a critical step; the gas through its device. */
 function doStep(v: MemberView, task: TeamTask, next: NextStep): Proposal | null {
   const op = next.step.op;
   const k = next.step.k;
-  if (op.op === "close" && v.countSettled === false) return waitFor(v, task, "count", phrase("standin.wait.count"));
+  if (op.op === "close" && v.countSettled === false) return countStep(v, task, k);
   if (CALLOUT_OPS.includes(op.op) && task.step !== `callout:${k}`) {
     return notice(task, v.learner, calloutText(v, op), { ...going(task), step: `callout:${k}` }, { callout: calloutOf(op) });
   }
@@ -534,7 +608,7 @@ function answer(v: MemberView, m: TeamMessage): Proposal {
   if (task && req && m.thread === req.thread && m.from === req.to) {
     if (req.key.startsWith("stop:") || req.key.startsWith("cannot:")) {
       if (m.kind !== "confirm") return { kind: "update", patch: [read] };
-      return { kind: "update", patch: [read, { id: task.id, set: { request: undefined, step: undefined, failed: undefined, status: "accepted", since: v.round, reason: undefined, reasonText: undefined } }] };
+      return { kind: "update", patch: [read, { id: task.id, set: { request: undefined, step: undefined, failed: undefined, countAsk: undefined, status: "accepted", since: v.round, reason: undefined, reasonText: undefined } }] };
     }
     if (m.kind === "readback" && !req.confirmed && req.field) {
       if (sameAsk(m.about.field, req.field)) {

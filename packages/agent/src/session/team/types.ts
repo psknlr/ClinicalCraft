@@ -130,6 +130,8 @@ export interface TeamMessage {
     setAside?: string[];
     hold?: boolean;
     recount?: boolean;
+    /** Scan the patient for a retained item of the count (the stand-in's ask at closure on an escalated count). */
+    scan?: boolean;
     field?: FieldAsk;
     callout?: { op: ProcedureOpType; handle: string };
   };
@@ -206,9 +208,10 @@ export interface TeamTask {
    * a colleague holds reaches the person who needs it, read back (the circulator's; `item` is the history item);
    * `assist`: a request about the operative field seen through — read back, walked to the table, the port taken, the
    * step done, reported (an assistant's, the scrub nurse's pass; `field`) — or the camera holder's own following of the
-   * work (`followed`); `operate`: the operator's own plan (the stand-in surgeon's; `cursor`).
+   * work (`followed`); `operate`: the operator's own plan (the stand-in surgeon's; `cursor`); `scan`: the patient
+   * scanned for a retained item of the count with a device in the room, asked by the surgeon (the circulating nurse's).
    */
-  kind: "supply" | "deliver" | "count" | "check" | "wound" | "inform" | "assist" | "operate";
+  kind: "supply" | "deliver" | "count" | "check" | "wound" | "inform" | "assist" | "operate" | "scan";
   need: string;
   /** Equipment type id. */
   item: string;
@@ -264,6 +267,12 @@ export interface TeamTask {
   cursor?: number;
   /** `operate`: the stand-in's request about the field under way (one at a time). */
   request?: StandInRequest;
+  /**
+   * `operate`, closure on a count not settled (docs/TEAM.md §4.5): what the count needs (`count` — a count; `scan` — a
+   * scan that excludes a retained item) at the count's status it was asked at (`at`), whom the stand-in asks now, how
+   * many times (at most twice) and when last, and whom it gave up on before (in turn).
+   */
+  countAsk?: { need: "count" | "scan"; at: string; to: MemberId; times: number; since: number; gaveUp: MemberId[] };
   /** `operate`: the requests already seen through, declined or given up, by key: never made again. */
   requested?: string[];
   /** `operate`: of those, the ones declined or given up — not done: the stand-in did, or does, the thing itself. */

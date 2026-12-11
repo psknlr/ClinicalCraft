@@ -50,7 +50,7 @@ import { lookupStaff } from "../../tools/consult-target.js";
 import { positionWord } from "../../tools/position-words.js";
 import { checkTaskScope, THEATRE_TASK_CONTROL } from "../../tools/scope.js";
 import { scopeActorOf } from "../../tools/scope-actor.js";
-import type { SurgicalCount } from "../count.js";
+import { COUNT_TOOL, type SurgicalCount } from "../count.js";
 import { afterFieldWalk, afterOperate, followStep } from "./assistant.js";
 import { askText } from "./asks.js";
 import { learnerAwaited, owedByLearner, readBackOwed } from "./awaits.js";
@@ -503,9 +503,10 @@ export class TeamScheduler {
     const count = this.host.count();
     if (!ledger || !count) return;
     const staff = this.member(m.from)?.staff ?? count.staffOf(m.from);
-    if (m.about.ids && m.about.stage) count.record({ op: "count", ids: m.about.ids, staff, stage: m.about.stage });
-    if (m.about.setAside?.length) count.transfer(staff, m.about.setAside, "set aside off the field", "not in this count");
     const surgeon = this.surgeonBody();
+    // a count is the counter's word: never whoever operates, nor a read-back that repeats it
+    if (m.about.ids && m.about.stage && m.from !== surgeon && m.kind !== "readback") count.record({ op: "count", ids: m.about.ids, staff, stage: m.about.stage });
+    if (m.about.setAside?.length) count.transfer(staff, m.about.setAside, "set aside off the field", "not in this count");
     if (m.kind === "escalate" && m.about.count !== undefined) count.record({ op: "escalate", staff, to: m.to === surgeon ? "surgeon" : (this.member(m.to)?.staff ?? m.to), reason: m.text.en });
     if (m.kind === "request" && m.about.hold) {
       ledger.holds++;
@@ -1047,6 +1048,8 @@ export class TeamScheduler {
       },
       gasControl: (step) => this.gasControl(step),
       countSettled: count && record ? countSettled(record) : null,
+      countStatus: count && record ? countStatus(record) : null,
+      scanControl: () => (count && record ? this.scanControl() : null),
       refOf: (who) => refOfBody(c, s, who) ?? undefined,
       bodyOf: (ref) => memberBody(c, s, ref ?? "surgeon"),
       label: (id) => this.label(id),
@@ -1075,6 +1078,21 @@ export class TeamScheduler {
       const state = w.stateOf(e.id);
       const op = behaviorOf(e).operations.find((o) => o.clinical?.tool === "operate" && o.clinical.item === step && (o.from === "*" || (state !== null && o.from.includes(state))));
       if (op) return { id: e.id, operation: op.id };
+    }
+    return null;
+  }
+
+  /**
+   * The device in the team's room that scans the patient for a retained item of the count — an operation whose clinical
+   * effect is the count's `scan` (`surgical_count`: the RF wand), in service — with its type; null: none in the room.
+   */
+  private scanControl(): (DeviceStep & { type: string }) | null {
+    const w = this.host.world();
+    const states = w.snapshot().entities;
+    for (const e of w.entities()) {
+      if (e.kind !== "equipment" || e.room !== this.config.room || states[e.id]?.available === false || !e.equipmentType) continue;
+      const op = behaviorOf(e).operations.find((o) => o.clinical?.tool === COUNT_TOOL && o.clinical.item === "scan");
+      if (op) return { id: e.id, operation: op.id, type: e.equipmentType.id };
     }
     return null;
   }

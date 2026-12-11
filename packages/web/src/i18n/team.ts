@@ -56,6 +56,7 @@ export const TEAM_ZH = {
   "team.task.wound": "检查术野",
   "team.task.assist": "协助",
   "team.task.operate": "主刀操作",
+  "team.task.scan": "扫描患者",
   /* ---------------- a place in the team (docs/TEAM.md §1; docs/GLOSSARY.md "your place in the team") ---------------- */
   "team.you": "你：{place}",
   "team.lineup": "团队配置：{lineup}",
@@ -216,6 +217,7 @@ export const TEAM_EN: Record<keyof typeof TEAM_ZH, string> = {
   "team.task.wound": "wound check",
   "team.task.assist": "assist",
   "team.task.operate": "operating",
+  "team.task.scan": "patient scan",
   /* ---------------- a place in the team (docs/TEAM.md §1; docs/GLOSSARY.md "your place in the team") ---------------- */
   "team.you": "You: {place}",
   "team.lineup": "Team: {lineup}",
