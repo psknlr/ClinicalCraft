@@ -48,6 +48,7 @@ describe("WorldStateStore: reference validation", () => {
     expect(() => s.sensorPose(PRIMARY_ACTOR, pose)).toThrow(/actor "actor:clinician" pose: unknown level "L999"/);
     expect(() => s.patchEntity("eq:resus1-ecg", { position: { x: 1, y: 0, z: 2, level: "L999" } })).toThrow(/unknown level "L999"/);
     expect(() => s.patchEntity("eq:resus1-ecg", { position: { x: Number.NaN, y: 0, z: 2, level: "L0" } })).toThrow(/position coordinates and rotation must be finite/);
+    expect(() => s.patchEntity("eq:resus1-ecg", { position: { y: 0, z: 2, level: "L0" } as never })).toThrow(/position coordinates and rotation must be finite/);
     const obstacle = { id: "ghost-floor", level: "L999", rect: { x: 0, z: 0, w: 1, d: 1 }, label: { en: "Ghost floor", "zh-CN": "幽灵楼层" } };
     expect(() => s.setObstacle(obstacle, true)).toThrow(/setObstacle "ghost-floor": unknown level "L999"/);
     expect(s.version).toBe(version);
