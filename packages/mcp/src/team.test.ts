@@ -134,17 +134,20 @@ describe("start_case in a place in the care team", () => {
     expect(clinical.structuredContent).toMatchObject({ error: "not_embodied" });
     expect(text(clinical)).toBe("Could not start the case: Action not permitted: the first assistant's place in the team needs in-world mode: the team works at the table with their own hands.");
     expect(s.sessions.list()).toHaveLength(0);
-    // an absent member: the engine's own refusal, with its reason
+    // an absent member: the engine's own refusal, in the learner's words alone (the member by name)
     const away = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "scrub-nurse", team: "scrub-break", embodied: true });
     expect(away.structuredContent).toMatchObject({ error: "start_refused" });
-    expect(text(away)).toMatch(/Chen Yu is not here in this encounter/u);
-    const r = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "first-assistant", lineup: "three-surgeons", embodied: true });
+    expect(text(away).split("\n")[0]).toBe("Could not start the case: Not possible: Chen Yu is not here in this encounter: the scrub nurse's place is not offered.");
+    // three surgeons on three ports: nothing asked of the first assistant — the second assistant's place is offered
+    const none = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "first-assistant", lineup: "three-surgeons", embodied: true });
+    expect(text(none).split("\n")[0]).toBe("Could not start the case: Not possible: With the line-up “Three surgeons”, nothing in this operation is asked of the first assistant: choose the case's own team to take that place.");
+    const r = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "second-assistant", lineup: "three-surgeons", embodied: true });
     expect(r.isError, text(r)).not.toBe(true);
-    expect(r.structuredContent).toMatchObject({ seat: "first-assistant", lineup: "three-surgeons", embodiment: "embodied", opening: "" });
+    expect(r.structuredContent).toMatchObject({ seat: "second-assistant", lineup: "three-surgeons", embodiment: "embodied", opening: "" });
     const entry = s.sessions.get(r.structuredContent!.session_id as string)!;
-    expect(entry.session.state).toMatchObject({ seat: "first-assistant", lineup: "three-surgeons", started: true });
-    expect(text(r)).toMatch(/Your place in the team: first assistant \(id doc-1\) — fixed for this encounter\./u);
-    expect(text(r)).toMatch(/You hold the first assistant's place in the care team, fixed for this encounter: Dr Ito, the stand-in surgeon, operates/u);
+    expect(entry.session.state).toMatchObject({ seat: "second-assistant", lineup: "three-surgeons", started: true });
+    expect(text(r)).toMatch(/Your place in the team: second assistant \(id doc-2\) — fixed for this encounter\./u);
+    expect(text(r)).toMatch(/You hold the second assistant's place in the care team, fixed for this encounter: Dr Ito, the stand-in surgeon, operates/u);
     // the patient's opening is not said: the learner joined the team at the operating table
     expect(text(r)).not.toMatch(/Test patient: “Hello\.”/u);
     // paced by the team tool: nothing acts between its calls — the start itself took no team round (the stand-in has
@@ -163,15 +166,17 @@ describe("start_case in a place in the care team", () => {
     const lineup = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "first-assistant", lineup: "bogus", embodied: true });
     expect(lineup.structuredContent).toMatchObject({ error: "start_refused" });
     expect(text(lineup).split("\n")).toEqual([
-      expect.stringMatching(/^Could not start the case: .*this case's team has no line-up "bogus"$/u),
-      "Places in the team this case offers: first-assistant, scrub-nurse; first-assistant, second-assistant, scrub-nurse (line-up three-surgeons).",
+      "Could not start the case: Not possible: This case's team has no line-up “bogus”.",
+      "Places in the team this case offers: first-assistant, scrub-nurse; second-assistant, scrub-nurse (line-up three-surgeons).",
       "Line-ups: three-surgeons (Three surgeons).",
       "Team scenarios are the facilitator's choice: they are not listed here.",
     ]);
     const team = await call(s, "start_case", { case_id: CASE, facility_id: facility.id, team: "bogus", embodied: true });
-    expect(text(team)).toMatch(/this case has no team scenario "bogus"\nPlaces in the team this case offers: /u);
-    // a place the case does not offer without the line-up that brings it
-    expect(text(await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "second-assistant", embodied: true }))).toMatch(/has no second-assistant: there is no such place\nPlaces in the team this case offers: /u);
+    expect(text(team)).toMatch(/^Could not start the case: Not possible: This case's team has no team scenario “bogus”\.\nPlaces in the team this case offers: /u);
+    // a name typed for a line-up: as typed, never the schema's English
+    expect(text(await call(s, "start_case", { case_id: CASE, facility_id: facility.id, lineup: "Three surgeons", embodied: true }))).toMatch(/^Could not start the case: Not possible: This case's team has no line-up “Three surgeons”\.\nPlaces in the team this case offers: /u);
+    // a place the case does not offer without the line-up that brings it: the line-up by its name
+    expect(text(await call(s, "start_case", { case_id: CASE, facility_id: facility.id, seat: "second-assistant", embodied: true }))).toMatch(/^Could not start the case: Not possible: The case's own team has no second assistant: choose the line-up “Three surgeons” to take that place\.\nPlaces in the team this case offers: /u);
     expect(s.sessions.list()).toHaveLength(0);
     await s.close();
   });

@@ -29,7 +29,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
-import { assess as coreAssess, progress as caseProgress, type AssessmentReport } from "@clinicalcraft/core";
+import { assess as coreAssess, isScored, progress as caseProgress, type AssessmentReport } from "@clinicalcraft/core";
 import { DEFAULT_AUTOPILOT_TURNS, PERMISSION_RULE_IDS, safetyHeadline, traceJsonl, type AgentEvent, type ApprovalMode, type ClinicalSession, type Op, type RiskLevel, type TokenUsage } from "@clinicalcraft/agent";
 import { flagBool, flagPositiveInt, flagString, UsageError, type ParsedArgs } from "./argv.js";
 import { EXIT, requireProviderKey, resumeRef, sessionFlagsLayer, type CliContext } from "./context.js";
@@ -423,7 +423,7 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
     if (autopilot || result.finished) {
       const r = result.assessment.report;
       ctx.print(
-        ctx.t("exec.summary", {
+        ctx.t(isScored(r.score) ? "exec.summary" : "exec.summaryNotScored", {
           finished: ctx.t(result.finished ? "word.yes" : "word.no"),
           done: result.progress.done,
           total: result.progress.total,

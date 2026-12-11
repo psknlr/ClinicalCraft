@@ -18,6 +18,7 @@ import {
   createSession as createEngineState,
   datumStatus,
   currentObjective,
+  isScored,
   matchOrders,
   orderStatus,
   reduce,
@@ -295,9 +296,10 @@ export function examinerOffline(c: CaseDefinition, report: AssessmentReport, loc
   // the safety outcome beside the score, never folded into it (PROTOCOL §3.2)
   const safety = safetyHeadline(report.safety, L);
   const narrative = rt(L, "examiner.offline.narrative", {
-    percent: report.score.percent,
-    earned: report.score.earned,
-    possible: report.score.possible,
+    // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
+    score: isScored(report.score)
+      ? rt(L, "examiner.offline.score", { percent: report.score.percent, earned: report.score.earned, possible: report.score.possible })
+      : rt(L, report.seat ? "examiner.offline.notScoredPlace" : "examiner.offline.notScored"),
     safety: safety ? `${safety}${isZh(L) ? "。" : ". "}` : "",
     done: objectives.done,
     total: objectives.total,

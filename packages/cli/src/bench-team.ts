@@ -24,7 +24,7 @@ import { CliError, EXIT, loadCliSettings, type CliContext } from "./context.js";
 const TEXT = {
   en: {
     none: "No case has team scenarios (case `team.scenarios`).",
-    nonePlace: "No case with team scenarios offers the {place}'s place{lineup} (a case team whose surgeon names a stand-in, with a member in that position).",
+    nonePlace: "No case with team scenarios offers the {place}'s place{lineup} (a case team whose surgeon names a stand-in, with a member in that position who has a part in its operation).",
     lineupNeedsSeat: "--lineup chooses the line-up of a run by place: give --seat <place> with it (the default run takes each case's team as it is).",
     unknownLineup: "No case with team scenarios has the line-up {lineup} ({lineups}).",
     lineups: "their line-ups: {list}",
@@ -38,7 +38,7 @@ const TEXT = {
   },
   "zh-CN": {
     none: "没有病例带团队情境（病例的 `team.scenarios`）。",
-    nonePlace: "没有带团队情境的病例{lineup}提供{place}岗位（病例团队的术者需指定主刀同事，并有该岗位的成员）。",
+    nonePlace: "没有带团队情境的病例{lineup}提供{place}岗位（病例团队的术者需指定主刀同事，并有该岗位且在手术中有分工的成员）。",
     lineupNeedsSeat: "--lineup 用于选择按岗位运行时的团队配置：请同时给出 --seat <岗位>（默认运行按各病例团队本身进行）。",
     unknownLineup: "没有带团队情境的病例有团队配置 {lineup}（{lineups}）。",
     lineups: "这些病例的团队配置：{list}",

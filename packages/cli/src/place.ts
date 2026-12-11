@@ -57,8 +57,9 @@ export interface StartRefusal {
 /**
  * Take the start the flags ask for as the encounter's first action (the learner's own `clinical_action`): its events and,
  * when the session did not take it, what it said — its error (not in-world, settings that would stop the stand-in), or
- * the engine's refusal (a warning) followed by what the case offers: its places by line-up, its line-ups and — the
- * terminal is the facilitator's too (`--team`) — its team scenarios.
+ * the engine's refusal (a warning, in the learner's words: core `START_REFUSALS`) followed by what the case offers: its
+ * places by line-up, its line-ups and — the terminal is the facilitator's too (`--team`) — its team scenarios, by the
+ * ids the flags take. A case with no care team offers none of them: its refusal (`no-team`) says so, and nothing follows.
  */
 export async function takeStart(session: ClinicalSession, start: Start): Promise<{ events: readonly AgentEvent[]; refusal: StartRefusal | null }> {
   const events = await session.run({ type: "clinical_action", action: start });
@@ -66,7 +67,8 @@ export async function takeStart(session: ClinicalSession, start: Start): Promise
   const errors = events.flatMap((e) => (e.msg.type === "error" ? [e.msg.message] : []));
   if (errors[0] !== undefined) return { events, refusal: { message: errors[0], offers: [] } };
   const warnings = events.flatMap((e) => (e.msg.type === "warning" ? [e.msg.message] : []));
-  return { events, refusal: { message: warnings[0] ?? `start ${JSON.stringify(start)}`, offers: startOffers({ caseDef: session.caseDef, locale: session.settings.locale }, { scenarios: true }) } };
+  const offers = session.caseDef.team ? startOffers({ caseDef: session.caseDef, locale: session.settings.locale }, { scenarios: true }) : [];
+  return { events, refusal: { message: warnings[0] ?? `start ${JSON.stringify(start)}`, offers } };
 }
 
 /**

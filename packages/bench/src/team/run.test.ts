@@ -67,12 +67,21 @@ describe("bench team by place", () => {
     expect(placeCases(content, "second-assistant")).toEqual([]);
     const second = await runTeamBench(content, { seat: "second-assistant", lineup: "three-surgeons" });
     expect(second).toMatchObject({ seat: "second-assistant", lineup: "three-surgeons" });
-    expect(second.skipped).toEqual([{ caseId: "mini-lap-chole-sit", scenario: "second-away", reason: "the second assistant's place is not offered in this scenario (its member is away)" }]);
+    // why, in the run's language as the session words a start's refusal: the member by name, the place by its title
+    expect(second.skipped).toEqual([{ caseId: "mini-lap-chole-sit", scenario: "second-away", reason: "Dr Sato is not here in this encounter: the second assistant's place is not offered." }]);
     expect(second.runs.map((r) => [r.scenario, r.pass, r.operation?.closed, r.failures])).toEqual([["scrub-break", true, true, []]]);
     const scrub = await runTeamBench(content, { seat: "scrub-nurse" });
     expect(scrub.skipped?.map((x) => x.scenario)).toEqual(["scrub-break"]);
     expect(scrub.runs.map((r) => [r.scenario, r.pass, r.operation?.closed, r.failures])).toEqual([["second-away", true, true, []]]);
-    expect(teamMarkdown(scrub, "en")).toMatch(/## Not run \(the place is not offered\)\n\n- mini-lap-chole-sit · scrub-break: the scrub nurse's place is not offered in this scenario \(its member is away\)/u);
+    expect(teamMarkdown(scrub, "en")).toMatch(/## Not run \(the place is not offered\)\n\n- mini-lap-chole-sit · scrub-break: Chen Yu is not here in this encounter: the scrub nurse's place is not offered\./u);
+  });
+
+  it("the first assistant's place with three surgeons on three ports: nothing asked of it but where the second assistant is away — run there, skipped elsewhere, saying why", { timeout: T }, async () => {
+    const content = fixtureContent();
+    expect(placeCases(content, "first-assistant", "three-surgeons").map((c) => c.id)).toEqual(["mini-lap-chole-sit"]);
+    const report = await runTeamBench(content, { seat: "first-assistant", lineup: "three-surgeons", locale: "zh-CN" });
+    expect(report.skipped).toEqual([{ caseId: "mini-lap-chole-sit", scenario: "scrub-break", reason: "团队配置“Three surgeons”下，本手术中没有需要第一助手做的事：选择病例原有团队才能担任该岗位。" }]);
+    expect(report.runs.map((r) => [r.scenario, r.pass, r.operation?.closed, r.failures])).toEqual([["second-away", true, true, []]]);
   });
 
   it("without a place: the same runs as ever — no operation owed, the surgeon the learner's body", { timeout: T }, async () => {

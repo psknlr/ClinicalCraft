@@ -1061,7 +1061,7 @@ export class TeamScheduler {
         const structure = procedure.handles.find((h) => h.handle === handle)?.structure;
         return def.anatomy.find((a) => a.id === structure)?.in ?? null;
       },
-      gasControl: (step) => this.gasControl(step),
+      gasControl: (step) => this.gasControl(step, me.id),
       countSettled: count && record ? countSettled(record) : null,
       countStatus: count && record ? countStatus(record) : null,
       countScanned: count && record ? scannedSinceEscalation(record) : false,
@@ -1084,16 +1084,20 @@ export class TeamScheduler {
 
   /**
    * The device in the team's room that offers a step of the operation now — the operation whose clinical effect is that
-   * step (`operate`: the tower's gas), offered in the state the device is in — or null (the step is done at the table).
+   * step (`operate`: the tower's gas), offered in the state the device is in — or null (the step is done at the table);
+   * with where `who` works it from: the world's own walk to the operation (`at`), on a spot no other body stands on.
    */
-  private gasControl(step: "insufflate" | "desufflate"): DeviceStep | null {
+  private gasControl(step: "insufflate" | "desufflate", who: MemberId): DeviceStep | null {
     const w = this.host.world();
     const states = w.snapshot().entities;
     for (const e of w.entities()) {
       if (e.kind !== "equipment" || e.room !== this.config.room || states[e.id]?.available === false) continue;
       const state = w.stateOf(e.id);
       const op = behaviorOf(e).operations.find((o) => o.clinical?.tool === "operate" && o.clinical.item === step && (o.from === "*" || (state !== null && o.from.includes(state))));
-      if (op) return { id: e.id, operation: op.id };
+      if (!op) continue;
+      const goal: NavGoal = { kind: "interact", id: e.id, operation: op.id };
+      const plan = w.plan(who, goal, { clear: true });
+      return { id: e.id, operation: op.id, at: plan.ok ? { goal, walk: plan.length } : null };
     }
     return null;
   }

@@ -110,7 +110,9 @@ export class StaffAutonomy {
     const device = w.entity(need.device);
     const deviceName = device ? t(device.name, L) : need.device;
     const caller = { agent: "nurse", submission: id, signal };
-    let r = await e.act(caller, { actorId, operation: "navigate", goal: { kind: "interact", id: need.device }, onBehalfOf: PRIMARY_ACTOR }, signal);
+    // to where the world's own check of the operation passes (EMBODIED §7: an operation only the device's reach places
+    // is walked to as the device itself)
+    let r = await e.act(caller, { actorId, operation: "navigate", goal: { kind: "interact", id: need.device, operation: need.operation }, onBehalfOf: PRIMARY_ACTOR }, signal);
     if (signal.aborted) return;
     if (r.status === "completed") r = await e.act(caller, { actorId, operation: need.operation, targetId: need.device, onBehalfOf: PRIMARY_ACTOR }, signal);
     if (signal.aborted) return;

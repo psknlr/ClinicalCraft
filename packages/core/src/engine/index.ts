@@ -61,7 +61,7 @@ export { verifyCase } from "./verify.js";
 export * from "./procedure/index.js";
 
 // session lifecycle
-export { createSession, operateRefusal, reduce, replay, RESULTING_ACTS, type StepRefusal } from "./reducer.js";
+export { createSession, malformedStartReason, operateRefusal, reduce, replay, RESULTING_ACTS, type StepRefusal } from "./reducer.js";
 
 // queries
 export { evaluate, conditionRefs, elapsedSinceLeaves, lastGiven, lastGivenRecord, dosesGiven, maxDosesReached, resultFor, resultKey, parseResultKey, isOrderReady, awaitingAcquisition, activeHolds, type ConditionRef } from "./conditions.js";

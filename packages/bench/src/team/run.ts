@@ -22,8 +22,8 @@
  * again, and what it escalated is asked first — up to the act it held up.
  */
 import type { CaseDefinition, ClinicalAction, CountRecord, Place, TeamChoice, TeamScenario } from "@clinicalcraft/core";
-import { awaitingAcquisition, countStatus, evaluate, informBlocks, memberBody, POSITION_TITLES, seatsOf, t } from "@clinicalcraft/core";
-import { actionIntent, createSession, learnerAwaited, mergeSettings, minutesUntilReadable, monitorTravels, type ClinicalSession, type TeamCheckpoint } from "@clinicalcraft/agent";
+import { awaitingAcquisition, countStatus, createSession as freshState, evaluate, informBlocks, memberBody, reduce, seatsOf, t } from "@clinicalcraft/core";
+import { actionIntent, createSession, learnerAwaited, mergeSettings, minutesUntilReadable, monitorTravels, startRefusalText, type ClinicalSession, type TeamCheckpoint } from "@clinicalcraft/agent";
 import { catalogsFor, chooseFacility, type LoadedContent } from "@clinicalcraft/agent/node";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { benchClock, benchIds } from "../session.js";
@@ -618,11 +618,27 @@ export function teamCounts(runs: readonly TeamRunResult[]): TeamReport["counts"]
 
 /**
  * The cases a run by place takes (`seat`, with the line-up): team cases that offer the place (core `seatsOf`: a team
- * whose surgeon names a stand-in, a member in that position with the line-up) — with a line-up, only those that declare
- * it (core's `seatsOf` reads an unknown one as the base team, whose start the session would then refuse).
+ * whose surgeon names a stand-in, a member in that position with the line-up who has a part in the operation) with no
+ * team scenario or in any one of them — a scenario's absence can give the place its part (the second assistant away:
+ * the first assistant holds the camera) —, with a line-up only those that declare it (core's `seatsOf` reads an unknown
+ * one as the base team, whose start the session would then refuse).
  */
 export function placeCases(content: Pick<LoadedContent, "cases">, seat: Place, lineup?: string, caseIds?: readonly string[]): CaseDefinition[] {
-  return teamCases(content, caseIds).filter((c) => (!lineup || (c.team!.lineups ?? []).some((l) => l.id === lineup)) && seatsOf(c, lineup ? { lineup } : {}).includes(seat));
+  return teamCases(content, caseIds).filter((c) => {
+    if (lineup && !(c.team!.lineups ?? []).some((l) => l.id === lineup)) return false;
+    return [undefined, ...c.team!.scenarios.map((x) => x.id)].some((teamScenario) => seatsOf(c, { ...(lineup ? { lineup } : {}), ...(teamScenario ? { teamScenario } : {}) }).includes(seat));
+  });
+}
+
+/**
+ * Why a scenario does not offer the place in a run by place, in the run's language: the start's own refusal (core's
+ * reason for it, as the session words it: `startRefusalText`) — the place's member away, or nothing asked of the place
+ * with that team.
+ */
+function skipReason(content: LoadedContent, c: CaseDefinition, start: Extract<ClinicalAction, { type: "start" }>, locale: string): string {
+  const refused = reduce(c, freshState(c), start).rejected;
+  const facility = chooseFacility(content, c, undefined, null);
+  return startRefusalText({ caseDef: c, facility, locale }, refused?.reason) ?? refused?.message ?? `start ${JSON.stringify(start)}`;
 }
 
 /**
@@ -640,7 +656,7 @@ export async function runTeamBench(content: LoadedContent, opts: { caseIds?: rea
     for (const s of c.team!.scenarios) {
       if (opts.scenarios?.length && !opts.scenarios.includes(s.id)) continue;
       if (seat && !seatsOf(c, { ...(opts.lineup ? { lineup: opts.lineup } : {}), teamScenario: s.id }).includes(seat)) {
-        skipped.push({ caseId: c.id, scenario: s.id, reason: `the ${t(POSITION_TITLES[seat], "en")}'s place is not offered in this scenario (its member is away)` });
+        skipped.push({ caseId: c.id, scenario: s.id, reason: skipReason(content, c, { type: "start", seat, ...(opts.lineup ? { lineup: opts.lineup } : {}), team: s.id }, opts.locale ?? "en") });
         continue;
       }
       runs.push(await runTeamScenario(content, c, s.id, { ...(opts.locale ? { locale: opts.locale } : {}), ...(seat ? { seat } : {}), ...(opts.lineup ? { lineup: opts.lineup } : {}) }));

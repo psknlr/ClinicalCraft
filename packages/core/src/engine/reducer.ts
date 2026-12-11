@@ -39,6 +39,7 @@ import { applyAnaesthesia } from "./anaesthesia.js";
 import { applyAlarm } from "./alarm.js";
 import { checkOrder, formatDose, type DoseQueryReason, type OrderCheck } from "./dose.js";
 import { BASE_VARIANT } from "../schema/procedure.js";
+import { IdSchema } from "../schema/common.js";
 import type { ReplayRejection, ReplayResult } from "./types.js";
 
 type Action<T extends ClinicalActionType> = Extract<ClinicalAction, { type: T }>;
@@ -832,18 +833,24 @@ function guard(s: SessionState, type: ClinicalActionType): { code: RejectionCode
 }
 
 /**
- * A start whose variant, team scenario or line-up is not even an id ("Three surgeons", typed as a name): refused as
- * malformed, with the reason of a choice the case does not have (`unknown-*`; a line-up or a scenario of a case with no
- * team: `no-team`) — what a front-end words, as for any id the case lacks. Undefined for any other malformed start.
+ * Why a malformed start is refused when what it chose is not even an id — a variant, a team scenario or a line-up typed
+ * as a name ("Three surgeons"): the reason of a choice the case does not have (`unknown-*`, the first such choice; a
+ * line-up or a scenario of a case with no team: `no-team`) — what a front-end words, as for any id the case lacks.
+ * Undefined for a start that parses, or is malformed otherwise. The reducer gives it to such a start's refusal; a
+ * front-end that checks an action before sending it asks it too.
  */
-function malformedStart(c: CaseDefinition, action: unknown, issues: { path: (string | number)[] }[]): RefusalReason | undefined {
-  const field = issues[0]?.path[0];
-  const value = typeof action === "object" && action && typeof field === "string" ? (action as Record<string, unknown>)[field] : undefined;
-  if (value === undefined) return undefined;
-  if (field === "variant") return startReason("unknown-variant", asked(value));
-  if (field !== "team" && field !== "lineup") return undefined;
-  if (!c.team) return startReason("no-team");
-  return startReason(field === "team" ? "unknown-scenario" : "unknown-lineup", asked(value));
+export function malformedStartReason(c: CaseDefinition, action: unknown): RefusalReason | undefined {
+  if (typeof action !== "object" || !action || (action as { type?: unknown }).type !== "start") return undefined;
+  if (ClinicalActionSchema.safeParse(action).success) return undefined;
+  const choice = action as Record<string, unknown>;
+  for (const field of ["variant", "team", "lineup"] as const) {
+    const value = choice[field];
+    if (value === undefined || IdSchema.safeParse(value).success) continue;
+    if (field === "variant") return startReason("unknown-variant", asked(value));
+    if (!c.team) return startReason("no-team");
+    return startReason(field === "team" ? "unknown-scenario" : "unknown-lineup", asked(value));
+  }
+  return undefined;
 }
 
 function describeInvalid(action: unknown, issues: { path: (string | number)[]; message: string }[]): string {
@@ -863,7 +870,7 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
   const parsed = ClinicalActionSchema.safeParse(a);
   if (!parsed.success) {
     const type = (typeof a === "object" && a && "type" in a ? String(a.type) : "invalid") as ClinicalActionType;
-    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues), undefined, type === "start" ? malformedStart(c, a, parsed.error.issues) : undefined);
+    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues), undefined, type === "start" ? malformedStartReason(c, a) : undefined);
   }
   const action = normalised(c, s, parsed.data);
   const blocked = guard(s, action.type);

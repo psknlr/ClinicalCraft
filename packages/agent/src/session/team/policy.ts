@@ -45,6 +45,13 @@ export interface DeviceStep {
   id: string;
   operation: string;
   parameters?: Record<string, unknown>;
+  /**
+   * Where the member works it from, as the world's own check of the operation has it (the walk to `{interact, id,
+   * operation}`, planned with `clear`, EMBODIED §7): `goal` and the metres to walk there first (0: where they stand);
+   * null: no spot it can be done from — they act where they are, and its refusal is said. Absent: not planned (the
+   * walk is to the operation's goal itself, when it is time to go).
+   */
+  at?: { goal: NavGoal; walk: number } | null;
 }
 
 /** An item of a type, as the member knows of it. */

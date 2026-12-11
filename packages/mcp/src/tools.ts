@@ -389,10 +389,11 @@ function startOf(args: Record<string, unknown>): Extract<ClinicalAction, { type:
  * The encounter's first action, the start asked for: null when the session took it; else what the session said — its
  * error (a place in clinical mode: `not_embodied`; settings that would stop the stand-in: `permission_denied`) or the
  * engine's refusal (a warning: `start_refused`: a line-up, a team scenario or a place the case does not offer, a member
- * away) — word for word, the engine's followed by what the case offers (`startOffers`: its places and line-ups; its team
- * scenarios are the facilitator's, not listed to a client that may be the learner). A place's session begins with its
- * team paused (`teamPace: "step"`): the start takes no team round, and the stand-in operates only as the `team` tool runs
- * the team — never inside another tool's call.
+ * away, a place with nothing to do) — word for word, in the learner's words (core `START_REFUSALS`), followed by what the
+ * case offers (`startOffers`: its places and line-ups by the ids `start_case` takes; its team scenarios are the
+ * facilitator's, not listed to a client that may be the learner) — nothing for a case with no care team, whose refusal
+ * says so. A place's session begins with its team paused (`teamPace: "step"`): the start takes no team round, and the
+ * stand-in operates only as the `team` tool runs the team — never inside another tool's call.
  */
 async function takeStart(session: ClinicalSession, start: Extract<ClinicalAction, { type: "start" }>): Promise<{ message: string; code: string } | null> {
   const events = await session.run({ type: "clinical_action", action: start });
@@ -400,7 +401,7 @@ async function takeStart(session: ClinicalSession, start: Extract<ClinicalAction
   for (const e of events) {
     if (e.msg.type === "error") return { message: e.msg.message, code: e.msg.code ?? "start_refused" };
     if (e.msg.type === "warning") {
-      const offers = startOffers({ caseDef: session.caseDef, locale: session.locale }, { scenarios: false });
+      const offers = session.caseDef.team ? startOffers({ caseDef: session.caseDef, locale: session.locale }, { scenarios: false }) : [];
       return { message: [e.msg.message, ...offers].join("\n"), code: "start_refused" };
     }
   }

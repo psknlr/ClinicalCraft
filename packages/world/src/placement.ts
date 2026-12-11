@@ -25,14 +25,20 @@
  *
  * A policy failure no walk fixes (a provider to fetch, a clinical
  * prerequisite, nothing in the facility) is left to the normal path.
+ *
+ * The same spot is where a walk to the operation ends (EMBODIED §7: an
+ * `interact` goal with its `operation`, `operationSpot`): one function
+ * finds it for the hint and for the walk, so a body that walks there can
+ * do the operation from where it stopped.
  */
-import type { OperationSpec } from "./behaviors.js";
+import { isPlacementPredicate, type OperationSpec } from "./behaviors.js";
 import { selectClinical } from "./clinical.js";
-import type { ActorState, EntityId, NavGoal, SpatialRequirement, WorldActionRequest } from "./contracts.js";
+import type { ActorState, EntityId, NavGoal, NavRequest, SpatialRequirement, WorldActionRequest } from "./contracts.js";
 import { failed, type EffectsHost, type Outcome } from "./effects.js";
 import { worldMessage } from "./i18n.js";
 import { MIN_RANGE } from "./nav/backend.js";
 import { cellPoint, distanceToArea } from "./raster.js";
+import { BODY_FOOTPRINT } from "./registry.js";
 
 /** Policy reasons a walk can fix (everything else is left to the operation's normal path). */
 const POSITIONAL: ReadonlySet<string> = new Set(["not-near-patient", "not-at-patient", "patient-not-visible", "no-provider-in-reach", "monitor-not-in-view"]);
@@ -52,20 +58,59 @@ export function placesByBoth(o: OperationSpec): boolean {
 }
 
 /**
+ * Does where the actor stands decide whether the operation can be done: a placement predicate in its `requires`
+ * (`actorWithin` / `patientWithin`, at any depth: `isPlacementPredicate`) or a clinical effect (the spatial policy's rule
+ * for its act)? An operation that only its reach places (neither) is done from the thing's interaction point.
+ */
+export function placedOperation(o: OperationSpec): boolean {
+  return !!o.clinical || !!o.toolByParam || o.requires.some(isPlacementPredicate);
+}
+
+/** Where the other bodies stand (`NavRequest.occupied`): a spot closer to one than a standing body's depth is taken. */
+type Bodies = NonNullable<NavRequest["occupied"]>;
+
+/**
+ * The spatial policy's requirement for an operation's clinical act (EMBODIED §6), chosen with `parameters`: `anywhere`
+ * for an operation without a clinical effect; null when its act cannot be chosen (its normal path refuses it).
+ */
+function clinicalRequirement(host: EffectsHost, id: EntityId, o: OperationSpec, parameters: WorldActionRequest["parameters"]): SpatialRequirement | null {
+  if (!o.clinical && !o.toolByParam) return { kind: "anywhere" };
+  const { checker, locator, caseDef, locale: L } = host.d;
+  const sel = selectClinical({ effect: o.clinical ?? { tool: "order_test", select: "param" }, toolByParam: o.toolByParam, caps: locator.capabilities(id), match: o.toolByParam ? "intersect" : "subset", parameters, caseDef, locale: L, target: locator.name(id) });
+  return sel.ok ? checker.requirement(sel.value.intent) : null;
+}
+
+/**
+ * Where the actor can do an operation that where it stands decides (`placedOperation`; EMBODIED §7, an `interact` goal
+ * with its `operation`): `here` when the operation's own placement (`rules.spatial`) and the policy's rule for its
+ * clinical act hold where it stands; else the free spot nearest by walking where both hold — the spot a refusal's hint
+ * names (`jointSpot`) —, never one another body stands on (`occupied`); else null (none). The act is chosen without
+ * parameters: one that only its parameters choose is placed by the operation's own rule; a policy failure no walk fixes
+ * (the patient not on the operating table) is the operation's own refusal, wherever the actor stands.
+ */
+export function operationSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: OperationSpec, occupied?: Bodies): "here" | NavGoal | null {
+  const { rules, checker } = host.d;
+  const requirement = clinicalRequirement(host, id, o, undefined) ?? { kind: "anywhere" };
+  const now = checker.evaluate(actor, requirement);
+  // a policy failure no walk fixes is left to the operation's own refusal: only its own placement places it
+  const walkFixes = now.ok || POSITIONAL.has(now.reason);
+  const policyOk = (hypo: ActorState) => !walkFixes || checker.evaluate(hypo, requirement).ok;
+  if (!rules.spatial(id, o, actor) && (now.ok || !walkFixes)) return "here";
+  return jointSpot(host, actor, id, o, walkFixes ? patientBound(requirement) : Infinity, policyOk, occupied);
+}
+
+/**
  * The placement refusal of an operation involving the device and the
  * patient (see the module docs), or null when the actor may go on (both
  * rules hold, the policy's failure is not about where the actor stands, or
  * the operation involves only one of them).
  */
 export function operationPlacement(host: EffectsHost, request: WorldActionRequest, actor: ActorState, id: EntityId, o: OperationSpec): Outcome | null {
-  const { rules, checker, locator, caseDef, locale: L } = host.d;
+  const { rules, checker, locator, locale: L } = host.d;
   const target = locator.name(id);
-  let requirement: SpatialRequirement = { kind: "anywhere" };
-  if (o.clinical || o.toolByParam) {
-    const sel = selectClinical({ effect: o.clinical ?? { tool: "order_test", select: "param" }, toolByParam: o.toolByParam, caps: locator.capabilities(id), match: o.toolByParam ? "intersect" : "subset", parameters: request.parameters, caseDef, locale: L, target });
-    if (!sel.ok) return null;
-    requirement = checker.requirement(sel.value.intent);
-  } else if (!placesByBoth(o)) return null;
+  if (!o.clinical && !o.toolByParam && !placesByBoth(o)) return null;
+  const requirement = clinicalRequirement(host, id, o, request.parameters);
+  if (!requirement) return null;
   const own = rules.spatial(id, o, actor);
   const policy = checker.evaluate(actor, requirement);
   if (!own && policy.ok) return null;
@@ -118,9 +163,12 @@ export function patientBound(r: SpatialRequirement): number {
 /**
  * A free spot (navigation cell centre) where the operation's own placement
  * holds and `policyOk` too, nearest to the actor by walking (else straight
- * line), that the planner can reach; null when there is none.
+ * line), that the planner can reach; null when there is none. `occupied`:
+ * not a spot another body stands on (closer to one than a standing body's
+ * depth, as `NavRequest.occupied`). The hint of a placement refusal and the
+ * walk to an operation (`operationSpot`) both find their spot here.
  */
-function jointSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: OperationSpec, nearPatient: number, policyOk: (hypo: ActorState) => boolean): NavGoal | null {
+function jointSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: OperationSpec, nearPatient: number, policyOk: (hypo: ActorState) => boolean, occupied?: Bodies): NavGoal | null {
   const { grids, locator, registry, rules, reach, backend } = host.d;
   const place = locator.place(id);
   if (!grids || !place) return null;
@@ -142,6 +190,9 @@ function jointSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: Operat
   const patient = locator.patient();
   // the policy cannot hold farther than `nearPatient` from the patient: skip those cells before evaluating it
   const tooFar = (x: number, z: number) => Number.isFinite(nearPatient) && (!patient || patient.level !== anchor.level || distanceToArea(x, z, patient.area) > nearPatient + 1e-6);
+  // a place to stand: never closer to another body than a standing body's depth (the planner's `occupied` rule)
+  const bodies = (occupied ?? []).filter((b) => b.level === anchor.level);
+  const taken = (x: number, z: number) => bodies.some((b) => Math.hypot(x - b.x, z - b.z) < BODY_FOOTPRINT.standing.d - 1e-9);
   const found: { i: number; d: number; x: number; z: number }[] = [];
   for (let iz = z0; iz <= z1; iz++)
     for (let ix = x0; ix <= x1; ix++) {
@@ -149,7 +200,7 @@ function jointSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: Operat
       if (mask[i]) continue;
       const c = cellPoint(g, i);
       const dist = distanceToArea(c.x, c.z, a);
-      if (dist > band || dist === 0 || tooFar(c.x, c.z)) continue;
+      if (dist > band || dist === 0 || tooFar(c.x, c.z) || taken(c.x, c.z)) continue;
       const hypo: ActorState = { ...actor, pose: { ...actor.pose, x: c.x, z: c.z, y: g.elevation, level: anchor.level }, room: registry.roomAt(anchor.level, c.x, c.z) };
       if (rules.spatial(id, o, hypo) || !policyOk(hypo)) continue;
       const d = walk && walk.level === anchor.level && Number.isFinite(walk.field[i]) ? walk.field[i] * g.cell : 1e6 + Math.hypot(c.x - actor.pose.x, c.z - actor.pose.z);

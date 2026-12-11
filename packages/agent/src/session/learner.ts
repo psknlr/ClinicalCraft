@@ -6,7 +6,7 @@
  * commit, the engine, PostToolUse hooks. Only learner tools may run on this path (never an NPC's or a
  * front-end's), and simulation-owned flags can never be set directly.
  */
-import { ClinicalActionSchema, historyVoice, LEARNER_BODY, POSITION_TITLES, refOfBody, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
+import { ClinicalActionSchema, historyVoice, LEARNER_BODY, malformedStartReason, POSITION_TITLES, refOfBody, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { agentKind } from "../agents/prompts.js";
 import { executeCommand, type CommandHost } from "../commands.js";
@@ -242,7 +242,11 @@ export class LearnerPath {
     const k = this.k;
     const parsed = ClinicalActionSchema.safeParse(raw);
     if (!parsed.success) {
-      k.emit(id, { type: "error", message: rt(k.locale, "error.invalidAction", { errors: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") }), code: "invalid_action" });
+      // a start choosing what is not even an id (a line-up typed as its name): refused as the engine refuses a choice the
+      // case lacks, in the learner's words — as typed, never with the schema's English
+      const words = startRefusalText({ caseDef: k.caseDef, facility: k.facility, locale: k.locale }, malformedStartReason(k.caseDef, raw));
+      if (words !== null) k.emit(id, { type: "warning", message: rt(k.locale, "action.rejected", { code: "invalid", message: words }) });
+      else k.emit(id, { type: "error", message: rt(k.locale, "error.invalidAction", { errors: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") }), code: "invalid_action" });
       return null;
     }
     const action = { ...parsed.data, by: parsed.data.by ?? "learner" } as ClinicalAction;

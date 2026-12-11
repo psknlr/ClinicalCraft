@@ -102,14 +102,14 @@ import type { WorldLocator } from "./locate.js";
 import { GridAStarBackend } from "./nav/backend.js";
 import type { NavGrids } from "./nav/grid.js";
 import type { Perception, StaleBelief } from "./perception.js";
-import { operationPlacement, placesByBoth } from "./placement.js";
+import { operationPlacement, operationSpot, placedOperation, placesByBoth } from "./placement.js";
 import type { SpatialChecker } from "./policy.js";
 import type { Reachability } from "./reach.js";
 import type { Area } from "./raster.js";
 import type { SemanticRegistry } from "./registry.js";
 import type { WorldEventInput, WorldStateStore } from "./state.js";
 import { recordActionSpans } from "./trace.js";
-import type { VisibilityModel } from "./visibility.js";
+import { yawTowards, type VisibilityModel } from "./visibility.js";
 
 export interface ActionBusDeps {
   facility: FacilityDefinition;
@@ -148,6 +148,17 @@ export function instantMover(poseOf: (actorId: ActorId) => Pose | null): Mover {
 }
 
 const MOVE_OPS = ["navigate", "approach", "look_at"];
+
+/** What `placeOperations` found of a goal's operations: one done where the actor stands, the spots walked to, none. */
+interface OperationSpots {
+  /** The thing whose operation can be done where the actor stands (a walk of length 0). */
+  here?: EntityId;
+  /** The spots the walk may end at, each with the thing whose operation is done there. */
+  at: { id: EntityId; level: string; x: number; z: number }[];
+  /** A thing whose operation can be done from no spot, and that operation's name. */
+  none?: EntityId;
+  operation?: string;
+}
 const MAX_ACTION_ID = 200;
 
 /** Most leaves a navigation goal may have in all (nested `any` goals included). */
@@ -198,6 +209,7 @@ function goalShape(g: unknown, depth: number, leaves: string[]): string | null {
     case "room":
       if (typeof goal.id !== "string" || !goal.id.trim()) return `${goal.kind} goals need an id`;
       if (goal.sameRoom !== undefined && (goal.kind !== "look" || typeof goal.sameRoom !== "boolean")) return "sameRoom is a boolean of look goals";
+      if (goal.operation !== undefined && (goal.kind !== "interact" || typeof goal.operation !== "string" || !goal.operation.trim())) return "operation is a non-empty string of interact goals";
       return leaf();
     case "any":
       if (depth >= 3) return "goals nest too deep";
@@ -360,16 +372,58 @@ export class ActionBus implements EffectsHost, TransportHost {
 
   /**
    * Plan a walk as this actor's navigation does (audit P1-8): a goal on a movable thing it believes elsewhere leads
-   * to that belief (`NavRequest.believed`). `plan` null: every leaf names a thing it knows to be missing.
+   * to that belief (`NavRequest.believed`). `plan` null: every leaf names a thing it knows to be missing. A goal on an
+   * operation (`{interact, id, operation}`, EMBODIED §7) leads where the operation can be done (`placeOperations`).
    */
   planAs(actor: ActorState, goal: NavGoal, opts: { accessibleOnly?: boolean; occupied?: NavRequest["occupied"] } = {}): { plan: NavPlan | null; goal: NavGoal | null; beliefs: Map<EntityId, StaleBelief> } {
     const beliefs = this.beliefsFor(actor, goal);
     const usable = this.withoutMissing(goal, beliefs);
     if (!usable) return { plan: null, goal: null, beliefs };
+    const spots: OperationSpots = { at: [] };
+    const walkTo = this.placeOperations(actor, usable, beliefs, opts.occupied, spots);
+    if (spots.here) return { plan: { ok: true, goal: usable, path: [], length: 0, travelSeconds: 0, target: { ...actor.pose }, targetEntity: spots.here }, goal: usable, beliefs };
+    if (!walkTo) {
+      const id = spots.none ?? "";
+      const message = worldMessage("nav.noOperationSpot", this.d.locale, { target: this.d.locator.name(id), operation: spots.operation ?? "—" });
+      return { plan: { ok: false, goal: usable, code: "NO_INTERACTION_POINT", message, details: { reason: "no-operation-spot", entity: id } }, goal: usable, beliefs };
+    }
     const believed: Record<EntityId, SeenPlace> = {};
     for (const [id, b] of beliefs) if (b.place) believed[id] = b.place;
-    const request = { actorId: actor.id, from: actor.pose, goal: usable, role: actor.role, ...(opts.accessibleOnly ? { accessibleOnly: true } : {}), ...(Object.keys(believed).length ? { believed } : {}), ...(opts.occupied?.length ? { occupied: opts.occupied } : {}) };
-    return { plan: this.d.backend.plan(request), goal: usable, beliefs };
+    const request = { actorId: actor.id, from: actor.pose, goal: walkTo, role: actor.role, ...(opts.accessibleOnly ? { accessibleOnly: true } : {}), ...(Object.keys(believed).length ? { believed } : {}), ...(opts.occupied?.length ? { occupied: opts.occupied } : {}) };
+    const plan = this.d.backend.plan(request);
+    if (walkTo === usable) return { plan, goal: usable, beliefs };
+    // the requested goal, and the thing whose operation the walk ends at (its spot), facing it
+    if (!plan.ok) return { plan: { ...plan, goal: usable }, goal: usable, beliefs };
+    const at = spots.at.find((x) => x.level === plan.target.level && Math.hypot(x.x - plan.target.x, x.z - plan.target.z) < 1e-6);
+    const thing = at ? this.d.locator.place(at.id) : null;
+    const target = thing && thing.level === plan.target.level ? { ...plan.target, yaw: yawTowards(plan.target, thing.position) } : plan.target;
+    return { plan: { ...plan, goal: usable, target, ...(at ? { targetEntity: at.id } : {}) }, goal: usable, beliefs };
+  }
+
+  /**
+   * A goal's operations as the walk to them (EMBODIED §7): `{interact, id, operation}` on an operation that where the actor
+   * stands decides (`placedOperation`) — where the actor stands when it can be done there (`spots.here`: no walk), else
+   * the spot where it can (`operationSpot`: a `point`, in `spots.at`), else none (`spots.none`: the leaf dropped); any
+   * other operation, one the thing does not offer, or one on a thing the actor believes elsewhere (the spot is found
+   * where it is seen: `arrivedAtBelief` plans the goal again), exactly as `{interact, id}`. Null: no leaf left.
+   */
+  private placeOperations(actor: ActorState, g: NavGoal, beliefs: ReadonlyMap<EntityId, StaleBelief>, occupied: NavRequest["occupied"], spots: OperationSpots): NavGoal | null {
+    if (g.kind === "any") {
+      const goals = g.goals.map((x) => this.placeOperations(actor, x, beliefs, occupied, spots)).filter((x): x is NavGoal => x !== null);
+      return !goals.length ? null : goals.every((x, i) => x === g.goals[i]) ? g : { kind: "any", goals };
+    }
+    if (g.kind !== "interact" || g.operation === undefined) return g;
+    const id = this.resolve(g.id);
+    const o = id ? this.d.rules.operation(id, g.operation) : null;
+    if (!id || !o || !placedOperation(o) || beliefs.has(id)) return { kind: "interact", id: g.id };
+    const spot = spots.here ? null : operationSpot(this, actor, id, o, occupied);
+    if (spot === "here") spots.here = id;
+    else if (spot && spot.kind === "point") spots.at.push({ id, level: spot.level ?? actor.pose.level, x: spot.x, z: spot.z });
+    else if (!spots.here) {
+      spots.none ??= id;
+      spots.operation ??= this.d.rules.operationLabel(o);
+    }
+    return spot && spot !== "here" ? spot : null;
   }
 
   /**

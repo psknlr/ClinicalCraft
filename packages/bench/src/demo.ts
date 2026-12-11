@@ -18,7 +18,7 @@
  */
 import { narrateAction, safetyHeadline, traceJsonl, type ClinicalSession } from "@clinicalcraft/agent";
 import type { LoadedContent } from "@clinicalcraft/agent/node";
-import { assignPatientSlot, conditionRefs, evaluate, historyCredited, monitorAttached, t, type AssessmentReport, type ClinicalAction, type DomainEvent } from "@clinicalcraft/core";
+import { assignPatientSlot, conditionRefs, evaluate, historyCredited, isScored, monitorAttached, t, type AssessmentReport, type ClinicalAction, type DomainEvent } from "@clinicalcraft/core";
 import { DefaultSpatialPolicy, PRIMARY_ACTOR, type ClinicalIntent, type EpisodeTrace, type SpatialRequirement, type TraceSpan } from "@clinicalcraft/world";
 import { Auditor, type AuditResult } from "./audit.js";
 import { commitLabel, type BenchEnvironment } from "./environment.js";
@@ -393,7 +393,7 @@ function demoMarkdown(m: MarkdownInput): string {
   out.push(`## ${bm(L, "demo.finalAssessment")}`, "");
   if (m.report) {
     const r = m.report;
-    out.push(`- ${bm(L, "demo.score", { earned: r.score.earned, possible: r.score.possible, percent: r.score.percent })}`);
+    out.push(`- ${isScored(r.score) ? bm(L, "demo.score", { earned: r.score.earned, possible: r.score.possible, percent: r.score.percent }) : bm(L, "demo.notScored")}`);
     out.push(`- ${safetyHeadline(r.safety, L)}`);
     out.push(`- ${bm(L, "demo.objectives", { done: r.objectives.filter((x) => x.done).length, total: r.objectives.length })}`);
     out.push(`- ${bm(L, "demo.decisions", { first: r.decisions.filter((d) => d.firstTryCorrect).length, total: r.decisions.length })}`);

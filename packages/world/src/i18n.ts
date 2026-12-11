@@ -367,6 +367,8 @@ export const WHEREABOUTS: Record<string, Pair> = {
   "nav.absent.told": { "zh-CN": "{target}不在{where}（{who}说在那里）。请在周围找找，或问问别的同事。", en: "{target} is not in {where}, where {who} said it was. Look around, or ask another colleague." },
   "nav.absent.usual": { "zh-CN": "{target}不在{where}（通常放在那里）。请在周围找找，或问问同事。", en: "{target} is not in {where}, where it is usually kept. Look around, or ask a colleague." },
   "nav.unknown": { "zh-CN": "你不知道{target}现在在哪里：你去{where}找过，不在那里。请在周围找找，或问问同事。", en: "You do not know where {target} is now: it was not in {where} when you looked. Look around, or ask a colleague." },
+  // a walk to an operation (an `interact` goal with its `operation`, EMBODIED §7): no free spot it can be done from
+  "nav.noOperationSpot": { "zh-CN": "没有可站立、能对「{target}」执行「{operation}」的位置。", en: 'There is no free spot from which "{operation}" can be done on "{target}".' },
   "pre.believedElsewhere": { "zh-CN": "「{target}」不在你身边：你以为它在{where}。", en: '"{target}" is not within your reach here: you believe it is in {where}.' },
   "nav.inView": { "zh-CN": "{target}不在你以为的{where}；你在那里看到了它，就走了过去。", en: "{target} was not in {where}, where you expected it; you saw it from there and went to it." },
   "ask.knows": { "zh-CN": "{who}：{target}在{where}。", en: "{who}: {target} is in {where}." },

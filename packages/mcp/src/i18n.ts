@@ -48,6 +48,9 @@ const EN = {
   "debrief.header": "Assessment — {title}",
   "debrief.interim": "The case is not finished: this is an interim assessment.",
   "debrief.score": "Score {percent}% ({earned}/{possible}); objectives {done}/{total}; decisions right first time {firstTry}/{decisions}.",
+  // nothing in the encounter scores (core `isScored`: 0 of 0): not scored, never 0 % — in a place, or operating
+  "debrief.notScoredPlace": "Not scored: nothing in this encounter scores your place; objectives {done}/{total}; decisions right first time {firstTry}/{decisions}.",
+  "debrief.notScored": "Not scored: nothing in this encounter is scored; objectives {done}/{total}; decisions right first time {firstTry}/{decisions}.",
   "debrief.coverage": "Required history asked {asked}/{required}; required examination {examined}/{examRequired}; hints used {hints}.",
   "debrief.missing": "Essential investigations not obtained: {list}",
   "debrief.missingCount": "Essential investigations not obtained yet: {count} (named once the case is complete).",
@@ -128,6 +131,8 @@ const ZH: Record<McpMessageKey, string> = {
   "debrief.header": "评估——{title}",
   "debrief.interim": "病例尚未完成：以下为中期评估。",
   "debrief.score": "得分 {percent}%（{earned}/{possible}）；目标 {done}/{total}；决策首次答对 {firstTry}/{decisions}。",
+  "debrief.notScoredPlace": "未计分：本次接诊中没有计入你担任岗位的评分项；目标 {done}/{total}；决策首次答对 {firstTry}/{decisions}。",
+  "debrief.notScored": "未计分：本次接诊中没有计分项；目标 {done}/{total}；决策首次答对 {firstTry}/{decisions}。",
   "debrief.coverage": "必问病史 {asked}/{required}；必做查体 {examined}/{examRequired}；使用提示 {hints} 次。",
   "debrief.missing": "未获得的关键检查：{list}",
   "debrief.missingCount": "尚未获得的关键检查：{count} 项（病例完成后列出名称）。",

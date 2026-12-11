@@ -50,8 +50,8 @@ export function scanStep(v: MemberView, task: TeamTask): Proposal | null {
     if (v.me.holding.length >= 2) return cannot(v, task, "hands-full", phrase("why.scanHandsFull"));
     return { kind: "act", task: task.id, operation: seen?.inReach ? "pick_up" : "approach", targetId: device.id };
   }
-  // the wand in hand: to the patient, then the scan within its reach
-  if (task.step !== "near") return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: v.patient }, patch: [{ id: task.id, set: { step: "near" } }] };
+  // the wand in hand: to where the world's own check of the scan passes (the wand's operation, EMBODIED §7), then the scan
+  if (task.step !== "near") return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id: device.id, operation: device.operation }, patch: [{ id: task.id, set: { step: "near" } }] };
   return { kind: "act", task: task.id, operation: device.operation, targetId: device.id };
 }
 

@@ -369,8 +369,12 @@ describe("each place sees the reference operation through, the learner playing i
   });
 });
 
-/** An insufflator whose gas controls are the operation's own pneumoperitoneum (an `operate` effect), ready in the theatre. */
-function insufflatorWorld(): Pick<Parameters<typeof theatreSession>[0] & object, "facility" | "catalogs"> {
+/**
+ * An insufflator whose gas controls are the operation's own pneumoperitoneum (an `operate` effect), ready in the theatre;
+ * `requires`: what its gas controls ask of where the body stands (the pack's are worked at the table: `patientWithin`
+ * 1.4 m, a little closer than the operating range).
+ */
+function insufflatorWorld(requires: Record<string, unknown>[] = []): Pick<Parameters<typeof theatreSession>[0] & object, "facility" | "catalogs"> {
   const L = (en: string, zh: string) => ({ en, "zh-CN": zh });
   const r = parseCatalog({
     schema: "clinicalcraft/equipment-catalog@1",
@@ -390,8 +394,8 @@ function insufflatorWorld(): Pick<Parameters<typeof theatreSession>[0] & object,
           initial: "ready",
           states: { ready: { name: L("ready", "待机") }, insufflating: { name: L("insufflating", "充气中") } },
           operations: {
-            start_insufflation: { name: L("Start insufflation", "开始充气"), from: ["ready"], to: "insufflating", clinical: { tool: "operate", select: "item", item: "insufflate" } },
-            stop_insufflation: { name: L("Stop and desufflate", "停止并放气"), from: ["insufflating"], to: "ready", clinical: { tool: "operate", select: "item", item: "desufflate" } },
+            start_insufflation: { name: L("Start insufflation", "开始充气"), from: ["ready"], to: "insufflating", requires, clinical: { tool: "operate", select: "item", item: "insufflate" } },
+            stop_insufflation: { name: L("Stop and desufflate", "停止并放气"), from: ["insufflating"], to: "ready", requires, clinical: { tool: "operate", select: "item", item: "desufflate" } },
           },
         },
       },
@@ -472,6 +476,26 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     const device = msgsOf(ran, "world_action_result").find((m) => m.result.status === "completed" && /^team\.task-\d+\.\d+$/u.test(m.result.actionId) && m.result.events.some((e) => e.type === "entity.state"));
     expect(device).toBeDefined();
     expect(msgsOf(ran, "tool_call_begin").filter((m) => m.tool === "operate" && (m.args as { op?: string }).op === "insufflate").map((m) => m.agent)).toEqual(["team"]);
+    await t.session.close();
+  });
+
+  it("a device worked at the table (within 1.4 m of the patient): the stand-in walks once to where the world's check of it passes, then insufflates at the first attempt", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant" }, insufflatorWorld([{ patientWithin: 1.4 }]));
+    console.log("DIST0", t.session.world()!.inspect(STAFF.standIn, t.session.world()!.patientId!)!.distance, JSON.stringify(t.session.world()!.actor(STAFF.standIn)!.pose), JSON.stringify(t.session.world()!.patientPlace()));
+    await t.session.run({ type: "team", action: "surgeon", surgeon: "simulated" });
+    const ran = await t.session.run({ type: "team", action: "run", rounds: 12 });
+    expect(msgsOf(ran, "error")).toEqual([]);
+    expect(t.session.world()!.stateOf("eq:t-insufflator")).toBe("insufflating");
+    expect(standInRefs(t).slice(0, 2)).toEqual(["standin:0", "standin:1"]);
+    // its own receipts: one walk to the insufflator's operation, then the gas — never a refusal and a second walk
+    const mine = t.session.team()!.state.receipts.filter((r) => r.actor === STAFF.standIn);
+    const gas = mine.findIndex((r) => r.operation === "start_insufflation");
+    expect(mine.filter((r) => r.operation === "start_insufflation").map((r) => r.outcome)).toEqual(["completed"]);
+    expect(mine[gas - 1]).toMatchObject({ operation: "navigate", outcome: "completed" });
+    expect(mine.filter((r) => r.outcome !== "completed")).toEqual([]);
+    const walk = msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[gas - 1]!.id)!;
+    expect(walk.result.navigation?.goal).toEqual({ kind: "interact", id: "eq:t-insufflator", operation: "start_insufflation" });
+    expect(t.session.world()!.inspect(STAFF.standIn, t.session.world()!.patientId!)!.distance).toBeLessThanOrEqual(1.4);
     await t.session.close();
   });
 });

@@ -280,6 +280,11 @@ export interface TeamTask {
   undone?: string[];
   /** `operate`: the step the field last refused (its ref), how many times in a row, and the refusal's code. */
   failed?: { ref: string; times: number; code?: string };
+  /**
+   * `operate`: the step through a device (its ref) the stand-in last walked for — to where the world's check of the
+   * device's operation passes (`DeviceStep.at`): walked to once, then the step is done from where the walk ended.
+   */
+  walked?: string;
   /** Why it ended this way (declined, escalated): a short code, and what was said. */
   reason?: string;
   reasonText?: Bilingual;

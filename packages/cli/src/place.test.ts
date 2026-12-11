@@ -127,12 +127,15 @@ describe("a place the session refuses is printed as it words it (exit 2)", () =>
     };
     expect(await refused(["--seat", "first-assistant"])).toMatch(/^error: Action not permitted: the first assistant's place in the team needs in-world mode: the team works at the table with their own hands\./mu);
     expect(await refused(["--seat", "scrub-nurse", "--embodied", "--approval", "plan"])).toMatch(/while you hold the scrub nurse's place the stand-in surgeon operates, and this session's settings would stop them \(.*plan.*\)/iu);
-    expect(await refused(["--seat", "scrub-nurse", "--embodied", "--team", "scrub-break"])).toMatch(/Not possible: Chen Yu is not here in this encounter: they take no part in the operation\./u);
-    expect(await refused(["--seat", "second-assistant", "--embodied"])).toMatch(/this case's team has no second-assistant: there is no such place/u);
-    // a built-in case without a care team
+    // in the learner's words alone: people by name, places and line-ups by their words — never an id
+    expect(await refused(["--seat", "scrub-nurse", "--embodied", "--team", "scrub-break"])).toMatch(/^error: Not possible: Chen Yu is not here in this encounter: the scrub nurse's place is not offered\.$/mu);
+    expect(await refused(["--seat", "second-assistant", "--embodied"])).toMatch(/^error: Not possible: The case's own team has no second assistant: choose the line-up “Three surgeons” to take that place\.$/mu);
+    // a place with no part in the operation: three surgeons on three ports leave the first assistant nothing to do
+    expect(await refused(["--seat", "first-assistant", "--lineup", "three-surgeons", "--embodied"])).toMatch(/^error: Not possible: With the line-up “Three surgeons”, nothing in this operation is asked of the first assistant: choose the case's own team to take that place\.$/mu);
+    // a built-in case without a care team: said once, nothing offered after it
     const stemi = await run(["exec", "hello", "--case", "stemi-inferior-rv", "--embodied", "--seat", "first-assistant", "--provider", "offline", "--lang", "en", "--ephemeral"], box);
     expect(stemi.code).toBe(2);
-    expect(stemi.stderr).toMatch(/^error: Not possible: /mu);
+    expect(stemi.stderr.trim()).toBe("error: Not possible: This case has no care team: no place in the team, line-up or team scenario to choose (only the operating surgeon's place).");
     // the place is chosen at a new encounter's start
     const resumed = await run(["exec", "hello", "--continue", "--seat", "first-assistant", "--lang", "en"], box);
     expect(resumed.code).toBe(2);
@@ -142,7 +145,7 @@ describe("a place the session refuses is printed as it words it (exit 2)", () =>
   it("a line-up, a team scenario or a place the case does not offer: refused naming it, with the case's places, line-ups and team scenarios — play and exec", { timeout: T }, async () => {
     const box = sandbox();
     const offers = [
-      "Places in the team this case offers: first-assistant, scrub-nurse; first-assistant, second-assistant, scrub-nurse (line-up three-surgeons).",
+      "Places in the team this case offers: first-assistant, scrub-nurse; second-assistant, scrub-nurse (line-up three-surgeons).",
       "Line-ups: three-surgeons (Three surgeons).",
       "Team scenarios: scrub-break, second-away.",
     ].join("\n");
@@ -151,22 +154,23 @@ describe("a place the session refuses is printed as it words it (exit 2)", () =>
       ["play", CASE, ...THEATRE_ARGS.slice(2)],
     ]) {
       for (const [extra, said] of [
-        [["--lineup", "bogus"], /this case's team has no line-up "bogus"/u],
-        [["--team", "bogus"], /this case has no team scenario "bogus"/u],
-        [["--seat", "first-assistant", "--lineup", "bogus"], /this case's team has no line-up "bogus"/u],
-        [["--seat", "second-assistant"], /this case's team has no second-assistant: there is no such place/u],
+        [["--lineup", "bogus"], "error: Not possible: This case's team has no line-up “bogus”."],
+        [["--team", "bogus"], "error: Not possible: This case's team has no team scenario “bogus”."],
+        [["--seat", "first-assistant", "--lineup", "bogus"], "error: Not possible: This case's team has no line-up “bogus”."],
+        [["--lineup", "Three surgeons"], "error: Not possible: This case's team has no line-up “Three surgeons”."],
+        [["--seat", "second-assistant"], "error: Not possible: The case's own team has no second assistant: choose the line-up “Three surgeons” to take that place."],
       ] as const) {
         const r = await run([...command, "--embodied", "--ephemeral", ...extra], box);
         expect(r.code, `${command[0]} ${extra.join(" ")}: ${r.stderr}`).toBe(2);
         const [first, ...rest] = r.stderr.trim().split("\n");
-        expect(first).toMatch(said);
+        expect(first).toBe(said);
         expect(rest.join("\n")).toBe(offers);
       }
     }
     // in Chinese
     const zh = await run(["exec", "hello", ...THEATRE_ARGS.slice(0, -2), "--lang", "zh-CN", "--embodied", "--ephemeral", "--lineup", "bogus"], box);
     expect(zh.code).toBe(2);
-    expect(zh.stderr).toMatch(/本病例提供的团队岗位：first-assistant、scrub-nurse；first-assistant、second-assistant、scrub-nurse（团队配置 three-surgeons）。\n团队配置：three-surgeons（Three surgeons）。\n团队情境：scrub-break、second-away。/u);
+    expect(zh.stderr).toMatch(/^错误: 无法执行：本病例团队没有团队配置“bogus”。\n本病例提供的团队岗位：first-assistant、scrub-nurse；second-assistant、scrub-nurse（团队配置 three-surgeons）。\n团队配置：three-surgeons（Three surgeons）。\n团队情境：scrub-break、second-away。/u);
   });
 
   it("--output-format json or stream-json: a refused start still ends with the final result — an error, the refusal in its errors", { timeout: T }, async () => {

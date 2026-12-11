@@ -4,7 +4,7 @@
  * clinical events (✓ objectives, ⚠ alarms, 🔔 critical results), a spinner
  * while the model is thinking, approvals, assessments and a status line.
  */
-import { progress as caseProgress, LEARNER_BODY, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
+import { isScored, progress as caseProgress, LEARNER_BODY, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
 import {
   blockedChecklistText,
   criticalMissLines,
@@ -613,8 +613,9 @@ export class EventRenderer {
     const done = report.objectives.filter((o) => o.done).length;
     const firstTry = report.decisions.filter((d) => d.firstTryCorrect).length;
     this.line(p.bold(`── ${m(L, "assess.title")} ──`));
+    // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
     this.line(
-      m(L, "assess.summary", {
+      m(L, isScored(report.score) ? "assess.summary" : "assess.summaryNotScored", {
         score: report.score.percent,
         earned: report.score.earned,
         possible: report.score.possible,
