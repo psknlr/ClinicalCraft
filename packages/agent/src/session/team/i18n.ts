@@ -119,6 +119,7 @@ const PHRASES = {
   "standin.wait.count": { en: "I'll close once the count is settled.", "zh-CN": "清点核对无误后我再关闭。" },
   "standin.cannot": { en: "I can't go on: {reason}. Tell me when to try again.", "zh-CN": "无法继续：{reason}。可以再试时告诉我。" },
   "standin.reason.table": { en: "I can't get to the patient at the operating table", "zh-CN": "我到不了手术台旁的患者身边" },
+  "standin.reason.view": { en: "I don't have the view for the safety pause — the traction on {structure} through port {port} has gone", "zh-CN": "没有安全暂停所需的视野——{port} 孔对{structure}的牵引已松开" },
   // clauses (filled into the sentences above; never capitalised)
   "clause.the": { en: "the {name}", "zh-CN": "{name}" },
   "clause.learner": { en: "the {position} (you)", "zh-CN": "{position}（你）" },

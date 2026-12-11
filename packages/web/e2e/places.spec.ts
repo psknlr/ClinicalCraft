@@ -10,7 +10,8 @@
  * round (its team begins paused); once the encounter is entered the team goes on at its own pace and the encounter is
  * saved so (`letTeamGoOn`) — where the stand-in's first step is a critical one, its call-out comes then, on its card, and
  * is let go on there. Deterministic: no model provider, the team paused by the test once it has gone on (the call-out
- * test excepted: it answers the one card), the state read from `__QA__`, not the pixels.
+ * test excepted: it answers the one card), the state read from `__QA__`, not the pixels. The first test clicks every
+ * card of the library, none sampled, so its time follows the library: a card's time for each card, and the encounter's.
  */
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
@@ -69,6 +70,10 @@ async function addTeamCase(page: Page, caseId = CASE, calloutFirst = false): Pro
   expect(added.n, JSON.stringify(added.issues)).toBe(2);
 }
 
+/** The time the first test gives each case card it clicks (selected, its rows checked), and the encounter it enters after them. */
+const CARD_MS = 10_000;
+const ENCOUNTER_MS = 180_000;
+
 test.describe("a place in the care team (zh-CN)", () => {
   test.use({ locale: "zh-CN" });
 
@@ -79,6 +84,8 @@ test.describe("a place in the care team (zh-CN)", () => {
     await expect(page.locator("#embodied-toggle")).toBeChecked();
     const cards = await page.evaluate(() => (window as any).__QA__.content.cards.map((c: any) => ({ id: c.id, seats: c.seats, lineups: c.lineups })));
     expect(cards.length).toBeGreaterThan(10);
+    // every card is clicked, none sampled: the test's time follows the library — what the encounter takes, and a card's time for each card
+    test.setTimeout(ENCOUNTER_MS + cards.length * CARD_MS);
     for (const card of cards) {
       expect(card, card.id).toMatchObject({ seats: [], lineups: [] });
       await page.locator(`.case-card[data-case="${card.id}"]`).click();

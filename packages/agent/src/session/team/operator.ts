@@ -34,12 +34,13 @@
  *    holds the port's control (the camera to the camera holder, a grasper's traction to the traction assistant) — never
  *    to anyone else: one nobody may take, the stand-in keeps.
  * 7. **What the next step needs**: a port a colleague holds — "I'll take port B." / "B 孔我来。", then taken back (the
- *    camera port before the extraction through it too); on tissue, the reference's traction (lost on a port a colleague
- *    holds, or on an assist port while a traction assistant is there: asked of them first; else pulled again itself) and
- *    the camera on the step's region ("Camera on the cystic plate."; held by nobody, it aims it itself); "Closer." before
- *    the safety pause, "Wider." right after it; the instrument the reference has in the port (put back after the
- *    suction); in the scrub nurse's place every instrument asked for ("Maryland, please.") and waited for — never put in
- *    without the pass.
+ *    camera port before the extraction through it too); on tissue and before the safety pause, the reference's traction
+ *    (lost on a port a colleague holds, or on an assist port while a traction assistant is there: asked of them first;
+ *    else pulled again itself — before the pause, none of that giving it back, it stops there: "I can't go on: I don't
+ *    have the view for the safety pause — …", never a view documented without it); on tissue, the camera on the step's region
+ *    ("Camera on the cystic plate."; held by nobody, it aims it itself); "Closer." before the safety pause, "Wider."
+ *    right after it; the instrument the reference has in the port (put back after the suction); in the scrub nurse's
+ *    place every instrument asked for ("Maryland, please.") and waited for — never put in without the pass.
  * 8. **The call-out**, one round before a clip, a division, a coagulation or a bail-out ("Clipping the cystic duct." /
  *    "正在夹闭胆囊管。", `about.callout`); in a supervised approval mode the session asks the learner then (No
  *    objection / Stop). Stopped, it looks at the field (`observe_field`), says "Stopped — tell me what you see." / "停下
@@ -55,7 +56,7 @@ import { askText, instrumentWords, theWords } from "./asks.js";
 import { CALLOUT_OPS } from "./callout.js";
 import { phrase, type Bilingual } from "./i18n.js";
 import { askOf, cameraHolder, fieldShows, going, handedAsk, handedIn, here, nextAsk, over, request, requestDone, sameAsk, scrubNurse, stale, stepOfRef, tractionAssistant } from "./operator-asks.js";
-import { colleagueSteps, expectedInstruments, expectedTractions, extraRef, extras, furthestDone, instrumentPort, lastOwn, needsPicture, nextStep, planRef, TISSUE_OPS, tractionShown, type Handed, type NextStep } from "./operator-plan.js";
+import { colleagueSteps, expectedInstruments, expectedTractions, EXPOSURE_OPS, extraRef, extras, furthestDone, instrumentPort, lastOwn, needsPicture, nextStep, planRef, TISSUE_OPS, tractionShown, type Handed, type NextStep } from "./operator-plan.js";
 import type { MemberView } from "./policy.js";
 import { surgeonAnswer, woundStep } from "./surgeon.js";
 import type { FieldAsk, MemberId, PlanStep, Proposal, StandInRequest, TaskPatch, TeamMessage, TeamTask } from "./types.js";
@@ -389,11 +390,12 @@ function handOnStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, ne
 }
 
 /**
- * What the next step needs (in order): a port a colleague holds, taken back; on tissue, the reference's traction kept
- * — lost on a port a colleague holds, or on an assist port while a traction assistant is there, asked of them first
- * (`exposure:<k>`), else pulled again itself — and the camera on the region; the camera close before the safety pause
- * and wide right after it; the instrument the reference has in the port; in the scrub nurse's place, the pass for an
- * insert.
+ * What the next step needs (in order): a port a colleague holds, taken back; on tissue and before the safety pause, the
+ * reference's traction kept — lost on a port a colleague holds, or on an assist port while a traction assistant is
+ * there, asked of them first (`exposure:<k>`), else pulled again itself; before the pause, when nothing in the team gave
+ * it back, it stops there and says why (`cannot:<k>`: never a view documented without its exposure) —; on tissue the
+ * camera on the region; the camera close before the safety pause and wide right after it; the instrument the reference
+ * has in the port; in the scrub nurse's place, the pass for an insert.
  */
 function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, next: NextStep): Part {
   const f = v.field;
@@ -414,10 +416,10 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
     const n = extras(v.refs, k, "insert");
     if (n < BOUND.insert!) return insert(v, task, ip, want, extraRef(k, "insert", n + 1), k);
   }
-  if (TISSUE_OPS.has(op.op)) {
+  if (EXPOSURE_OPS.has(op.op)) {
     // exposure: a traction of the reference's gone — asked of whoever holds its port (or, on an assist port the operator
     // holds, of the traction assistant); given up, nobody to ask: the port taken back if a colleague holds it, then
-    // pulled again by the operator
+    // pulled again by the operator — before the work on tissue and before the safety pause, whose view it is
     const lost = expectedTractions(plan, k).find((t) => !tractionShown(f, t));
     if (lost) {
       const q = f.ports.find((p) => p.port === lost.port);
@@ -433,7 +435,11 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
           if (p) return p;
         } else if (q?.instrument) return step(task, { op: "retract", port: lost.port, structure: lost.structure, direction: lost.direction, force: lost.force }, extraRef(k, "retract", n + 1), k);
       }
+      // nothing in the team gave it back: the view the pause would document is not there — never documented without it
+      if (op.op === "safety-pause") return cannotGoOn(v, task, k, phrase("standin.reason.view", { structure: theWords(v.label(lost.structure)), port: plain(lost.port) }), "no-view");
     }
+  }
+  if (TISSUE_OPS.has(op.op)) {
     // the camera on the region worked (an aimed camera elsewhere: the work would be off the picture)
     const region = op.op === "dissect" ? op.region : "handle" in op ? v.where(op.handle) : null;
     if (region && f.camera && f.camera.at !== null && f.camera.at !== region) {
@@ -591,13 +597,22 @@ export function afterStandIn(v: MemberView, task: TeamTask, outcome: StandInOutc
   // it stops there and says why — then waits for the learner's word (their confirmation) to try again (a walk: for the
   // plan step it was walking to)
   const k = stepOfRef(outcome.ref) ?? nextStep(v.plan ?? [], v.refs, v.field, handedIn(v))?.step.k ?? task.cursor ?? 0;
-  const text = phrase("standin.cannot", { reason: awayFromTable ? phrase("standin.reason.table") : refusalWords(outcome) });
+  return cannotGoOn(v, task, k, awayFromTable ? phrase("standin.reason.table") : refusalWords(outcome), code ?? "failed", { failed });
+}
+
+/**
+ * It stops at plan step `k` and says why — "I can't go on: <reason>. Tell me when to try again." (an escalation said to
+ * the learner, `code` its reason) — then waits for their word to try again (`cannot:<k>`: a request to them, answered by
+ * their confirmation). Only once nothing in the team gave it what it needs.
+ */
+function cannotGoOn(v: MemberView, task: TeamTask, k: number, reason: Bilingual, code: string, extra: Partial<TeamTask> = {}): Proposal {
+  const text = phrase("standin.cannot", { reason });
   const thread = v.newId("thread");
   const open: StandInRequest = { key: `cannot:${k}`, to: v.learner, thread, times: 1, since: v.round };
   return {
     kind: "say",
     to: v.learner,
     message: { thread, kind: "escalate", text, about: {}, evidence: [] },
-    patch: [{ id: task.id, set: { status: "waiting", step: `cannot:${k}`, since: v.round, failed, reason: code ?? "failed", reasonText: text, request: open } }],
+    patch: [{ id: task.id, set: { status: "waiting", step: `cannot:${k}`, since: v.round, ...extra, reason: code, reasonText: text, request: open } }],
   };
 }

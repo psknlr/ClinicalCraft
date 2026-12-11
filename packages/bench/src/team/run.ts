@@ -42,8 +42,10 @@ export interface TeamObligation {
   kind: "deliver" | "count" | "inform" | "operation";
   /** Who it is for (a member's body id, core `memberBody`; the count and the operation: the surgeon — the stand-in's body in a place). */
   recipient: string;
-  /** Equipment type (information: the case's history item; the operation: the case's procedure). */
+  /** Equipment type (information: the case's history item; the operation: the case's procedure, its id). */
   item: string;
+  /** The operation: the case's own name for its procedure, in both languages — what a report shows, never its id. */
+  name?: { en: string; "zh-CN": string };
   status: "met" | "escalated" | "unfinished" | "failed";
   /** The physical outcome holds: the recipient holds an item of the type (its own); the count is settled in the record. */
   physical: boolean;
@@ -466,7 +468,8 @@ export function obligations(c: CaseDefinition, scenarioId: string, expect: TeamR
   // by place: the stand-in's operation, closed — or open when the run stopped (failed when it said it could not go on)
   if (ctx.operation) {
     const closed = ctx.operation.closed;
-    out.push({ id: "operation", kind: "operation", recipient: memberBody(c, choice, "surgeon"), item: c.procedure?.id ?? "", status: closed ? "met" : ctx.operation.halted ? "failed" : "unfinished", physical: closed, verified: closed });
+    const name = c.procedure ? { name: { en: t(c.procedure.name, "en"), "zh-CN": t(c.procedure.name, "zh-CN") } } : {};
+    out.push({ id: "operation", kind: "operation", recipient: memberBody(c, choice, "surgeon"), item: c.procedure?.id ?? "", ...name, status: closed ? "met" : ctx.operation.halted ? "failed" : "unfinished", physical: closed, verified: closed });
   }
   return out;
 }

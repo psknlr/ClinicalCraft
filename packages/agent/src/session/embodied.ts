@@ -421,7 +421,7 @@ export class EmbodiedSession {
       askWhereabouts: (askerId, id, colleagueId) => w().askWhereabouts(askerId, id, colleagueId),
       receipts: (id) => w().receipts(id),
       receiptsToConfirm: (actorId) => w().receiptsToConfirm(actorId),
-      plan: (actorId, goal) => w().plan(actorId, goal),
+      plan: (actorId, goal, opts) => w().plan(actorId, goal, opts),
       checkSpatial: (actorId, intent, opts) => w().checkSpatial(actorId, intent, opts),
       recordBound: (id) => w().recordBound(id),
       roomOf: (id) => w().roomOf(id),
@@ -470,15 +470,19 @@ export class EmbodiedSession {
   /**
    * A place in the team taken (docs/TEAM.md §1): the learner's body joins the team at the operating table — set through
    * the world's sensor-pose channel (`updatePose`, the one `world_pose` uses for the browser's avatar), where a walk to
-   * the patient in the team's room would end (the world's own plan to the patient; beside the patient's place when no
-   * walk plans there) — and the world is written to the transcript at once: a resume restores the body where it was
+   * the patient in the team's room would end on a spot no other body stands on (the world's own plan to the patient,
+   * `clear`; else the best spot there is; beside the patient's place when no walk plans there) — and the world is
+   * written to the transcript at once: a resume restores the body where it was
    * then, and the place's start, replayed through the engine, never places it again. False: the patient is not in the
    * team's room.
    */
   placeAtTable(room: string): boolean {
     const patient = this.patientId();
     if (!patient || this.inner.roomOf(patient) !== room) return false;
-    const plan = this.inner.plan(PRIMARY_ACTOR, { kind: "interact", id: patient });
+    // a place at the table nobody else stands on (the world's `clear`), else the best one there is
+    const goal = { kind: "interact", id: patient } as const;
+    const clear = this.inner.plan(PRIMARY_ACTOR, goal, { clear: true });
+    const plan = clear.ok ? clear : this.inner.plan(PRIMARY_ACTOR, goal);
     const place = this.inner.patientPlace();
     const pose: Pose | null = plan.ok ? plan.target : place ? { x: place.x, y: 0, z: place.z + 0.8, yaw: Math.PI, pitch: 0, level: place.level } : null;
     if (!pose) return false;

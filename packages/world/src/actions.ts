@@ -81,6 +81,7 @@ import type {
   Mover,
   NavGoal,
   NavPlan,
+  NavRequest,
   NavigationBackend,
   NavigationRecord,
   PatientDestination,
@@ -361,13 +362,13 @@ export class ActionBus implements EffectsHost, TransportHost {
    * Plan a walk as this actor's navigation does (audit P1-8): a goal on a movable thing it believes elsewhere leads
    * to that belief (`NavRequest.believed`). `plan` null: every leaf names a thing it knows to be missing.
    */
-  planAs(actor: ActorState, goal: NavGoal, opts: { accessibleOnly?: boolean } = {}): { plan: NavPlan | null; goal: NavGoal | null; beliefs: Map<EntityId, StaleBelief> } {
+  planAs(actor: ActorState, goal: NavGoal, opts: { accessibleOnly?: boolean; occupied?: NavRequest["occupied"] } = {}): { plan: NavPlan | null; goal: NavGoal | null; beliefs: Map<EntityId, StaleBelief> } {
     const beliefs = this.beliefsFor(actor, goal);
     const usable = this.withoutMissing(goal, beliefs);
     if (!usable) return { plan: null, goal: null, beliefs };
     const believed: Record<EntityId, SeenPlace> = {};
     for (const [id, b] of beliefs) if (b.place) believed[id] = b.place;
-    const request = { actorId: actor.id, from: actor.pose, goal: usable, role: actor.role, ...(opts.accessibleOnly ? { accessibleOnly: true } : {}), ...(Object.keys(believed).length ? { believed } : {}) };
+    const request = { actorId: actor.id, from: actor.pose, goal: usable, role: actor.role, ...(opts.accessibleOnly ? { accessibleOnly: true } : {}), ...(Object.keys(believed).length ? { believed } : {}), ...(opts.occupied?.length ? { occupied: opts.occupied } : {}) };
     return { plan: this.d.backend.plan(request), goal: usable, beliefs };
   }
 

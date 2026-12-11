@@ -127,6 +127,13 @@ export interface MemberView {
   colleagues: readonly ColleagueView[];
   /** Items of an equipment type the member knows of, nearest first. */
   items(type: string): ItemSighting[];
+  /**
+   * Where to look for an item of this type in the team's room (docs/TEAM.md §4.2): the items the member does not
+   * perceive and believes lie there — where they last saw one, were told, or the department keeps it (the world's
+   * whereabouts) — at a place out of their sight from where they stand (in sight, they would see it there), nearest
+   * first; never one they looked for and did not find. Absent (a view built by hand): none.
+   */
+  unseen?(type: string): string[];
   /** Items of this type the member sees `who` holding (verification); empty when none, or out of sight. */
   heldBy(who: MemberId, type: string): string[];
   /** Is `who` in the team's room (the member can tell: they are there together, or it was said)? */
@@ -182,6 +189,8 @@ const TERMINAL = new Set(["done", "declined", "escalated"]);
 const surgeonOf = (v: Pick<MemberView, "surgeon">): MemberId => v.surgeon ?? PRIMARY_ACTOR;
 /** Colleagues asked in turn before the circulator escalates. */
 const MAX_TRIES = 3;
+/** Places the scrub nurse looks at for an item she does not see before she says none is here (each item once). */
+const MAX_LOOKS = 3;
 
 /** Why a colleague declined (the decline's code) → how the circulator tells it; `escalate`: rerouting cannot help. */
 const WHY: Readonly<Record<string, { phrase: TeamPhrase; escalate: boolean }>> = {
@@ -465,9 +474,9 @@ function scrub(v: MemberView): Proposal | null {
       const existing = v.tasks.find((t) => t.thread === m.thread && t.kind === "deliver");
       if (existing) return { kind: "update", patch: [{ read: m.id }] }; // the same request again: already answered
       const task: TeamTask = { id: v.newId("task"), kind: "deliver", need: m.about.need ?? "", item: m.about.item, for: m.about.for, owner: v.me.id, initiator: m.from, thread: m.thread, status: "asked", since: v.round, tried: [], acts: 0 };
-      // in the room and none of that type in sight (and none in my hands): say so at once, with the reason
+      // in the room, none of that type in sight (and none in my hands) and nowhere out of sight to look: say so at once
       const mine = v.items(task.item).some((s) => s.holder === v.me.id);
-      if (v.me.inRoom && !mine && takeable(v, task.item).length === 0) {
+      if (v.me.inRoom && !mine && takeable(v, task.item).length === 0 && !v.unseen?.(task.item).length) {
         return say(v, m.from, "decline", "notFound", task, { replyTo: m.id, reason: "not-found", patch: [{ read: m.id }, { create: { ...task, status: "declined", reason: "not-found" } }] });
       }
       // check-back: repeat it to the sender before acting
@@ -642,7 +651,12 @@ function deliver(v: MemberView, task: TeamTask): Proposal | null {
     // locate one I can see: the one I claimed, else the nearest
     const free = takeable(v, task.item, task);
     const item = free.find((s) => s.id === task.itemId) ?? free[0];
-    if (!item) return say(v, task.initiator, "decline", "notFound", task, { reason: "not-found", patch: [{ id: task.id, set: { status: "declined", since: v.round, reason: "not-found" } }, ...release] });
+    if (!item) {
+      // none in sight: first look where one is believed to lie out of sight (the instrument table, the back table)
+      const look = lookFor(v, task);
+      if (look) return look;
+      return say(v, task.initiator, "decline", "notFound", task, { reason: "not-found", patch: [{ id: task.id, set: { status: "declined", since: v.round, reason: "not-found" } }, ...release] });
+    }
     const claim: TaskPatch[] = v.claims[item.id] === task.id ? [] : [{ claim: item.id, task: task.id }];
     const patch: TaskPatch[] = [...claim, { id: task.id, set: { itemId: item.id } }];
     return { kind: "act", task: task.id, operation: item.inReach ? "pick_up" : "approach", targetId: item.id, patch };
@@ -659,6 +673,19 @@ function deliver(v: MemberView, task: TeamTask): Proposal | null {
   return { kind: "act", task: task.id, operation: "hand_over", targetId: mine.id, parameters: { to: task.for }, recipient: task.for };
 }
 
+/**
+ * The scrub nurse looks for an item she does not see (docs/TEAM.md §4.2): she walks to where she believes one lies in the
+ * room out of her sight — the world's rules lead the walk to the belief (last seen, told, where it is kept) —, each item
+ * once and at most `MAX_LOOKS`; there she sees it (and takes it next round) or knows it is not there. Null: nowhere left.
+ */
+function lookFor(v: MemberView, task: TeamTask): Proposal | null {
+  const looked = task.looked ?? [];
+  if (looked.length >= MAX_LOOKS) return null;
+  const id = (v.unseen?.(task.item) ?? []).find((x) => !looked.includes(x));
+  if (!id) return null;
+  return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id }, patch: [{ id: task.id, set: { looked: [...looked, id] } }] };
+}
+
 /** After an act: what the member does with its outcome (a refusal they cannot recover from is said, with the reason). */
 export function afterAct(v: MemberView, task: TeamTask, outcome: { status: string; code?: string; message: string; operation: string; hint?: NavGoal }): Proposal | null {
   const release = task.itemId ? [{ release: task.itemId }] : [];
@@ -668,6 +695,8 @@ export function afterAct(v: MemberView, task: TeamTask, outcome: { status: strin
     return null;
   }
   if (outcome.code === "HANDS_FULL") return say(v, task.initiator, "decline", "handsFull", task, { reason: "hands-full", patch: [{ id: task.id, set: { status: "declined", since: v.round, reason: "hands-full" } }] });
+  // looked where it was believed to lie and it was not there: look on (or say none is here) next round
+  if (outcome.code === "STALE_DESTINATION" && task.kind === "deliver" && outcome.operation === "navigate" && task.looked?.length) return null;
   // reach and sight: walk where the world points (if it does), then try again from a fresh view
   if (outcome.code === "NOT_IN_RANGE" || outcome.code === "NOT_VISIBLE" || outcome.code === "MOVEMENT_INTERRUPTED") return outcome.hint ? { kind: "update", patch: [{ id: task.id, set: { goal: outcome.hint } }] } : null;
   const reason = outcome.message.split("\n")[0]!.replace(/[.。]\s*$/u, "");

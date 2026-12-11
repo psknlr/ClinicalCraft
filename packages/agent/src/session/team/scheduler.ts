@@ -975,6 +975,13 @@ export class TeamScheduler {
           };
         })
         .sort((a, b) => a.distance - b.distance || (a.id < b.id ? -1 : 1));
+    // where to look for one in the team's room: believed there (last seen, told, kept there), out of sight from here
+    const unseen = (type: string): string[] =>
+      w
+        .find(me.id, { kind: "equipment", type, awareness: ["remembered", "mapped"], limit: 40 })
+        .filter((e) => e.room === room && e.lastKnown !== undefined && e.lastKnown.kind !== "missing" && w.whereabouts(me.id, e.id)?.inSight === false)
+        .sort((a, b) => a.distance - b.distance || (a.id < b.id ? -1 : 1))
+        .map((e) => e.id);
     const count = this.config.count;
     const ledger = this.state.count;
     const record = this.record();
@@ -988,6 +995,7 @@ export class TeamScheduler {
     const view: Omit<MemberView, "controls" | "atTable" | "field" | "injuries"> = {
       me: { ...me, holding: body?.holding ?? [], inRoom: body?.room === room },
       room,
+      unseen,
       count:
         count && ledger && counting && record
           ? {

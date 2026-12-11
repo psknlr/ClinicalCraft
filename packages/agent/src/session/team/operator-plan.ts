@@ -216,6 +216,12 @@ export function instrumentPort(op: ProcedureOp): string | null {
 /** Steps on tissue (where the camera should look, exposure secured first). */
 export const TISSUE_OPS: ReadonlySet<ProcedureOp["op"]> = new Set(["dissect", "isolate", "clip", "divide", "coagulate"]);
 
+/**
+ * Steps whose safety needs the reference's exposure (its tractions shown, docs/TEAM.md §4.5): the work on tissue, and the
+ * safety pause — the view it documents is the one that exposure gives.
+ */
+export const EXPOSURE_OPS: ReadonlySet<ProcedureOp["op"]> = new Set([...TISSUE_OPS, "safety-pause"]);
+
 /** Steps that need the picture (the field open on the screen). */
 const PICTURE_OPS: ReadonlySet<ProcedureOp["op"]> = new Set(["retract", "dissect", "isolate", "clip", "divide", "coagulate", "suction", "irrigate", "image", "bag", "aim", "zoom", "inspect"]);
 

@@ -147,6 +147,30 @@ describe("scrub nurse", () => {
     expect(say(p)).toMatchObject({ to: CIRC, message: { kind: "decline", about: { reason: "not-found" } } });
   });
 
+  it("none in sight, but one believed on a table out of her sight: she reads back and looks there first — each place once, at most three — and only then says none is here", () => {
+    const unseen = () => ["eq:nh-back", "eq:nh-mayo"];
+    // asked: a place to look is no reason to decline — she reads it back
+    const asked = propose(view(me, { inbox: [request], items: [sighting({ perceived: false })], unseen }));
+    expect(say(asked)).toMatchObject({ to: CIRC, message: { kind: "readback", replyTo: "msg-2" } });
+    // accepted: walked to where she believes it lies (the world's rules lead the walk), nearest first, each once
+    const deliver = task({ id: "task-7", kind: "deliver", owner: SCRUB, status: "accepted", initiator: CIRC });
+    const first = propose(view(me, { tasks: [deliver], unseen }));
+    expect(first).toMatchObject({ kind: "act", operation: "navigate", goal: { kind: "interact", id: "eq:nh-back" } });
+    expect(sets(first)).toContainEqual({ looked: ["eq:nh-back"] });
+    // not there (the walk ends STALE_DESTINATION): no decline yet — the next place
+    const v = view(me, { tasks: [{ ...deliver, looked: ["eq:nh-back"] }], unseen });
+    expect(afterAct(v, { ...deliver, looked: ["eq:nh-back"] }, { status: "failed", code: "STALE_DESTINATION", message: "not there", operation: "navigate" })).toBeNull();
+    expect(propose(v)).toMatchObject({ kind: "act", operation: "navigate", goal: { kind: "interact", id: "eq:nh-mayo" } });
+    // there it is, in sight: taken
+    expect(propose(view(me, { tasks: [{ ...deliver, looked: ["eq:nh-back", "eq:nh-mayo"] }], items: [sighting({ id: "eq:nh-mayo", inReach: true })], unseen }))).toMatchObject({ kind: "act", operation: "pick_up", targetId: "eq:nh-mayo" });
+    // every place looked at, or three looked at: none is here — said with the reason
+    for (const looked of [["eq:nh-back", "eq:nh-mayo"], ["a", "b", "c"]]) {
+      expect(say(propose(view(me, { tasks: [{ ...deliver, looked }], unseen: () => ["eq:nh-back", "eq:nh-mayo", "eq:nh-4"].filter((x) => looked.length === 3 || x !== "eq:nh-4") })))).toMatchObject({ to: CIRC, message: { kind: "decline", about: { reason: "not-found" } } });
+    }
+    // another refusal of the walk is said as before
+    expect(say(afterAct(v, { ...deliver, looked: ["eq:nh-back"] }, { status: "failed", code: "PATH_BLOCKED", message: "The door is locked.", operation: "navigate" }))).toMatchObject({ message: { kind: "decline" } });
+  });
+
   it("an item another task claimed is not hers to take", () => {
     const deliver = task({ id: "task-7", kind: "deliver", owner: SCRUB, status: "accepted" });
     const p = propose(view(me, { tasks: [deliver], items: [sighting()], claims: { "eq:nh-1": "task-3" } }));
@@ -733,6 +757,30 @@ describe("the stand-in surgeon", () => {
     const later = (k: number, where: string) => standIn(k, { field: camera(k, where, "close"), tasks: [planTask({ requested: ["camera:2", "wider:19"] })] });
     expect(said(propose(later(22, "hepatocystic-triangle")))).toMatchObject({ kind: "notice", text: "Clipping T2.", about: { callout: { op: "clip", handle: "T2" } } });
     expect(stepOf(propose(later(31, "gallbladder-bed")))).toEqual({ op: REFERENCE_OPS[31], ref: "standin:31" });
+  });
+
+  it("the safety pause needs the reference's exposure: a traction gone is restored first — asked of its holder, else pulled again —; when nothing gives it back, it stops there and says why, never documenting a view it does not have", () => {
+    const close = (extra: Partial<FieldView> = {}) => at(19, { camera: { port: "A", at: "hepatocystic-triangle", zoom: "close", holder: "or.first" }, working: "hepatocystic-triangle", retractions: [], ...extra });
+    // the operator's own port: the infundibulum pulled again by itself before the pause
+    expect(stepOf(propose(standIn(19, { field: close() })))).toEqual({ op: REFERENCE_OPS[5], ref: "standin:19:retract:1" });
+    // the first assistant (the learner) holds B: asked of them first
+    const heldB = holding(close(), "B", "or.first");
+    const asked = propose(standIn(19, { field: heldB }));
+    expect(said(asked)).toMatchObject({ to: LEARNER, kind: "request", text: "The first assistant (you), please hold the grasper in port B, pulling the infundibulum to the patient's left and caudally." });
+    expect(requestOf(asked)).toMatchObject({ key: "exposure:19" });
+    // nothing gives it back — pulled twice already, or no grasper in the port to pull with —: never the pause; it stops
+    // there and says why, then waits for the learner's word
+    const pulledTwice = standIn(19, { field: close(), refs: done(19, ["standin:19:retract:1", "standin:19:retract:2"]) });
+    const noGrasper = standIn(19, { field: close({ ports: close().ports.map((q) => (q.port === "B" ? { ...q, instrument: null } : q)) }) });
+    for (const v of [pulledTwice, noGrasper]) {
+      const p = propose(v);
+      expect(stepOf(p)).toBeNull();
+      expect(said(p)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: I don't have the view for the safety pause — the traction on the infundibulum through port B has gone. Tell me when to try again." });
+      expect(p!.kind === "say" && p!.message.text["zh-CN"]).toBe("无法继续：没有安全暂停所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。");
+      expect(sets(p)).toContainEqual(expect.objectContaining({ status: "waiting", step: "cannot:19", reason: "no-view", request: expect.objectContaining({ key: "cannot:19", to: LEARNER }) }));
+    }
+    // the traction shown: the pause, as the reference has it
+    expect(stepOf(propose(standIn(19, { field: close({ retractions: at(19).retractions }) })))).toEqual({ op: REFERENCE_OPS[19], ref: "standin:19" });
   });
 
   it("'I'll take port P.' before a step on a port a colleague holds, then takes it back — the camera port before the extraction through it too", () => {

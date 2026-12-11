@@ -18,7 +18,7 @@ import { MemoryTranscript, replayTranscript } from "../../transcript.js";
 import { parseCatalog } from "@clinicalcraft/core";
 import { theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
 import { catalogs } from "../../../../world/src/__fixtures__/world.js";
-import { operatorSteps, STAFF, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
+import { operatorSteps, sendToScrubRoom, STAFF, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
 import type { TeamMessage } from "./types.js";
 
 const MINI = JSON.parse(readFileSync(new URL("../../../../core/src/engine/__fixtures__/mini-anaphylaxis.case.json", import.meta.url), "utf8")) as Record<string, unknown>;
@@ -646,6 +646,38 @@ describe("the team's own pace while the stand-in waits on the learner", () => {
     await play(t);
     seenThrough(t, WHOLE_OPERATION.length);
     expect(team().state.receipts.some((r) => r.operation === "hand_over" && r.outcome === "completed" && r.actor === STAFF.relief && r.recipient === STAFF.anaesthetist)).toBe(true);
+    await t.session.close();
+  });
+});
+
+/** The reference with port B handed on once its traction is set up: the traction assistant holds the infundibulum from then on. */
+const B_HANDED: readonly ProcedureOp[] = [...WHOLE_OPERATION.slice(0, 6), { op: "hand-over", port: "B", to: "doc-1" }, ...WHOLE_OPERATION.slice(6)];
+const bHandedCase = () => theatreCase({ solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...B_HANDED.map((op) => ({ type: "operate", op })), { type: "finish" }] });
+
+describe("the exposure the safety pause needs", () => {
+  it("the first assistant holding port B's traction leaves the table just before the pause: the stand-in pulls it again first — the view documented is the view it has, no clip without it", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { caseDef: bHandedCase() });
+    // plan step 20 is the pause (19: the cystic artery named): the learner plays their place up to it
+    const pause = B_HANDED.findIndex((op) => op.op === "safety-pause");
+    expect(pause).toBe(20);
+    const played = await play(t, { until: (x) => (x.session.state.procedure?.refs ?? []).includes(`standin:${pause - 1}`) });
+    expect(played.heard.filter((m) => m.kind === "request").map((m) => m.text.en)).toContainEqual(expect.stringMatching(/^The first assistant \(you\), please hold the grasper in port B, pulling the infundibulum /u));
+    const p = () => t.session.state.procedure!;
+    expect(p().ports.find((x) => x.site === "B")?.holder).toBe("doc-1");
+    expect(p().pauses).toEqual([]);
+    // they leave the table: the staff's round lets go of what they held — the traction gone
+    sendToScrubRoom(t);
+    await t.session.run({ type: "staff_step" });
+    expect(p().ports.find((x) => x.site === "B")?.holder).toBeUndefined();
+    expect(Object.keys(p().retractions)).toEqual([]);
+    // the team goes on without them: the stand-in pulls the infundibulum again itself before the pause
+    for (let i = 0; i < 400 && !p().closed; i++) await t.session.run({ type: "team", action: "step" });
+    // the view documented is real, and nothing irreversible was done without it
+    expect(p().pauses.map((x) => x.achieved)).toEqual([true]);
+    expect(p()).toMatchObject({ closed: true, specimen: "extracted", unsafe: [], injuries: [] });
+    const refs = standInRefs(t);
+    expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeGreaterThan(-1);
+    expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeLessThan(refs.indexOf(`standin:${pause}`));
     await t.session.close();
   });
 });

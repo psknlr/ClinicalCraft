@@ -5,7 +5,7 @@ import { buildCollisionModel } from "../collision.js";
 import { WALK_SPEED, type ActorRole, type DynamicObstacle, type NavGoal, type NavPlan, type Pose, type SemanticEntity, type Vec3 } from "../contracts.js";
 import { lineOfSight } from "../pathfind.js";
 import { distanceToArea, footprintArea, type WorldDynamics } from "../raster.js";
-import { buildRegistry } from "../registry.js";
+import { BODY_FOOTPRINT, buildRegistry } from "../registry.js";
 import { facilityFrom, loadCatalogs, loadFacility } from "../__fixtures__/content.js";
 import { twoLevelInput } from "../__fixtures__/two-level.js";
 import { GridAStarBackend, MIN_RANGE } from "./backend.js";
@@ -94,6 +94,26 @@ describe("routes in clinic-v4 (V4 clinic, one entrance)", () => {
     expectAtEntity(w, plan, w.registry.entity("patient:consult-1")!, 1.5);
     expect(plan.path.length).toBeGreaterThan(1);
     expect(plan.length).toBeGreaterThan(15);
+  });
+
+  it("a place to stand (`occupied`): no goal cell another body stands on — the next best one within reach; on another level a body takes nothing; every cell taken: NO_INTERACTION_POINT (occupied)", () => {
+    const patient = w.registry.entity("patient:consult-1")!;
+    const goal: NavGoal = { kind: "interact", id: patient.id };
+    const best = ok(w.plan(goal)).target;
+    const body = { level: best.level, x: best.x, z: best.z };
+    const stand = (occupied: { level: string; x: number; z: number }[]) => w.backend.plan({ actorId: "actor:clinician", from: w.spawn, goal, role: "clinician", occupied });
+    const beside = ok(stand([body]));
+    expectSound(w, beside);
+    expectAtEntity(w, beside, patient, 1.5);
+    expect(Math.hypot(beside.target.x - body.x, beside.target.z - body.z)).toBeGreaterThanOrEqual(BODY_FOOTPRINT.standing.d - 1e-9);
+    // the same request twice: the same place (deterministic)
+    expect(ok(stand([body])).target).toEqual(beside.target);
+    // a body on another level takes no cell here
+    expect(ok(stand([{ ...body, level: "L9" }])).target).toEqual(best);
+    // bodies 0.25 m apart over the whole room around the patient: no cell is free
+    const crowd: { level: string; x: number; z: number }[] = [];
+    for (let x = best.x - 6; x <= best.x + 6; x += 0.25) for (let z = best.z - 6; z <= best.z + 6; z += 0.25) crowd.push({ level: best.level, x, z });
+    expect(stand(crowd)).toMatchObject({ ok: false, code: "NO_INTERACTION_POINT", details: { reason: "occupied" } });
   });
 
   it("every interactive station is reachable from the spawn", () => {

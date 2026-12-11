@@ -24,7 +24,8 @@ function fixtureContent(): LoadedContent {
   const facility = theatreFacility();
   facility.id = "bench-theatre-hospital";
   facility.placements = facility.placements.filter((p) => !p.type.startsWith("test-"));
-  const caseDef = { ...c, facility: facility.id };
+  // the case's own name for its procedure, in both languages (what a report shows)
+  const caseDef = { ...c, facility: facility.id, procedure: { ...c.procedure!, name: { en: "Laparoscopic cholecystectomy", "zh-CN": "腹腔镜胆囊切除术" } } };
   return {
     ...builtin,
     cases: new Map([[caseDef.id, { def: caseDef, dir: "/fixture", file: join("/fixture", "case.json") }]]),
@@ -48,12 +49,16 @@ describe("bench team by place", () => {
       expect(r.failures, r.scenario).toEqual([]);
       expect(r).toMatchObject({ seat: "first-assistant", activated: true, completed: true, invalid: false, exactlyOnce: true });
       // whose body is whose by place: the operation is the stand-in's, never the learner's
-      expect(r.obligations).toEqual([expect.objectContaining({ id: "operation", kind: "operation", recipient: "staff:doc-0", item: "lap-chole", status: "met", physical: true, verified: true })]);
+      expect(r.obligations).toEqual([expect.objectContaining({ id: "operation", kind: "operation", recipient: "staff:doc-0", item: "lap-chole", name: { en: "Laparoscopic cholecystectomy", "zh-CN": "腹腔镜胆囊切除术" }, status: "met", physical: true, verified: true })]);
     }
     const md = teamMarkdown(report, "en");
     expect(md).toMatch(/By place: the first assistant's, played by its own policy \(observer mode\) while the stand-in surgeon operates; each run also owes the operation brought to its close\./u);
-    expect(md).toMatch(/\| mini-lap-chole-sit \| scrub-break \| operation closed \| 1 \/ 0 \/ 0 \/ 0 \|/u);
-    expect(teamMarkdown(report, "zh-CN")).toMatch(/按岗位：第一助手岗位由其自身策略代为完成/u);
+    // the operation by the case's own name for it, never its procedure's id
+    expect(md).toMatch(/\| mini-lap-chole-sit \| scrub-break \| Laparoscopic cholecystectomy: closed \| 1 \/ 0 \/ 0 \/ 0 \|/u);
+    const zh = teamMarkdown(report, "zh-CN");
+    expect(zh).toMatch(/按岗位：第一助手岗位由其自身策略代为完成/u);
+    expect(zh).toMatch(/\| mini-lap-chole-sit \| scrub-break \| 腹腔镜胆囊切除术：已关闭 \| 1 \/ 0 \/ 0 \/ 0 \|/u);
+    for (const text of [md, zh]) expect(text).not.toMatch(/\blap-chole\b(?!-sit)/u);
   });
 
   it("the second assistant's place with three surgeons, and the scrub nurse's: run where the place is offered, skipped where its member is away", { timeout: T }, async () => {

@@ -251,14 +251,16 @@ export function createWorldRuntime(options: WorldRuntimeOptions): WorldRuntime {
     },
     receiptsToConfirm: (actorId) => receiptsToConfirm(store, actorId),
 
-    plan(actorId: ActorId, goal: NavGoal): NavPlan {
+    plan(actorId: ActorId, goal: NavGoal, opts?: { clear?: boolean }): NavPlan {
       const a = store.actor(actorId);
       if (!a) return { ok: false, goal, code: "TARGET_NOT_FOUND", message: `unknown actor "${actorId}"` };
       // the cost bound of every planning request (EMBODIED §7): a malformed or oversized goal is refused unplanned
       const problem = goalProblem(goal);
       if (problem) return { ok: false, goal, code: "TARGET_NOT_FOUND", message: worldMessage("INVALID_REQUEST", locale, { reason: problem }), details: { reason: "invalid-goal", problem } };
+      // a place to stand: never where another body stands
+      const occupied = opts?.clear ? store.actors().filter((x) => x.id !== actorId).map((x) => ({ level: x.pose.level, x: x.pose.x, z: x.pose.z })) : undefined;
       // as the actor's navigation would plan it: to where it believes things are (audit P1-8)
-      const { plan, beliefs } = actions.planAs(a, goal);
+      const { plan, beliefs } = actions.planAs(a, goal, occupied ? { occupied } : {});
       if (plan) return plan;
       const missing = [...beliefs].find(([, b]) => b.kind === "missing")?.[0] ?? "—";
       return { ok: false, goal, code: "STALE_DESTINATION", message: worldMessage("nav.unknown", locale, { target: locator.name(missing), where: (() => { const m = store.missed(actorId, missing); return m ? locator.regionName(m) : "—"; })() }), details: { reason: "missing", entity: missing } };

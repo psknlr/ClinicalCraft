@@ -308,7 +308,9 @@ export class Perception {
     if (!lastKnown) return { entityId: id, kind: this.movable(truth) ? "perceived" : "fixed", place: placeOf(p), room: p.room, level: p.level };
     if (lastKnown.kind === "missing" && missed) return { entityId: id, kind: "missing", place: null, room: null, level: missed.level, label: lastKnown.label, missed: { ...missed } };
     const told = lastKnown.kind === "told" ? this.d.store.lastSeen(actor.id, id)?.toldBy : undefined;
-    return { entityId: id, kind: lastKnown.kind, place: placeOf(p), room: p.room, level: p.level, label: lastKnown.label, ...(told ? { toldBy: told } : {}) };
+    // the place it is believed at, in sight from here: were it there, the actor would see it
+    const inSight = this.inSight(actor, p) !== null;
+    return { entityId: id, kind: lastKnown.kind, place: placeOf(p), room: p.room, level: p.level, label: lastKnown.label, ...(told ? { toldBy: told } : {}), inSight };
   }
 
   /**
@@ -343,14 +345,20 @@ export class Perception {
     // out of sight until someone searches for it (`conceal.ts`): not even remembered where it was
     if (!p.heldBy && this.d.store.entity(p.id)?.concealed) return null;
     if (p.kind === "room") return actor.room !== null && p.id === `room:${actor.room}` ? "visible" : "mapped";
-    const loc = this.d.locator;
-    if (p.level === actor.pose.level) {
-      const distance = loc.distance(actor.pose, p);
-      if (distance <= o.visibilityRange && loc.visibility.canSee(actor.pose, loc.sight(p), { range: o.visibilityRange, fovDeg: o.fovDeg })) return "visible";
-      if (distance <= o.nearbyRange && loc.lineOfSight(actor.pose, p)) return "nearby";
-    }
+    const seen = this.inSight(actor, p, o);
+    if (seen) return seen;
     if (this.d.store.remembers(actor.id, p.id)) return "remembered";
     return this.mapped(p) ? "mapped" : null;
+  }
+
+  /** In the actor's sight from where it stands: `visible` (in its view), `nearby` (close by with a line of sight), else null. */
+  private inSight(actor: ActorState, p: Placed, o: PerceptionOptions = this.d.options): "visible" | "nearby" | null {
+    if (p.level !== actor.pose.level) return null;
+    const loc = this.d.locator;
+    const distance = loc.distance(actor.pose, p);
+    if (distance <= o.visibilityRange && loc.visibility.canSee(actor.pose, loc.sight(p), { range: o.visibilityRange, fovDeg: o.fovDeg })) return "visible";
+    if (distance <= o.nearbyRange && loc.lineOfSight(actor.pose, p)) return "nearby";
+    return null;
   }
 
   /** Ids visible from the actor's pose right now (discovery after a move). */

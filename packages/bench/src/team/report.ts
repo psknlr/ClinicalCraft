@@ -19,7 +19,8 @@ const TEXT = {
     note: "Observer mode (the simulated surgeon); every act through the session's `team` op and the world's action bus. Detection latency is in scheduler rounds from the count falling due to the hold asked for.",
     place: "By place: the {place}'s, played by its own policy (observer mode) while the stand-in surgeon operates{lineup}; each run also owes the operation brought to its close.",
     lineup: " (line-up {lineup})",
-    operation: "operation closed",
+    operation: "{operation}: closed",
+    theOperation: "the operation",
     skipped: "Not run (the place is not offered)",
     informed: "informed",
     handoffs: "Information handoffs",
@@ -47,7 +48,8 @@ const TEXT = {
     note: "观察模式（模拟术者）；每个动作都经会话的 `team` 操作和世界的动作总线。发现延迟以调度轮次计：从清点到期到提出暂停。",
     place: "按岗位：{place}岗位由其自身策略代为完成（观察模式），由主刀同事主刀{lineup}；每次运行还要求把手术做到关闭。",
     lineup: "（团队配置 {lineup}）",
-    operation: "手术已关闭",
+    operation: "{operation}：已关闭",
+    theOperation: "手术",
     skipped: "未运行（不提供该岗位）",
     informed: "已告知",
     handoffs: "信息交接",
@@ -66,7 +68,9 @@ function expected(r: TeamRunResult, L: (typeof TEXT)[keyof typeof TEXT]): string
   if (r.expect.delivered !== undefined) parts.push(r.expect.delivered ? L.delivered : L.escalated);
   if (r.expect.informed !== undefined) parts.push(r.expect.informed ? L.informed : L.escalated);
   if (r.expect.count) parts.push(r.expect.count);
-  if (r.operation) parts.push(L.operation);
+  // by place: the operation closed, by the case's own name for it (never its procedure's id)
+  const name = r.obligations.find((o) => o.kind === "operation")?.name;
+  if (r.operation) parts.push(L.operation.replace("{operation}", name ? name[L === TEXT["zh-CN"] ? "zh-CN" : "en"] : L.theOperation));
   return parts.join(", ") || L.none;
 }
 

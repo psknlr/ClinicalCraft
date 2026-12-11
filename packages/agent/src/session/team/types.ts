@@ -233,6 +233,8 @@ export interface TeamTask {
   had?: string[];
   /** Where a multi-step task has got to (`wound`: `searched` once the wound was searched). */
   step?: string;
+  /** `deliver`: the items looked for where the member believed they lay out of sight (each once, `lookFor`). */
+  looked?: string[];
   /** `count`: the number counted; `check`: the discrepancy's progress. */
   counted?: number;
   count?: CountCheck;

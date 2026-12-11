@@ -20,6 +20,8 @@
  *
  * A goal on an entity in `NavRequest.believed` resolves at that place (where the
  * planning actor believes it is, audit 2026-11-12 P1-8) instead of where it is.
+ * `NavRequest.occupied` (a place to stand, `WorldRuntime.plan`'s `clear`) leaves
+ * out the goal cells closer to another body than a standing body's depth.
  *
  * Planning respects the actor's role (access zones; connector `roles`),
  * locked doors and dynamic obstacles. Failures are diagnosed by relaxing
@@ -178,7 +180,7 @@ export class GridAStarBackend implements NavigationBackend {
     // one cost bound for the whole goal (EMBODIED §7): identical leaves and targets once, at most MAX_TARGETS, one shared budget
     const leaves = goalLeaves(request.goal);
     if (!leaves.length) return this.fail(request.goal, "TARGET_NOT_FOUND", { target: "—" }, { reason: "no-goals" });
-    const resolved: Target[] = [];
+    let resolved: Target[] = [];
     let failure: Failure | null = null;
     for (const leaf of leaves) {
       const r = this.resolve(leaf, from, request.believed);
@@ -186,6 +188,12 @@ export class GridAStarBackend implements NavigationBackend {
       else resolved.push(...r);
     }
     if (!resolved.length) return failure!;
+    // a place to stand (`NavRequest.occupied`): no goal cell another body stands on
+    if (request.occupied?.length) {
+      const label = resolved[0]!.label;
+      resolved = resolved.map((t) => (t.cells ? { ...t, cells: this.unoccupied(t.level, t.cells, request.occupied!) } : t)).filter((t) => !t.cells || t.cells.size > 0);
+      if (!resolved.length) return this.fail(request.goal, "NO_INTERACTION_POINT", { target: label }, { reason: "occupied" });
+    }
     const seen = new Set<string>();
     const targets = resolved.filter((t) => {
       const key = targetKey(t);
@@ -294,6 +302,18 @@ export class GridAStarBackend implements NavigationBackend {
         return [{ goal, level: target.level, label: target.name, entity: target.id, cells, area, slack, face: target.position }];
       }
     }
+  }
+
+  /** The cells no other body stands on: none closer to one than a standing body's depth. */
+  private unoccupied(level: string, cells: Set<number>, bodies: NonNullable<NavRequest["occupied"]>): Set<number> {
+    const g = this.grids.grid(level);
+    const here = bodies.filter((b) => b.level === level);
+    if (!g || !here.length) return cells;
+    const clear = BODY_FOOTPRINT.standing.d;
+    return new Set([...cells].filter((i) => {
+      const c = cellPoint(g, i);
+      return here.every((b) => Math.hypot(c.x - b.x, c.z - b.z) >= clear - 1e-9);
+    }));
   }
 
   private roomTarget(goal: NavGoal, roomId: EntityId): Target {

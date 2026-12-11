@@ -16,7 +16,7 @@ import { msgsOf, type TestSession } from "../__fixtures__/harness.js";
 import type { AgentEvent } from "../protocol.js";
 import type { ToolContext } from "../tools/types.js";
 import { MemoryTranscript, replayTranscript } from "../transcript.js";
-import { ACCESS, kernelOf, LATERAL, operatorSteps, sendToScrubRoom, STAFF, standAtTable, system, THEATRE, theatreSession } from "./__fixtures__/theatre.js";
+import { ACCESS, kernelOf, LATERAL, operatorSteps, patientOf, sendToScrubRoom, STAFF, standAtTable, system, THEATRE, theatreSession } from "./__fixtures__/theatre.js";
 import { offlineClinicianTurn, type AutopilotHost } from "./autopilot.js";
 import { embodiedOfflineTurn, type EmbodiedAutopilotHost } from "./embodied-autopilot.js";
 
@@ -285,6 +285,29 @@ describe("the learner's body joins the team at the table", () => {
     expect(fromTranscript.session.world()!.actor(PRIMARY_ACTOR)!.pose).toEqual(away);
     expect(fromTranscript.msgs("notification").filter((n) => JOINED.test(n.body))).toEqual([]);
     await fromTranscript.session.close();
+  });
+
+  it("the body joins on a spot no other body stands on: the stand-in standing where the learner's walk to the patient would end, the learner stands beside them — still at the table, the same spot every time", async () => {
+    const spots: { x: number; z: number }[] = [];
+    for (let i = 0; i < 2; i++) {
+      const t = await theatreSession();
+      const w = t.session.world()!;
+      const walk = w.plan(PRIMARY_ACTOR, { kind: "interact", id: patientOf(t) });
+      if (!walk.ok) throw new Error(walk.message);
+      t.session.submit({ type: "world_pose", actorId: STAFF.standIn, pose: walk.target });
+      const r = t.session.dispatch({ ...FIRST, by: "system" });
+      expect(r.rejected).toBeUndefined();
+      const me = w.actor(PRIMARY_ACTOR)!.pose;
+      const them = w.actor(STAFF.standIn)!.pose;
+      expect(them).toMatchObject({ x: walk.target.x, z: walk.target.z });
+      expect(Math.hypot(me.x - them.x, me.z - them.z)).toBeGreaterThanOrEqual(0.6);
+      expect(w.roomOf(PRIMARY_ACTOR)).toBe(THEATRE);
+      expect(w.checkSpatial(PRIMARY_ACTOR, { tool: "operate", kind: "operate" }).ok).toBe(true);
+      expect(t.msgs("notification").filter((n) => JOINED.test(n.body))).toHaveLength(1);
+      spots.push({ x: me.x, z: me.z });
+      await t.session.close();
+    }
+    expect(spots[1]).toEqual(spots[0]);
   });
 
   it("without a place the learner's body is not moved at the start", async () => {

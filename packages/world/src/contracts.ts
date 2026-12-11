@@ -339,6 +339,12 @@ export interface Whereabouts {
   toldBy?: ActorId;
   /** `missing`: where it looked and when. */
   missed?: MissedPlace;
+  /**
+   * Believed elsewhere (`last-seen`, `told`, `usual`): the place it is believed at is in the actor's sight from where it
+   * stands — were it there, the actor would perceive it (the same rule: in view, or close by with a line of sight). Not
+   * a sighting: nothing is recorded. Absent otherwise.
+   */
+  inSight?: boolean;
 }
 
 /** The answer to "where is …?" asked of colleagues (`WorldRuntime.askWhereabouts`). */
@@ -877,6 +883,12 @@ export interface NavRequest {
    * instead of where it really is. The action bus passes the actor's stale beliefs; a custom backend may ignore it.
    */
   believed?: Readonly<Record<EntityId, SeenPlace>>;
+  /**
+   * Where other bodies stand now: a goal cell closer to one of them than a body's depth (`BODY_FOOTPRINT.standing.d`) is
+   * left out — a place to stand that no other body stands on (`WorldRuntime.plan`'s `clear`). A goal whose every cell
+   * is taken fails as it would with none. Walks leave it out: bodies pass and meet.
+   */
+  occupied?: readonly { level: string; x: number; z: number }[];
 }
 
 export type NavPlan =
@@ -1335,8 +1347,13 @@ export interface WorldRuntime {
   receiptsToConfirm(actorId: ActorId): HandoffReceipt[];
 
   /* navigation (read-only planning) */
-  /** A route as the actor's navigation would plan it: a goal on a movable thing it believes elsewhere leads to that belief (§4). */
-  plan(actorId: ActorId, goal: NavGoal): NavPlan;
+  /**
+   * A route as the actor's navigation would plan it: a goal on a movable thing it believes elsewhere leads to that belief
+   * (§4). `clear`: a place to stand, not a walk — no goal cell another body stands on (any other actor's or member of
+   * staff's on that level, `NavRequest.occupied`): where a body is put, as a place's start puts the learner's at the
+   * operating table.
+   */
+  plan(actorId: ActorId, goal: NavGoal, opts?: { clear?: boolean }): NavPlan;
 
   /* spatial policy */
   /**
