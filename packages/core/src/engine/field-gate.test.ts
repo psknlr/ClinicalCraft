@@ -45,8 +45,10 @@ describe("fieldGate: whether the field takes a body's step at all, before the ph
     expect(fieldGate(k, first, null, { op: "hand-over", port: "B", to: "doc-1" })).toBeNull();
     // the Maryland is the operator's own: nobody's control covers it
     expect(fieldGate(k, first, null, { op: "hand-over", port: "C", to: "doc-1" })).toMatchObject({ kind: "control", refusal: { reason: { key: "needs-control", params: { who: "doc-1", control: "operate" } } } });
-    // three surgeons: the camera is the second assistant's, not the first's
-    const three = encounter({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, access("doc-0"));
+    // three surgeons on three ports: the camera is the second assistant's, not the first's — who has no part in the
+    // operation, so their place is not offered; in the second assistant's place, the camera port goes to nobody else
+    expect(reduce(k, createSession(k), { type: "start", seat: "first-assistant", lineup: "three-surgeons" }).rejected?.reason).toMatchObject({ key: "place-no-part" });
+    const three = encounter({ type: "start", seat: "second-assistant", lineup: "three-surgeons" }, access("doc-0"));
     expect(fieldGate(k, three, null, { op: "hand-over", port: "A", to: "doc-1" })).toMatchObject({ kind: "control", refusal: { reason: { key: "needs-control", params: { who: "doc-1", control: "camera" } } } });
     // a pass to someone the team scenario makes absent: the scrub nurse on a break
     const relief = encounter({ type: "start", team: "scrub-break" }, access());

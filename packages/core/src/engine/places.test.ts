@@ -15,7 +15,7 @@ import type { ClinicalAction, DomainEvent, ReduceResult, SessionState } from "..
 import { LAP_CHOLE_SIT } from "./procedure/__fixtures__/lap-chole-sit.js";
 import { LAP_CHOLE_TEAM, lapCholeTeamCase, REFERENCE_OPS } from "./procedure/__fixtures__/lap-chole-team.js";
 import { PLACES_TEAM, placesCase } from "./__fixtures__/team-places.js";
-import { assess, checkCaseIntegrity, checkTeamDefinition, createSession, evaluate, joinPath, operateRefusal, parseCase, reduce, replay, seatsOf, verifyCase } from "./index.js";
+import { assess, checkCaseIntegrity, checkTeamDefinition, createSession, evaluate, isScored, joinPath, operateRefusal, parseCase, reduce, replay, seatsOf, verifyCase } from "./index.js";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const MINI: Json = JSON.parse(readFileSync(new URL("./__fixtures__/mini-anaphylaxis.case.json", import.meta.url), "utf8"));
@@ -60,15 +60,20 @@ describe("the operating surgeon's seat", () => {
 
 describe("a place in the team, at start", () => {
   it("needs a team whose surgeon names a stand-in, a member in that place, present; a line-up the team has", () => {
-    expect(start(noTeam, { seat: "scrub-nurse" }).rejected).toEqual({ code: "invalid", message: "this case has no care team: the learner operates (there is no scrub-nurse place)" });
+    expect(start(noTeam, { seat: "scrub-nurse" }).rejected).toEqual({ code: "invalid", message: "this case has no care team: the learner operates (there is no scrub-nurse place)", reason: { key: "no-team", params: {} } });
     const noStandIn = structuredClone(PLACES_TEAM) as Json;
     delete noStandIn.members[4].standIn;
     expect(start(placesCase(MINI, noStandIn), { seat: "first-assistant" }).rejected?.message).toMatch(/^nobody in this case's team stands in for the surgeon/u);
-    expect(start(c, { seat: "second-assistant" }).rejected).toEqual({ code: "invalid", message: "this case's team has no second-assistant: there is no such place" });
-    // the place's member away in the team scenario: the engine's message, and the reason a front-end words (member-absent)
-    expect(start(c, { seat: "scrub-nurse", team: "scrub-break" }).rejected).toEqual({ code: "invalid", message: `"nurse-2" is absent in team scenario "scrub-break": the scrub-nurse place is not offered`, reason: { key: "member-absent", params: { who: "nurse-2" } } });
-    expect(start(c, { lineup: "nope" }).rejected).toEqual({ code: "unknown-id", message: `this case's team has no line-up "nope"` });
-    expect(start(noTeam, { lineup: "three-surgeons" }).rejected?.code).toBe("invalid");
+    // no such member with the case's own team: the reason names the first choice of team that offers the place
+    expect(start(c, { seat: "second-assistant" }).rejected).toEqual({
+      code: "invalid",
+      message: "this case's team has no second-assistant: there is no such place",
+      reason: { key: "place-no-member", params: { place: "second-assistant", lineup: "", offered: "three-surgeons" } },
+    });
+    // the place's member away in the team scenario: the engine's message, and the reason a front-end words (place-away)
+    expect(start(c, { seat: "scrub-nurse", team: "scrub-break" }).rejected).toEqual({ code: "invalid", message: `"nurse-2" is absent in team scenario "scrub-break": the scrub-nurse place is not offered`, reason: { key: "place-away", params: { place: "scrub-nurse", who: "nurse-2" } } });
+    expect(start(c, { lineup: "nope" }).rejected).toEqual({ code: "unknown-id", message: `this case's team has no line-up "nope"`, reason: { key: "unknown-lineup", params: { asked: "nope" } } });
+    expect(start(noTeam, { lineup: "three-surgeons" }).rejected).toMatchObject({ code: "invalid", reason: { key: "no-team", params: {} } });
     // a refused start leaves the session as it was: not started, no place
     expect(start(c, { seat: "second-assistant" }).state).toEqual(createSession(c));
   });
@@ -77,10 +82,15 @@ describe("a place in the team, at start", () => {
     const lap = parseCase({
       ...structuredClone(LAP_CHOLE_SIT),
       team: { room: "or", phases: ["theatre"], members: [{ staff: "or.circulating", duties: ["circulate"] }, { staff: "or.assistant", duties: ["assist"] }, { staff: "surgeon", duties: ["surgeon"], standIn: "or.surgeon" }] },
-      solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }],
+      // the scope goes into the camera port: the first assistant, holding the camera, has a part in the operation
+      solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...REFERENCE_OPS.slice(0, 3).map((op) => ({ type: "operate", op }))],
     });
     if (!lap.ok) throw new Error(JSON.stringify(lap.issues));
-    expect(start(lap.value, { seat: "first-assistant", variant: "aberrant-duct" }).rejected?.message).toBe("the first-assistant place is offered with the base anatomy only: the stand-in surgeon follows the reference path");
+    expect(start(lap.value, { seat: "first-assistant", variant: "aberrant-duct" }).rejected).toEqual({
+      code: "invalid",
+      message: "the first-assistant place is offered with the base anatomy only: the stand-in surgeon follows the reference path",
+      reason: { key: "place-variant", params: { place: "first-assistant" } },
+    });
     expect(start(lap.value, { seat: "first-assistant", variant: "reference" }).rejected).toBeUndefined();
     expect(start(lap.value, { seat: "first-assistant" }).state).toMatchObject({ seat: "first-assistant", phase: "theatre", joined: { actions: 1 } });
   });
@@ -97,6 +107,7 @@ describe("a place in the team, at start", () => {
     expect(r.rejected).toEqual({
       code: "invalid",
       message: "a place in the team is taken at the start of an untouched encounter: the team's work up to its phase follows the reference path from the beginning (1 action came before this start)",
+      reason: { key: "place-untouched", params: { place: "scrub-nurse" } },
     });
     expect(r.state).toBe(switched.state);
     // a note before the start counts too
@@ -113,6 +124,7 @@ describe("a place in the team, at start", () => {
     expect(start(served, { seat: "scrub-nurse" }).rejected).toEqual({
       code: "invalid",
       message: "this case was loaded without its reference solution, which a place in the team joins along: only the operating surgeon's place is offered",
+      reason: { key: "place-no-reference", params: { place: "scrub-nurse" } },
     });
     expect(start(served, { seat: "surgeon" }).rejected).toBeUndefined();
     for (const k of [c, served]) {
@@ -183,7 +195,7 @@ describe("joining at the team's phase", () => {
   it("is refused when the reference path cannot bring the team to its phase", () => {
     const path = (solution: unknown[]) => placesCase(MINI, PLACES_TEAM, { solution });
     const withoutOxygen = path(SHORT);
-    expect(start(withoutOxygen, { seat: "first-assistant" }).rejected).toEqual({ code: "invalid", message: "the case's reference path never reaches the team's phases (observation)" });
+    expect(start(withoutOxygen, { seat: "first-assistant" }).rejected).toEqual({ code: "invalid", message: "the case's reference path never reaches the team's phases (observation)", reason: { key: "place-join", params: { place: "first-assistant" } } });
     const refusedStep = path([MINI.solution[0], { type: "read", investigationId: "abg" }, ...MINI.solution.slice(1)]);
     expect(start(refusedStep, { seat: "first-assistant" }).rejected?.message).toBe(`the case's reference path cannot bring the team to its phase: its "read" was refused ("abg" has not been ordered in phase "arrival")`);
     // the operating surgeon's seat never joins: nothing to refuse
@@ -286,6 +298,7 @@ describe("assessment in a place", () => {
     expect(report.seat).toBe("scrub-nurse");
     expect(report.rubric.filter((r) => r.scored !== false).map((r) => r.id)).toEqual(["for-scrub", "for-both"]);
     expect(report.score).toEqual({ earned: 5, possible: 5, percent: 100 });
+    expect(isScored(report.score)).toBe(true);
     expect(report.joined).toEqual({ history: ["trigger", "allergies"], exam: ["airway"], investigations: ["abg"], decisions: ["dx"], objectives: ["assess", "treat", "stabilise", "diagnose"] });
     // the history, the examination, the tests and the decisions count what was left to do when the learner joined
     expect(report.history).toEqual({ asked: 0, required: 0, requiredAsked: 0, missingRequired: [] });
@@ -300,6 +313,14 @@ describe("assessment in a place", () => {
     expect(classic.history).toEqual({ asked: 2, required: 2, requiredAsked: 2, missingRequired: [] });
     expect(classic.investigations).toMatchObject({ ordered: 1 });
     expect(classic.decisions.map((d) => d.id)).toEqual(["dx", "disposition"]);
+  });
+
+  it("a place no rubric item names is not scored: its score stays 0 of 0 as data, never a mark", () => {
+    const second = replay(k, [{ type: "start", seat: "second-assistant", lineup: "three-surgeons" }, { type: "answer", decisionId: "disposition", optionIds: ["referral", "observe", "autoinjector"] }, { type: "finish" }]);
+    expect(second.rejections).toEqual([]);
+    const report = assess(k, second.state);
+    expect(report.score).toEqual({ earned: 0, possible: 0, percent: 0 });
+    expect(isScored(report.score)).toBe(false);
   });
 
   it("a place's own steps are counted from its join: what the team did before the learner joined credits neither their place nor the operator", () => {

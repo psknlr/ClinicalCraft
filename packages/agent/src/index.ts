@@ -83,6 +83,8 @@ export { answered, awaitedLine, haltOf, learnerAwaited, learnerCountState, owedB
 export { FOLLOW_NEED } from "./session/team/assistant.js";
 // the care team for text front-ends (docs/TEAM.md §5): `/seat`, `/team`, the `team` tool of an external agent
 export { bodyName, defaultReplyTarget, noReplyTarget, saidLines, seatLines, staffName, startOffers, teamLines, type AnswerWords, type OpenLine, type TeamStatusReport, type TeamTextContext } from "./team-text.js";
+// a start the engine refused, in the learner's words (core START_REFUSALS; docs/TEAM.md §1)
+export { isStartRefusal, startRefusalText, type StartWordsContext } from "./start-words.js";
 export { runHeld, TEAM_TOOL, TEAM_TOOL_ACTIONS, TEAM_TOOL_WORDS, teamTool, teamToolCall, teamToolResult, type CalloutPending, type TeamOp, type TeamToolAction, type TeamToolCall, type TeamToolData, type TeamToolHost } from "./team-tool.js";
 // whom the learner names (docs/PROTOCOL.md §3): the one room-aware resolver, positions in words included
 export { encounterRoom, lookupStaff, type StaffLookup } from "./tools/consult-target.js";

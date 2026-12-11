@@ -6,12 +6,12 @@
  * and its `seats` and `lineups` offer exactly the places core's `seatsOf` does.
  */
 import { readFileSync } from "node:fs";
-import { caseCapabilityGaps, facilityCapabilities, parseCase, seatsOf, TEAM_PLACES, type CaseDefinition, type Condition, type EquipmentCatalog, type FacilityDefinition } from "@clinicalcraft/core";
+import { caseCapabilityGaps, DEFAULT_CONTROLS, facilityCapabilities, parseCase, seatsOf, StaffPositionSchema, TEAM_PLACES, type CaseDefinition, type Condition, type EquipmentCatalog, type FacilityDefinition } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
-import { LAP_CHOLE_SOLUTION, LAP_CHOLE_TEAM } from "../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
+import { LAP_CHOLE_SOLUTION, LAP_CHOLE_TEAM, REFERENCE_OPS } from "../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { LAP_CHOLE_SIT } from "../../core/src/engine/procedure/__fixtures__/lap-chole-sit.js";
 import { PLACES_TEAM } from "../../core/src/engine/__fixtures__/team-places.js";
-import { canCompleteWith, caseIndexEntry, CASE_INDEX_ENTRY_KEYS, compareLibraryOrder, INDEX_PLACES, libraryOrder, normalizeIndexEntry, type CaseIndexEntry } from "./library.js";
+import { canCompleteWith, caseIndexEntry, CASE_INDEX_ENTRY_KEYS, compareLibraryOrder, INDEX_CONTROLS, INDEX_PLACES, libraryOrder, normalizeIndexEntry, type CaseIndexEntry } from "./library.js";
 import { loadContent } from "./node/content.js";
 
 const content = await loadContent();
@@ -224,8 +224,33 @@ describe("the places in the care team (the place picker without the full case)",
     return entry;
   };
 
-  it("lists the places in the team in core's order (TEAM_PLACES)", () => {
+  it("lists the places in the team in core's order (TEAM_PLACES), and each position's controls as core does (DEFAULT_CONTROLS)", () => {
     expect([...INDEX_PLACES]).toEqual([...TEAM_PLACES]);
+    for (const p of StaffPositionSchema.options) expect([...(INDEX_CONTROLS[p] ?? [])], p).toEqual([...DEFAULT_CONTROLS[p]]);
+  });
+
+  it("offers a place only where its member has a part in the operation, as core does (placePart)", () => {
+    const lap = (steps: unknown[], team: Record<string, unknown> = structuredClone(LAP_CHOLE_TEAM)) =>
+      ({ ...structuredClone(LAP_CHOLE_SIT), team, solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...steps] }) as Record<string, unknown>;
+    const operate = (op: unknown, actor?: string) => ({ type: "operate", op, ...(actor ? { actor } : {}) });
+    const access = REFERENCE_OPS.slice(0, 5).map((op) => operate(op));
+    // three ports: with three surgeons the first assistant has nothing to do
+    expect(agree(lap(REFERENCE_OPS.map((op) => operate(op))), "three ports").lineups[0]!.seats).toEqual(["second-assistant", "scrub-nurse"]);
+    // four ports: the traction on the assist port is the first assistant's
+    const four = [operate({ op: "plan-ports", plan: "mirror-four-port" }), operate({ op: "insufflate", pressure: 12 }), operate({ op: "insert", port: "A", instrument: "laparoscope" }), operate({ op: "insert", port: "D", instrument: "grasper" }), operate({ op: "retract", port: "D", structure: "gallbladder-fundus", direction: ["cephalad"], force: "firm" })];
+    expect(agree(lap(four), "four ports").lineups[0]!.seats).toEqual(["first-assistant", "second-assistant", "scrub-nurse"]);
+    // a grasper handed over, a colleague's own step, the stand-in's own step (the operator's)
+    expect(agree(lap([...access, operate({ op: "hand-over", port: "B", to: "doc-1" })]), "handed").lineups[0]!.seats).toEqual(["first-assistant", "second-assistant", "scrub-nurse"]);
+    expect(agree(lap([...access, operate(REFERENCE_OPS[5], "doc-1")]), "own step").lineups[0]!.seats).toEqual(["first-assistant", "second-assistant", "scrub-nurse"]);
+    expect(agree(lap([...access, operate(REFERENCE_OPS[5], "doc-0")]), "the stand-in's").lineups[0]!.seats).toEqual(["second-assistant", "scrub-nurse"]);
+    // no scope, nothing passed: no place; the count keeps the scrub nurse's
+    const plan = [operate({ op: "plan-ports", plan: "three-port-left" })];
+    expect(agree(lap(plan), "nothing asked")).toMatchObject({ seats: [], lineups: [{ seats: [] }] });
+    const counted = { ...structuredClone(LAP_CHOLE_TEAM), count: { item: "swab", when: { phase: "theatre" }, searchPlaces: ["table"] } };
+    expect(agree(lap(plan, counted), "count")).toMatchObject({ seats: ["scrub-nurse"], lineups: [{ seats: ["scrub-nurse"] }] });
+    // a member with controls of their own: the camera listed for the scrub nurse — the first one in the team holding it
+    const own = { ...structuredClone(LAP_CHOLE_TEAM), members: LAP_CHOLE_TEAM.members.map((m) => (m.staff === "nurse-1" ? { ...m, controls: ["camera", "count"] } : m)) };
+    expect(agree(lap(REFERENCE_OPS.map((op) => operate(op)), own), "own controls")).toMatchObject({ seats: ["scrub-nurse"] });
   });
 
   it("offers none for every built-in case (none offers a place: the one built-in team, acute-ischemic-stroke's, names no stand-in surgeon), as core does", () => {

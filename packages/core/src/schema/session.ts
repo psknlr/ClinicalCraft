@@ -70,6 +70,45 @@ export const WrittenOrderSchema = z
   .strict();
 export type WrittenOrder = z.infer<typeof WrittenOrderSchema>;
 
+/**
+ * Why a `start` was refused, for a front-end to say in the learner's own language with the people's names and the
+ * places' and line-ups' own words (`RefusalReason.key`; docs/TEAM.md §1, docs/PROTOCOL.md) — the engine's English
+ * `message` stays as it is. Disjoint from the operative field's keys (`FIELD_REFUSALS`):
+ * - `already-started` {}: the encounter has begun — a place, a line-up, a team scenario or a variant is chosen at its
+ *   start;
+ * - `unknown-variant`, `unknown-scenario`, `unknown-lineup` {asked}: no anatomical variant, team scenario or line-up by
+ *   that name (`asked`: the value as it was typed, at most 80 characters);
+ * - `no-team` {}: a line-up or a team scenario asked of a case with no care team;
+ * - `place-no-stand-in` {place}: nobody in the team stands in for the surgeon — the case offers no place in the team;
+ * - `place-untouched` {place}: a place is taken at the start of a new encounter, before anything else is done;
+ * - `place-no-reference` {place}: the case was loaded without the reference steps a place joins along;
+ * - `place-variant` {place}: a place is offered with the case's own anatomy only;
+ * - `place-no-member` {place, lineup, offered?}: the team, with that line-up (`lineup`: its id, empty for the case's own
+ *   team), has no member in that position; `offered`: the first choice — the case's own team (empty) first, then its
+ *   line-ups in order — whose team offers the place in this encounter, absent when none does;
+ * - `place-away` {place, who}: the place's member (`who`, a staff id) is away in the encounter's team scenario (the
+ *   operative field's `member-absent` stays the field's own);
+ * - `place-no-part` {place, lineup, offered?}: with that line-up nothing along the operation's reference path is asked
+ *   of the place (`lineup` and `offered` as for `place-no-member`);
+ * - `place-join` {place}: the case's reference path cannot bring the team to where the place joins.
+ */
+export const START_REFUSALS = [
+  "already-started",
+  "unknown-variant",
+  "unknown-scenario",
+  "unknown-lineup",
+  "no-team",
+  "place-no-stand-in",
+  "place-untouched",
+  "place-no-reference",
+  "place-variant",
+  "place-no-member",
+  "place-away",
+  "place-no-part",
+  "place-join",
+] as const;
+export type StartRefusal = (typeof START_REFUSALS)[number];
+
 export const ClinicalActionSchema = z.discriminatedUnion("type", [
   /** `variant`: the procedure's anatomical variant for this session (docs/PROCEDURE.md §9; hidden from the operator). */
   z.object({

@@ -99,7 +99,7 @@ function listTitle(words: string): string {
  * What the team calls the learner while they operate (no place): the case team's name for its clinician in charge when
  * it gives one ("the doctor" in an emergency team), else the surgeon (术者) — as the team itself says it.
  */
-function leadWords(c: Pick<CaseDefinition, "team">, locale: string): string {
+export function leadWords(c: Pick<CaseDefinition, "team">, locale: string): string {
   const named = c.team?.members.find((m) => m.staff === "surgeon")?.name;
   return t(named ?? SURGEON_NAME, locale);
 }
@@ -108,7 +108,7 @@ function leadWords(c: Pick<CaseDefinition, "team">, locale: string): string {
  * A care team at the bedside (an emergency team; core `operatingTeam` false): its clinician in charge — the learner — goes
  * by the team's name for them ("the doctor", docs/GLOSSARY.md), never as the operating surgeon.
  */
-function bedsideTeam(c: Pick<CaseDefinition, "team">): boolean {
+export function bedsideTeam(c: Pick<CaseDefinition, "team">): boolean {
   return !!c.team && !operatingTeam(c);
 }
 

@@ -55,6 +55,15 @@ export function scoresPlace(item: Pick<RubricItem, "seats">, s: Pick<SessionStat
 }
 
 /**
+ * Whether an encounter's assessment scores anything: a rubric item counts (`possible` above 0). An encounter nothing
+ * scores — in a place no item names, or a case with no rubric item that counts — still reports `percent` 0 as data; a
+ * front-end says it is not scored ("Not scored", docs/GLOSSARY.md), never 0 %.
+ */
+export function isScored(score: Pick<AssessmentReport["score"], "possible">): boolean {
+  return score.possible > 0;
+}
+
+/**
  * Investigations linked to `id` by `alternativeTo` in either direction
  * (the relation is mutual: "A is an alternative to B" ⇔ "B is an alternative to A").
  */

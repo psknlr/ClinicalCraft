@@ -18,11 +18,13 @@ import {
   type WrittenOrder,
   type RejectionCode,
   type SessionState,
+  type StartRefusal,
 } from "../schema/session.js";
 import type { Intervention } from "../schema/case.js";
 import type { Place } from "../schema/positions.js";
 import type { ProcedureOp, RefusalReason } from "../schema/procedure.js";
-import { canJoinTeam, initialPhase, joinPath, normaliseStep, passingRequired, placeMember, seatCheck, standInOf, stepPartyRefusal } from "./seats.js";
+import { canJoinTeam, initialPhase, joinPath, normaliseStep, passingRequired, placeMember, placePartIn, seatCheck, seatsOf, standInOf, stepPartyRefusal } from "./seats.js";
+import { partJudged } from "./place-part.js";
 import { t } from "../i18n.js";
 import { activeHolds, awaitingAcquisition, evaluate, maxDosesReached, resultFor, resultKey } from "./conditions.js";
 import { currentObjective, progress } from "./queries.js";
@@ -140,19 +142,29 @@ const has = (record: Record<string, unknown>, key: string) => Object.prototype.h
 /* Action handlers                                                     */
 /* ------------------------------------------------------------------ */
 
+/** A start's refusal reason (`START_REFUSALS`, docs/TEAM.md §1): what a front-end words in the learner's language. */
+function startReason(key: StartRefusal, params: Record<string, string> = {}): RefusalReason {
+  return { key, params };
+}
+
+/** A start's choice as it was asked (`asked`: at most 80 characters, as typed). */
+function asked(value: unknown): Record<string, string> {
+  return { asked: String(value).slice(0, 80) };
+}
+
 function onStart(ctx: Ctx, a: Action<"start">): Outcome {
-  if (ctx.s.started) return rejected("invalid", "session already started");
+  if (ctx.s.started) return rejected("invalid", "session already started", startReason("already-started"));
   if (a.variant != null && a.variant !== BASE_VARIANT) {
-    if (!ctx.c.procedure?.variants.some((v) => v.id === a.variant)) return rejected("unknown-id", `this case has no procedure variant "${a.variant}"`);
+    if (!ctx.c.procedure?.variants.some((v) => v.id === a.variant)) return rejected("unknown-id", `this case has no procedure variant "${a.variant}"`, startReason("unknown-variant", asked(a.variant)));
     ctx.s.variant = a.variant;
   }
   if (a.team != null) {
-    if (!ctx.c.team?.scenarios.some((x) => x.id === a.team)) return rejected("unknown-id", `this case has no team scenario "${a.team}"`);
+    if (!ctx.c.team?.scenarios.some((x) => x.id === a.team)) return rejected("unknown-id", `this case has no team scenario "${a.team}"`, ctx.c.team ? startReason("unknown-scenario", asked(a.team)) : startReason("no-team"));
     ctx.s.teamScenario = a.team;
   }
   if (a.lineup != null) {
-    if (!ctx.c.team) return rejected("invalid", `this case has no care team (no line-up "${a.lineup}" to choose)`);
-    if (!(ctx.c.team.lineups ?? []).some((l) => l.id === a.lineup)) return rejected("unknown-id", `this case's team has no line-up "${a.lineup}"`);
+    if (!ctx.c.team) return rejected("invalid", `this case has no care team (no line-up "${a.lineup}" to choose)`, startReason("no-team"));
+    if (!(ctx.c.team.lineups ?? []).some((l) => l.id === a.lineup)) return rejected("unknown-id", `this case's team has no line-up "${a.lineup}"`, startReason("unknown-lineup", asked(a.lineup)));
     ctx.s.lineup = a.lineup;
   }
   // the operating surgeon's seat is the learner as always: recorded as no place
@@ -167,25 +179,41 @@ function onStart(ctx: Ctx, a: Action<"start">): Outcome {
 }
 
 /**
- * Why a place in the team cannot be taken in this encounter (null: it can; docs/TEAM.md §1): the engine's English
- * message, and — for the place's member away in the team scenario — the reason a front-end words (`member-absent`).
+ * The first choice of team that offers a place in this encounter's team scenario (`offered`: the case's own team — an
+ * empty id — first, then its line-ups in order; core `seatsOf`), or nothing when none does.
  */
-function placeRefusal(c: CaseDefinition, s: SessionState, place: Place): { message: string; reason?: RefusalReason } | null {
-  const said = (message: string, reason?: RefusalReason) => ({ message, ...(reason ? { reason } : {}) });
+function offeredFor(c: CaseDefinition, s: SessionState, place: Place): { offered?: string } {
+  for (const lineup of ["", ...(c.team?.lineups ?? []).map((l) => l.id)]) {
+    if (seatsOf(c, { ...(lineup ? { lineup } : {}), ...(s.teamScenario ? { teamScenario: s.teamScenario } : {}) }).includes(place)) return { offered: lineup };
+  }
+  return {};
+}
+
+/**
+ * Why a place in the team cannot be taken in this encounter (null: it can; docs/TEAM.md §1): the engine's English
+ * message, and the reason a front-end words in the learner's language (`START_REFUSALS`).
+ */
+function placeRefusal(c: CaseDefinition, s: SessionState, place: Place): { message: string; reason: RefusalReason } | null {
+  const said = (message: string, key: StartRefusal, params: Record<string, string> = {}) => ({ message, reason: startReason(key, params) });
   const team = c.team;
-  if (!team) return said(`this case has no care team: the learner operates (there is no ${place} place)`);
-  if (!standInOf(c)) return said(`nobody in this case's team stands in for the surgeon (the surgeon member's "standIn"): the learner operates (there is no ${place} place)`);
+  if (!team) return said(`this case has no care team: the learner operates (there is no ${place} place)`, "no-team");
+  if (!standInOf(c)) return said(`nobody in this case's team stands in for the surgeon (the surgeon member's "standIn"): the learner operates (there is no ${place} place)`, "place-no-stand-in", { place });
   // the join applies the reference path from its beginning: nothing may have been done before (a phase switched to,
   // a note, a flag)
   if (s.seq !== 0 || s.phase !== initialPhase(c)) {
-    return said(`a place in the team is taken at the start of an untouched encounter: the team's work up to its phase follows the reference path from the beginning (${s.seq} action${s.seq === 1 ? "" : "s"} came before this start)`);
+    return said(`a place in the team is taken at the start of an untouched encounter: the team's work up to its phase follows the reference path from the beginning (${s.seq} action${s.seq === 1 ? "" : "s"} came before this start)`, "place-untouched", { place });
   }
-  if (!canJoinTeam(c)) return said(`this case was loaded without its reference solution, which a place in the team joins along: only the operating surgeon's place is offered`);
-  if ((s.variant ?? BASE_VARIANT) !== BASE_VARIANT) return said(`the ${place} place is offered with the base anatomy only: the stand-in surgeon follows the reference path`);
+  if (!canJoinTeam(c)) return said(`this case was loaded without its reference solution, which a place in the team joins along: only the operating surgeon's place is offered`, "place-no-reference", { place });
+  if ((s.variant ?? BASE_VARIANT) !== BASE_VARIANT) return said(`the ${place} place is offered with the base anatomy only: the stand-in surgeon follows the reference path`, "place-variant", { place });
+  const lineup = s.lineup ?? "";
   const member = placeMember(c, place, s.lineup);
-  if (!member) return said(`this case's team${s.lineup ? ` with line-up "${s.lineup}"` : ""} has no ${place}: there is no such place`);
+  if (!member) return said(`this case's team${s.lineup ? ` with line-up "${s.lineup}"` : ""} has no ${place}: there is no such place`, "place-no-member", { place, lineup, ...offeredFor(c, s, place) });
   const scenario = s.teamScenario ? team.scenarios.find((x) => x.id === s.teamScenario) : undefined;
-  if (scenario?.absent.includes(member.staff)) return said(`"${member.staff}" is absent in team scenario "${scenario.id}": the ${place} place is not offered`, { key: "member-absent", params: { who: member.staff } });
+  if (scenario?.absent.includes(member.staff)) return said(`"${member.staff}" is absent in team scenario "${scenario.id}": the ${place} place is not offered`, "place-away", { place, who: member.staff });
+  // nothing along the operation's reference path asked of the place: its learner would stand by with nothing to do
+  if (partJudged(c) && placePartIn(c, place, s) === null) {
+    return said(`the ${place} place has no part in this case's operation ${s.lineup ? `with line-up "${s.lineup}"` : "with its own team"}: nothing along the reference path is asked of it`, "place-no-part", { place, lineup, ...offeredFor(c, s, place) });
+  }
   return null;
 }
 
@@ -803,6 +831,21 @@ function guard(s: SessionState, type: ClinicalActionType): { code: RejectionCode
   return null;
 }
 
+/**
+ * A start whose variant, team scenario or line-up is not even an id ("Three surgeons", typed as a name): refused as
+ * malformed, with the reason of a choice the case does not have (`unknown-*`; a line-up or a scenario of a case with no
+ * team: `no-team`) — what a front-end words, as for any id the case lacks. Undefined for any other malformed start.
+ */
+function malformedStart(c: CaseDefinition, action: unknown, issues: { path: (string | number)[] }[]): RefusalReason | undefined {
+  const field = issues[0]?.path[0];
+  const value = typeof action === "object" && action && typeof field === "string" ? (action as Record<string, unknown>)[field] : undefined;
+  if (value === undefined) return undefined;
+  if (field === "variant") return startReason("unknown-variant", asked(value));
+  if (field !== "team" && field !== "lineup") return undefined;
+  if (!c.team) return startReason("no-team");
+  return startReason(field === "team" ? "unknown-scenario" : "unknown-lineup", asked(value));
+}
+
 function describeInvalid(action: unknown, issues: { path: (string | number)[]; message: string }[]): string {
   const first = issues[0];
   const where = first && first.path.length ? `${first.path.join(".")}: ` : "";
@@ -820,7 +863,7 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
   const parsed = ClinicalActionSchema.safeParse(a);
   if (!parsed.success) {
     const type = (typeof a === "object" && a && "type" in a ? String(a.type) : "invalid") as ClinicalActionType;
-    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues));
+    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues), undefined, type === "start" ? malformedStart(c, a, parsed.error.issues) : undefined);
   }
   const action = normalised(c, s, parsed.data);
   const blocked = guard(s, action.type);
@@ -841,7 +884,7 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
   // a place in the team: the reference path up to the team's phase is the team's work, done with the start
   if (action.type === "start" && ctx.s.seat) {
     const joined = joinTeam(c, ctx.s);
-    if ("refused" in joined) return rejection(s, action.type, "invalid", joined.refused, action);
+    if ("refused" in joined) return rejection(s, action.type, "invalid", joined.refused, action, startReason("place-join", { place: ctx.s.seat }));
     return { state: joined.state, events: [...ctx.events, ...joined.events] };
   }
   return { state: ctx.s, events: ctx.events };

@@ -14,6 +14,7 @@ import { actionToolName } from "../permissions.js";
 import { rejectionText } from "../tools/clinical.js";
 import { doseChallengeText, doseQueryReadBack, doseReadBack, orderCheck } from "../tools/dose-order.js";
 import { reasonText } from "../tools/field-words.js";
+import { startRefusalText } from "../start-words.js";
 import { isLearnerTool } from "../tools/learner.js";
 import { actionIntent, spatialCodeOf, spatialRefusal } from "../tools/spatial.js";
 import type { ToolContext, ToolDefinition, ToolOutput } from "../tools/types.js";
@@ -436,14 +437,17 @@ export class LearnerPath {
   }
 
   /**
-   * What a refusal of the learner's action says: the generic wording — or, for an operative step and for a start that
-   * chooses for the encounter (a place in the team, a line-up, a team scenario), why in the learner's words with the
-   * people's names (its reason; the generic wording without one), then the engine's own English message word for word
-   * (it names what was asked: `this case's team has no line-up "…"`).
+   * What a refusal of the learner's action says: the generic wording — or, for a start, why in the learner's own words
+   * alone (its reason, core `START_REFUSALS`: people by name, places and line-ups by their words; the engine's English
+   * stays in the event and the transcript) —, or, for an operative step and for a start that chooses for the encounter
+   * whose reason has no words (an older transcript's `member-absent`), why in the learner's words with the people's
+   * names (its reason; the generic wording without one), then the engine's own English message word for word.
    */
   private rejectionMessage(action: ClinicalAction, rejected: NonNullable<ReduceResult["rejected"]>, signal?: AbortSignal): string {
     const L = this.k.locale;
     const generic = rejectionText(L, rejected.code, action.type);
+    const words = action.type === "start" ? startRefusalText({ caseDef: this.k.caseDef, facility: this.k.facility, locale: L }, rejected.reason) : null;
+    if (words !== null) return words;
     const choice = action.type === "start" && ((action.seat !== undefined && action.seat !== "surgeon") || action.lineup !== undefined || action.team !== undefined);
     if (action.type !== "operate" && !choice) return generic;
     const lead = reasonText(this.k.tools.context("learner", this.k.currentSubmission, signal), rejected.reason) ?? generic;

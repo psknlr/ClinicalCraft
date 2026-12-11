@@ -37,7 +37,7 @@ function expectRejected(c: CaseDefinition, s: SessionState, a: ClinicalAction, c
   const result = reduce(c, s, a);
   expect(result.rejected?.code).toBe(code);
   expect(result.state).toBe(s);
-  expect(result.events).toEqual([{ type: "action.rejected", action: a.type, code, message: result.rejected?.message }]);
+  expect(result.events).toEqual([{ type: "action.rejected", action: a.type, code, message: result.rejected?.message, ...(result.rejected?.reason ? { reason: result.rejected.reason } : {}) }]);
   return result;
 }
 
@@ -81,7 +81,8 @@ describe("lifecycle guards", () => {
     const r = reduce(V4, createSession(V4), { type: "start" });
     expect(r.events).toEqual([{ type: "session.started" }]);
     expect(r.state.started).toBe(true);
-    expectRejected(V4, r.state, { type: "start" }, "invalid");
+    // the reason a front-end words (START_REFUSALS): a place, a line-up, a scenario or a variant is chosen at the start
+    expect(expectRejected(V4, r.state, { type: "start" }, "invalid").rejected?.reason).toEqual({ key: "already-started", params: {} });
   });
 
   it("rejects malformed actions as invalid", () => {

@@ -60,7 +60,7 @@ describe("/seat", () => {
     const seat = await cmd(t, "seat");
     expect(seat.text.split("\n").slice(0, 3)).toEqual([
       "Your place: operating surgeon — you may also do the team's parts (fixed for this encounter).",
-      "Places this case offers (chosen at the start: --seat <place>, --lineup <id>): first-assistant, scrub-nurse; first-assistant, second-assistant, scrub-nurse (line-up three-surgeons).",
+      "Places this case offers (chosen at the start: --seat <place>, --lineup <id>): first-assistant, scrub-nurse; second-assistant, scrub-nurse (line-up three-surgeons).",
       "The team:",
     ]);
     expect(seat.text).toMatch(/ {2}Operating surgeon: you\n/u);
@@ -255,12 +255,18 @@ describe("a project's own command named like a built-in one", () => {
 });
 
 describe("a start the engine refuses names what was asked", () => {
-  it("a line-up or a team scenario the case does not have: the engine's own words after the lead", async () => {
+  it("a line-up or a team scenario the case does not have: as the learner typed it, in their words alone — the engine's English stays in the event", async () => {
     const t = await theatreSession({ settingsPatch: { approvalMode: "bypass" } });
     const lineup = await t.session.run({ type: "clinical_action", action: { type: "start", lineup: "bogus" } });
-    expect(msgsOf(lineup, "warning").map((m) => m.message)).toEqual([expect.stringMatching(/this case's team has no line-up "bogus"$/u)]);
+    expect(msgsOf(lineup, "warning").map((m) => m.message)).toEqual(["Not possible: This case's team has no line-up “bogus”."]);
     const team = await t.session.run({ type: "clinical_action", action: { type: "start", team: "bogus" } });
-    expect(msgsOf(team, "warning").map((m) => m.message)).toEqual([expect.stringMatching(/this case has no team scenario "bogus"$/u)]);
+    expect(msgsOf(team, "warning").map((m) => m.message)).toEqual(["Not possible: This case's team has no team scenario “bogus”."]);
+    // a name typed for a line-up: the same words, as typed
+    const named = await t.session.run({ type: "clinical_action", action: { type: "start", lineup: "Three surgeons" } });
+    expect(msgsOf(named, "warning").map((m) => m.message)).toEqual(["Not possible: This case's team has no line-up “Three surgeons”."]);
+    // a place with no part in the operation: the line-up by its name, the team that offers it
+    const fa = await t.session.run({ type: "clinical_action", action: { type: "start", seat: "first-assistant", lineup: "three-surgeons" } });
+    expect(msgsOf(fa, "warning").map((m) => m.message)).toEqual(["Not possible: With the line-up “Three surgeons”, nothing in this operation is asked of the first assistant: choose the case's own team to take that place."]);
     expect(t.session.state.started).toBe(false);
     await t.session.close();
   });

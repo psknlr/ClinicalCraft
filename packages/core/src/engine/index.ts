@@ -31,6 +31,7 @@ export {
   operatorOf,
   passingRequired,
   placeMember,
+  placePartIn,
   placeRefs,
   positionOfMember,
   refOfBody,
@@ -49,6 +50,8 @@ export {
   type TeamChoice,
 } from "./seats.js";
 export { placePath, withPlacePath } from "./place-path.js";
+// what along the operation's reference path is asked of a place (docs/TEAM.md §1): a place with no part is not offered
+export { partJudged, placePart, type PlacePart } from "./place-part.js";
 // the operative field's gate before the physics, one composition for the session's precheck and a front-end's offers
 export { fieldGate, type FieldGate, type FieldStep } from "./field-gate.js";
 export { checkContentStandard, citedDois, caseTestUtterances, CONTENT_MINIMUMS, WELL_FORMED_DOI, type TestUtterance } from "./content-standard.js";
@@ -137,7 +140,7 @@ export { doseMentions, doseRoute, parseDose, readingDose, readOrder, ROUTE_WORDS
 export { isHighAlert } from "./high-alert.js";
 
 // assessment
-export { assess, countCriticalAlarms, safetyPassed, scoresPlace } from "./assessment.js";
+export { assess, countCriticalAlarms, isScored, safetyPassed, scoresPlace } from "./assessment.js";
 export { ENGINE_VERSION } from "./version.js";
 
 // new investigations (docs/STUDIES.md)

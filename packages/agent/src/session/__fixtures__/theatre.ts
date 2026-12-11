@@ -14,12 +14,12 @@
  */
 import type { ClinicalAction, ProcedureOp, ReduceResult } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type ActorId, type Pose } from "@clinicalcraft/world";
-import { STAFF, THEATRE, theatreCase, theatreCatalog, theatreFacility, WHOLE_OPERATION } from "../../../../world/src/__fixtures__/theatre.js";
+import { FOUR_PORTS, fourPortCase, STAFF, THEATRE, theatreCase, theatreCatalog, theatreFacility, WHOLE_OPERATION } from "../../../../world/src/__fixtures__/theatre.js";
 import { catalogs } from "../../../../world/src/__fixtures__/world.js";
 import { makeSession, type TestSession, type TestSessionOptions } from "../../__fixtures__/harness.js";
 import type { SessionKernel } from "../kernel.js";
 
-export { STAFF, THEATRE, theatreCase, theatreFacility, WHOLE_OPERATION };
+export { FOUR_PORTS, fourPortCase, STAFF, THEATRE, theatreCase, theatreFacility, WHOLE_OPERATION };
 
 /**
  * The session's kernel (test-only access to what no op reaches directly): the learner's own tool path — the one the

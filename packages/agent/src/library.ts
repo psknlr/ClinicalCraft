@@ -229,6 +229,94 @@ function memberPosition(m: Raw): string | null {
   return p === "assistant-surgeon" ? "first-assistant" : p;
 }
 
+/**
+ * Each position's controls by default, the positions with any (core `DEFAULT_CONTROLS`, every other position none;
+ * library.test.ts keeps the two equal).
+ */
+export const INDEX_CONTROLS: Readonly<Record<string, readonly string[]>> = {
+  surgeon: ["operate", "camera", "retract", "suction", "close"],
+  "assistant-surgeon": ["retract", "suction"],
+  "first-assistant": ["retract", "suction"],
+  "second-assistant": ["camera", "retract", "suction"],
+  anaesthetist: ["anaesthesia"],
+  "scrub-nurse": ["instruments", "count"],
+  "circulating-nurse": ["count", "equipment"],
+};
+
+/** A raw member's controls among a team (core `controlsOfMember`): their own, else their position's — a first assistant's with the camera while no second assistant is there. */
+function memberControlsIn(m: Raw, team: readonly Raw[]): string[] {
+  if (Array.isArray(m.controls)) return strings(m.controls);
+  const p = memberPosition(m);
+  if (!p) return [];
+  const own = [...(INDEX_CONTROLS[p] ?? [])];
+  if (p === "first-assistant" && !team.some((x) => memberPosition(x) === "second-assistant")) own.push("camera");
+  return own;
+}
+
+/** A raw reference step as a place's part reads it (core `place-part.ts`): the operator's (no actor) or a colleague's, its port's role and what was in it. */
+interface RawStep {
+  op: Raw;
+  actor?: string;
+  role?: string;
+  inPort?: string;
+}
+
+/** The raw reference's operative steps as the field reads them with the learner in a place (core `referenceSteps`). */
+function rawSteps(raw: Raw, standIn: unknown): RawStep[] {
+  const operator = (ref: unknown) => ref === "surgeon" || (typeof standIn === "string" && ref === standIn);
+  const plans = Array.isArray(obj(raw.procedure).portPlans) ? (obj(raw.procedure).portPlans as unknown[]).map(obj) : [];
+  let roles = new Map<string, string>();
+  const contents = new Map<string, string>();
+  const out: RawStep[] = [];
+  for (const a of Array.isArray(raw.solution) ? raw.solution.map(obj) : []) {
+    if (a.type !== "operate") continue;
+    const op = { ...obj(a.op) };
+    if ((op.op === "hand-over" || op.op === "pass") && operator(op.to)) delete op.to;
+    if (op.op === "plan-ports") {
+      const ports = obj(plans.find((p) => p.id === op.plan)).ports;
+      roles = new Map((Array.isArray(ports) ? ports.map(obj) : []).flatMap((p) => (typeof p.site === "string" && typeof p.role === "string" ? [[p.site, p.role] as const] : [])));
+      contents.clear();
+    }
+    const port = typeof op.port === "string" ? op.port : undefined;
+    const role = port !== undefined ? roles.get(port) : undefined;
+    const inPort = port !== undefined ? contents.get(port) : undefined;
+    out.push({ op, ...(typeof a.actor === "string" && !operator(a.actor) ? { actor: a.actor } : {}), ...(role ? { role } : {}), ...(inPort ? { inPort } : {}) });
+    if (op.op === "insert" && port !== undefined && typeof op.instrument === "string") contents.set(port, op.instrument);
+    else if (op.op === "withdraw" && port !== undefined) contents.delete(port);
+  }
+  return out;
+}
+
+/**
+ * Whether anything along a raw case's reference path is asked of a place's member, the team everyone present (core
+ * `placePart`): a colleague's own step the stand-in asks of them, the camera for its holder, the traction on an assist
+ * port for the traction assistant, the instruments passed in the scrub nurse's place, the count. A case with no
+ * operation or no reference steps to read asks nothing of this (core `partJudged`): true.
+ */
+function hasPart(raw: Raw, place: Place, member: Raw, team: readonly Raw[], standIn: unknown): boolean {
+  if (raw.procedure === undefined || !Array.isArray(raw.solution) || raw.solution.length === 0) return true;
+  const steps = rawSteps(raw, standIn);
+  const asked = (x: RawStep): boolean => {
+    const op = x.op;
+    if (op.op === "retract" || op.op === "release" || op.op === "zoom") return true;
+    if (op.op === "aim") return op.at !== undefined;
+    if (op.op === "pass") return op.to === undefined;
+    if (op.op === "insert") return x.role === "camera" && op.instrument === "laparoscope";
+    if (op.op === "hand-over") return x.role === "camera" && x.inPort === "laparoscope" && op.to === x.actor;
+    return false;
+  };
+  if (steps.some((x) => x.actor === member.staff && asked(x))) return true;
+  const others = team.filter((m) => m.staff !== "surgeon");
+  const holder = others.find((m) => memberControlsIn(m, team).includes("camera"));
+  const camera = (x: RawStep) => x.actor === undefined && x.role === "camera" && ((x.op.op === "insert" && x.op.instrument === "laparoscope") || (x.op.op === "hand-over" && x.op.to !== undefined && x.inPort === "laparoscope"));
+  if (holder?.staff === member.staff && steps.some(camera)) return true;
+  const assistant = others.find((m) => m.staff !== holder?.staff && memberControlsIn(m, team).includes("retract"));
+  const traction = (x: RawStep) => x.actor === undefined && ((x.op.op === "retract" && x.role === "assist") || (x.op.op === "hand-over" && x.op.to !== undefined && x.inPort === "grasper"));
+  if (assistant?.staff === member.staff && steps.some(traction)) return true;
+  if (place === "scrub-nurse" && steps.some((x) => x.op.op === "insert")) return true;
+  return obj(raw.team).count !== undefined && memberControlsIn(member, team).includes("count");
+}
+
 /** A provenance tag as an index carries it (a short lower-case word; "" otherwise). */
 function provenanceTag(v: unknown): string {
   return typeof v === "string" && /^[a-z][a-z-]{0,39}$/.test(v) ? v : "";
@@ -241,20 +329,26 @@ function placeList(v: unknown): Place[] {
 
 /**
  * The places in the team a raw case offers with the base team and, given, a line-up's assistants — core `seatsOf`
- * (no team scenario) without the operating surgeon's: the surgeon member names a stand-in, the case can be joined at
- * the team's phase (it starts in one of them, or it carries the reference solution the join follows: `canJoinTeam`) and
- * the team has a member in the place.
+ * (no team scenario: everyone present) without the operating surgeon's: the surgeon member names a stand-in, the case
+ * can be joined at the team's phase (it starts in one of them, or it carries the reference solution the join follows:
+ * `canJoinTeam`) and the team has a member in the place with a part in the operation (`hasPart`).
  */
 function placesOf(raw: Raw, lineup?: Raw): Place[] {
   const team = obj(raw.team);
   const members = Array.isArray(team.members) ? team.members.map(obj) : [];
-  if (typeof members.find((m) => m.staff === "surgeon")?.standIn !== "string") return [];
+  const standIn = members.find((m) => m.staff === "surgeon")?.standIn;
+  if (typeof standIn !== "string") return [];
   const initial = typeof raw.initialPhase === "string" ? raw.initialPhase : Array.isArray(raw.phases) ? obj(raw.phases[0]).id : undefined;
   const joinable = (typeof initial === "string" && strings(team.phases).includes(initial)) || (Array.isArray(raw.solution) && raw.solution.length > 0);
   if (!joinable) return [];
   const added = lineup && Array.isArray(lineup.members) ? lineup.members.map(obj) : [];
-  const positions = new Set([...members, ...added].filter((m) => m.staff !== "surgeon").map(memberPosition));
-  return INDEX_PLACES.filter((p) => positions.has(p));
+  const listed = [...members, ...added];
+  // the team as it is, everyone present: a staff member counts once (their first listing)
+  const present = listed.filter((m, i) => listed.findIndex((x) => x.staff === m.staff) === i);
+  return INDEX_PLACES.filter((p) => {
+    const member = listed.find((m) => m.staff !== "surgeon" && memberPosition(m) === p);
+    return member !== undefined && hasPart(raw, p, member, present, standIn);
+  });
 }
 
 /** The team's line-ups (ids the case schema allows), each with its name and the places it offers. */

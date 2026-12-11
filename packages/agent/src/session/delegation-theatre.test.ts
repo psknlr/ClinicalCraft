@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import { msgsOf, type TestSession } from "../__fixtures__/harness.js";
 import { lookupStaff } from "../tools/consult-target.js";
-import { ACCESS, LATERAL, operatorSteps, sendToScrubRoom, STAFF, standAtTable, system, THEATRE, theatreFacility, theatreSession, type TheatreSessionOptions } from "./__fixtures__/theatre.js";
+import { ACCESS, fourPortCase, LATERAL, operatorSteps, sendToScrubRoom, STAFF, standAtTable, system, THEATRE, theatreFacility, theatreSession, type TheatreSessionOptions } from "./__fixtures__/theatre.js";
 
 interface Delegation {
   staffId: string | null;
@@ -162,7 +162,8 @@ describe("passes and traction", () => {
 
 describe("who is chosen while the learner holds a place", () => {
   it("the colleague standing by is passed over; the surgeon member (the stand-in) is never chosen for the camera, however near", async () => {
-    const t = await theatre({ type: "start", seat: "first-assistant", lineup: "three-surgeons" });
+    // four ports: with three surgeons the first assistant holds the traction on the assist port — their place is offered
+    const t = await theatre({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { caseDef: fourPortCase() });
     operatorSteps(t, ACCESS);
     // the stood-down first assistant and the stand-in surgeon stand nearest the patient
     standAtTable(t, STAFF.first, 0.3);

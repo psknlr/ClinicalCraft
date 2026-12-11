@@ -159,3 +159,22 @@ export function operate(w: TestWorld, ops: readonly ProcedureOp[]): void {
 
 /** The safe operation from the plan to the close (core's reference path). */
 export const WHOLE_OPERATION: readonly ProcedureOp[] = REFERENCE_OPS;
+
+/** The reference path with four ports: the stand-in's own grasper in the assist port D pulls the fundus cephalad first. */
+export const FOUR_PORTS: readonly ProcedureOp[] = [
+  { op: "plan-ports", plan: "mirror-four-port" },
+  { op: "insufflate", pressure: 12 },
+  { op: "insert", port: "A", instrument: "laparoscope" },
+  { op: "insert", port: "D", instrument: "grasper" },
+  { op: "retract", port: "D", structure: "gallbladder-fundus", direction: ["cephalad"], force: "firm" },
+  ...WHOLE_OPERATION.slice(3),
+];
+
+/**
+ * The theatre case whose reference plans four ports (`FOUR_PORTS`): with three surgeons the second assistant holds the
+ * camera and the first assistant the traction on the assist port — both places have a part in the operation, and both
+ * are offered (on three ports the first assistant's is not: docs/TEAM.md §1).
+ */
+export function fourPortCase(): CaseDefinition {
+  return theatreCase({ solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...FOUR_PORTS.map((op) => ({ type: "operate", op })), { type: "finish" }] });
+}

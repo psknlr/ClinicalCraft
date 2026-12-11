@@ -20,7 +20,7 @@ import { makeSession, msgsOf, type TestSession } from "../../__fixtures__/harnes
 import type { AgentEvent } from "../../protocol.js";
 import { MemoryTranscript, replayTranscript } from "../../transcript.js";
 import { parseCatalog } from "@clinicalcraft/core";
-import { SWAB, theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
+import { FOUR_PORTS, fourPortCase, SWAB, theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
 import { catalogs } from "../../../../world/src/__fixtures__/world.js";
 import { operatorSteps, sendToScrubRoom, STAFF, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
 import type { TeamMessage } from "./types.js";
@@ -29,16 +29,6 @@ const MINI = JSON.parse(readFileSync(new URL("../../../../core/src/engine/__fixt
 
 type Start = Extract<ClinicalAction, { type: "start" }>;
 
-/** The reference path with four ports: the stand-in's own grasper in the assist port D pulls the fundus cephalad first. */
-const FOUR_PORTS: readonly ProcedureOp[] = [
-  { op: "plan-ports", plan: "mirror-four-port" },
-  { op: "insufflate", pressure: 12 },
-  { op: "insert", port: "A", instrument: "laparoscope" },
-  { op: "insert", port: "D", instrument: "grasper" },
-  { op: "retract", port: "D", structure: "gallbladder-fundus", direction: ["cephalad"], force: "firm" },
-  ...WHOLE_OPERATION.slice(3),
-];
-const fourPortCase = () => theatreCase({ solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...FOUR_PORTS.map((op) => ({ type: "operate", op })), { type: "finish" }] });
 
 /** What the learner did, and what the team said to them, while they played their place. */
 interface Played {
@@ -198,18 +188,29 @@ describe("a place in the care team: refused where the stand-in could not work", 
     await other.session.close();
   });
 
-  it("the engine's own refusal is said with its reason — the place's member away in the team scenario, by name — then its English words", async () => {
-    for (const [locale, said] of [
-      ["en", 'Not possible: Chen Yu is not here in this encounter: they take no part in the operation. "nurse-2" is absent in team scenario "scrub-break": the scrub-nurse place is not offered'],
-      ["zh-CN", '无法执行：本次接诊中陈雨不在场：不参与手术操作。 "nurse-2" is absent in team scenario "scrub-break": the scrub-nurse place is not offered'],
+  it("the engine's own refusal is said in the learner's words alone — the place's member away, by name; a line-up by its name — its English stays in the event", async () => {
+    for (const [locale, away, none, part] of [
+      [
+        "en",
+        "Not possible: Chen Yu is not here in this encounter: the scrub nurse's place is not offered.",
+        "Not possible: The case's own team has no second assistant: choose the line-up “Three surgeons” to take that place.",
+        "Not possible: With the line-up “Three surgeons”, nothing in this operation is asked of the first assistant: choose the case's own team to take that place.",
+      ],
+      [
+        "zh-CN",
+        "无法执行：本次接诊中陈雨不在场：不提供洗手护士岗位。",
+        "无法执行：病例原有团队中没有第二助手：选择团队配置“Three surgeons”才能担任该岗位。",
+        "无法执行：团队配置“Three surgeons”下，本手术中没有需要第一助手做的事：选择病例原有团队才能担任该岗位。",
+      ],
     ] as const) {
       const t = await theatreSession({ settingsPatch: { locale, approvalMode: "bypass" } });
       const refused = await t.session.run({ type: "clinical_action", action: { type: "start", seat: "scrub-nurse", team: "scrub-break" } });
-      expect(msgsOf(refused, "warning").map((m) => m.message), locale).toEqual([said]);
+      expect(msgsOf(refused, "warning").map((m) => m.message), locale).toEqual([away]);
+      // the event keeps the engine's English and the reason
+      expect(msgsOf(refused, "clinical_event").find((m) => m.event.type === "action.rejected")?.event).toMatchObject({ message: `"nurse-2" is absent in team scenario "scrub-break": the scrub-nurse place is not offered`, reason: { key: "place-away", params: { place: "scrub-nurse", who: "nurse-2" } } });
       expect(t.session.state.started).toBe(false);
-      // a refusal with no reason of its own: the generic words, then the engine's
-      const none = await t.session.run({ type: "clinical_action", action: { type: "start", seat: "second-assistant" } });
-      expect(msgsOf(none, "warning")[0]!.message, locale).toMatch(/this case's team has no second-assistant: there is no such place$/u);
+      expect(msgsOf(await t.session.run({ type: "clinical_action", action: { type: "start", seat: "second-assistant" } }), "warning").map((m) => m.message), locale).toEqual([none]);
+      expect(msgsOf(await t.session.run({ type: "clinical_action", action: { type: "start", seat: "first-assistant", lineup: "three-surgeons" } }), "warning").map((m) => m.message), locale).toEqual([part]);
       await t.session.close();
     }
   });

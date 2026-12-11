@@ -11,6 +11,7 @@ import { canonicalPosition, DEFAULT_CONTROLS, SURGICAL_CONTROLS, TEAM_PLACES, ty
 import type { FieldRefusal, InstrumentId, ProcedureOp, RefusalReason } from "../schema/procedure.js";
 import type { ClinicalAction, SessionState } from "../schema/session.js";
 import type { TeamDuty, TeamMember } from "../schema/team.js";
+import { partJudged, placePart, type PlacePart } from "./place-part.js";
 
 /** The learner's body in the world (the world's `PRIMARY_ACTOR`). */
 export const LEARNER_BODY = "actor:clinician";
@@ -199,20 +200,35 @@ export function seatMember(c: CaseDefinition, s: TeamChoice): TeamMember | undef
  * The places a learner may take in a case (docs/TEAM.md §1), the operating surgeon's first — always offered, with a
  * team or without. A place in the team is offered when the team's surgeon member names a stand-in (`standIn`), the case
  * can be joined at the team's phase (`canJoinTeam`: not a case served without its reference solution) and the team,
- * with the chosen line-up, has a member in that position who is present (not absent in the chosen team scenario). A
- * start in a place also needs the base anatomical variant and an untouched encounter: the join follows the reference
- * path from the beginning.
+ * with the chosen line-up, has a member in that position who is present (not absent in the chosen team scenario) and
+ * has a part in the operation (`placePartIn`: something along its reference path is asked of them — a case with no
+ * operation, or none to read, asks nothing of this). A start in a place also needs the base anatomical variant and an
+ * untouched encounter: the join follows the reference path from the beginning.
  */
 export function seatsOf(c: CaseDefinition, choice: Pick<TeamChoice, "lineup" | "teamScenario"> = {}): Seat[] {
   const seats: Seat[] = ["surgeon"];
   if (!c.team || !standInOf(c) || !canJoinTeam(c)) return seats;
   const scenario = choice.teamScenario ? (c.team.scenarios ?? []).find((x) => x.id === choice.teamScenario) : undefined;
   const absent = new Set(scenario?.absent ?? []);
+  const judged = partJudged(c);
   for (const place of TEAM_PLACES) {
     const m = placeMember(c, place, choice.lineup);
-    if (m && !absent.has(m.staff)) seats.push(place);
+    if (m && !absent.has(m.staff) && (!judged || placePartIn(c, place, choice) !== null)) seats.push(place);
   }
   return seats;
+}
+
+/**
+ * What is asked of a place in the case's operation in this encounter (`placePart`), judged on the team as it is
+ * (`effectiveTeam`: the chosen line-up, the team scenario's absences and relief) with each member's controls among them
+ * — a first assistant holds the camera while no second assistant is present. Null: the place has no member here, or
+ * nothing along the reference path is asked of it (and for a case whose operation cannot be read: `partJudged`).
+ */
+export function placePartIn(c: CaseDefinition, place: Place, choice: Pick<TeamChoice, "lineup" | "teamScenario"> = {}): PlacePart | null {
+  const team = effectiveTeam(c, choice);
+  const m = placeMember(c, place, choice.lineup);
+  if (!m || !team.some((x) => x.staff === m.staff)) return null;
+  return placePart(c, place, m, team, (x) => controlsOfMember(x, team));
 }
 
 /** Whoever operates, as the operative field names them: the stand-in's staff id while the learner holds a place, else undefined (no actor: the learner). */

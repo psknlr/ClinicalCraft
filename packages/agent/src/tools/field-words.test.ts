@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, fieldGate, LEARNER_BODY, reduce, type ClinicalAction } from "@clinicalcraft/core";
 import { LAP_CHOLE_TEAM } from "../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { msgsOf, type TestSession } from "../__fixtures__/harness.js";
-import { ACCESS, operatorSteps, STAFF, standAtTable, THEATRE, theatreCase, theatreSession } from "../session/__fixtures__/theatre.js";
+import { ACCESS, fourPortCase, operatorSteps, STAFF, standAtTable, THEATRE, theatreCase, theatreSession } from "../session/__fixtures__/theatre.js";
 import { placeRefusal } from "./field-words.js";
 import { countLines } from "./requirements.js";
 import type { ToolContext } from "./types.js";
@@ -32,7 +32,8 @@ function ctx(t: TestSession, actorId?: string, locale = "en"): ToolContext {
 
 describe("'you' is whom the words are said to", () => {
   it("a colleague's own call: they are 'you' and the learner in their place is named by it; the learner's own call and a delegated step's report call the learner 'you'", async () => {
-    const t = await theatreSession({ start: { type: "start", seat: "first-assistant", lineup: "three-surgeons" }, settingsPatch: { approvalMode: "default" } });
+    // four ports: with three surgeons the first assistant's place has the traction on the assist port
+    const t = await theatreSession({ start: { type: "start", seat: "first-assistant", lineup: "three-surgeons" }, caseDef: fourPortCase(), settingsPatch: { approvalMode: "default" } });
     t.session.subscribe((e) => {
       if (e.msg.type === "approval_request") t.session.submit({ type: "approval_response", requestId: e.msg.requestId, decision: "approved" });
     });
