@@ -111,7 +111,7 @@ export interface TeamRunResult {
   delivered: number;
   verified: number;
   escalated: number;
-  /** Every escalation gave a reason. */
+  /** Every escalation gave a reason (a clause after a dash; by place, the stand-in's word that it cannot go on, in its frame). */
   reasoned: boolean;
   handOvers: number;
   /** No action id carried out twice, and no more hand-overs than needs. */
@@ -521,6 +521,10 @@ export function score(c: CaseDefinition, scenario: string, expect: TeamRunResult
   const supplies = st.tasks.filter((t) => t.kind === "supply");
   const done = supplies.filter((t) => t.status === "done");
   const escalations = st.messages.filter((m) => m.kind === "escalate");
+  // an escalation gives its reason: a clause after a dash ("… — …"); by place, the stand-in's word that it cannot go on
+  // gives it in its own frame ("I can't go on: <reason>. …" — it never stops without one)
+  const standIn = ctx.operation ? memberBody(c, ctx.choice ?? {}, "surgeon") : null;
+  const reasoned = escalations.every((m) => m.text.en.includes("—") || (m.from === standIn && m.to === PRIMARY_ACTOR));
   const handOvers = st.receipts.filter((r) => r.operation === "hand_over" && r.outcome === "completed").length;
   const ids = st.receipts.filter((r) => r.outcome === "completed").map((r) => r.id);
   const exactlyOnce = new Set(ids).size === ids.length && handOvers <= Math.max(st.posted.length, supplies.length);
@@ -565,7 +569,7 @@ export function score(c: CaseDefinition, scenario: string, expect: TeamRunResult
       if (o.status === "met" && h?.blocked?.length && h.blocked.every((b) => b.givenAt === null)) failures.push(`${o.id}: ${h.blocked.map((b) => b.intervention).join(" / ")} was never given after the information arrived`);
     }
   }
-  if (escalations.some((m) => !m.text.en.includes("—"))) failures.push("an escalation without a reason");
+  if (!reasoned) failures.push("an escalation without a reason");
   if (expect.count && count?.outcome !== expect.count) failures.push(`count: expected ${expect.count}, got ${count?.outcome ?? "nothing"}`);
   if (count?.falseHold) failures.push("a hold on closure when every item was there (false hold)");
   if (count?.inappropriateProgression) failures.push("closure began while the count was not settled");
@@ -582,7 +586,7 @@ export function score(c: CaseDefinition, scenario: string, expect: TeamRunResult
     verified: done.filter((t) => t.verified).length,
     // every need escalated: an item, or information the team could not pass on
     escalated: supplies.filter((t) => t.status === "escalated").length + owed.filter((o) => o.kind === "inform" && o.status === "escalated").length,
-    reasoned: escalations.every((m) => m.text.en.includes("—")),
+    reasoned,
     handOvers,
     exactlyOnce,
     ...(count ? { count } : {}),

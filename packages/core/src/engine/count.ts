@@ -125,12 +125,19 @@ export function evaluateCount(s: SessionState, p: CountPredicate, members?: (pla
   if (p.escalated !== undefined && r.entries.some((e) => e.op === "escalate") !== p.escalated) return false;
   if (p.unsafe !== undefined && r.unsafe.length > 0 !== p.unsafe) return false;
   if (p.by !== undefined) {
-    // a count the place's member took after the incision: the baseline, and a count against it before the incision,
-    // settle nothing about closure
+    // a count the place's member took after the incision — the baseline, and a count against it before the incision,
+    // settle nothing about closure —, and not a repeat: one said once a colleague's count at the same stage had settled
+    // the record (theirs given up and taken by someone else, then said late) is no part of the place's
     const theirs = new Set(members?.(p.by) ?? []);
-    if (!r.entries.some((e) => e.op === "count" && e.stage !== "baseline" && theirs.has(e.staff))) return false;
+    if (!r.entries.some((e, i) => e.op === "count" && e.stage !== "baseline" && theirs.has(e.staff) && !repeatsSettled(r, i, e.stage, theirs))) return false;
   }
   return true;
+}
+
+/** Entry `i`, a count at `stage`, came after a colleague's count at that stage (not `theirs`) had settled the record. */
+function repeatsSettled(r: CountRecord, i: number, stage: string, theirs: ReadonlySet<string>): boolean {
+  const before = r.entries.slice(0, i);
+  return before.some((e) => e.op === "count" && e.stage === stage && !theirs.has(e.staff)) && COUNT_SETTLED.includes(countStatus({ ...r, entries: before }));
 }
 
 /** The outcome of a count op on the record (the reducer applies it). */

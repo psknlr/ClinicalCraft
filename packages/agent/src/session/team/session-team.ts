@@ -322,6 +322,7 @@ export class SessionTeam {
           if (r.refused === "none") return void k.emit(id, { type: "error", message: rt(k.locale, "team.count.none"), code: "invalid_op" });
           if (r.refused === "notDue") return void k.emit(id, { type: "warning", message: rt(k.locale, "team.count.notDue") });
           if (r.refused === "said") return void k.emit(id, { type: "warning", message: rt(k.locale, "team.count.said") });
+          if (r.refused === "givenUp" || r.refused === "closed") return void k.emit(id, { type: "warning", message: rt(k.locale, `team.count.${r.refused}`) });
           const counters = ("counters" in r ? r.counters : []).map((x: string) => t(k.embodied!.world().entity(x)?.name ?? x, k.locale)).join(", ");
           k.emit(id, { type: "error", message: rt(k.locale, "team.count.notYours", { who: counters || "—" }), code: "permission_denied" });
           return;

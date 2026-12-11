@@ -11,7 +11,8 @@ import { replayTranscript } from "../../transcript.js";
 import { LAP_CHOLE_TEAM } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { LAP_CHOLE_SIT } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-sit.js";
 import type { EventMsg } from "../../protocol.js";
-import { ACCESS, kernelOf, LATERAL, operatorSteps, sendToScrubRoom, STAFF, standAtTable, THEATRE, theatreCase, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
+import { ACCESS, kernelOf, LATERAL, operatorSteps, sendToScrubRoom, STAFF, standAtTable, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
+import { SWAB } from "../../../../world/src/__fixtures__/theatre.js";
 import type { TranscriptItem } from "../types.js";
 import { validTeamCheckpoint } from "./checkpoint.js";
 import type { TeamCheckpoint, TeamMessage } from "./types.js";
@@ -191,6 +192,30 @@ describe("whom a need is for", () => {
     }
     // the circulating nurse noticed it and said so to the surgeon
     expect(t.session.team()!.state.messages.some((m) => m.kind === "notice" && m.to === PRIMARY_ACTOR)).toBe(true);
+    await t.session.close();
+  });
+
+  it("an item out of the scrub nurse's first view, the learner operating (no place held): she looks for it where it is kept, finds it and hands it over — never declined at once; one policy for the member, whoever plays it", async () => {
+    const team = { ...structuredClone(LAP_CHOLE_TEAM), room: THEATRE, scenarios: [...structuredClone(LAP_CHOLE_TEAM.scenarios), { id: "swab-needed", name: { en: "A swab for the anaesthetist", "zh-CN": "麻醉医生要纱布" }, summary: { en: "The anaesthetist needs a swab.", "zh-CN": "麻醉医生需要一块纱布。" }, provenance: "authored", needs: [{ id: "swab", item: "test-swab", for: "anaes-1", name: { en: "swab", "zh-CN": "纱布" } }], expect: { delivered: true } }] };
+    // the swab kept far from the table, out of sight from it
+    const facility = theatreFacility();
+    Object.assign(facility.placements.find((p) => p.id === "t-swab")!, { x: -31, z: -5 });
+    const t = await theatreSession({ caseDef: theatreCase({ team }), facility } as never);
+    const started = await t.session.run({ type: "clinical_action", action: { type: "start", team: "swab-needed" } as never });
+    expect(msgsOf(started, "error")).toEqual([]);
+    expect(t.session.state.seat ?? null).toBeNull();
+    const w = t.session.world()!;
+    expect(w.whereabouts(STAFF.scrub, SWAB)).toMatchObject({ kind: "usual", room: THEATRE, inSight: false });
+    // in the theatre (the team works there), the learner at the table operating
+    operatorSteps(t, []);
+    standAtTable(t, PRIMARY_ACTOR);
+    await t.session.run({ type: "team", action: "run", rounds: 40 });
+    const st = t.session.team()!.state;
+    const said = st.messages.filter((m) => m.about.item === "test-swab").map((m) => [m.from, m.kind]);
+    expect(said).toEqual(expect.arrayContaining([[STAFF.scrub, "readback"], [STAFF.scrub, "report"]]));
+    expect(said).not.toContainEqual([STAFF.scrub, "decline"]);
+    expect(st.tasks.find((x) => x.kind === "deliver")).toMatchObject({ owner: STAFF.scrub, status: "done", looked: [SWAB] });
+    expect(w.actor(STAFF.anaesthetist)!.holding).toEqual([SWAB]);
     await t.session.close();
   });
 });
@@ -656,6 +681,25 @@ describe("the scrub nurse's passes and the learner's count", () => {
     const again = await t.session.run({ type: "team", action: "count" });
     expect(msgsOf(again, "warning")).toEqual([expect.objectContaining({ message: "You have said the count: there is nothing more to count until a recount is asked for." })]);
     expect(saidIn(again)).toEqual([]);
+    await t.session.close();
+  });
+
+  it("a team whose surgeon holds the count: the learner operating says it and the case's record takes it as theirs; closed on it, nothing unsafe is recorded", async () => {
+    const COUNT = { item: "test-swab", name: { en: "swabs", "zh-CN": "纱布" }, when: { phase: "theatre" }, searchPlaces: ["or-instrument-table"], closure: "record" };
+    const team = { ...structuredClone(LAP_CHOLE_TEAM), room: THEATRE, count: COUNT };
+    team.members = team.members.map((m) => (m.staff === "surgeon" ? { ...m, duties: ["surgeon", "count"] } : m.staff === "nurse-2" ? { ...m, duties: ["instruments"] } : m));
+    const t = await theatreSession({ caseDef: theatreCase({ team }), settingsPatch: { approvalMode: "bypass" } });
+    await t.session.run({ type: "clinical_action", action: { type: "start" } });
+    operatorSteps(t, WHOLE_OPERATION.slice(0, WHOLE_OPERATION.findIndex((op) => op.op === "close")));
+    const counted = await t.session.run({ type: "team", action: "count" });
+    expect(msgsOf(counted, "error")).toEqual([]);
+    expect(saidIn(counted).find((m) => m.from === PRIMARY_ACTOR)).toMatchObject({ kind: "report", to: STAFF.circulating, about: { ids: ["eq:t-swab"], stage: "closing" } });
+    // the learner's word, recorded as the surgeon's count — the circulating nurse's answer repeats none
+    expect(t.session.state.count!.entries.filter((e) => e.op === "count")).toEqual([expect.objectContaining({ ids: ["eq:t-swab"], staff: "surgeon", stage: "closing", missing: [] })]);
+    await t.session.run({ type: "team", action: "run" });
+    operatorSteps(t, [{ op: "close" }]);
+    expect(t.session.state.procedure?.closed).toBe(true);
+    expect(t.session.state.count!.unsafe).toEqual([]);
     await t.session.close();
   });
 });

@@ -129,9 +129,9 @@ const PHRASES = {
   "standin.reason.table": { en: "I can't get to the patient at the operating table", "zh-CN": "我到不了手术台旁的患者身边" },
   "standin.count.count": { en: "{to}, count the {item}, please — I'll close once the count is settled.", "zh-CN": "{to}，请清点{item}——清点核对无误后我再关闭。" },
   "standin.count.scan": { en: "{to}, scan the patient for retained {item}, please — the count is still open, and I'll close once none is found.", "zh-CN": "{to}，请扫描患者有无{item}遗留——清点仍未解决，排除遗留后我再关闭。" },
-  "standin.reason.noCounter": { en: "nobody here can count the {item}, and I won't close before the count is settled", "zh-CN": "这里没有人能清点{item}，清点核对无误前我不关闭" },
-  "standin.reason.uncounted": { en: "the {item} have not been counted, and I won't close before the count is settled", "zh-CN": "{item}还没有清点，清点核对无误前我不关闭" },
-  "standin.reason.countOpen": { en: "the count of {item} is still not settled, and I won't close on an open count", "zh-CN": "{item}清点仍未核对无误，清点未解决时我不关闭" },
+  "standin.reason.noCounter": { en: "nobody here can count the {item} — I won't close before the count is settled", "zh-CN": "这里没有人能清点{item}——清点核对无误前我不关闭" },
+  "standin.reason.uncounted": { en: "the {item} have not been counted — I won't close before the count is settled", "zh-CN": "{item}还没有清点——清点核对无误前我不关闭" },
+  "standin.reason.countOpen": { en: "the count of {item} is still not settled — I won't close on an open count", "zh-CN": "{item}清点仍未核对无误——清点未解决时我不关闭" },
   "standin.reason.unresolved": { en: "the count of {item} is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves", "zh-CN": "{item}清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片" },
   "standin.reason.view": { en: "I don't have the view for the safety pause — the traction on {structure} through port {port} has gone", "zh-CN": "没有安全暂停所需的视野——{port} 孔对{structure}的牵引已松开" },
   "standin.reason.exposure": { en: "I don't have the view to {step} — the traction on {structure} through port {port} has gone", "zh-CN": "没有{step}所需的视野——{port} 孔对{structure}的牵引已松开" },
@@ -155,7 +155,9 @@ const PHRASES = {
   "clause.bailout.subtotal-reconstituting": { en: "subtotal cholecystectomy (reconstituting)", "zh-CN": "胆囊次全切除（重建式）" },
   "clause.bailout.convert-open": { en: "converting to open", "zh-CN": "中转开腹" },
   "clause.bailout.abandon-refer": { en: "abandoning and referring", "zh-CN": "终止手术并转诊" },
-  // a step that cannot be undone, named (the stand-in's reason it cannot go on: `standin.reason.exposure`)
+  // a step on tissue, named (the stand-in's reason it cannot go on: `standin.reason.exposure`)
+  "clause.step.dissect": { en: "dissect {region}", "zh-CN": "解剖{region}" },
+  "clause.step.isolate": { en: "isolate {structure}", "zh-CN": "游离{structure}一周" },
   "clause.step.clip": { en: "clip {structure}", "zh-CN": "夹闭{structure}" },
   "clause.step.divide": { en: "divide {structure}", "zh-CN": "离断{structure}" },
   "clause.step.coagulate": { en: "coagulate {structure}", "zh-CN": "电凝{structure}" },

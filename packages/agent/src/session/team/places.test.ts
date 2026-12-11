@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createSession as freshState, evaluate, reduce, refOfBody, type ClinicalAction, type Condition, type ProcedureOp } from "@clinicalcraft/core";
+import { createSession as freshState, evaluate, reduce, refOfBody, type ClinicalAction, type Condition, type ProcedureOp, type SessionState } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { placesCase } from "../../../../core/src/engine/__fixtures__/team-places.js";
 import { LAP_CHOLE_TEAM } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
@@ -670,6 +670,19 @@ describe("the team's own pace while the stand-in waits on the learner", () => {
 const B_HANDED: readonly ProcedureOp[] = [...WHOLE_OPERATION.slice(0, 6), { op: "hand-over", port: "B", to: "doc-1" }, ...WHOLE_OPERATION.slice(6)];
 const bHandedCase = () => theatreCase({ solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...B_HANDED.map((op) => ({ type: "operate", op })), { type: "finish" }] });
 
+/**
+ * The learner's own withdrawal from a port they hold, as their place: the field as the step left it (its own snapshot —
+ * in auto pace the team's round follows their act in the same run).
+ */
+async function withdrawn(t: TestSession, port: string): Promise<NonNullable<SessionState["procedure"]>> {
+  const out = await t.session.run({ type: "clinical_action", action: { type: "operate", op: { op: "withdraw", port } } });
+  expect(msgsOf(out, "error")).toEqual([]);
+  const step = out.findIndex((e) => e.msg.type === "clinical_event" && e.msg.event.type === "procedure.step" && e.msg.event.op === "withdraw");
+  expect(step).toBeGreaterThan(-1);
+  const snapshot = out.slice(step).map((e) => e.msg).find((m) => m.type === "state_snapshot");
+  return (snapshot as Extract<AgentEvent["msg"], { type: "state_snapshot" }>).state.procedure!;
+}
+
 describe("the exposure the safety pause needs", () => {
   it("the first assistant holding port B's traction leaves the table just before the pause: the stand-in pulls it again first — the view documented is the view it has, no clip without it", async () => {
     const t = await inPlace({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { caseDef: bHandedCase() });
@@ -694,6 +707,54 @@ describe("the exposure the safety pause needs", () => {
     const refs = standInRefs(t);
     expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeGreaterThan(-1);
     expect(refs.indexOf(`standin:${pause}:retract:1`)).toBeLessThan(refs.indexOf(`standin:${pause}`));
+    await t.session.close();
+  });
+
+  it("the first assistant takes the grasper out of port B just before the pause: the stand-in puts its own back and pulls again first — the pause achieved, never a dead end on the empty port", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { caseDef: bHandedCase() });
+    const pause = B_HANDED.findIndex((op) => op.op === "safety-pause");
+    await play(t, { until: (x) => (x.session.state.procedure?.refs ?? []).includes(`standin:${pause - 1}`) });
+    const p = () => t.session.state.procedure!;
+    expect(p().ports.find((x) => x.site === "B")).toMatchObject({ instrument: "grasper", holder: "doc-1" });
+    // the learner, holding B, takes the grasper out: the port empty, the traction gone (the field as their step left it,
+    // before the team's round that follows their act)
+    const out = await withdrawn(t, "B");
+    expect(out.ports.find((x) => x.site === "B")).toMatchObject({ instrument: null });
+    expect(Object.keys(out.retractions)).toEqual([]);
+    // the stand-in's grasper back into B, the infundibulum pulled again, then the pause — and on to the close
+    await play(t);
+    expect(p().pauses.map((x) => x.achieved)).toEqual([true]);
+    expect(p()).toMatchObject({ closed: true, specimen: "extracted", unsafe: [], injuries: [] });
+    const refs = standInRefs(t);
+    const order = [`standin:${pause}:insert:1`, `standin:${pause}:retract:1`, `standin:${pause}`].map((r) => refs.indexOf(r));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(t.session.team()!.state.messages.filter((m) => m.kind === "escalate")).toEqual([]);
+    await t.session.close();
+  });
+
+  it("…or between two dissections of the gallbladder bed, the port taken from the stand-in first: the grasper put back and the infundibulum pulled before the next — never the bed dissected with the tissue slack", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { caseDef: bHandedCase() });
+    const bed = B_HANDED.findIndex((op) => op.op === "dissect" && op.region === "gallbladder-bed");
+    expect(bed).toBeGreaterThan(B_HANDED.findIndex((op) => op.op === "safety-pause"));
+    // the bed's first dissection done: B the stand-in's again (its traction anterior and cephalad, the plan step before)
+    await play(t, { until: (x) => (x.session.state.procedure?.refs ?? []).includes(`standin:${bed}`) });
+    const p = () => t.session.state.procedure!;
+    expect(p().ports.find((x) => x.site === "B")?.holder).toBeUndefined();
+    // the learner takes B from the stand-in (the traction kept: the bed dissected once more meanwhile), then takes the
+    // grasper out: the port empty, the traction gone
+    const took = await t.session.run({ type: "clinical_action", action: { type: "operate", op: { op: "hand-over", port: "B", to: "doc-1" } } });
+    expect(msgsOf(took, "error")).toEqual([]);
+    expect(Object.keys((await withdrawn(t, "B")).retractions)).toEqual([]);
+    const next = Math.max(...standInRefs(t).filter((r) => /^standin:\d+$/u.test(r)).map((r) => Number(r.slice("standin:".length)))) + 1;
+    expect(B_HANDED[next]).toMatchObject({ op: "dissect", region: "gallbladder-bed" });
+    // the stand-in's grasper back into B and the infundibulum pulled before that dissection — and on to the close
+    await play(t);
+    expect(p()).toMatchObject({ closed: true, specimen: "extracted", unsafe: [], injuries: [] });
+    const refs = standInRefs(t);
+    const order = [`standin:${next}:insert:1`, `standin:${next}:retract:1`, `standin:${next}`].map((r) => refs.indexOf(r));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
     await t.session.close();
   });
 });
@@ -798,7 +859,7 @@ describe("the count at closure in a place: never closed on it, never waited on i
     const stops = () => team().messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "escalate");
     await play(t, { until: () => stops().length > 0 });
     expect(stops().map((m) => m.text)).toEqual([
-      { en: "I can't go on: nobody here can count the swabs, and I won't close before the count is settled. Tell me when to try again.", "zh-CN": "无法继续：这里没有人能清点纱布，清点核对无误前我不关闭。可以再试时告诉我。" },
+      { en: "I can't go on: nobody here can count the swabs — I won't close before the count is settled. Tell me when to try again.", "zh-CN": "无法继续：这里没有人能清点纱布——清点核对无误前我不关闭。可以再试时告诉我。" },
     ]);
     // it waits for the learner's word, however long — the count never pretended, the closure never tried
     for (let i = 0; i < 30; i++) await t.session.run({ type: "team", action: "step" });
@@ -839,6 +900,32 @@ describe("the count at closure in a place: never closed on it, never waited on i
     await t.session.close();
   });
 
+  it("…restored with the team older than the count's record — the ask for the scan still unread, her scan recorded since: never scanned again; the count settles on the record and it closes", async () => {
+    const world = wandWorld();
+    const caseDef = countCase([SWAB_GONE]);
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "swab-gone" }, { caseDef, ...world });
+    const scanAsk = (x: TestSession) => x.session.team()!.state.messages.find((m) => m.from === STAFF.standIn && m.to === STAFF.circulating && m.about.scan);
+    await play(t, { until: (x) => !!scanAsk(x) });
+    // the team as it was when the ask was said — before she read it
+    const lagging = structuredClone(t.session.team()!);
+    expect(lagging.state.tasks.some((x) => x.kind === "scan")).toBe(false);
+    const scans = (x: TestSession) => x.session.state.count!.entries.filter((e) => e.op === "scan").length;
+    for (let i = 0; i < 60 && scans(t) === 0; i++) await t.session.run({ type: "team", action: "step" });
+    expect(scans(t)).toBe(1);
+    const saved = JSON.parse(JSON.stringify(t.session.snapshot())) as ReturnType<typeof t.session.snapshot>;
+    await t.session.close();
+    const r = await theatreSession({ caseDef, ...world, settingsPatch: { approvalMode: "bypass" }, resume: { sessionId: saved.sessionId, actions: saved.actions, messages: saved.messages, dialogue: saved.dialogue }, embodied: { snapshot: saved.world!, team: lagging } } as never);
+    await play(r);
+    seenThrough(r, WHOLE_OPERATION.length);
+    expect(r.session.state.count!.entries.map((e) => e.op)).toEqual(["baseline", "count", "count", "escalate", "scan"]);
+    // read back once more, the wand put down — never fetched or used again — and the record's word said
+    for (let i = 0; i < 5; i++) await r.session.run({ type: "team", action: "step" });
+    const st = r.session.team()!.state;
+    expect(st.receipts.filter((x) => x.actor === STAFF.circulating && x.target === "eq:t-rf-wand").map((x) => x.operation)).toEqual(["put_down"]);
+    expect(st.messages.filter((m) => m.from === STAFF.circulating && m.about.scan).map((m) => m.text.en)).toEqual(["Scanning the patient for retained swabs.", "Scan done: no swabs retained in the patient."]);
+    await r.session.close();
+  });
+
   it("…with nothing in the room to scan with: it stops and says an X-ray is needed before the patient leaves, in both languages — never a closure", async () => {
     const t = await inPlace({ type: "start", seat: "first-assistant", team: "swab-gone" }, { caseDef: countCase([SWAB_GONE]) });
     const stops = () => t.session.team()!.state.messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "escalate");
@@ -855,7 +942,7 @@ describe("the count at closure in a place: never closed on it, never waited on i
     await t.session.close();
   });
 
-  it("the scrub nurse's place: the count is the learner's to say — asked of them; said, it is theirs; not said after two asks, given up and asked of the circulating nurse", async () => {
+  it("the scrub nurse's place: the count is the learner's to say — asked of them; said, it is theirs; not said after two asks, given up (said to them) and asked of the circulating nurse — theirs no longer, nor after the closure", async () => {
     const askedOf = (t: TestSession) => t.session.team()!.state.messages.filter((m) => m.from === STAFF.standIn && m.kind === "request" && m.about.item === "test-swab");
     const theirs = await inPlace({ type: "start", seat: "scrub-nurse" }, { caseDef: countCase() });
     await play(theirs, { until: (x) => askedOf(x).length > 0 });
@@ -869,14 +956,24 @@ describe("the count at closure in a place: never closed on it, never waited on i
     const credited = (x: TestSession) => holds(x, { count: { status: ["correct", "reconciled"], by: "scrub-nurse" } });
     expect(credited(theirs)).toBe(true);
     await theirs.session.close();
-    // not said: asked twice, then given up — the circulating nurse counts; the count is hers, never the place's
+    // not said: asked twice, then given up — said to them ("No — not now."), and no longer theirs to say: the
+    // circulating nurse counts; the count is hers, never the place's
     const silent = await inPlace({ type: "start", seat: "scrub-nurse" }, { caseDef: countCase() });
+    const declined = (x: TestSession) => x.session.team()!.state.messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "decline");
+    await play(silent, { until: (x) => declined(x).length > 0 });
+    expect(declined(silent).map((m) => [m.text.en, m.text["zh-CN"]])).toEqual([["No — not now.", "先不用。"]]);
+    const givenUp = await silent.session.run({ type: "team", action: "count" });
+    expect(msgsOf(givenUp, "warning").map((m) => m.message)).toEqual(["The count was asked of you twice and not said: it is asked of a colleague now, not yours to say."]);
     await play(silent);
     seenThrough(silent, WHOLE_OPERATION.length);
     expect(askedOf(silent).map((m) => m.to)).toEqual([PRIMARY_ACTOR, PRIMARY_ACTOR, STAFF.circulating]);
     expect(counts(silent)).toEqual([expect.objectContaining({ staff: "nurse-1", stage: "closing" })]);
-    // settled, but not by the place: no credit for it
+    // settled, but not by the place: no credit for it — nor once the operation is closed: said late, refused
     expect([holds(silent, { count: { status: ["correct", "reconciled"] } }), credited(silent)]).toEqual([true, false]);
+    const late = await silent.session.run({ type: "team", action: "count" });
+    expect(msgsOf(late, "warning").map((m) => m.message)).toEqual(["The operation is closed: there is no count to say now."]);
+    expect(counts(silent)).toHaveLength(1);
+    expect(credited(silent)).toBe(false);
     await silent.session.close();
   });
 });

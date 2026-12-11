@@ -73,6 +73,8 @@ export const PROCEDURE_EN = {
   "team.count.none": "This team keeps no count.",
   "team.count.notDue": "The count is not due yet.",
   "team.count.said": "You have said the count: there is nothing more to count until a recount is asked for.",
+  "team.count.givenUp": "The count was asked of you twice and not said: it is asked of a colleague now, not yours to say.",
+  "team.count.closed": "The operation is closed: there is no count to say now.",
   "team.profileReserved": "The agent profile named “team” is not used: “team” is the care team's own caller (its members' steps in the operative field), not someone to talk to. Rename the profile to talk to it.",
   "team.count.notYours": "The count is not yours to say: {who} counts.",
 } as const;
@@ -144,6 +146,8 @@ export const PROCEDURE_ZH: Record<keyof typeof PROCEDURE_EN, string> = {
   "team.count.none": "本团队不做清点。",
   "team.count.notDue": "还没到清点的时候。",
   "team.count.said": "清点你已经报过了：要求复点时再清点。",
+  "team.count.givenUp": "两次请你清点都没有报：现已改请同事清点，不再由你报。",
+  "team.count.closed": "手术已关闭：现在无需再报清点。",
   "team.profileReserved": "名为“team”的智能体配置未被使用：“team”是手术团队成员在术野中操作时所用的调用方，不是对话对象。请为该配置改名后再与其对话。",
   "team.count.notYours": "清点不由你报：由{who}清点。",
 };

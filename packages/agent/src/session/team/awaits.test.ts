@@ -1,12 +1,13 @@
 /**
  * What the stand-in waits on the learner for (docs/TEAM.md §4.5, §5): the count before closing is the learner's to say
- * only while they can say it — due and not said, or a recount asked of them —; once said (the team checks it), or before
- * it falls due, a text front-end's `team run` goes on (`owedByLearner`) and the team's status says so (`teamLines`).
+ * only while they can say it — due and not said, or a recount asked of them, and not given up on them —; once said (the
+ * team checks it), before it falls due, or given up and asked of a colleague, a text front-end's `team run` goes on
+ * (`owedByLearner`) and the team's status says so (`teamLines`).
  */
 import { describe, expect, it } from "vitest";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { teamLines } from "../../team-text.js";
-import { awaitedLine, learnerCountState, owedByLearner } from "./awaits.js";
+import { awaitedLine, countGivenUp, learnerCountState, owedByLearner } from "./awaits.js";
 import type { MemberState, TeamCheckpoint, TeamMessage, TeamState, TeamTask } from "./types.js";
 import { theatreCase } from "../__fixtures__/theatre.js";
 import { createSession as createEngineState } from "@clinicalcraft/core";
@@ -63,6 +64,19 @@ describe("the count the stand-in waits for", () => {
     // observing, or a member who does not count: nothing is the learner's
     expect(owedByLearner(due, "simulated")).toBe(false);
     expect(learnerCountState(waitingForCount({ members: [member(STAND_IN, ["surgeon"]), member(PRIMARY_ACTOR, ["assist"])] }))).toBeNull();
+  });
+
+  it("given up on the learner (asked twice, not said) and asked of a colleague: nothing waits on them — a run goes on —, and their count is no longer theirs to say until the asks start again", () => {
+    const ask = { need: "count" as const, at: "baseline", times: 2, since: 20, gaveUp: [PRIMARY_ACTOR] };
+    // just given up ("No — not now." said), and the circulating nurse asked
+    for (const to of [PRIMARY_ACTOR, "staff:nurse-1"]) {
+      const givenUp = waitingForCount({ tasks: [task({ id: "op", kind: "operate", owner: STAND_IN, reason: "count", countAsk: { ...ask, to } })] });
+      expect([awaitedLine(givenUp, "learner"), owedByLearner(givenUp, "learner"), countGivenUp(givenUp)]).toEqual([null, false, true]);
+    }
+    // asked of them still, or the asks started again from the start: theirs
+    const asking = waitingForCount({ tasks: [task({ id: "op", kind: "operate", owner: STAND_IN, reason: "count", countAsk: { ...ask, to: PRIMARY_ACTOR, times: 1, gaveUp: [] } })] });
+    expect([owedByLearner(asking, "learner"), countGivenUp(asking)]).toEqual([true, false]);
+    expect([owedByLearner(waitingForCount(), "learner"), countGivenUp(waitingForCount())]).toEqual([true, false]);
   });
 
   it("the team's status says it: say it while owed, the team checks it once said, not due yet", () => {

@@ -180,11 +180,11 @@ export interface MemberView {
   /** The count record's status (core `countStatus`): what an open count needs; absent or null: the team keeps no count. */
   countStatus?: CountStatus | null;
   /**
-   * The scans of the patient the count's record holds (the RF wand's, whoever scanned): a scan asked for is done once
-   * the record holds one more than when it was asked — read from the record, never from the team's memory alone (a team
-   * restored older than the record never scans again). Absent: none.
+   * The count's record holds a scan of the patient since its latest escalation (the RF wand's, whoever scanned): the scan
+   * the surgeon asks for on the escalated count is done — read from the record, never from the team's memory alone (a
+   * team restored older than the record, the ask unread or the wand in hand, never scans again). Absent: none.
    */
-  countScans?: number;
+  countScanned?: boolean;
   /**
    * A device in the team's room that scans the patient for a retained item of the count (an operation whose clinical
    * effect is the count's `scan`: the RF wand), with its type; null or absent: none — a retained item is excluded only

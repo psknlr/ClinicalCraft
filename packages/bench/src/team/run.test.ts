@@ -11,10 +11,10 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContent, type LoadedContent } from "@clinicalcraft/agent/node";
-import type { TeamCheckpoint } from "@clinicalcraft/agent";
+import type { TeamCheckpoint, TeamMessage, TeamTask } from "@clinicalcraft/agent";
 import { THEATRE, theatreCase, theatreFacility } from "../../../world/src/__fixtures__/theatre.js";
 import { teamMarkdown } from "./report.js";
-import { obligations, placeCases, runTeamBench } from "./run.js";
+import { obligations, placeCases, runTeamBench, score } from "./run.js";
 
 const builtin = await loadContent();
 
@@ -101,5 +101,26 @@ describe("bench team by place", () => {
       ["need:b", "actor:clinician"],
       ["count", "staff:doc-0"],
     ]);
+  });
+
+  it("an escalation gives its reason: a clause after a dash; by place, the stand-in's word that it cannot go on gives it in its own frame — the run reports the stop, never an escalation without a reason", () => {
+    const c = theatreCase();
+    const said = (id: string, from: string, to: string, en: string): TeamMessage => ({ id, thread: id, from, to, kind: "escalate", text: { en, "zh-CN": en }, about: {}, room: THEATRE, patient: null, at: 0, round: 1, evidence: [], delivered: true, read: false });
+    const stop = said("m-1", "staff:doc-0", "actor:clinician", "I can't go on: I can't get to the patient at the operating table. Tell me when to try again.");
+    const counted = said("m-2", "staff:doc-0", "actor:clinician", "I can't go on: nobody here can count the swabs — I won't close before the count is settled. Tell me when to try again.");
+    const bare = said("m-3", "staff:nurse-1", "staff:doc-0", "No swab.");
+    // the stand-in's operation under way, stopped
+    const operate: TeamTask = { id: "task-1", kind: "operate", need: "operate", item: "", for: "staff:doc-0", owner: "staff:doc-0", initiator: "staff:doc-0", thread: "thread-1", status: "waiting", since: 1, tried: [], acts: 0, cursor: 0 };
+    const cp = (messages: TeamMessage[]): TeamCheckpoint => ({ format: "clinicalcraft-team@1", autonomy: "step", surgeon: "simulated", state: { version: 2, scenario: "scrub-break", lifecycle: "active", round: 3, seq: 0, members: [], messages, receipts: [], tasks: [operate], claims: {}, completed: [], posted: [], extra: [] } });
+    const byPlace = (messages: TeamMessage[]) => score(c, "scrub-break", {}, cp(messages), { choice: { seat: "first-assistant" }, operation: { closed: false, halted: messages[0]!.text.en } });
+    for (const line of [stop, counted]) {
+      const r = byPlace([line]);
+      expect(r.reasoned).toBe(true);
+      expect(r.failures).toEqual([`operation: the stand-in could not go on (${line.text.en})`]);
+    }
+    // anyone else's escalation without its reason is still one
+    expect(byPlace([stop, bare])).toMatchObject({ reasoned: false, failures: expect.arrayContaining(["an escalation without a reason"]) });
+    // without a place, nobody operates for the learner: the same line from a colleague gives no reason
+    expect(score(c, "scrub-break", {}, cp([stop])).reasoned).toBe(false);
   });
 });

@@ -14,12 +14,23 @@ const TERMINAL = new Set(["done", "declined", "escalated"]);
  * The stand-in's plan task (`operate`, not ended) that waits on the learner playing their place, in learner mode: its
  * request said to them open — a camera, a traction, a pass, their own step of the reference, its stop after their Stop
  * (`stop:<k>`), its word that it cannot go on (`cannot:<k>`) —, or the closure while the count it waits for is theirs to
- * say (their member holds the `count` duty). Null: nothing waits on them (observing: their part is played for them).
+ * say (their member holds the `count` duty, and the stand-in has not given their count up: `countGivenUp`). Null:
+ * nothing waits on them (observing: their part is played for them).
  */
 export function learnerAwaited(state: Pick<TeamState, "tasks" | "members">, surgeon: SurgeonMode): TeamTask | null {
   if (surgeon !== "learner") return null;
   const counts = state.members.find((m) => m.id === PRIMARY_ACTOR)?.duties.includes("count") ?? false;
-  return state.tasks.find((t) => t.kind === "operate" && !TERMINAL.has(t.status) && (t.request?.to === PRIMARY_ACTOR || (counts && t.reason === "count"))) ?? null;
+  return state.tasks.find((t) => t.kind === "operate" && !TERMINAL.has(t.status) && (t.request?.to === PRIMARY_ACTOR || (counts && t.reason === "count" && !t.countAsk?.gaveUp.includes(PRIMARY_ACTOR)))) ?? null;
+}
+
+/**
+ * The stand-in has given the learner's count up (asked twice, not said: "No — not now.") and asks a colleague for it —
+ * not theirs to say any more (`team count` refused) until its asks start again from the start (the learner's word after
+ * it stopped, a count that moved on). Read from its plan task's count ask.
+ */
+export function countGivenUp(state: Pick<TeamState, "tasks">): boolean {
+  const ask = state.tasks.find((t) => t.kind === "operate" && !TERMINAL.has(t.status) && t.countAsk)?.countAsk;
+  return ask?.gaveUp.includes(PRIMARY_ACTOR) ?? false;
 }
 
 /**

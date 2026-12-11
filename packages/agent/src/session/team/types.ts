@@ -238,7 +238,7 @@ export interface TeamTask {
   step?: string;
   /** `deliver`: the items looked for where the member believed they lay out of sight (each once, `lookFor`). */
   looked?: string[];
-  /** `count`: the number counted; `scan`: the scans the count's record held when it was asked; `check`: the discrepancy's progress. */
+  /** `count`: the number counted; `check`: the discrepancy's progress. */
   counted?: number;
   count?: CountCheck;
   /** Where the world pointed after a refusal for reach or sight (walk there, then act again). */
@@ -270,9 +270,10 @@ export interface TeamTask {
   /**
    * `operate`, closure on a count not settled (docs/TEAM.md §4.5): what the count needs (`count` — a count; `scan` — a
    * scan that excludes a retained item) at the count's status it was asked at (`at`), whom the stand-in asks now, how
-   * many times (at most twice) and when last, and whom it gave up on before (in turn).
+   * many times (at most twice) and when last, the thread it last asked in (`thread`; absent in teams saved before), and
+   * whom it gave up on before (in turn) — the learner's place among them: their count is no longer theirs to say.
    */
-  countAsk?: { need: "count" | "scan"; at: string; to: MemberId; times: number; since: number; gaveUp: MemberId[] };
+  countAsk?: { need: "count" | "scan"; at: string; to: MemberId; times: number; since: number; gaveUp: MemberId[]; thread?: string };
   /** `operate`: the requests already seen through, declined or given up, by key: never made again. */
   requested?: string[];
   /** `operate`: of those, the ones declined or given up — not done: the stand-in did, or does, the thing itself. */

@@ -53,7 +53,7 @@ import { scopeActorOf } from "../../tools/scope-actor.js";
 import { COUNT_TOOL, type SurgicalCount } from "../count.js";
 import { afterFieldWalk, afterOperate, followStep } from "./assistant.js";
 import { askText } from "./asks.js";
-import { learnerAwaited, owedByLearner, readBackOwed } from "./awaits.js";
+import { countGivenUp, learnerAwaited, owedByLearner, readBackOwed } from "./awaits.js";
 import { both, phrase, SURGEON_NAME, type Bilingual } from "./i18n.js";
 import { afterStandIn, type StandInOutcome } from "./operator.js";
 import { requestDone } from "./operator-asks.js";
@@ -504,8 +504,9 @@ export class TeamScheduler {
     if (!ledger || !count) return;
     const staff = this.member(m.from)?.staff ?? count.staffOf(m.from);
     const surgeon = this.surgeonBody();
-    // a count is the counter's word: never whoever operates, nor a read-back that repeats it
-    if (m.about.ids && m.about.stage && m.from !== surgeon && m.kind !== "readback") count.record({ op: "count", ids: m.about.ids, staff, stage: m.about.stage });
+    // a count is the word of whoever counted: a reply that repeats the count it answers (a hold read back, an escalation
+    // acknowledged, a read-back confirmed) records nothing
+    if (m.about.ids && m.about.stage && !this.repeatsCount(m)) count.record({ op: "count", ids: m.about.ids, staff, stage: m.about.stage });
     if (m.about.setAside?.length) count.transfer(staff, m.about.setAside, "set aside off the field", "not in this count");
     if (m.kind === "escalate" && m.about.count !== undefined) count.record({ op: "escalate", staff, to: m.to === surgeon ? "surgeon" : (this.member(m.to)?.staff ?? m.to), reason: m.text.en });
     if (m.kind === "request" && m.about.hold) {
@@ -518,6 +519,17 @@ export class TeamScheduler {
     const status = countStatus(this.record());
     ledger.outcome = status === "correct" ? "correct" : status === "reconciled" ? "reconciled" : "unresolved";
     ledger.settledRound = this.state.round;
+  }
+
+  /**
+   * A reply that repeats the count of the message it answers — the same items at the same stage (a read-back, an
+   * acknowledgement, a confirmation carry what they answer) —, never a count of its own: a recount, or a count asked of
+   * someone, answers a message that carried none.
+   */
+  private repeatsCount(m: TeamMessage): boolean {
+    const answered = m.replyTo ? this.state.messages.find((x) => x.id === m.replyTo) : undefined;
+    const ids = answered?.about.ids;
+    return !!ids && answered!.about.stage === m.about.stage && ids.length === m.about.ids?.length && ids.every((id, i) => m.about.ids![i] === id);
   }
 
   /**
@@ -875,14 +887,17 @@ export class TeamScheduler {
    * The learner who holds the count says it (`team count`): exactly what the simulated counter's policy would say in
    * their place (`learnerCount`), from the same `CountView` — a recount asked of them, else the count once due — and the
    * items are the view's, what the team in the room can account for: never typed. Refused: observing, no count kept, the
-   * count not theirs (`counters`: whose it is); nothing to count now — the count not due yet (`notDue`), or said already
-   * with no recount asked for (`said`).
+   * count not theirs (`counters`: whose it is); nothing to count now — the count not due yet (`notDue`), said already
+   * with no recount asked for (`said`), given up on them by the stand-in and asked of a colleague (`givenUp`), or the
+   * operation closed (`closed`).
    */
-  count(): { message: TeamMessage } | { refused: "observer" | "none" | "notDue" | "said" } | { refused: "notYours"; counters: MemberId[] } {
+  count(): { message: TeamMessage } | { refused: "observer" | "none" | "notDue" | "said" | "givenUp" | "closed" } | { refused: "notYours"; counters: MemberId[] } {
     if (this.surgeon === "simulated") return { refused: "observer" };
     if (!this.config.count || !this.host.count() || !this.record()) return { refused: "none" };
     const me = this.learnerMember();
     if (!me.duties.includes("count")) return { refused: "notYours", counters: this.state.members.filter((m) => m.duties.includes("count") && !m.absent).map((m) => m.id) };
+    if (this.host.state().procedure?.closed) return { refused: "closed" };
+    if (countGivenUp(this.state)) return { refused: "givenUp" };
     this.prepare();
     this.watchCount();
     const p = learnerCount(this.view(me));
@@ -1049,7 +1064,7 @@ export class TeamScheduler {
       gasControl: (step) => this.gasControl(step),
       countSettled: count && record ? countSettled(record) : null,
       countStatus: count && record ? countStatus(record) : null,
-      countScans: count && record ? record.entries.filter((e) => e.op === "scan").length : 0,
+      countScanned: count && record ? scannedSinceEscalation(record) : false,
       scanControl: () => (count && record ? this.scanControl() : null),
       refOf: (who) => refOfBody(c, s, who) ?? undefined,
       bodyOf: (ref) => memberBody(c, s, ref ?? "surgeon"),
@@ -1180,4 +1195,10 @@ function lazy<T extends object, K extends string, V>(o: T, key: K, get: () => V)
     configurable: true,
     get: () => (value ??= { v: get() }).v,
   }) as T & Record<K, V>;
+}
+
+/** The count's record holds a scan of the patient since its latest escalation (what a scan asked for on it is). */
+function scannedSinceEscalation(record: CountRecord): boolean {
+  const escalated = record.entries.findLastIndex((e) => e.op === "escalate");
+  return escalated >= 0 && record.entries.slice(escalated + 1).some((e) => e.op === "scan");
 }

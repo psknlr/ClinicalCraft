@@ -667,8 +667,9 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
     stand-in never had to work the camera itself (it does when a request to the learner is given up: "No — not
     now."). Pair such an upper bound with an item the place must earn, never on its own;
   - `{"count": {"by": "scrub-nurse", "status": ["correct", "reconciled"]}}` — the count settled, and a count after the
-    incision taken by that place's member (the learner, in their own place; never the baseline). Without `by` the
-    item is met when the circulating nurse counts for a silent scrub nurse.
+    incision taken by that place's member (the learner, in their own place; never the baseline, nor a count said late
+    — after a colleague's count at the same stage had settled the record). Without `by` the item is met when the
+    circulating nurse counts for a silent scrub nurse.
 * **Team scenarios set up conditions, never steps.** A scenario can:
   - post a need (an item for a member, with what the team calls it aloud);
   - put a member on a break (`absent`), with a relief colleague from another room (`relief`) — who takes the place of

@@ -36,24 +36,25 @@
  * 7. **What the next step needs**: a port a colleague holds — "I'll take port B." / "B 孔我来。", then taken back (the
  *    camera port before the extraction through it too); on tissue and before the safety pause, the reference's traction
  *    (lost on a port a colleague holds, or on an assist port while a traction assistant is there: asked of them first;
- *    else pulled again itself — before the pause, a clip, a division or a coagulation, none of that giving it back, it
- *    stops there: "I can't go on: I don't have the view for the safety pause — …", never a view documented, nor a step
- *    that cannot be undone taken, without it); on tissue, the camera on the step's region ("Camera on the cystic
- *    plate."; held by nobody, it aims it itself); "Closer." before the safety pause, "Wider." right after it; the
- *    instrument the reference has in the port (put back after the suction); in the scrub nurse's place every instrument
- *    asked for ("Maryland, please.") and waited for — never put in without the pass.
+ *    else the port taken back, the reference's instrument put back into it — withdrawn, or exchanged — and pulled again
+ *    itself; none of that giving it back, it stops there: "I can't go on: I don't have the view for the safety pause —
+ *    …", never a view documented, nor a step on tissue taken, without it); on tissue, the camera on the step's region
+ *    ("Camera on the cystic plate."; held by nobody, it aims it itself); "Closer." before the safety pause, "Wider."
+ *    right after it; the instrument the reference has in the port (put back after the suction); in the scrub nurse's
+ *    place every instrument asked for ("Maryland, please.") and waited for — never put in without the pass.
  * 8. **The call-out**, one round before a clip, a division, a coagulation or a bail-out ("Clipping the cystic duct." /
  *    "正在夹闭胆囊管。", `about.callout`); in a supervised approval mode the session asks the learner then (No
  *    objection / Stop). Stopped, it looks at the field (`observe_field`), says "Stopped — tell me what you see." / "停下
  *    了——告诉我你看到了什么。" and waits for the learner's confirmation; then the same step again, its call-out first.
  * 9. **Closure** only once the count is settled — never waited on in silence (`countStep`): what the count needs (a
  *    count, a recount, a scan of the patient with the RF wand) asked of whoever in the team can give it, each at most
- *    twice; nothing in the team giving it, it stops there and says why. **The step**: the gas through the device that
- *    offers it, else the `operate` tool with its own body; recorded with the plan step's ref.
+ *    twice (the learner's place told when it is given up on them: "No — not now."); nothing in the team giving it, it
+ *    stops there and says why. **The step**: the gas through the device that offers it, else the `operate` tool with
+ *    its own body; recorded with the plan step's ref.
  * A step the field refuses three times in a row stops it there: it says why ("I can't go on: …") and waits for the
  * learner's word to try again.
  */
-import type { FieldView, InstrumentId, ProcedureOp } from "@clinicalcraft/core";
+import { INSTRUMENT_OPS, type FieldView, type InstrumentId, type ProcedureOp } from "@clinicalcraft/core";
 import type { NavGoal } from "@clinicalcraft/world";
 import { askText, instrumentWords, theWords } from "./asks.js";
 import { CALLOUT_OPS } from "./callout.js";
@@ -73,9 +74,6 @@ const MAX_TRIES = 3;
 const COUNT_ASKS = 2;
 /** The most extra steps of a kind for one plan step (a port taken back, the camera worked, an instrument put back…). */
 const BOUND: Readonly<Record<string, number>> = { take: 3, aim: 2, zoom: 2, recognise: 3, suction: 2, irrigate: 1, insert: 3, retract: 2, insufflate: 3 };
-
-/** Steps on tissue that cannot be undone: never taken without the reference's exposure (docs/TEAM.md §4.5). */
-const IRREVERSIBLE: ReadonlySet<ProcedureOp["op"]> = new Set(["clip", "divide", "coagulate"]);
 
 /** The ports a step works on, which a colleague's hold on gets in the way (taken back first). */
 const PORT_STEPS: ReadonlySet<ProcedureOp["op"]> = new Set(["insert", "withdraw", "retract", "dissect", "isolate", "clip", "divide", "coagulate", "suction", "irrigate", "image", "bag", "extract"]);
@@ -259,6 +257,15 @@ function structureWords(v: MemberView, op: ProcedureOp): Bilingual {
   return label && label.en !== named ? theWords(label) : plain(handle);
 }
 
+/**
+ * A step on tissue named, as the stand-in's reason it cannot go on says it (`standin.reason.exposure`): "clip the cystic
+ * duct", "dissect the gallbladder bed" — the structure as the operator identified it, a region by its name.
+ */
+function stepWords(v: MemberView, op: ProcedureOp): Bilingual {
+  if (op.op === "dissect") return phrase("clause.step.dissect", { region: theWords(v.label(op.region)) });
+  return phrase(`clause.step.${op.op as "isolate" | "clip" | "divide" | "coagulate"}`, { structure: structureWords(v, op) });
+}
+
 /** What the call-out is about (`about.callout`): the step and its handle — a bail-out's strategy. */
 function calloutOf(op: ProcedureOp): { op: ProcedureOp["op"]; handle: string } {
   return { op: op.op, handle: op.op === "bailout" ? op.strategy : "handle" in op ? op.handle : "" };
@@ -402,13 +409,13 @@ function handOnStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, ne
 }
 
 /**
- * What the next step needs (in order): a port a colleague holds, taken back; on tissue and before the safety pause, the
- * reference's traction kept — lost on a port a colleague holds, or on an assist port while a traction assistant is
- * there, asked of them first (`exposure:<k>`), else pulled again itself; before the pause, a clip, a division or a
- * coagulation, when nothing in the team gave it back, it stops there and says why (`cannot:<k>`: never a view documented,
- * nor a step that cannot be undone taken, without its exposure) —; on tissue the camera on the region; the camera close
- * before the safety pause and wide right after it; the instrument the reference has in the port; in the scrub nurse's
- * place, the pass for an insert.
+ * What the next step needs (in order): a port a colleague holds, taken back; the instrument the reference has in the
+ * step's port; on tissue and before the safety pause, the reference's traction kept — lost on a port a colleague holds,
+ * or on an assist port while a traction assistant is there, asked of them first (`exposure:<k>`), else the port taken
+ * back, the reference's instrument put back into it (in the scrub nurse's place passed first) and pulled again itself;
+ * when nothing gave it back, it stops there and says why (`cannot:<k>`: never a view documented, nor a step on tissue
+ * taken, without its exposure) —; on tissue the camera on the region; the camera close before the safety pause and wide
+ * right after it; in the scrub nurse's place, the pass for an insert.
  */
 function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, next: NextStep): Part {
   const f = v.field;
@@ -430,30 +437,37 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
     if (n < BOUND.insert!) return insert(v, task, ip, want, extraRef(k, "insert", n + 1), k);
   }
   if (EXPOSURE_OPS.has(op.op)) {
-    // exposure: a traction of the reference's gone — asked of whoever holds its port (or, on an assist port the operator
-    // holds, of the traction assistant); given up, nobody to ask: the port taken back if a colleague holds it, then
-    // pulled again by the operator — before the work on tissue and before the safety pause, whose view it is
+    // exposure: a traction of the reference's gone — asked of whoever holds its port (or, on an assist port nobody
+    // holds, empty or with an instrument in it that pulls, of the traction assistant: they put a grasper in and pull);
+    // given up, nobody to ask: the port taken back if a colleague holds it, the reference's instrument put back into it
+    // (an empty port, or another instrument in it; in the scrub nurse's place passed first), then pulled again by the
+    // operator — before the work on tissue and before the safety pause, whose view it is
     const lost = expectedTractions(plan, k).find((t) => !tractionShown(f, t));
     if (lost) {
       const q = f.ports.find((p) => p.port === lost.port);
-      const asked = q?.holder !== undefined ? v.bodyOf(q.holder) : q?.role === "assist" && q.instrument === "grasper" ? tractionAssistant(v, f) : null;
+      const pulls = !!q?.instrument && INSTRUMENT_OPS[q.instrument].includes("retract");
+      const assist = q?.role === "assist" && (!q.instrument || pulls);
+      const asked = q?.holder !== undefined ? v.bodyOf(q.holder) : assist ? tractionAssistant(v, f) : null;
       if (asked && asked !== v.me.id) {
         const ask = nextAsk(task, `exposure:${k}`);
         if ("ask" in ask) return request(v, task, asked, { op: "traction", port: lost.port, structure: lost.structure, direction: lost.direction, force: lost.force }, ask.ask);
       }
-      const n = extras(v.refs, k, "retract");
-      if (n < BOUND.retract!) {
-        if (q?.holder !== undefined) {
-          const p = takeBack(v, task, q.port, q.holder, k);
-          if (p) return p;
-        } else if (q?.instrument) return step(task, { op: "retract", port: lost.port, structure: lost.structure, direction: lost.direction, force: lost.force }, extraRef(k, "retract", n + 1), k);
+      if (q?.holder !== undefined) {
+        const p = takeBack(v, task, q.port, q.holder, k);
+        if (p) return p;
+      } else if (q) {
+        const want = expectedInstruments(plan, k).get(q.port);
+        const m = extras(v.refs, k, "insert");
+        if (want && q.instrument !== want && m < BOUND.insert!) return insert(v, task, q.port, want, extraRef(k, "insert", m + 1), k);
+        const n = extras(v.refs, k, "retract");
+        if (pulls && n < BOUND.retract!) return step(task, { op: "retract", port: lost.port, structure: lost.structure, direction: lost.direction, force: lost.force }, extraRef(k, "retract", n + 1), k);
       }
-      // nothing in the team gave it back: the view the pause would document is not there — never documented without it —,
-      // nor the view a clip, a division or a coagulation needs — none taken without it (dissection goes on with the
-      // exposure it has: the field measures it, and the pause comes before what cannot be undone)
+      // nothing in the team gave it back: no step on tissue without it — what cannot be undone, nor an energy or a blunt
+      // dissection where the traction should hold the tissue taut —, and the view the pause would document is not there
+      // (never documented without it): it stops there and says why
       const gone = { structure: theWords(v.label(lost.structure)), port: plain(lost.port) };
       if (op.op === "safety-pause") return cannotGoOn(v, task, k, phrase("standin.reason.view", gone), "no-view");
-      if (IRREVERSIBLE.has(op.op)) return cannotGoOn(v, task, k, phrase("standin.reason.exposure", { ...gone, step: phrase(`clause.step.${op.op as "clip" | "divide" | "coagulate"}`, { structure: structureWords(v, op) }) }), "no-view");
+      return cannotGoOn(v, task, k, phrase("standin.reason.exposure", { ...gone, step: stepWords(v, op) }), "no-view");
     }
   }
   if (TISSUE_OPS.has(op.op)) {
@@ -490,12 +504,15 @@ function prepareStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, n
  * (`COUNT_ASKS`, `waitRounds × 3` apart), given up on then; when nothing in the team can give it, it stops there and
  * says why ("I can't go on: …", `cannot:<k>`), and the learner's word starts the asks again:
  * - nothing counted since it fell due: whoever counts in the room waited for a while (`waitRounds × 3`: they count once
- *   it is due); then the count asked — of the learner's place when it counts (theirs to say, once due), else of the
- *   circulating nurse (she counts herself), else of whoever counts; nobody: nobody here can count them;
+ *   it is due); then the count asked — of the learner's place when it counts (theirs to say, once due; given up, "No —
+ *   not now." said to them first: theirs no longer), else of the circulating nurse (she counts herself), else of whoever
+ *   counts; nobody: nobody here can count them;
  * - a discrepancy: the circulating nurse's hold, search and recount, waited for (`waitRounds × 10`), then a recount
  *   asked as above;
  * - escalated (`unresolved`): a scan of the patient that excludes a retained item, asked of the circulating nurse when
- *   the room has a device that scans (the RF wand); none — an X-ray before the patient leaves.
+ *   the room has a device that scans (the RF wand); none — an X-ray before the patient leaves. Scanned since (read from
+ *   the count's record) and still open — one found in the patient: the hold, the wound and the count taken again are
+ *   the team's own, waited for as a discrepancy's, then a recount asked.
  */
 function countStep(v: MemberView, task: TeamTask, k: number): Proposal | null {
   const count = v.count;
@@ -504,15 +521,18 @@ function countStep(v: MemberView, task: TeamTask, k: number): Proposal | null {
   if (!count || !status) return waitFor(v, task, "count", phrase("standin.wait.count"));
   const item = count.name;
   let ask = task.countAsk;
+  // escalated: a scan of the patient — once one is recorded since the escalation and the count is still open (one found
+  // in the patient), what follows is the team's own: the hold, the wound checked, the count taken again
+  const scanned = status === "unresolved" && v.countScanned === true;
+  const need = status === "unresolved" && !scanned ? "scan" : "count";
   // the count moved on since it asked (counted, escalated, scanned): what it needs now, asked from the start
-  if (ask && ask.at !== status) return { kind: "update", patch: [{ id: task.id, set: { countAsk: undefined, reason: undefined, reasonText: undefined, since: v.round } }] };
+  if (ask && (ask.at !== status || ask.need !== need)) return { kind: "update", patch: [{ id: task.id, set: { countAsk: undefined, reason: undefined, reasonText: undefined, since: v.round } }] };
   const here = (c: ColleagueView) => c.present && !c.absent;
   const circulator = v.colleagues.find((c) => c.duties.includes("circulate") && here(c) && !c.relief);
   const counter = v.colleagues.find((c) => c.id !== v.learner && c.duties.includes("count") && here(c));
-  const need = status === "unresolved" ? "scan" : "count";
   // what the team does by itself first, waited for a while (said once): the count of whoever counts once it is due; the
-  // circulating nurse's hold, search and recount on a discrepancy
-  const own = status === "baseline" ? (count.due && counter ? 3 : 0) : status === "discrepancy" && circulator ? 10 : 0;
+  // circulating nurse's hold, search and recount on a discrepancy, or after a scan that found one
+  const own = status === "baseline" ? (count.due && counter ? 3 : 0) : (status === "discrepancy" || scanned) && circulator ? 10 : 0;
   if (own > 0 && !ask) {
     if (task.reason !== "count") return waitFor(v, task, "count", phrase("standin.wait.count"));
     if (v.round - task.since < v.waitRounds * own) return null;
@@ -526,7 +546,12 @@ function countStep(v: MemberView, task: TeamTask, k: number): Proposal | null {
     if (v.round - ask.since < v.waitRounds * 3) return null;
     return countAsk(v, task, ask.to, { ...ask, times: ask.times + 1, since: v.round });
   }
-  if (ask && !gaveUp.includes(ask.to)) gaveUp.push(ask.to);
+  if (ask && !gaveUp.includes(ask.to)) {
+    gaveUp.push(ask.to);
+    // the learner's count given up: said to them first, in its thread ("No — not now."), then asked of a colleague —
+    // theirs no longer to say
+    if (ask.to === v.learner) return { kind: "say", to: v.learner, message: { thread: ask.thread ?? v.newId("thread"), kind: "decline", text: phrase("reply.decline"), about: { item: count.item }, evidence: [] }, patch: [{ id: task.id, set: { countAsk: { ...ask, gaveUp } } }] };
+  }
   ask = undefined;
   const to = turn.find((id) => !gaveUp.includes(id));
   if (to) return countAsk(v, task, to, { need, at: status, to, times: 1, since: v.round, gaveUp });
@@ -548,11 +573,12 @@ function countAsk(v: MemberView, task: TeamTask, to: MemberId, ask: NonNullable<
   const count = v.count!;
   const text = phrase(ask.need === "scan" ? "standin.count.scan" : "standin.count.count", { to: v.name(to), item: count.name });
   const about: TeamMessage["about"] = to === v.learner ? { item: count.item } : ask.need === "scan" ? { item: count.item, scan: true } : { item: count.item, recount: true };
+  const thread = v.newId("thread");
   return {
     kind: "say",
     to,
-    message: { thread: v.newId("thread"), kind: "request", text, about, evidence: [] },
-    patch: [{ id: task.id, set: { status: "waiting", reason: "count", reasonText: text, countAsk: ask } }],
+    message: { thread, kind: "request", text, about, evidence: [] },
+    patch: [{ id: task.id, set: { status: "waiting", reason: "count", reasonText: text, countAsk: { ...ask, thread } } }],
   };
 }
 

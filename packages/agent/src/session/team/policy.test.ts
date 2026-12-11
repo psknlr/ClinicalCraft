@@ -2,7 +2,7 @@
  * The team's offline policies (docs/TEAM.md §4) on hand-built views: pure, so each rule is a plain input → proposal.
  */
 import { describe, expect, it } from "vitest";
-import type { FieldView, TeamDuty } from "@clinicalcraft/core";
+import type { FieldView, InstrumentId, TeamDuty } from "@clinicalcraft/core";
 import { LAP_CHOLE_SOLUTION, REFERENCE_OPS } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { afterOperate } from "./assistant.js";
 import { afterStandIn } from "./operator.js";
@@ -759,46 +759,64 @@ describe("the stand-in surgeon", () => {
     expect(stepOf(propose(later(31, "gallbladder-bed")))).toEqual({ op: REFERENCE_OPS[31], ref: "standin:31" });
   });
 
-  it("the safety pause needs the reference's exposure: a traction gone is restored first — asked of its holder, else pulled again —; when nothing gives it back, it stops there and says why, never documenting a view it does not have", () => {
+  it("the safety pause needs the reference's exposure: a traction gone is restored first — asked of its holder, else the grasper put back and pulled again —; when nothing gives it back, it stops there and says why, never documenting a view it does not have", () => {
     const close = (extra: Partial<FieldView> = {}) => at(19, { camera: { port: "A", at: "hepatocystic-triangle", zoom: "close", holder: "or.first" }, working: "hepatocystic-triangle", retractions: [], ...extra });
+    const inB = (instrument: InstrumentId | null) => close({ ports: close().ports.map((q) => (q.port === "B" ? { ...q, instrument } : q)) });
     // the operator's own port: the infundibulum pulled again by itself before the pause
     expect(stepOf(propose(standIn(19, { field: close() })))).toEqual({ op: REFERENCE_OPS[5], ref: "standin:19:retract:1" });
+    // the grasper gone from B (withdrawn, or another instrument put in): the reference's grasper put back first, then pulled
+    expect(stepOf(propose(standIn(19, { field: inB(null) })))).toEqual({ op: { op: "insert", port: "B", instrument: "grasper" }, ref: "standin:19:insert:1" });
+    expect(stepOf(propose(standIn(19, { field: inB("hook") })))).toEqual({ op: { op: "insert", port: "B", instrument: "grasper" }, ref: "standin:19:insert:1" });
+    expect(stepOf(propose(standIn(19, { field: close(), refs: done(19, ["standin:19:insert:1"]) })))).toEqual({ op: REFERENCE_OPS[5], ref: "standin:19:retract:1" });
+    // in the scrub nurse's place, passed first: asked for, never put in without the pass
+    const pass = propose(standIn(19, { field: inB(null), passingRequired: true }));
+    expect(said(pass)).toMatchObject({ to: SCRUB, kind: "request", about: { field: { op: "pass", instrument: "grasper" } } });
+    expect(requestOf(pass)).toMatchObject({ key: "pass:standin:19:insert:1" });
     // the first assistant (the learner) holds B: asked of them first
     const heldB = holding(close(), "B", "or.first");
     const asked = propose(standIn(19, { field: heldB }));
     expect(said(asked)).toMatchObject({ to: LEARNER, kind: "request", text: "The first assistant (you), please hold the grasper in port B, pulling the infundibulum to the patient's left and caudally." });
     expect(requestOf(asked)).toMatchObject({ key: "exposure:19" });
-    // nothing gives it back — pulled twice already, or no grasper in the port to pull with —: never the pause; it stops
-    // there and says why, then waits for the learner's word
+    // nothing gives it back — pulled twice already, or the grasper put back three times and gone again —: never the
+    // pause; it stops there and says why, then waits for the learner's word
     const pulledTwice = standIn(19, { field: close(), refs: done(19, ["standin:19:retract:1", "standin:19:retract:2"]) });
-    const noGrasper = standIn(19, { field: close({ ports: close().ports.map((q) => (q.port === "B" ? { ...q, instrument: null } : q)) }) });
-    for (const v of [pulledTwice, noGrasper]) {
+    const putBackThrice = standIn(19, { field: inB(null), refs: done(19, ["standin:19:insert:1", "standin:19:insert:2", "standin:19:insert:3"]) });
+    for (const v of [pulledTwice, putBackThrice]) {
       const p = propose(v);
       expect(stepOf(p)).toBeNull();
       expect(said(p)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: I don't have the view for the safety pause — the traction on the infundibulum through port B has gone. Tell me when to try again." });
       expect(p!.kind === "say" && p!.message.text["zh-CN"]).toBe("无法继续：没有安全暂停所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。");
       expect(sets(p)).toContainEqual(expect.objectContaining({ status: "waiting", step: "cannot:19", reason: "no-view", request: expect.objectContaining({ key: "cannot:19", to: LEARNER }) }));
     }
+    // another instrument in B, put back no more: never pulled with what cannot pull — it stops there
+    expect(said(propose(standIn(19, { field: inB("hook"), refs: done(19, ["standin:19:insert:1", "standin:19:insert:2", "standin:19:insert:3"]) })))).toMatchObject({ kind: "escalate" });
     // the traction shown: the pause, as the reference has it
     expect(stepOf(propose(standIn(19, { field: close({ retractions: at(19).retractions }) })))).toEqual({ op: REFERENCE_OPS[19], ref: "standin:19" });
   });
 
-  it("nor a step that cannot be undone without it: the traction gone before a clip is pulled again; when nothing gives it back, it stops there and says why — never the clip; dissection goes on with the exposure it has", () => {
+  it("nor a step on tissue without it: the traction gone before a clip or a dissection is restored — the grasper put back, pulled again —; when nothing gives it back, it stops there and says why — never the clip, never the dissection", () => {
     const tubes: FieldView["tubes"] = [{ handle: "T2", appears: null, isolated: true, clips: 0, divided: false, namedAs: "cystic-duct", imaging: null }];
     const noGrasper = (f: FieldView): FieldView => ({ ...f, ports: f.ports.map((q) => (q.port === "B" ? { ...q, instrument: null } : q)) });
-    // the infundibulum let go after the pause: pulled again by itself before the clip
+    const putBackThrice = (k: number) => done(k, [`standin:${k}:insert:1`, `standin:${k}:insert:2`, `standin:${k}:insert:3`]);
+    // the infundibulum let go after the pause: pulled again by itself before the clip; the grasper withdrawn: put back first
     expect(stepOf(propose(standIn(22, { field: at(22, { tubes, retractions: [] }) })))).toEqual({ op: REFERENCE_OPS[5], ref: "standin:22:retract:1" });
-    // nothing gives it back — pulled twice already, or no grasper in the port to pull with —: no clip; it stops there
+    expect(stepOf(propose(standIn(22, { field: noGrasper(at(22, { tubes, retractions: [] })) })))).toEqual({ op: { op: "insert", port: "B", instrument: "grasper" }, ref: "standin:22:insert:1" });
+    // nothing gives it back — pulled twice already, or the grasper put back three times and gone again —: no clip; it stops there
     const pulledTwice = standIn(22, { field: at(22, { tubes, retractions: [] }), refs: done(22, ["standin:22:retract:1", "standin:22:retract:2"]) });
-    for (const v of [pulledTwice, standIn(22, { field: noGrasper(at(22, { tubes, retractions: [] })) })]) {
+    for (const v of [pulledTwice, standIn(22, { field: noGrasper(at(22, { tubes, retractions: [] })), refs: putBackThrice(22) })]) {
       const p = propose(v);
       expect(stepOf(p)).toBeNull();
       expect(said(p)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: I don't have the view to clip the cystic duct — the traction on the infundibulum through port B has gone. Tell me when to try again." });
       expect(p!.kind === "say" && p!.message.text["zh-CN"]).toBe("无法继续：没有夹闭胆囊管所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。");
       expect(sets(p)).toContainEqual(expect.objectContaining({ status: "waiting", step: "cannot:22", reason: "no-view" }));
     }
-    // a dissection, the traction beyond giving back: it goes on — the field measures the exposure, the pause comes first
-    expect(stepOf(propose(standIn(12, { field: noGrasper(at(12, { retractions: [] })) })))).toEqual({ op: REFERENCE_OPS[12], ref: "standin:12" });
+    // a dissection the same: the grasper put back and the infundibulum pulled before the plate is dissected; beyond giving
+    // back, it stops there — never a dissection with the tissue left slack
+    expect(stepOf(propose(standIn(12, { field: noGrasper(at(12, { retractions: [] })) })))).toEqual({ op: { op: "insert", port: "B", instrument: "grasper" }, ref: "standin:12:insert:1" });
+    const slack = propose(standIn(12, { field: noGrasper(at(12, { retractions: [] })), refs: putBackThrice(12) }));
+    expect(stepOf(slack)).toBeNull();
+    expect(said(slack)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: I don't have the view to dissect the cystic plate — the traction on the infundibulum through port B has gone. Tell me when to try again." });
+    expect(slack!.kind === "say" && slack!.message.text["zh-CN"]).toBe("无法继续：没有解剖胆囊板所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。");
   });
 
   it("'I'll take port P.' before a step on a port a colleague holds, then takes it back — the camera port before the extraction through it too", () => {
@@ -854,6 +872,16 @@ describe("the stand-in surgeon", () => {
     // two surgeons (the first assistant holds the camera): nobody to hand it to — its own step
     const two = [colleague(LEARNER, ["assist"], { controls: ["camera", "retract", "suction"] }), colleague(SCRUB, ["instruments", "count"], { controls: ["instruments", "count"] })];
     expect(stepOf(propose(view(4, { colleagues: two, field: { ...four(4, null, false), camera: { port: "A", at: null, zoom: "wide", holder: "or.first" } }, refOf: (who) => (who === STANDIN ? undefined : who === LEARNER ? "or.first" : who.replace(/^staff:/u, "")), bodyOf: (ref) => (ref === undefined ? STANDIN : ref === "or.first" ? LEARNER : `staff:${ref}`) })))).toEqual({ op: D_PULL, ref: "standin:4" });
+    // later, before the triangle is dissected (plan step 8), D left empty and nobody pulling the fundus: asked of the
+    // traction assistant first — they put a grasper in and pull —; given up, its own grasper put back into D, then pulled
+    const seen = planTask({ requested: ["camera:2", "step:4"] });
+    const emptyD = (f: FieldView): FieldView => ({ ...f, ports: f.ports.map((q) => (q.port === "D" ? { port: "D", role: "assist" as const, sizeMm: 5, instrument: null } : q)) });
+    const lostD = propose(view(8, { field: emptyD(four(8, null, false)), tasks: [seen] }));
+    expect(said(lostD)).toMatchObject({ to: FIRST, kind: "request", text: "Dr Abe, please hold the grasper in port D, pulling the fundus cephalad.", about: { field: PULL } });
+    expect(requestOf(lostD)).toMatchObject({ key: "exposure:8" });
+    const gaveUpD = planTask({ requested: ["camera:2", "step:4", "exposure:8"], undone: ["exposure:8"] });
+    expect(stepOf(propose(view(8, { field: emptyD(four(8, null, false)), tasks: [gaveUpD] })))).toEqual({ op: D_IN, ref: "standin:8:insert:1" });
+    expect(stepOf(propose(view(8, { field: four(8, null, false), refs: done(8, ["standin:8:insert:1"]), tasks: [gaveUpD] })))).toEqual({ op: D_PULL, ref: "standin:8:retract:1" });
   });
 
   it("a traction lost before a step on tissue is asked of whoever holds its port first — never taken from them unasked; given up, the port taken back and pulled by the operator", () => {
@@ -1086,7 +1114,7 @@ describe("the stand-in surgeon", () => {
       const first = propose(closing("baseline", { round: 49, tasks: [waiting()] }));
       expect(said(first)).toEqual({ to: CIRC, kind: "request", text: COUNT_ASK, about: { item: "swab", recount: true } });
       expect(first!.kind === "say" && first!.message.text["zh-CN"]).toBe("林晓，请清点纱布——清点核对无误后我再关闭。");
-      expect(sets(first)).toContainEqual(expect.objectContaining({ status: "waiting", reason: "count", countAsk: { need: "count", at: "baseline", to: CIRC, times: 1, since: 49, gaveUp: [] } }));
+      expect(sets(first)).toContainEqual(expect.objectContaining({ status: "waiting", reason: "count", countAsk: { need: "count", at: "baseline", to: CIRC, times: 1, since: 49, gaveUp: [], thread: expect.any(String) } }));
       // asked: waited for, then asked once more
       expect(propose(closing("baseline", { round: 58, tasks: [asked()] }))).toBeNull();
       const again = propose(closing("baseline", { round: 59, tasks: [asked()] }));
@@ -1095,8 +1123,8 @@ describe("the stand-in surgeon", () => {
       // asked twice, nothing: given up on — nobody else to ask, it stops there and says why (a closure never tried)
       expect(propose(closing("baseline", { round: 67, tasks: [asked({ times: 2, since: 59 })] }))).toBeNull();
       const stop = propose(closing("baseline", { round: 68, tasks: [asked({ times: 2, since: 59 })] }));
-      expect(said(stop)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: the swabs have not been counted, and I won't close before the count is settled. Tell me when to try again." });
-      expect(stop!.kind === "say" && stop!.message.text["zh-CN"]).toBe("无法继续：纱布还没有清点，清点核对无误前我不关闭。可以再试时告诉我。");
+      expect(said(stop)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: the swabs have not been counted — I won't close before the count is settled. Tell me when to try again." });
+      expect(stop!.kind === "say" && stop!.message.text["zh-CN"]).toBe("无法继续：纱布还没有清点——清点核对无误前我不关闭。可以再试时告诉我。");
       expect(sets(stop)).toContainEqual(expect.objectContaining({ step: "cannot:40", status: "waiting", reason: "count", countAsk: undefined, request: expect.objectContaining({ key: "cannot:40", to: LEARNER }) }));
       // the learner's word starts the asks again
       const go = message({ id: "msg-61", thread: "thread-60", from: LEARNER, to: STANDIN, kind: "confirm", about: {} });
@@ -1106,10 +1134,10 @@ describe("the stand-in surgeon", () => {
       for (const p of [first, again, stop]) expect(stepOf(p)).toBeNull();
     });
 
-    it("whom it asks: nobody to count — it stops at once; no circulating nurse — whoever counts; the learner's place that counts — theirs to say", () => {
+    it("whom it asks: nobody to count — it stops at once; no circulating nurse — whoever counts; the learner's place that counts — theirs to say, until given up on them ('No — not now.')", () => {
       const nobody = propose(closing("baseline", { colleagues: [colleague(LEARNER, ["assist"]), colleague(SCRUB, ["instruments", "count"], { absent: true, present: false })] }));
-      expect(said(nobody)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: nobody here can count the swabs, and I won't close before the count is settled. Tell me when to try again." });
-      expect(nobody!.kind === "say" && nobody!.message.text["zh-CN"]).toBe("无法继续：这里没有人能清点纱布，清点核对无误前我不关闭。可以再试时告诉我。");
+      expect(said(nobody)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: nobody here can count the swabs — I won't close before the count is settled. Tell me when to try again." });
+      expect(nobody!.kind === "say" && nobody!.message.text["zh-CN"]).toBe("无法继续：这里没有人能清点纱布——清点核对无误前我不关闭。可以再试时告诉我。");
       const scrubOnly = propose(closing("baseline", { round: 49, tasks: [waiting()], colleagues: standIn(40).colleagues }));
       expect(said(scrubOnly)).toMatchObject({ to: SCRUB, kind: "request", text: "Chen Yu, count the swabs, please — I'll close once the count is settled.", about: { item: "swab", recount: true } });
       // the learner holds the scrub nurse's place (and its count): asked at once — the count theirs to say (no recount)
@@ -1117,6 +1145,16 @@ describe("the stand-in surgeon", () => {
       expect(said(theirs)).toEqual({ to: LEARNER, kind: "request", text: "The first assistant (you), count the swabs, please — I'll close once the count is settled.", about: { item: "swab" } });
       // not due yet: never theirs to say — the circulating nurse asked
       expect(said(propose(closing("baseline", { count: { ...swabs, due: false }, colleagues: [colleague(LEARNER, ["instruments", "count"]), circ] })))).toMatchObject({ to: CIRC, text: COUNT_ASK });
+      // asked of them twice, not said: given up — said to them first, in its thread ("No — not now."), then the
+      // circulating nurse asked: theirs no longer
+      const place = [colleague(LEARNER, ["instruments", "count"]), circ];
+      const toThem = asked({ to: LEARNER, times: 2, since: 59, thread: "thread-58" });
+      const giveUp = propose(closing("baseline", { round: 68, colleagues: place, tasks: [toThem] }));
+      expect(giveUp).toMatchObject({ kind: "say", to: LEARNER, message: { thread: "thread-58", kind: "decline", text: { en: "No — not now.", "zh-CN": "先不用。" } } });
+      expect(sets(giveUp)).toContainEqual(expect.objectContaining({ countAsk: expect.objectContaining({ to: LEARNER, gaveUp: [LEARNER] }) }));
+      const then = propose(closing("baseline", { round: 69, colleagues: place, tasks: [asked({ to: LEARNER, times: 2, since: 59, thread: "thread-58", gaveUp: [LEARNER] })] }));
+      expect(said(then)).toMatchObject({ to: CIRC, kind: "request", text: COUNT_ASK });
+      expect(sets(then)).toContainEqual(expect.objectContaining({ countAsk: expect.objectContaining({ to: CIRC, times: 1, gaveUp: [LEARNER] }) }));
     });
 
     it("a discrepancy: the circulating nurse's hold, search and recount waited for — said once —, then a recount asked; the count moved on since it asked: what it needs now, from the start", () => {
@@ -1131,12 +1169,25 @@ describe("the stand-in surgeon", () => {
       const scan = propose(closing("unresolved", { scanControl: wand }));
       expect(said(scan)).toEqual({ to: CIRC, kind: "request", text: "Lin Xiao, scan the patient for retained swabs, please — the count is still open, and I'll close once none is found.", about: { item: "swab", scan: true } });
       expect(scan!.kind === "say" && scan!.message.text["zh-CN"]).toBe("林晓，请扫描患者有无纱布遗留——清点仍未解决，排除遗留后我再关闭。");
-      expect(sets(scan)).toContainEqual(expect.objectContaining({ countAsk: { need: "scan", at: "unresolved", to: CIRC, times: 1, since: 5, gaveUp: [] } }));
+      expect(sets(scan)).toContainEqual(expect.objectContaining({ countAsk: { need: "scan", at: "unresolved", to: CIRC, times: 1, since: 5, gaveUp: [], thread: expect.any(String) } }));
       for (const none of [closing("unresolved"), closing("unresolved", { scanControl: wand, colleagues: standIn(40).colleagues })]) {
         const stop = propose(none);
         expect(said(stop)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: the count of swabs is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves. Tell me when to try again." });
         expect(stop!.kind === "say" && stop!.message.text["zh-CN"]).toBe("无法继续：纱布清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片。可以再试时告诉我。");
       }
+    });
+
+    it("escalated and scanned since, the count still open (one found in the patient): never a scan asked again — the team's hold, wound check and recount waited for, then a recount asked", () => {
+      const wand = () => ({ id: "eq:wand", operation: "scan", type: "rf-wand" });
+      const found = (extra: Partial<MemberView> = {}) => closing("unresolved", { scanControl: wand, countScanned: true, ...extra });
+      // its ask for the scan is over once the record holds one: what it needs now, from the start
+      const scanAsked = waiting({ countAsk: { need: "scan", at: "unresolved", to: CIRC, times: 1, since: 50, gaveUp: [] } });
+      expect(sets(propose(found({ round: 52, tasks: [scanAsked] })))).toContainEqual(expect.objectContaining({ countAsk: undefined, reason: undefined }));
+      expect(said(propose(found()))).toMatchObject({ to: LEARNER, kind: "notice", text: "I'll close once the count is settled." });
+      expect(propose(found({ round: 69, tasks: [waiting()] }))).toBeNull();
+      const recount = propose(found({ round: 70, tasks: [waiting()] }));
+      expect(said(recount)).toEqual({ to: CIRC, kind: "request", text: COUNT_ASK, about: { item: "swab", recount: true } });
+      expect(sets(recount)).toContainEqual(expect.objectContaining({ countAsk: expect.objectContaining({ need: "count", at: "unresolved" }) }));
     });
   });
 
@@ -1288,17 +1339,19 @@ describe("the circulating nurse asked about the count at closure (docs/TEAM.md �
     expect(found!.patch).toContainEqual({ create: expect.objectContaining({ kind: "check", status: "open", count: expect.objectContaining({ searched: ["eq:mayo", "eq:back-table"] }) }) });
   });
 
-  it("the scan done is read from the count's record: a team restored older than it (the wand in hand, at the patient) never scans again — the wand put down, what the record holds said", () => {
-    // asked with one scan in the record already: the task keeps it
-    const readBack = propose(circ({ inbox: [scanAsk], countScans: 1 }));
-    expect(readBack!.patch).toContainEqual({ create: expect.objectContaining({ kind: "scan", counted: 1 }) });
+  it("the scan done is read from the count's record — a scan since its latest escalation: a team restored older than it (the ask unread, or the wand in hand at the patient) never scans again — the wand put down, what the record holds said", () => {
     const holding = { me: { ...me, holding: ["eq:wand"], inRoom: true } };
-    // the record holds no scan more than when she was asked: the scan, as before
-    expect(propose(circ({ ...holding, countScans: 1, tasks: [scanTask({ step: "near", counted: 1 })] }))).toMatchObject({ kind: "act", operation: "scan", targetId: "eq:wand" });
-    // one more there (her scan recorded, the team's record older): never again — the wand put down, then the report
-    expect(propose(circ({ ...holding, countScans: 2, tasks: [scanTask({ step: "near", counted: 1 })] }))).toMatchObject({ kind: "act", operation: "put_down", targetId: "eq:wand" });
-    const clear = say(propose(circ({ countScans: 2, countSettled: true, tasks: [scanTask({ step: "near", counted: 1 })] })));
+    // no scan since the escalation: the scan, as before
+    expect(propose(circ({ ...holding, countScanned: false, tasks: [scanTask({ step: "near" })] }))).toMatchObject({ kind: "act", operation: "scan", targetId: "eq:wand" });
+    // her scan recorded, the team's record older: never again — the wand put down, then the report
+    expect(propose(circ({ ...holding, countScanned: true, tasks: [scanTask({ step: "near" })] }))).toMatchObject({ kind: "act", operation: "put_down", targetId: "eq:wand" });
+    const clear = say(propose(circ({ countScanned: true, countSettled: true, tasks: [scanTask({ step: "near" })] })));
     expect(clear).toMatchObject({ to: STANDIN, message: { kind: "report", text: { en: "Scan done: no swabs retained in the patient." } } });
+    // the ask read only now (saved before she read it): read back, then — the scan recorded already — never fetched again
+    const readBack = propose(circ({ inbox: [scanAsk], countScanned: true }));
+    const task = (readBack!.patch ?? []).flatMap((p) => ("create" in p ? [p.create] : []))[0]!;
+    expect(task).toMatchObject({ kind: "scan", status: "accepted" });
+    expect(propose(circ({ countScanned: true, countSettled: true, tasks: [task], items: [sighting({ id: "eq:wand", inReach: true })] }))).toMatchObject({ kind: "say", message: { kind: "report", text: { en: "Scan done: no swabs retained in the patient." } } });
   });
 
   it("nothing in the room to scan with, or her hands full: she says she cannot, in both languages", () => {

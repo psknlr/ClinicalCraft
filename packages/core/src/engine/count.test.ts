@@ -177,7 +177,7 @@ describe("the surgical count by item identity", () => {
     expect(play([baseline, counted(SWABS), escalate]).rejected[0]).toMatchObject({ code: "invalid", message: expect.stringContaining("nothing to escalate") });
   });
 
-  it("who counted: `by` names the place whose member took a count after the incision — never the baseline's", () => {
+  it("who counted: `by` names the place whose member took a count after the incision — never the baseline's, nor one said late, repeating a colleague's that had settled it", () => {
     const by = (r: { s: SessionState }, cond: Record<string, unknown>) => evaluate(c, r.s, { count: { by: "scrub-nurse", ...cond } } as never);
     // the baseline, and a count against it before the incision, are no count of the scrub nurse's
     expect(by(play([baseline, count({ op: "count", ids: SWABS, staff: "or-7.scrub-nurse", stage: "baseline" })]), {})).toBe(false);
@@ -197,6 +197,12 @@ describe("the surgical count by item identity", () => {
       count({ op: "count", ids: SWABS, staff: "or-7.circulating-nurse", stage: "recount" }),
     ]);
     expect(by(reconciled, { status: ["correct", "reconciled"] })).toBe(true);
+    // said late — the circulating nurse's count at closure had settled it, the operation closed —: a repeat, no part of
+    // the place's; said first and repeated by her, it is still the place's
+    const nurse = count({ op: "count", ids: SWABS, staff: "or-7.circulating-nurse", stage: "closing" });
+    const late = play([baseline, ...toClosure, nurse, close, counted(SWABS)]);
+    expect([evaluate(c, late.s, { count: { status: "correct" } }), by(late, { status: "correct" })]).toEqual([true, false]);
+    expect(by(play([baseline, ...toClosure, counted(SWABS), nurse]), { status: "correct" })).toBe(true);
     // a place nobody in the team stands in matches nobody
     expect(evaluate(c, hers.s, { count: { by: "first-assistant" } })).toBe(false);
   });
