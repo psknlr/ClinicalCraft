@@ -47,6 +47,7 @@ describe("WorldStateStore: reference validation", () => {
     expect(() => s.setActorPose(PRIMARY_ACTOR, pose)).toThrow(/actor "actor:clinician" pose: unknown level "L999"/);
     expect(() => s.sensorPose(PRIMARY_ACTOR, pose)).toThrow(/actor "actor:clinician" pose: unknown level "L999"/);
     expect(() => s.patchEntity("eq:resus1-ecg", { position: { x: 1, y: 0, z: 2, level: "L999" } })).toThrow(/unknown level "L999"/);
+    expect(() => s.patchEntity("eq:resus1-ecg", { position: { x: Number.NaN, y: 0, z: 2, level: "L0" } })).toThrow(/position coordinates and rotation must be finite/);
     const obstacle = { id: "ghost-floor", level: "L999", rect: { x: 0, z: 0, w: 1, d: 1 }, label: { en: "Ghost floor", "zh-CN": "幽灵楼层" } };
     expect(() => s.setObstacle(obstacle, true)).toThrow(/setObstacle "ghost-floor": unknown level "L999"/);
     expect(s.version).toBe(version);
@@ -70,6 +71,7 @@ describe("WorldStateStore: reference validation", () => {
     expect(() => s.patchEntity(patientId, { patient: { ...patientPlace, slot: "ghost-slot" } })).toThrow(/unknown patient slot "ghost-slot"/);
     expect(() => s.patchEntity(patientId, { patient: { ...patientPlace, provider: "eq:ghost" } })).toThrow(/unknown equipment "eq:ghost"/);
     expect(() => s.patchEntity(patientId, { patient: { ...patientPlace, spot: { level: "L999", x: 0, z: 0, rot: 0 } } })).toThrow(/unknown level "L999"/);
+    expect(() => s.patchEntity(patientId, { patient: { ...patientPlace, spot: { level: "L0", x: Number.POSITIVE_INFINITY, z: 0, rot: 0 } } })).toThrow(/position coordinates and rotation must be finite/);
     expect(() => s.patchEntity(patientId, { patient: { ...patientPlace, escort: "actor:ghost" } })).toThrow(/unknown actor "actor:ghost"/);
     expect(() => s.patchEntity(patientId, {
       patient: {
@@ -104,6 +106,24 @@ describe("WorldStateStore: reference validation", () => {
     const entitySnapshot = store().snapshot();
     entitySnapshot.entities["eq:resus1-ecg"] = { version: 1, position: { x: 1, y: 0, z: 2, level: "L999" } };
     expect(() => store({ snapshot: entitySnapshot })).toThrow(/world snapshot entity "eq:resus1-ecg".*unknown level "L999"/);
+
+    const actorMemorySnapshot = store().snapshot();
+    actorMemorySnapshot.actors[0]!.lastSeen = {
+      "eq:resus1-ecg": { level: "L0", x: 0, y: 0, z: 0, toldBy: "actor:ghost" },
+    };
+    expect(() => store({ snapshot: actorMemorySnapshot })).toThrow(/unknown actor "actor:ghost"/);
+
+    const validActorMemorySnapshot = store().snapshot();
+    validActorMemorySnapshot.actors[0]!.lastSeen = {
+      "eq:resus1-ecg": { level: "L0", x: 0, y: 0, z: 0, toldBy: validActorMemorySnapshot.actors[1]!.id },
+    };
+    expect(() => store({ snapshot: validActorMemorySnapshot })).not.toThrow();
+
+    const invalidMemoryPositionSnapshot = store().snapshot();
+    invalidMemoryPositionSnapshot.actors[0]!.lastSeen = {
+      "eq:resus1-ecg": { level: "L0", x: Number.NaN, y: 0, z: 0 },
+    };
+    expect(() => store({ snapshot: invalidMemoryPositionSnapshot })).toThrow(/position coordinates and rotation must be finite/);
 
     const doorSnapshot = store().snapshot();
     doorSnapshot.entities["eq:resus1-ecg"] = { version: 1, door: { open: false, locked: false } };
