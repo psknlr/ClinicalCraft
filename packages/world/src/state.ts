@@ -153,11 +153,15 @@ export class WorldStateStore implements WorldDynamics {
     if (!this.levelIds.has(level)) throw new Error(`${context}: unknown level "${level}" in facility "${this.facilityId}"`);
   }
 
+  private requireFiniteCoordinates(values: readonly (number | undefined)[], context: string): void {
+    if (!values.every((value) => value === undefined || Number.isFinite(value))) {
+      throw new Error(`${context}: position coordinates and rotation must be finite`);
+    }
+  }
+
   private requirePose(pose: Pose, context: string): void {
     this.requireLevel(pose.level, context);
-    if (![pose.x, pose.y, pose.z, pose.yaw, pose.pitch].every(Number.isFinite)) {
-      throw new Error(`${context}: pose coordinates and angles must be finite`);
-    }
+    this.requireFiniteCoordinates([pose.x, pose.y, pose.z, pose.yaw, pose.pitch], context);
   }
 
   private requireEntityKind(id: EntityId, kind: "door" | "equipment" | "patient" | "room", context: string): void {
@@ -198,7 +202,10 @@ export class WorldStateStore implements WorldDynamics {
     this.requireEquipment(patient.provider, `${context}.provider`);
     this.requirePatientSlot(patient.home?.slot, `${context}.home.slot`);
     this.requireEquipment(patient.home?.provider, `${context}.home.provider`);
-    if (patient.spot) this.requireLevel(patient.spot.level, `${context}.spot`);
+    if (patient.spot) {
+      this.requireLevel(patient.spot.level, `${context}.spot`);
+      this.requireFiniteCoordinates([patient.spot.x, patient.spot.z, patient.spot.rot], `${context}.spot`);
+    }
     this.requireEquipment(patient.trolley, `${context}.trolley`);
     this.requireEquipment(patient.support, `${context}.support`);
     this.requireActorRef(patient.escort, `${context}.escort`);
@@ -218,7 +225,10 @@ export class WorldStateStore implements WorldDynamics {
   }
 
   private validateEntityRuntimeState(id: EntityId, state: EntityRuntimeState, context: string): void {
-    if (state.position) this.requireLevel(state.position.level, `${context}.position`);
+    if (state.position) {
+      this.requireLevel(state.position.level, `${context}.position`);
+      this.requireFiniteCoordinates([state.position.x, state.position.y, state.position.z, state.position.rot], `${context}.position`);
+    }
     if (state.door) this.requireEntityKind(id, "door", `${context}.door`);
     if (state.patient) this.validatePatientPlace(id, state.patient, `${context}.patient`);
   }
@@ -234,11 +244,21 @@ export class WorldStateStore implements WorldDynamics {
       }
     }
     for (const [id, place] of Object.entries(a.lastSeen ?? {})) {
-      this.requireLevel(place.level, `${context}.lastSeen["${id}"]`);
+      const placeContext = `${context}.lastSeen["${id}"]`;
+      this.requireLevel(place.level, placeContext);
+      this.requireFiniteCoordinates([place.x, place.y, place.z, place.rot], placeContext);
     }
     for (const [id, place] of Object.entries(a.missed ?? {})) {
-      this.requireLevel(place.level, `${context}.missed["${id}"]`);
-      this.requireRoom(place.room, `${context}.missed["${id}"].room`);
+      const placeContext = `${context}.missed["${id}"]`;
+      this.requireLevel(place.level, placeContext);
+      this.requireFiniteCoordinates([place.x, place.z], placeContext);
+      this.requireRoom(place.room, `${placeContext}.room`);
+    }
+  }
+
+  private validateActorReferences(a: ActorState, context: string): void {
+    for (const [id, place] of Object.entries(a.lastSeen ?? {})) {
+      this.requireActorRef(place.toldBy, `${context}.lastSeen["${id}"].toldBy`);
     }
   }
 
@@ -260,6 +280,7 @@ export class WorldStateStore implements WorldDynamics {
     if (s.facilityId !== this.facilityId) throw new Error(`world snapshot of facility "${s.facilityId}" cannot be restored into "${this.facilityId}"`);
     this._version = s.version;
     for (const a of s.actors) this.addActor(canonical(a), `world snapshot actor "${a.id}"`);
+    for (const a of s.actors) this.validateActorReferences(this.actorMap.get(a.id)!, `world snapshot actor "${a.id}"`);
     for (const [id, e] of Object.entries(s.entities)) {
       this.validateEntityRuntimeState(id, e, `world snapshot entity "${id}"`);
       this.entityMap.set(id, canonical(e));
