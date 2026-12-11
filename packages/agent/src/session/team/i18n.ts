@@ -42,9 +42,6 @@ const PHRASES = {
   scanReadback: { en: "Scanning the patient for retained {item}.", "zh-CN": "扫描患者有无{item}遗留。" },
   scanDetected: { en: "The scan finds one of the {item} in the patient — please hold closure and check the wound.", "zh-CN": "扫描发现患者体内有{item}遗留——请暂停关闭，检查术野。" },
   scanCannot: { en: "I can't scan the patient: {reason}.", "zh-CN": "无法扫描患者：{reason}。" },
-  scanNoDevice: { en: "there's nothing here to scan with", "zh-CN": "这里没有可用于扫描的设备" },
-  scanHandsFull: { en: "my hands are full", "zh-CN": "我手里拿满了" },
-  scanHeld: { en: "someone else has the {device}", "zh-CN": "{device}在别人手里" },
   countUnresolved: { en: "Still {n} of {of} {item} after searching the room — an X-ray before the patient leaves.", "zh-CN": "全面查找后{item}仍只有{n}/{of}——患者离开前需拍 X 线片。" },
   // information a colleague holds (docs/TEAM.md §4.7): asked for, reported back, told to the person, read back
   infoNotice: { en: "{info} for {for} — {holder} has it; I'm getting it.{blocked}", "zh-CN": "{for}需要的{info}在{holder}那里，我去问。{blocked}" },
@@ -70,6 +67,10 @@ const PHRASES = {
   "why.infoUnknown": { en: "{to} doesn't have it", "zh-CN": "{to}也不了解" },
   "why.noReadback": { en: "{for} hasn't read it back", "zh-CN": "{for}还没有复述确认" },
   "why.infoNotHere": { en: "{for} isn't here to take it", "zh-CN": "{for}不在场，没法转告" },
+  // why the circulating nurse cannot scan the patient (`scanCannot`)
+  "why.scanNoDevice": { en: "there's nothing here to scan with", "zh-CN": "这里没有可用于扫描的设备" },
+  "why.scanHandsFull": { en: "my hands are full", "zh-CN": "我手里拿满了" },
+  "why.scanHeld": { en: "someone else has the {device}", "zh-CN": "{device}在别人手里" },
   // the operative field asked of a colleague (docs/TEAM.md §4.4): the request, its read-back, the report, a decline
   "ask.traction": { en: "{to}, please hold the {instrument} in port {port}, pulling {structure} {direction}{force}.", "zh-CN": "{to}，请拉住 {port} 孔的{instrument}，把{structure}向{direction}牵拉{force}。" },
   "ask.release": { en: "{to}, please let go of port {port}.", "zh-CN": "{to}，请松开 {port} 孔。" },

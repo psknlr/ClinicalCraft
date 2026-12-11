@@ -38,13 +38,13 @@ function cannot(v: MemberView, task: TeamTask, reason: string, words: Bilingual)
 export function scanStep(v: MemberView, task: TeamTask): Proposal | null {
   const device = v.scanControl?.() ?? null;
   if (task.step === "scanned") return scanned(v, task, device?.id ?? null);
-  if (!device || !v.count || !v.patient) return cannot(v, task, "not-found", phrase("scanNoDevice"));
+  if (!device || !v.count || !v.patient) return cannot(v, task, "not-found", phrase("why.scanNoDevice"));
   if (!v.me.inRoom) return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "room", id: v.room } };
   if (task.goal) return { kind: "act", task: task.id, operation: "navigate", goal: task.goal, patch: [{ id: task.id, set: { goal: undefined } }] };
   if (!v.me.holding.includes(device.id)) {
     const seen = v.items(device.type).find((s) => s.id === device.id);
-    if (seen?.holder && seen.holder !== v.me.id) return cannot(v, task, "held", phrase("scanHeld", { device: v.itemName(device.type) }));
-    if (v.me.holding.length >= 2) return cannot(v, task, "hands-full", phrase("scanHandsFull"));
+    if (seen?.holder && seen.holder !== v.me.id) return cannot(v, task, "held", phrase("why.scanHeld", { device: v.itemName(device.type) }));
+    if (v.me.holding.length >= 2) return cannot(v, task, "hands-full", phrase("why.scanHandsFull"));
     return { kind: "act", task: task.id, operation: seen?.inReach ? "pick_up" : "approach", targetId: device.id };
   }
   // the wand in hand: to the patient, then the scan within its reach
@@ -91,7 +91,7 @@ export function afterScan(v: MemberView, task: TeamTask, outcome: { status: stri
   const scan = v.scanControl?.()?.operation;
   if (outcome.status === "completed") return outcome.operation === scan ? { kind: "update", patch: [{ id: task.id, set: { step: "scanned" } }] } : null;
   if (outcome.status === "cancelled") return null;
-  if (outcome.code === "HANDS_FULL") return cannot(v, task, "hands-full", phrase("scanHandsFull"));
+  if (outcome.code === "HANDS_FULL") return cannot(v, task, "hands-full", phrase("why.scanHandsFull"));
   if (outcome.hint && task.acts < MAX_ACTS) return { kind: "update", patch: [{ id: task.id, set: { goal: outcome.hint, ...(outcome.operation === "navigate" ? { step: undefined } : {}) } }] };
   if ((outcome.code === "NOT_IN_RANGE" || outcome.code === "NOT_VISIBLE" || outcome.code === "MOVEMENT_INTERRUPTED") && task.acts < MAX_ACTS) return null;
   const words = outcome.message.split("\n")[0]!.replace(/[.。]\s*$/u, "");

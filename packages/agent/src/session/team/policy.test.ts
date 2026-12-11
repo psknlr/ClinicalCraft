@@ -1048,6 +1048,80 @@ describe("the stand-in surgeon", () => {
     expect(say(propose(standIn(40, { inbox: [hold] })))).toMatchObject({ to: CIRC, message: { kind: "readback", text: { en: "Holding closure — checking the wound." } } });
   });
 
+  describe("at closure on a count not settled: never closed on it, never waited on in silence", () => {
+    const out = at(40, { specimen: "extracted" }, null);
+    const swabs: CountView = { item: "swab", of: 5, due: true, places: ["eq:back-table"], name: { en: "swabs", "zh-CN": "纱布" }, seen: () => [], check: () => ({ missing: [], unexpected: [] }) };
+    const circ = colleague(CIRC, ["circulate"]);
+    const names = (who: string) => (who === CIRC ? { en: "Lin Xiao", "zh-CN": "林晓" } : (NAMES_IN_PLACE[who] ?? { en: who, "zh-CN": who }));
+    /** At the close (plan step 40) on a count `status` the record holds: the scrub nurse (who counts) in the room, and the circulating nurse. */
+    const closing = (status: "baseline" | "discrepancy" | "unresolved", extra: Partial<MemberView> = {}) =>
+      standIn(40, { field: out, count: swabs, countSettled: false, countStatus: status, name: names, colleagues: [...standIn(40).colleagues, circ], ...extra });
+    const waiting = (extra: Partial<TeamTask> = {}) => planTask({ cursor: 40, status: "waiting", reason: "count", since: 40, ...extra });
+    const asked = (extra: Partial<NonNullable<TeamTask["countAsk"]>> = {}) => waiting({ countAsk: { need: "count", at: "baseline", to: CIRC, times: 1, since: 50, gaveUp: [], ...extra } });
+    const COUNT_ASK = "Lin Xiao, count the swabs, please — I'll close once the count is settled.";
+
+    it("nothing counted yet: whoever counts waited for a while, said once; then the circulating nurse asked — again once, then given up on: it stops and says why, in both languages", () => {
+      // the scrub nurse counts once the count is due: waited for (`waitRounds × 3`), said once
+      expect(said(propose(closing("baseline")))).toMatchObject({ to: LEARNER, kind: "notice", text: "I'll close once the count is settled." });
+      expect(propose(closing("baseline", { round: 48, tasks: [waiting()] }))).toBeNull();
+      // nothing yet: the circulating nurse asked to count
+      const first = propose(closing("baseline", { round: 49, tasks: [waiting()] }));
+      expect(said(first)).toEqual({ to: CIRC, kind: "request", text: COUNT_ASK, about: { item: "swab", recount: true } });
+      expect(first!.kind === "say" && first!.message.text["zh-CN"]).toBe("林晓，请清点纱布——清点核对无误后我再关闭。");
+      expect(sets(first)).toContainEqual(expect.objectContaining({ status: "waiting", reason: "count", countAsk: { need: "count", at: "baseline", to: CIRC, times: 1, since: 49, gaveUp: [] } }));
+      // asked: waited for, then asked once more
+      expect(propose(closing("baseline", { round: 58, tasks: [asked()] }))).toBeNull();
+      const again = propose(closing("baseline", { round: 59, tasks: [asked()] }));
+      expect(said(again)).toMatchObject({ to: CIRC, kind: "request", text: COUNT_ASK });
+      expect(sets(again)).toContainEqual(expect.objectContaining({ countAsk: expect.objectContaining({ times: 2, since: 59 }) }));
+      // asked twice, nothing: given up on — nobody else to ask, it stops there and says why (a closure never tried)
+      expect(propose(closing("baseline", { round: 67, tasks: [asked({ times: 2, since: 59 })] }))).toBeNull();
+      const stop = propose(closing("baseline", { round: 68, tasks: [asked({ times: 2, since: 59 })] }));
+      expect(said(stop)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: the swabs have not been counted, and I won't close before the count is settled. Tell me when to try again." });
+      expect(stop!.kind === "say" && stop!.message.text["zh-CN"]).toBe("无法继续：纱布还没有清点，清点核对无误前我不关闭。可以再试时告诉我。");
+      expect(sets(stop)).toContainEqual(expect.objectContaining({ step: "cannot:40", status: "waiting", reason: "count", countAsk: undefined, request: expect.objectContaining({ key: "cannot:40", to: LEARNER }) }));
+      // the learner's word starts the asks again
+      const go = message({ id: "msg-61", thread: "thread-60", from: LEARNER, to: STANDIN, kind: "confirm", about: {} });
+      const halted = planTask({ cursor: 40, step: "cannot:40", status: "waiting", reason: "count", request: { key: "cannot:40", to: LEARNER, thread: "thread-60", times: 1, since: 68 } });
+      expect(sets(propose(closing("baseline", { round: 70, inbox: [go], tasks: [halted] })))).toContainEqual(expect.objectContaining({ status: "accepted", step: undefined, request: undefined, countAsk: undefined }));
+      // never a closure meanwhile
+      for (const p of [first, again, stop]) expect(stepOf(p)).toBeNull();
+    });
+
+    it("whom it asks: nobody to count — it stops at once; no circulating nurse — whoever counts; the learner's place that counts — theirs to say", () => {
+      const nobody = propose(closing("baseline", { colleagues: [colleague(LEARNER, ["assist"]), colleague(SCRUB, ["instruments", "count"], { absent: true, present: false })] }));
+      expect(said(nobody)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: nobody here can count the swabs, and I won't close before the count is settled. Tell me when to try again." });
+      expect(nobody!.kind === "say" && nobody!.message.text["zh-CN"]).toBe("无法继续：这里没有人能清点纱布，清点核对无误前我不关闭。可以再试时告诉我。");
+      const scrubOnly = propose(closing("baseline", { round: 49, tasks: [waiting()], colleagues: standIn(40).colleagues }));
+      expect(said(scrubOnly)).toMatchObject({ to: SCRUB, kind: "request", text: "Chen Yu, count the swabs, please — I'll close once the count is settled.", about: { item: "swab", recount: true } });
+      // the learner holds the scrub nurse's place (and its count): asked at once — the count theirs to say (no recount)
+      const theirs = propose(closing("baseline", { colleagues: [colleague(LEARNER, ["instruments", "count"]), circ] }));
+      expect(said(theirs)).toEqual({ to: LEARNER, kind: "request", text: "The first assistant (you), count the swabs, please — I'll close once the count is settled.", about: { item: "swab" } });
+      // not due yet: never theirs to say — the circulating nurse asked
+      expect(said(propose(closing("baseline", { count: { ...swabs, due: false }, colleagues: [colleague(LEARNER, ["instruments", "count"]), circ] })))).toMatchObject({ to: CIRC, text: COUNT_ASK });
+    });
+
+    it("a discrepancy: the circulating nurse's hold, search and recount waited for — said once —, then a recount asked; the count moved on since it asked: what it needs now, from the start", () => {
+      expect(said(propose(closing("discrepancy")))).toMatchObject({ to: LEARNER, kind: "notice", text: "I'll close once the count is settled." });
+      expect(propose(closing("discrepancy", { round: 69, tasks: [waiting()] }))).toBeNull();
+      expect(said(propose(closing("discrepancy", { round: 70, tasks: [waiting()] })))).toMatchObject({ to: CIRC, kind: "request", text: COUNT_ASK });
+      expect(sets(propose(closing("discrepancy", { round: 52, tasks: [asked()] })))).toContainEqual(expect.objectContaining({ countAsk: undefined, reason: undefined }));
+    });
+
+    it("escalated: a scan of the patient asked of the circulating nurse when the room has a device that scans; none — it stops: an X-ray before the patient leaves, in both languages", () => {
+      const wand = () => ({ id: "eq:wand", operation: "scan", type: "rf-wand" });
+      const scan = propose(closing("unresolved", { scanControl: wand }));
+      expect(said(scan)).toEqual({ to: CIRC, kind: "request", text: "Lin Xiao, scan the patient for retained swabs, please — the count is still open, and I'll close once none is found.", about: { item: "swab", scan: true } });
+      expect(scan!.kind === "say" && scan!.message.text["zh-CN"]).toBe("林晓，请扫描患者有无纱布遗留——清点仍未解决，排除遗留后我再关闭。");
+      expect(sets(scan)).toContainEqual(expect.objectContaining({ countAsk: { need: "scan", at: "unresolved", to: CIRC, times: 1, since: 5, gaveUp: [] } }));
+      for (const none of [closing("unresolved"), closing("unresolved", { scanControl: wand, colleagues: standIn(40).colleagues })]) {
+        const stop = propose(none);
+        expect(said(stop)).toMatchObject({ to: LEARNER, kind: "escalate", text: "I can't go on: the count of swabs is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves. Tell me when to try again." });
+        expect(stop!.kind === "say" && stop!.message.text["zh-CN"]).toBe("无法继续：纱布清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片。可以再试时告诉我。");
+      }
+    });
+  });
+
   it("the same view, the same proposal", () => {
     for (const upTo of [0, 3, 12, 19, 22, 39]) {
       const v = () => standIn(upTo, { tasks: upTo ? [planTask()] : [] });
@@ -1134,5 +1208,73 @@ describe("information a colleague holds (docs/TEAM.md §4.7)", () => {
     const p = say(propose(view(member(SURGEON, ["surgeon"]), { inbox: [told], itemName: () => NAME })));
     expect(p).toMatchObject({ to: CIRC, message: { kind: "readback", replyTo: "msg-8", about: { info: INFO, fact: FACT } } });
     expect(p!.message.text["zh-CN"]).toBe("复述——他的抗凝用药情况：（妻子）没有，一样都没有。");
+  });
+});
+
+describe("the circulating nurse asked about the count at closure (docs/TEAM.md §4.3)", () => {
+  const STANDIN = "staff:or.standin";
+  const me = member(CIRC, ["circulate"]);
+  const SWABS = ["s1", "s2", "s3", "s4", "s5"];
+  /** Five swabs in the count; `seen`: those the team can account for now. */
+  const swabs = (seen: string[] = SWABS): CountView => ({ item: "swab", of: 5, due: true, places: ["eq:mayo", "eq:back-table"], name: { en: "swabs", "zh-CN": "纱布" }, seen: () => seen, check: (ids) => ({ missing: SWABS.filter((x) => !ids.includes(x)), unexpected: [] }) });
+  const countAsk = message({ id: "msg-70", thread: "thread-70", from: STANDIN, to: CIRC, kind: "request", about: { item: "swab", recount: true } });
+  const scanAsk = message({ id: "msg-71", thread: "thread-71", from: STANDIN, to: CIRC, kind: "request", about: { item: "swab", scan: true } });
+  const WAND = { id: "eq:wand", operation: "scan", type: "rf-wand" };
+  const circ = (extra: Partial<MemberView> & { items?: ItemSighting[] } = {}) => view(me, { surgeon: STANDIN, count: swabs(), patient: PATIENT, scanControl: () => WAND, ...extra });
+  const check = (extra: Partial<TeamTask> = {}) => task({ id: "task-30", kind: "check", need: "count", item: "swab", for: STANDIN, status: "done", count: { of: 5, counted: [5], searched: [], missing: [], unexpected: [] }, ...extra });
+  const scanTask = (extra: Partial<TeamTask> = {}) => task({ id: "task-40", kind: "scan", need: "count", item: "swab", for: STANDIN, initiator: STANDIN, thread: "thread-71", status: "accepted", ...extra });
+
+  it("asked for the count with nobody else asked: she counts herself, said like any count — correct to the surgeon; short, the hold and her check", () => {
+    const correct = say(propose(circ({ inbox: [countAsk] })));
+    expect(correct).toMatchObject({ to: STANDIN, message: { kind: "report", text: { en: "Count of swabs correct: 5 of 5." }, about: { ids: SWABS, stage: "closing", count: 5, of: 5 } } });
+    expect(correct!.patch).toEqual(expect.arrayContaining([{ read: "msg-70" }, { create: expect.objectContaining({ kind: "check", status: "done" }) }]));
+    const short = say(propose(circ({ inbox: [countAsk], count: swabs(SWABS.slice(0, 4)) })));
+    expect(short).toMatchObject({ to: STANDIN, message: { kind: "request", text: { en: "Count incorrect — 4 of 5 swabs. Please hold closure and check the wound." }, about: { hold: true, ids: SWABS.slice(0, 4), stage: "closing", missing: ["s5"] } } });
+    expect(short!.patch).toEqual(expect.arrayContaining([{ read: "msg-70" }, { create: expect.objectContaining({ kind: "check", status: "open" }) }]));
+  });
+
+  it("a check of hers under way answers it (taken in); after one ended, a recount — reconciled, or escalated again", () => {
+    expect(propose(circ({ inbox: [countAsk], tasks: [check({ status: "open" })] }))).toEqual({ kind: "update", patch: [{ read: "msg-70" }] });
+    const reconciled = say(propose(circ({ inbox: [countAsk], tasks: [check({ status: "escalated" })] })));
+    expect(reconciled).toMatchObject({ to: STANDIN, message: { kind: "report", text: { en: "Recount correct: 5 of 5 swabs — you may close." }, about: { stage: "recount", ids: SWABS }, replyTo: "msg-70" } });
+    const still = say(propose(circ({ inbox: [countAsk], count: swabs(SWABS.slice(0, 4)), tasks: [check({ status: "escalated" })] })));
+    expect(still).toMatchObject({ to: STANDIN, message: { kind: "escalate", text: { en: "Still 4 of 5 swabs after searching the room — an X-ray before the patient leaves." }, about: { stage: "recount", missing: ["s5"] } } });
+  });
+
+  it("asked to scan: read back; the wand fetched, the patient scanned within its reach, the wand put down — then what the record holds said", () => {
+    const readBack = say(propose(circ({ inbox: [scanAsk] })));
+    expect(readBack).toMatchObject({ to: STANDIN, message: { kind: "readback", text: { en: "Scanning the patient for retained swabs.", "zh-CN": "扫描患者有无纱布遗留。" }, replyTo: "msg-71" } });
+    expect(readBack!.patch).toContainEqual({ create: expect.objectContaining({ kind: "scan", owner: CIRC, initiator: STANDIN, status: "accepted" }) });
+    // the same ask while it is under way: taken in
+    expect(propose(circ({ inbox: [scanAsk], tasks: [scanTask()] }))).toEqual({ kind: "update", patch: [{ read: "msg-71" }] });
+    const wand = (extra: Partial<ItemSighting>) => [sighting({ id: "eq:wand", ...extra })];
+    expect(propose(circ({ tasks: [scanTask()], items: wand({ inReach: false }) }))).toMatchObject({ kind: "act", operation: "approach", targetId: "eq:wand" });
+    expect(propose(circ({ tasks: [scanTask()], items: wand({ inReach: true }) }))).toMatchObject({ kind: "act", operation: "pick_up", targetId: "eq:wand" });
+    const holding = { me: { ...me, holding: ["eq:wand"], inRoom: true } };
+    const walk = propose(circ({ ...holding, tasks: [scanTask()] }));
+    expect(walk).toMatchObject({ kind: "act", operation: "navigate", goal: { kind: "interact", id: PATIENT } });
+    expect(sets(walk)).toContainEqual({ step: "near" });
+    expect(propose(circ({ ...holding, tasks: [scanTask({ step: "near" })] }))).toMatchObject({ kind: "act", operation: "scan", targetId: "eq:wand" });
+    expect(sets(afterAct(circ(holding), scanTask({ step: "near" }), { status: "completed", message: "Done.", operation: "scan" }))).toContainEqual({ step: "scanned" });
+    // refused out of the wand's reach of the patient: walked where the world points, then tried again
+    const there = { kind: "interact" as const, id: PATIENT };
+    expect(sets(afterAct(circ(holding), scanTask({ step: "near", acts: 3 }), { status: "failed", code: "SPATIAL_REQUIREMENT_UNMET", message: "Too far.", operation: "scan", hint: there }))).toContainEqual({ goal: there });
+    expect(propose(circ({ ...holding, tasks: [scanTask({ step: "scanned" })] }))).toMatchObject({ kind: "act", operation: "put_down", targetId: "eq:wand" });
+    // nothing retained: the count settled (excluded) — said, the task done
+    const clear = say(propose(circ({ tasks: [scanTask({ step: "scanned" })], countSettled: true })));
+    expect(clear).toMatchObject({ to: STANDIN, message: { kind: "report", text: { en: "Scan done: no swabs retained in the patient.", "zh-CN": "扫描完成：患者体内无纱布遗留。" } } });
+    expect(sets(clear)).toContainEqual(expect.objectContaining({ status: "done" }));
+    // one found: a hold — the wound checked again — and a check of hers for the count taken again (the room searched already)
+    const found = say(propose(circ({ tasks: [scanTask({ step: "scanned" })], countSettled: false })));
+    expect(found).toMatchObject({ to: STANDIN, message: { kind: "request", text: { en: "The scan finds one of the swabs in the patient — please hold closure and check the wound." }, about: { hold: true, scan: true } } });
+    expect(found!.patch).toContainEqual({ create: expect.objectContaining({ kind: "check", status: "open", count: expect.objectContaining({ searched: ["eq:mayo", "eq:back-table"] }) }) });
+  });
+
+  it("nothing in the room to scan with, or her hands full: she says she cannot, in both languages", () => {
+    const none = say(propose(circ({ tasks: [scanTask()], scanControl: () => null })));
+    expect(none).toMatchObject({ to: STANDIN, message: { kind: "decline", text: { en: "I can't scan the patient: there's nothing here to scan with.", "zh-CN": "无法扫描患者：这里没有可用于扫描的设备。" } } });
+    expect(sets(none)).toContainEqual(expect.objectContaining({ status: "declined", reason: "not-found" }));
+    const full = say(propose(circ({ me: { ...me, holding: ["eq:a", "eq:b"], inRoom: true }, tasks: [scanTask()], items: [sighting({ id: "eq:wand" })] })));
+    expect(full).toMatchObject({ message: { kind: "decline", text: { en: "I can't scan the patient: my hands are full.", "zh-CN": "无法扫描患者：我手里拿满了。" } } });
   });
 });

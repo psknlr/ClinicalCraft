@@ -7,7 +7,7 @@
  * it — an injury follows from what was actually clipped, divided or burnt, never from a script. Who may do a step by
  * their controls is the reducer's gate (`engine/seats.ts` `seatCheck`), asked before this one.
  */
-import type { UnsafeCode } from "../../schema/common.js";
+import { COLLEAGUE_STEPS, type ColleagueStep, type UnsafeCode } from "../../schema/common.js";
 import type { FieldRefusal, InstrumentId, ProcedureDefinition, ProcedureOp, ProcedureOpType, ProcedureSignal, RefusalReason, Structure, Vec3 } from "../../schema/procedure.js";
 import {
   appearanceRule,
@@ -140,7 +140,7 @@ interface Step {
  * aloud; their controls decide which of these are theirs (the reducer's gate). The operator does everything else, and
  * the field's refusal of a colleague's other step lists these, in this order.
  */
-export const COLLEAGUE_OPS: ReadonlySet<ProcedureOpType> = new Set(["hand-over", "retract", "release", "withdraw", "suction", "irrigate", "aim", "zoom", "pass", "recognise", "insert"]);
+export const COLLEAGUE_OPS: ReadonlySet<ProcedureOpType> = new Set<ProcedureOpType>(COLLEAGUE_STEPS);
 const ASSISTS = [...COLLEAGUE_OPS].join(", ");
 
 /** The most ports one colleague holds (the camera port counts as one): two hands. */
@@ -731,6 +731,14 @@ function openExposures(def: ProcedureDefinition, s: ProcedureState): Map<string,
   return out;
 }
 
+/** One more step of a colleague's kind, the operator's (`actor` undefined) or a colleague's (`ProcedureState.stepsBy`). */
+function tallied(by: ProcedureState["stepsBy"], kind: ColleagueStep, actor: string | undefined): NonNullable<ProcedureState["stepsBy"]> {
+  const next = { ...(by ?? {}) };
+  if (actor === undefined) next.operator = { ...next.operator, [kind]: (next.operator?.[kind] ?? 0) + 1 };
+  else next.colleagues = { ...next.colleagues, [actor]: { ...next.colleagues?.[actor], [kind]: (next.colleagues?.[actor]?.[kind] ?? 0) + 1 } };
+  return next;
+}
+
 /**
  * Apply one step to the field (pure: the input state is never mutated); `actor`: a colleague doing it (default: the
  * operator). `ref` is informational (the `operate` action's): an accepted step records it in `refs`, no rule reads it.
@@ -751,6 +759,7 @@ export function operate(def: ProcedureDefinition, state: ProcedureState, op: Pro
   // a colleague's own step (a release as they leave, a hand-over): counted apart, so the operator's place in the
   // operation is `steps - colleague`
   if (actor) x.s.counters.colleague = (x.s.counters.colleague ?? 0) + 1;
+  if (COLLEAGUE_OPS.has(op.op)) x.s.stepsBy = tallied(x.s.stepsBy, op.op as ColleagueStep, actor);
   if (ref) x.s.refs = [...(x.s.refs ?? []), ref];
   return { state: x.s, minutes: minutesFor(def, op), signals: [...new Set(x.signals)] };
 }

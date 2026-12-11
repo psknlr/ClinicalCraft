@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BailoutSchema, IdSchema, ImagingSchema, LocalizedTextSchema, type Bailout, type InjuryKind, type UnsafeCode } from "./common.js";
+import { BailoutSchema, IdSchema, ImagingSchema, LocalizedTextSchema, type Bailout, type ColleagueStep, type InjuryKind, type UnsafeCode } from "./common.js";
 
 /**
  * Operative field — a case's procedure (docs/PROCEDURE.md): the anatomy the
@@ -631,5 +631,14 @@ export interface ProcedureState {
    * false alarms count the operator's own steps only.
    */
   counters: { steps: number; exchanges: number; clashes: number; crossings: number; falseAlarms: number; colleague?: number; offView?: number };
+  /**
+   * The steps of the kinds a colleague may take (`COLLEAGUE_STEPS`), by whose they were: the operator's own
+   * (`operator`) and each colleague's (`colleagues`, by staff id) — absent until the first such step; a field recorded
+   * before it existed counts none. What a `steps` condition counts (docs/PROCEDURE.md §6).
+   */
+  stepsBy?: { operator?: StepTally; colleagues?: Record<string, StepTally> };
 }
+
+/** Accepted steps by kind (`ProcedureState.stepsBy`). */
+export type StepTally = Partial<Record<ColleagueStep, number>>;
 

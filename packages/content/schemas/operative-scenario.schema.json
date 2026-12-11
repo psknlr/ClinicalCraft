@@ -749,6 +749,81 @@
                 {
                   "type": "object",
                   "properties": {
+                    "steps": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "hand-over",
+                            "retract",
+                            "release",
+                            "withdraw",
+                            "suction",
+                            "irrigate",
+                            "aim",
+                            "zoom",
+                            "pass",
+                            "recognise",
+                            "insert"
+                          ]
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hand-over",
+                              "retract",
+                              "release",
+                              "withdraw",
+                              "suction",
+                              "irrigate",
+                              "aim",
+                              "zoom",
+                              "pass",
+                              "recognise",
+                              "insert"
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        {
+                          "type": "string",
+                          "const": "any"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
+                        }
+                      ]
+                    },
+                    "gte": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "steps"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "inspected": {
                       "type": "boolean"
                     }
@@ -869,6 +944,14 @@
                 },
                 "unsafe": {
                   "type": "boolean"
+                },
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "first-assistant",
+                    "second-assistant",
+                    "scrub-nurse"
+                  ]
                 }
               },
               "additionalProperties": false

@@ -199,7 +199,7 @@ export function evaluate(c: CaseDefinition, s: SessionState, cond: Condition): b
   }
   if ("hints" in cond) return inRange(s.hints, cond.hints);
   if ("procedure" in cond) return evaluateProcedure(procedureFor(c, s), s.procedure, cond.procedure, s.variant, (place) => placeRefs(c, s, place));
-  if ("count" in cond) return evaluateCount(s, cond.count);
+  if ("count" in cond) return evaluateCount(s, cond.count, (place) => placeRefs(c, s, place));
   if ("study" in cond) return evaluateStudy(s, cond.study, cond.status);
   if ("datum" in cond) {
     const st = datumStatus(c, s, cond.datum);

@@ -7,8 +7,9 @@
  * Colleagues at the table (docs/PROCEDURE.md §3): the hand-over rules; a colleague putting the scope or an assist
  * instrument into an empty port and holding it; consent, two hands and the control a step needs; crossed hands the
  * operator's; whose step an unsafe act or an injury was; the camera — aimed and zoomed by its holder, or by the operator
- * while nobody holds it —, the work off its aim, out of frame at a close view, the scope taken out during a bleed; and
- * the scrub nurse's passes, waiting until the one they were passed to inserts them.
+ * while nobody holds it —, the work off its aim, out of frame at a close view, the scope taken out during a bleed;
+ * the scrub nurse's passes, waiting until the one they were passed to inserts them; and whose part each step was (a
+ * `steps` condition: the steps of a colleague's kinds, the operator's or a place's own).
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -498,5 +499,48 @@ describe("the scrub nurse passes", () => {
       { op: "pass", code: "invalid", reason: "needs-control", message: "doc-1 cannot pass the hook: it needs the instruments control, which doc-1 does not hold." },
     ]);
     expect(r.p.passed).toEqual([{ instrument: "grasper", by: "nurse-2" }]);
+  });
+});
+
+describe("whose part it was: the steps of a colleague's kinds, counted by whom (docs/PROCEDURE.md §6)", () => {
+  const AIM: ProcedureOp = { op: "aim", port: "A", at: "hepatocystic-triangle" };
+  const CLOSER: ProcedureOp = { op: "zoom", port: "A", level: "close" };
+  const DISSECT: ProcedureOp = { op: "dissect", port: "C", region: "hepatocystic-triangle", energy: false };
+  const holds = (s: ReturnType<typeof at>["s"], steps: unknown) => evaluate(team, s, { procedure: steps } as never);
+
+  it("a place's own steps are its member's: the camera taken and worked by the first assistant, never the operator's", () => {
+    const theirs = at(team, [...IN, TAKE("doc-1", "A"), BY("doc-1", AIM), BY("doc-1", CLOSER), OP(NECK), OP(DISSECT)]);
+    expect(theirs.rejected).toEqual([]);
+    // the record: the kinds a colleague may take, by whose they were (a dissection is none of them)
+    expect(theirs.p.stepsBy).toEqual({ operator: { insert: 3, retract: 1 }, colleagues: { "doc-1": { "hand-over": 1, aim: 1, zoom: 1 } } });
+    expect([
+      holds(theirs.s, { steps: "any", by: "first-assistant", gte: 3 }),
+      holds(theirs.s, { steps: "any", by: "first-assistant", gte: 4 }),
+      holds(theirs.s, { steps: ["aim", "zoom"], by: "first-assistant", gte: 2 }),
+      holds(theirs.s, { steps: ["aim", "zoom"], by: "operator", lte: 0 }),
+      holds(theirs.s, { steps: "any", by: "scrub-nurse", gte: 1 }),
+    ]).toEqual([true, false, true, true, false]);
+    // `any`: every step — the operator's own are the steps less the colleagues' (`counter`'s `steps - colleague`)
+    expect(theirs.p.counters).toMatchObject({ steps: 10, colleague: 3 });
+    expect([holds(theirs.s, { steps: "any", by: "operator", gte: 7, lte: 7 }), holds(theirs.s, { steps: "any", gte: 10, lte: 10 }), holds(theirs.s, { steps: "insert", gte: 3, lte: 3 })]).toEqual([true, true, true]);
+    // nobody took the camera: the operator worked it itself, and the first assistant's place did nothing
+    const mine = at(team, [...IN, OP(AIM), OP(CLOSER), OP(NECK), OP(DISSECT)]);
+    expect(mine.p.stepsBy).toEqual({ operator: { insert: 3, aim: 1, zoom: 1, retract: 1 } });
+    expect([holds(mine.s, { steps: ["aim", "zoom"], by: "operator", lte: 0 }), holds(mine.s, { steps: "any", by: "first-assistant", gte: 1 })]).toEqual([false, false]);
+    // before the first step nothing is counted: only a bound from above holds
+    const none = at(team, []);
+    expect([holds(none.s, { steps: "any", by: "first-assistant", lte: 0 }), holds(none.s, { steps: "pass", by: "scrub-nurse", gte: 1 })]).toEqual([true, false]);
+  });
+
+  it("the scrub nurse's passes are her place's; the stand-in's steps, while the learner holds a place, are the operator's", () => {
+    const passed = at(team, [...FOUR, OP(SCOPE_IN), BY("nurse-2", { op: "pass", instrument: "grasper" }), OP({ op: "insert", port: "B", instrument: "grasper" }), BY("nurse-2", { op: "pass", instrument: "maryland" })]);
+    expect(passed.rejected).toEqual([]);
+    expect([holds(passed.s, { steps: "pass", by: "scrub-nurse", gte: 2, lte: 2 }), holds(passed.s, { steps: "pass", by: "operator", gte: 1 }), holds(passed.s, { steps: "pass", by: "first-assistant", gte: 1 })]).toEqual([true, false, false]);
+    // in the scrub nurse's place: the stand-in (doc-0) operates — its steps are no actor's — and the learner's are the place's
+    const PASS = (instrument: string) => BY("nurse-2", { op: "pass", instrument } as ProcedureOp);
+    const seated = at(team, [...FOUR, PASS("laparoscope"), BY("doc-0", SCOPE_IN), PASS("grasper"), BY("doc-0", { op: "insert", port: "B", instrument: "grasper" })], { seat: "scrub-nurse" });
+    expect(seated.rejected).toEqual([]);
+    expect(seated.p.stepsBy).toEqual({ operator: { insert: 2 }, colleagues: { "nurse-2": { pass: 2 } } });
+    expect([holds(seated.s, { steps: "pass", by: "scrub-nurse", gte: 1 }), holds(seated.s, { steps: "insert", by: "operator", gte: 2 })]).toEqual([true, true]);
   });
 });

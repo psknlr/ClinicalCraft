@@ -9,7 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createSession as freshState, reduce, refOfBody, type ClinicalAction, type ProcedureOp } from "@clinicalcraft/core";
+import { createSession as freshState, evaluate, reduce, refOfBody, type ClinicalAction, type Condition, type ProcedureOp } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { placesCase } from "../../../../core/src/engine/__fixtures__/team-places.js";
 import { LAP_CHOLE_TEAM } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
@@ -101,6 +101,18 @@ async function play(t: TestSession, o: { until?: (t: TestSession) => boolean; on
     if (!acted) await t.session.run({ type: "team", action: "step" });
   }
   return played;
+}
+
+/** A condition on the session's record, as the rubric reads it (core `evaluate`, with the place the learner holds). */
+const holds = (t: TestSession, cond: Condition) => evaluate(t.session.caseDef, t.session.state, cond);
+
+/** The team's rounds with the learner doing nothing at all (`team step`: rounds the learner takes themselves). */
+async function idle(t: TestSession, o: { until?: (t: TestSession) => boolean; rounds?: number } = {}): Promise<void> {
+  const until = o.until ?? ((x: TestSession) => !!x.session.state.procedure?.closed);
+  for (let i = 0; i < (o.rounds ?? 600) && !until(t); i++) {
+    const r = await t.session.run({ type: "team", action: "step" });
+    expect(msgsOf(r, "error")).toEqual([]);
+  }
 }
 
 /** The stand-in's steps as the field recorded them (its plan refs, in order). */
@@ -703,5 +715,205 @@ describe("the scrub nurse's place played by its own policy: an item out of its f
     expect(st.tasks.find((x) => x.kind === "deliver")).toMatchObject({ status: "done", looked: [SWAB] });
     expect(w.actor(STAFF.anaesthetist)!.holding).toEqual([SWAB]);
     await t.session.close();
+  });
+});
+
+/** The theatre case whose team counts the theatre's swabs once the specimen is out (the instrument table searched), with `scenarios` besides its own. */
+function countCase(scenarios: unknown[] = []) {
+  const count = { item: "test-swab", name: { en: "swabs", "zh-CN": "纱布" }, when: { procedure: { specimen: "extracted" } }, searchPlaces: ["or-instrument-table"] };
+  return theatreCase({ team: { ...structuredClone(LAP_CHOLE_TEAM), room: THEATRE, count, scenarios: [...structuredClone(LAP_CHOLE_TEAM.scenarios), ...scenarios] } });
+}
+
+/** A scenario of the count case (`extra`: who is away, what is moved). */
+const countScenario = (id: string, extra: Record<string, unknown>) => ({ id, name: { en: id, "zh-CN": id }, summary: { en: id, "zh-CN": id }, provenance: "authored", ...extra });
+
+/** The theatre's swab gone from the room before the count (hidden beside the scrub room's glove dispenser). */
+const SWAB_GONE = countScenario("swab-gone", { items: [{ placement: "t-swab", beside: "scrub-gloves", concealed: true }] });
+
+/** An RF wand in the theatre — handheld; its scan, held within reach of the patient, the count's (`surgical_count` `scan`). */
+function wandWorld(): Pick<Parameters<typeof theatreSession>[0] & object, "facility" | "catalogs"> {
+  const L = (en: string, zh: string) => ({ en, "zh-CN": zh });
+  const r = parseCatalog({
+    schema: "clinicalcraft/equipment-catalog@1",
+    id: "places-rf-wand",
+    name: L("RF wand", "RF 检测棒"),
+    equipment: [
+      {
+        id: "test-rf-wand",
+        name: L("RF wand", "RF 检测棒"),
+        category: "surgery",
+        description: L("A wand that detects a retained swab", "检测体内遗留纱布的检测棒"),
+        footprint: { w: 0.36, d: 0.08, h: 0.06 },
+        solid: false,
+        parts: [{ m: "white", p: [0, 0.03, 0], s: [0.36, 0.06, 0.08] }],
+        interaction: { kind: "device" },
+        portable: "handheld",
+        reach: 1.2,
+        behavior: {
+          initial: "ready",
+          derived: "case-record",
+          states: { ready: { name: L("ready", "待用") }, clear: { name: L("scan clear", "扫描阴性"), when: { count: { scan: "clear" } } }, detected: { name: L("retained item detected", "检出遗留"), when: { count: { scan: "detected" } } } },
+          operations: {
+            scan: { name: L("Scan the patient", "扫描患者"), from: ["ready", "clear", "detected"], to: "clear", requires: [{ state: "held" }, { patientWithin: 1.4 }], roles: ["nurse", "clinician", "attending"], clinical: { tool: "surgical_count", select: "item", item: "scan" } },
+          },
+        },
+      },
+    ],
+  });
+  if (!r.ok) throw new Error(JSON.stringify(r.issues));
+  const facility = theatreFacility();
+  facility.placements.push({ id: "t-rf-wand", type: "test-rf-wand", x: -19.6, z: -11.6, y: 0, rot: 0, room: THEATRE });
+  return { facility, catalogs: [...catalogs(), theatreCatalog(), r.value] };
+}
+
+describe("the count at closure in a place: never closed on it, never waited on in silence", () => {
+  /** What was said once the count fell due: who to whom, how, in English. */
+  const sinceDue = (t: TestSession) => {
+    const st = t.session.team()!.state;
+    return st.messages.filter((m) => m.round >= st.count!.dueRound!).map((m) => [m.from, m.to, m.kind, m.text.en]);
+  };
+  const counts = (t: TestSession) => t.session.state.count!.entries.filter((e) => e.op === "count");
+
+  it("nobody to count — the scrub nurse on a break, her relief for the instruments only: the stand-in asks the circulating nurse, who counts herself; correct, it closes", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "scrub-break" }, { caseDef: countCase() });
+    await play(t);
+    seenThrough(t, WHOLE_OPERATION.length);
+    expect(sinceDue(t)).toEqual([
+      [STAFF.standIn, STAFF.circulating, "request", "Lin Xiao, count the swabs, please — I'll close once the count is settled."],
+      [STAFF.circulating, STAFF.standIn, "report", "Count of swabs correct: 1 of 1."],
+    ]);
+    // her count, item by item, in the case's record — then the closure, nothing unsafe
+    expect(counts(t)).toEqual([expect.objectContaining({ staff: "nurse-1", stage: "closing", ids: [SWAB], missing: [] })]);
+    expect(t.session.state.count!.unsafe).toEqual([]);
+    await t.session.close();
+  });
+
+  it("nobody in the room can count them — the circulating nurse away too: it stops before the closure and says why, in both languages; the learner's word asks again — never a closure on the open count", async () => {
+    const away = countScenario("nobody-counts", { absent: ["nurse-1", "nurse-2"] });
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "nobody-counts" }, { caseDef: countCase([away]) });
+    const team = () => t.session.team()!.state;
+    const stops = () => team().messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "escalate");
+    await play(t, { until: () => stops().length > 0 });
+    expect(stops().map((m) => m.text)).toEqual([
+      { en: "I can't go on: nobody here can count the swabs, and I won't close before the count is settled. Tell me when to try again.", "zh-CN": "无法继续：这里没有人能清点纱布，清点核对无误前我不关闭。可以再试时告诉我。" },
+    ]);
+    // it waits for the learner's word, however long — the count never pretended, the closure never tried
+    for (let i = 0; i < 30; i++) await t.session.run({ type: "team", action: "step" });
+    expect(stops()).toHaveLength(1);
+    const go = await t.session.run({ type: "team", action: "reply", message: stops()[0]!.id, kind: "confirm" });
+    expect(msgsOf(go, "error")).toEqual([]);
+    for (let i = 0; i < 3; i++) await t.session.run({ type: "team", action: "step" });
+    expect(stops()).toHaveLength(2);
+    expect(t.session.state.procedure).toMatchObject({ closed: false, specimen: "extracted", unsafe: [] });
+    expect(t.session.state.count).toMatchObject({ unsafe: [] });
+    expect(counts(t)).toEqual([]);
+    await t.session.close();
+  });
+
+  it("a swab gone from the room: the count escalated — the stand-in asks for a scan, the circulating nurse scans the patient with the RF wand; clear, the count settles (a retained swab excluded) and it closes", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "swab-gone" }, { caseDef: countCase([SWAB_GONE]), ...wandWorld() });
+    await play(t);
+    seenThrough(t, WHOLE_OPERATION.length);
+    const said = sinceDue(t);
+    const scanAsked = said.findIndex((x) => x[0] === STAFF.standIn && x[2] === "request");
+    expect(said.slice(scanAsked, scanAsked + 2)).toEqual([
+      [STAFF.standIn, STAFF.circulating, "request", "Lin Xiao, scan the patient for retained swabs, please — the count is still open, and I'll close once none is found."],
+      [STAFF.circulating, STAFF.standIn, "readback", "Scanning the patient for retained swabs."],
+    ]);
+    // escalated first (the hold, the search, the recount — the team's own), then scanned: excluded, the closure after it
+    const s = t.session.state.count!;
+    expect(s.entries.map((e) => e.op)).toEqual(["baseline", "count", "count", "escalate", "scan"]);
+    expect(s.entries.findLast((e) => e.op === "scan")).toMatchObject({ staff: "nurse-1", detected: [] });
+    // a count is the counter's word: none of the surgeon's
+    expect(counts(t).map((e) => e.staff)).toEqual(["nurse-2", "nurse-2"]);
+    expect(s.unsafe).toEqual([]);
+    expect(t.session.team()!.state.receipts.filter((r) => r.actor === STAFF.circulating && r.target === "eq:t-rf-wand").map((r) => [r.operation, r.outcome])).toEqual([
+      ["approach", "completed"],
+      ["pick_up", "completed"],
+      ["scan", "completed"],
+      ["put_down", "completed"],
+    ]);
+    await t.session.close();
+  });
+
+  it("…with nothing in the room to scan with: it stops and says an X-ray is needed before the patient leaves, in both languages — never a closure", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "swab-gone" }, { caseDef: countCase([SWAB_GONE]) });
+    const stops = () => t.session.team()!.state.messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "escalate");
+    await play(t, { until: () => stops().length > 0 });
+    expect(stops().map((m) => m.text)).toEqual([
+      {
+        en: "I can't go on: the count of swabs is unresolved and nothing here can exclude a retained one — an X-ray before the patient leaves. Tell me when to try again.",
+        "zh-CN": "无法继续：纱布清点仍未解决，这里无法排除体内遗留——患者离开前需拍 X 线片。可以再试时告诉我。",
+      },
+    ]);
+    for (let i = 0; i < 30; i++) await t.session.run({ type: "team", action: "step" });
+    expect(t.session.state.procedure).toMatchObject({ closed: false, unsafe: [] });
+    expect(t.session.state.count).toMatchObject({ unsafe: [] });
+    await t.session.close();
+  });
+
+  it("the scrub nurse's place: the count is the learner's to say — asked of them; said, it is theirs; not said after two asks, given up and asked of the circulating nurse", async () => {
+    const askedOf = (t: TestSession) => t.session.team()!.state.messages.filter((m) => m.from === STAFF.standIn && m.kind === "request" && m.about.item === "test-swab");
+    const theirs = await inPlace({ type: "start", seat: "scrub-nurse" }, { caseDef: countCase() });
+    await play(theirs, { until: (x) => askedOf(x).length > 0 });
+    expect(askedOf(theirs).map((m) => [m.to, m.text.en])).toEqual([[PRIMARY_ACTOR, "The scrub nurse (you), count the swabs, please — I'll close once the count is settled."]]);
+    const said = await theirs.session.run({ type: "team", action: "count" });
+    expect(msgsOf(said, "error")).toEqual([]);
+    await play(theirs);
+    seenThrough(theirs, WHOLE_OPERATION.length);
+    expect(counts(theirs)).toEqual([expect.objectContaining({ staff: "nurse-2", stage: "closing" })]);
+    // the place's rubric credits it: the count settled, and the place took it
+    const credited = (x: TestSession) => holds(x, { count: { status: ["correct", "reconciled"], by: "scrub-nurse" } });
+    expect(credited(theirs)).toBe(true);
+    await theirs.session.close();
+    // not said: asked twice, then given up — the circulating nurse counts; the count is hers, never the place's
+    const silent = await inPlace({ type: "start", seat: "scrub-nurse" }, { caseDef: countCase() });
+    await play(silent);
+    seenThrough(silent, WHOLE_OPERATION.length);
+    expect(askedOf(silent).map((m) => m.to)).toEqual([PRIMARY_ACTOR, PRIMARY_ACTOR, STAFF.circulating]);
+    expect(counts(silent)).toEqual([expect.objectContaining({ staff: "nurse-1", stage: "closing" })]);
+    // settled, but not by the place: no credit for it
+    expect([holds(silent, { count: { status: ["correct", "reconciled"] } }), credited(silent)]).toEqual([true, false]);
+    await silent.session.close();
+  });
+});
+
+describe("the place's own part, credited (core `steps`, the count's `by`): what the learner did, never what the stand-in did for them", () => {
+  /** The camera holder's part: the camera worked by their place, and none of it by the operator. */
+  const CAMERA_WORKED: Condition = { procedure: { steps: ["aim", "zoom"], by: "first-assistant", gte: 1 } };
+  const CAMERA_NEVER_TAKEN_OVER: Condition = { procedure: { steps: ["aim", "zoom"], by: "operator", lte: 0 } };
+
+  it("the camera holder: played, the camera is their place's and the stand-in never worked it; doing nothing, the stand-in gives the request up, works the camera itself and closes — credited with neither", async () => {
+    const played = await inPlace({ type: "start", seat: "first-assistant" });
+    await play(played);
+    seenThrough(played, WHOLE_OPERATION.length);
+    expect([holds(played, CAMERA_WORKED), holds(played, CAMERA_NEVER_TAKEN_OVER)]).toEqual([true, true]);
+    await played.session.close();
+    const silent = await inPlace({ type: "start", seat: "first-assistant" });
+    await idle(silent);
+    seenThrough(silent, WHOLE_OPERATION.length);
+    // asked twice, then "No — not now.": the stand-in aimed the camera itself
+    const asked = silent.session.team()!.state.messages.filter((m) => m.to === PRIMARY_ACTOR && m.about.field?.op === "camera");
+    expect(asked.map((m) => m.kind)).toEqual(["request", "request", "decline"]);
+    expect(asked.at(-1)!.text).toEqual({ en: "No — not now.", "zh-CN": "先不用。" });
+    expect(silent.session.snapshot().actions.some((a) => a.type === "operate" && a.actor === "doc-1")).toBe(false);
+    // the operation closed all the same: what the operation reaches, the stand-in reaches alone
+    expect([holds(silent, CAMERA_WORKED), holds(silent, CAMERA_NEVER_TAKEN_OVER), holds(silent, { procedure: { closed: true } })]).toEqual([false, false, true]);
+    await silent.session.close();
+  });
+
+  it("the scrub nurse: the passes are the learner's — every instrument the stand-in put in; doing nothing, nothing goes in and nothing is credited", async () => {
+    const inserted = WHOLE_OPERATION.filter((op) => op.op === "insert").length;
+    const played = await inPlace({ type: "start", seat: "scrub-nurse" });
+    await play(played);
+    seenThrough(played, WHOLE_OPERATION.length);
+    expect(holds(played, { procedure: { steps: "pass", by: "scrub-nurse", gte: inserted, lte: inserted } })).toBe(true);
+    await played.session.close();
+    // a pass is never given up and never made by the stand-in: it waits for the first instrument, saying what for
+    const silent = await inPlace({ type: "start", seat: "scrub-nurse" });
+    await idle(silent, { rounds: 60 });
+    expect(silent.session.state.procedure?.closed ?? false).toBe(false);
+    expect([holds(silent, { procedure: { steps: "pass", by: "scrub-nurse", gte: 1 } }), holds(silent, { procedure: { steps: "pass", gte: 1 } })]).toEqual([false, false]);
+    await silent.session.close();
   });
 });

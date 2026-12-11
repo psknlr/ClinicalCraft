@@ -3,7 +3,8 @@
  * the ids accounted for. A clean 5/5 is correct; a recoverable 4/5 is reconciled after the recovery and a recount;
  * an unresolved 4/5 is escalated (credited) but stays open, and closure on it is recorded as an unsafe progression
  * that no later act erases (or refused, by the case's policy); 6/5 and a false 5/5 made up with another room's swab
- * are discrepancies; a documented transfer is neither missing nor a discrepancy. The assessment reads the same record.
+ * are discrepancies; a documented transfer is neither missing nor a discrepancy. The assessment reads the same record,
+ * and a condition's `by` the place whose member took a count.
  */
 import { describe, expect, it } from "vitest";
 import type { ClinicalAction, CountOp, SessionState } from "../schema/session.js";
@@ -174,6 +175,30 @@ describe("the surgical count by item identity", () => {
     expect(play([counted(SWABS)]).rejected[0]?.code).toBe("requirements-unmet");
     expect(play([baseline, baseline]).rejected[0]?.code).toBe("invalid");
     expect(play([baseline, counted(SWABS), escalate]).rejected[0]).toMatchObject({ code: "invalid", message: expect.stringContaining("nothing to escalate") });
+  });
+
+  it("who counted: `by` names the place whose member took a count after the incision — never the baseline's", () => {
+    const by = (r: { s: SessionState }, cond: Record<string, unknown>) => evaluate(c, r.s, { count: { by: "scrub-nurse", ...cond } } as never);
+    // the baseline, and a count against it before the incision, are no count of the scrub nurse's
+    expect(by(play([baseline, count({ op: "count", ids: SWABS, staff: "or-7.scrub-nurse", stage: "baseline" })]), {})).toBe(false);
+    expect(by(play([]), {})).toBe(false);
+    // her count at closure: correct, and hers
+    const hers = play([baseline, ...toClosure, counted(SWABS)]);
+    expect([by(hers, { status: "correct" }), by(hers, { status: "discrepancy" })]).toEqual([true, false]);
+    // the circulating nurse counted instead: correct, but nothing the scrub nurse's place did
+    const theirs = play([baseline, ...toClosure, count({ op: "count", ids: SWABS, staff: "or-7.circulating-nurse", stage: "closing" })]);
+    expect([evaluate(c, theirs.s, { count: { status: "correct" } }), by(theirs, { status: "correct" })]).toEqual([true, false]);
+    // short at her count, recovered and recounted by the circulating nurse: reconciled, with the scrub nurse's count
+    const reconciled = play([
+      baseline,
+      ...toClosure,
+      counted(SWABS.slice(0, 4)),
+      count({ op: "recover", ids: [SWABS[4]!], staff: "surgeon", from: "patient:or-7.slot" }),
+      count({ op: "count", ids: SWABS, staff: "or-7.circulating-nurse", stage: "recount" }),
+    ]);
+    expect(by(reconciled, { status: ["correct", "reconciled"] })).toBe(true);
+    // a place nobody in the team stands in matches nobody
+    expect(evaluate(c, hers.s, { count: { by: "first-assistant" } })).toBe(false);
   });
 
   it("the record replays deterministically (a reload rebuilds it from the actions)", () => {

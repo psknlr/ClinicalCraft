@@ -130,6 +130,15 @@ const Range = { gte: z.number().optional(), lte: z.number().optional() };
 export const StepBySchema = z.union([z.enum(TEAM_PLACES), z.literal("operator")]);
 export type StepBy = z.infer<typeof StepBySchema>;
 
+/**
+ * The kinds of step a colleague may take in the operative field (docs/PROCEDURE.md §3) — a hand-over, traction, the
+ * camera's steps, a pass, an injury said aloud… —, in the order the field's refusal of a colleague's other step lists
+ * them (core `COLLEAGUE_OPS`). The operator takes them too: a `steps` condition counts them by whose they were.
+ */
+export const COLLEAGUE_STEPS = ["hand-over", "retract", "release", "withdraw", "suction", "irrigate", "aim", "zoom", "pass", "recognise", "insert"] as const;
+export const ColleagueStepSchema = z.enum(COLLEAGUE_STEPS);
+export type ColleagueStep = z.infer<typeof ColleagueStepSchema>;
+
 export const ProcedurePredicateSchema = z.union([
   z.object({ view: IdSchema }).strict(),
   z.object({ criterion: IdSchema }).strict(),
@@ -151,6 +160,12 @@ export const ProcedurePredicateSchema = z.union([
   z.object({ spillage: z.enum(["bile", "stones"]), cleared: z.boolean().optional() }).strict(),
   /** `colleague`: the steps colleagues did themselves; `offView`: the operator's tissue steps where the camera was not aimed. */
   z.object({ counter: z.enum(["steps", "exchanges", "clashes", "crossings", "colleague", "offView"]), ...Range }).strict(),
+  /**
+   * How many steps of a kind a colleague may take were accepted (several kinds: their sum; `any`: every step, of any
+   * kind), by whom (`by`, as an unsafe act's; absent: anyone's) — a place's own part: what its member did themselves,
+   * and in the camera holder's place the camera work the operator did itself (docs/PROCEDURE.md §6).
+   */
+  z.object({ steps: z.union([ColleagueStepSchema, z.array(ColleagueStepSchema).min(1), z.literal("any")]), by: StepBySchema.optional(), ...Range }).strict(),
   z.object({ inspected: z.boolean() }).strict(),
   /** The region was dissected while its exposure was at least `atLeast` (the best exposure of any dissection step there). */
   z.object({ dissectedExposed: IdSchema, atLeast: z.number().min(0).max(1) }).strict(),
@@ -191,7 +206,9 @@ export type CountStage = z.infer<typeof CountStageSchema>;
  * A condition on the count's record; every given field must hold (`{}`: a baseline was counted). `status`: the
  * status now (one of); `stage`: the latest count was taken at this stage; `scan`: the latest scan with the detection
  * wand found nothing (`clear`) or a retained item (`detected`); `escalated`: a discrepancy was escalated (ever: the
- * credit stays); `unsafe`: an unsafe progression was recorded (closure on an open count — permanent).
+ * credit stays); `unsafe`: an unsafe progression was recorded (closure on an open count — permanent); `by`: a count
+ * after the incision was taken by the member of the team as it is in that place — the learner, in their own place (the
+ * baseline, and a count against it before the incision, settle nothing about closure: they are none).
  */
 export const CountPredicateSchema = z
   .object({
@@ -200,6 +217,7 @@ export const CountPredicateSchema = z
     scan: z.enum(["clear", "detected"]).optional(),
     escalated: z.boolean().optional(),
     unsafe: z.boolean().optional(),
+    by: z.enum(TEAM_PLACES).optional(),
   })
   .strict();
 export type CountPredicate = z.infer<typeof CountPredicateSchema>;
