@@ -9,6 +9,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CaseDefinition } from "../schema/case.js";
+import type { Condition } from "../schema/common.js";
+import type { ProcedureOp } from "../schema/procedure.js";
 import type { ClinicalAction, DomainEvent, ReduceResult, SessionState } from "../schema/session.js";
 import { LAP_CHOLE_SIT } from "./procedure/__fixtures__/lap-chole-sit.js";
 import { LAP_CHOLE_TEAM, lapCholeTeamCase, REFERENCE_OPS } from "./procedure/__fixtures__/lap-chole-team.js";
@@ -298,6 +300,45 @@ describe("assessment in a place", () => {
     expect(classic.history).toEqual({ asked: 2, required: 2, requiredAsked: 2, missingRequired: [] });
     expect(classic.investigations).toMatchObject({ ordered: 1 });
     expect(classic.decisions.map((d) => d.id)).toEqual(["dx", "disposition"]);
+  });
+
+  it("a place's own steps are counted from its join: what the team did before the learner joined credits neither their place nor the operator", () => {
+    // the lap-chole team working from the clipping on: the first assistant takes the camera and aims it before it
+    const raw = structuredClone(LAP_CHOLE_SIT) as unknown as Json;
+    const clipAt = REFERENCE_OPS.findIndex((op) => op.op === "clip");
+    const operate = (ops: readonly ProcedureOp[]) => ops.map((op) => ({ type: "operate", op }));
+    const camera = [
+      { type: "operate", op: { op: "hand-over", port: "A", to: "doc-1" }, actor: "doc-1" },
+      { type: "operate", op: { op: "aim", port: "A", at: "hepatocystic-triangle" }, actor: "doc-1" },
+    ];
+    const k = lapCholeTeamCase({
+      phases: [...raw.phases, { id: "clipping", label: L("Clipping") }],
+      procedure: { ...raw.procedure, phases: ["theatre", "clipping"] },
+      team: { ...structuredClone(LAP_CHOLE_TEAM), phases: ["clipping"] },
+      solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...operate(REFERENCE_OPS.slice(0, 3)), ...camera, ...operate(REFERENCE_OPS.slice(3, clipAt)), { type: "set-phase", phase: "clipping" }, ...operate(REFERENCE_OPS.slice(clipAt)), { type: "finish" }],
+    });
+    const AIMED: Condition = { procedure: { steps: "aim", by: "first-assistant", gte: 1 } };
+    const OPERATOR: Condition = { procedure: { steps: "any", by: "operator", gte: 1 } };
+    // worked by the operating surgeon, the first assistant's aim is theirs
+    const whole = replay(k, k.solution);
+    expect(whole.rejections).toEqual([]);
+    expect([evaluate(k, whole.state, AIMED), evaluate(k, whole.state, OPERATOR)]).toEqual([true, true]);
+    // in the first assistant's place: joined just before the clipping — the join's steps are the team's, tallied for nobody
+    const joined = start(k, { seat: "first-assistant" });
+    expect(joined.rejected).toBeUndefined();
+    expect(joined.state.phase).toBe("clipping");
+    expect(joined.state.procedure).toMatchObject({ counters: { colleague: 2 } });
+    expect(joined.state.procedure).not.toHaveProperty("stepsBy");
+    expect([evaluate(k, joined.state, AIMED), evaluate(k, joined.state, OPERATOR)]).toEqual([false, false]);
+    // the learner's own aim after it is their place's; the stand-in's clips and the clip applier withdrawn the operator's
+    let after = joined.state;
+    for (const a of [{ type: "operate", op: { op: "aim", port: "A", at: "cystic-plate" }, actor: "doc-1" }, ...operate(REFERENCE_OPS.slice(clipAt, clipAt + 3))] as ClinicalAction[]) {
+      const r = reduce(k, after, a);
+      expect(r.rejected, JSON.stringify(a)).toBeUndefined();
+      after = r.state;
+    }
+    expect(after.procedure!.stepsBy).toEqual({ operator: { withdraw: 1 }, colleagues: { "doc-1": { aim: 1 } } });
+    expect([evaluate(k, after, AIMED), evaluate(k, after, OPERATOR)]).toEqual([true, true]);
   });
 
   it("safety gates stay the team's outcomes, in every place", () => {

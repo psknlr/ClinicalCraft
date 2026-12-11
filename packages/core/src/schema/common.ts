@@ -161,9 +161,9 @@ export const ProcedurePredicateSchema = z.union([
   /** `colleague`: the steps colleagues did themselves; `offView`: the operator's tissue steps where the camera was not aimed. */
   z.object({ counter: z.enum(["steps", "exchanges", "clashes", "crossings", "colleague", "offView"]), ...Range }).strict(),
   /**
-   * How many steps of a kind a colleague may take were accepted (several kinds: their sum; `any`: every step, of any
-   * kind), by whom (`by`, as an unsafe act's; absent: anyone's) — a place's own part: what its member did themselves,
-   * and in the camera holder's place the camera work the operator did itself (docs/PROCEDURE.md §6).
+   * How many steps of the kinds a colleague may take were accepted (one kind; several: their sum; `any`: all of them),
+   * by whom (`by`, as an unsafe act's; absent: anyone's), from a place's join on — a place's own part: what its member
+   * did themselves, and in the camera holder's place the camera work the operator did itself (docs/PROCEDURE.md §6).
    */
   z.object({ steps: z.union([ColleagueStepSchema, z.array(ColleagueStepSchema).min(1), z.literal("any")]), by: StepBySchema.optional(), ...Range }).strict(),
   z.object({ inspected: z.boolean() }).strict(),

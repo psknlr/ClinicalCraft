@@ -374,7 +374,8 @@ rubric items, objectives, phases, scenario events and safety gates:
 { "identified": id, "as"?: id } · { "specimen": state } · { "bailout": strategy|"any" } ·
 { "imaged": "ioc"|"lap-us" } · { "plan": id } · { "insufflated": bool, "pressure"?: range } ·
 { "bleeding": severity|"any", "controlled"?: bool } · { "spillage": "bile"|"stones", "cleared"?: bool } ·
-{ "counter": "steps"|"exchanges"|"clashes"|"crossings"|"colleague"|"offView", gte?, lte? } · { "inspected": bool } · { "closed": bool } ·
+{ "counter": "steps"|"exchanges"|"clashes"|"crossings"|"colleague"|"offView", gte?, lte? } ·
+{ "steps": kind|[kinds]|"any", "by"?: place|"operator", gte?, lte? } · { "inspected": bool } · { "closed": bool } ·
 { "dissectedExposed": region, "atLeast": 0–1 } · { "variant": id|"reference" }
 ```
 
@@ -384,6 +385,17 @@ stand-in surgeon's while the learner holds a place) or a place in the team (`fir
 stands in their place, and the learner's own steps are their place's). `counter` reads 0 for a counter a field never
 counted: `colleague` (the steps colleagues did themselves) and `offView` (the operator's tissue steps off the camera's
 aim, §5).
+
+`steps` counts the accepted steps of the kinds a colleague may take — `hand-over`, `retract`, `release`, `withdraw`,
+`suction`, `irrigate`, `aim`, `zoom`, `pass`, `recognise`, `insert` (core `COLLEAGUE_STEPS`; several kinds: their sum;
+`"any"`: all of them, never a dissection, a clip or a division) — by whose step each was: a place in the team (its
+members as the team is in the session, as for `unsafe`) or the operator; with no `by`, everyone's. The field tallies
+them as they are accepted (`ProcedureState.stepsBy`: the operator's and each colleague's by staff id), so a field
+recorded before the tally counts none; a place's start begins the tally when it has joined the team — the steps its
+join applied are the team's before the learner joined, tallied for nobody. It credits a place's own part — the camera's
+aim and zoom, a traction held, the scrub nurse's passes — apart from what the stand-in surgeon did: in the camera
+holder's place, `{ "steps": ["aim", "zoom"], "by": "operator", "lte": 0 }` holds only while the stand-in never worked
+the camera itself (a request given up, nobody holding it). Like `counter`, it reads 0 before the first step.
 
 `variant` reads the session's anatomical variant (§9). It is hidden truth, like the anatomy. It lets
 rubric items be `scoredWhen` a variant is in force and lets gates depend on it. Structure ids in

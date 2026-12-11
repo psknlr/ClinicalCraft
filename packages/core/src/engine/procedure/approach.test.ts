@@ -520,9 +520,10 @@ describe("whose part it was: the steps of a colleague's kinds, counted by whom (
       holds(theirs.s, { steps: ["aim", "zoom"], by: "operator", lte: 0 }),
       holds(theirs.s, { steps: "any", by: "scrub-nurse", gte: 1 }),
     ]).toEqual([true, false, true, true, false]);
-    // `any`: every step — the operator's own are the steps less the colleagues' (`counter`'s `steps - colleague`)
+    // `any`: every step of the kinds a colleague may take — the operator's inserts and traction, the first assistant's
+    // three; never a dissection (all the steps are `counter`'s)
     expect(theirs.p.counters).toMatchObject({ steps: 10, colleague: 3 });
-    expect([holds(theirs.s, { steps: "any", by: "operator", gte: 7, lte: 7 }), holds(theirs.s, { steps: "any", gte: 10, lte: 10 }), holds(theirs.s, { steps: "insert", gte: 3, lte: 3 })]).toEqual([true, true, true]);
+    expect([holds(theirs.s, { steps: "any", by: "operator", gte: 4, lte: 4 }), holds(theirs.s, { steps: "any", gte: 7, lte: 7 }), holds(theirs.s, { steps: "insert", gte: 3, lte: 3 })]).toEqual([true, true, true]);
     // nobody took the camera: the operator worked it itself, and the first assistant's place did nothing
     const mine = at(team, [...IN, OP(AIM), OP(CLOSER), OP(NECK), OP(DISSECT)]);
     expect(mine.p.stepsBy).toEqual({ operator: { insert: 3, aim: 1, zoom: 1, retract: 1 } });

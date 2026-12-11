@@ -23,16 +23,16 @@ function byMatches(by: string | undefined, want: StepBy | undefined, members: Pl
 }
 
 /**
- * How many accepted steps of a kind (several: their sum; `any`: every step) were whose (`by`; absent: anyone's): the
- * operator's own, or the steps of the members standing in a place (`ProcedureState.stepsBy`).
+ * How many accepted steps of the kinds a colleague may take (one kind; several: their sum; `any`: all of them) were
+ * whose (`by`; absent: anyone's): the operator's own, or the steps of the members standing in a place — as the field
+ * tallied them (`ProcedureState.stepsBy`: from a place's join on).
  */
 function stepsOf(s: ProcedureState, kind: ColleagueStep | ColleagueStep[] | "any", by: StepBy | undefined, members: PlaceMembers | undefined): number {
   const kinds = kind === "any" ? null : new Set<string>(Array.isArray(kind) ? kind : [kind]);
   const sum = (t: Readonly<Record<string, number | undefined>> | undefined) => Object.entries(t ?? {}).reduce((n, [k, v]) => n + (kinds === null || kinds.has(k) ? (v ?? 0) : 0), 0);
-  const colleague = (id: string) => sum(s.stepsBy?.colleagues?.[id]);
-  if (by === undefined) return kinds === null ? s.counters.steps : sum(s.stepsBy?.operator) + Object.keys(s.stepsBy?.colleagues ?? {}).reduce((n, id) => n + colleague(id), 0);
-  if (by === "operator") return kinds === null ? s.counters.steps - (s.counters.colleague ?? 0) : sum(s.stepsBy?.operator);
-  return [...new Set(members?.(by) ?? [])].reduce((n, id) => n + colleague(id), 0);
+  if (by === "operator") return sum(s.stepsBy?.operator);
+  const ids = by === undefined ? Object.keys(s.stepsBy?.colleagues ?? {}) : [...new Set(members?.(by) ?? [])];
+  return (by === undefined ? sum(s.stepsBy?.operator) : 0) + ids.reduce((n, id) => n + sum(s.stepsBy?.colleagues?.[id]), 0);
 }
 
 /**

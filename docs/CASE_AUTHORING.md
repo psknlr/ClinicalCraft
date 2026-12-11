@@ -626,6 +626,12 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
   too, waits for the scrub nurse's pass of that instrument (`passingRequired`, PROCEDURE.md §3), and the stand-in asks
   for each ("Maryland, please."). Nowhere else is one needed, so the reference solution has no `pass` steps and there is
   no field to set; `cases verify`, the benchmarks and the demonstration pass nothing.
+* **The count at closure, in a place.** The stand-in closes only on a settled count and never waits for it in silence
+  (TEAM.md §4.5): it asks the learner's place when it counts, else the circulating nurse (who counts herself), and on a
+  count escalated after the room was searched asks her to scan the patient with the theatre's RF wand (a device whose
+  operation records the count's `scan`). Keep a circulating nurse in the team, and a wand in the theatre wherever a
+  scenario's count can end escalated: without them the stand-in stops and says why ("I can't go on: … — an X-ray
+  before the patient leaves. …"), and `bench team --seat` scores the operation failed.
 * **Say who is reported and who is authored** (the grounding of a team). A report usually names the operating surgeon
   and perhaps one assistant; a stand-in, an added line-up's assistants and a relief colleague are teaching staff you
   authored. Mark line-ups and scenarios `provenance: "authored"` (the browser's picker tags a line-up so: "Three
@@ -636,9 +642,10 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
   §8.2): only a body holding the control does a tagged operation — the learner in a place too —, so **tag an operation
   only when everyone who should do it holds the control**, and only theatre operations (loading a reload is the scrub
   nurse's `instruments`, the tower's power the circulating nurse's `equipment`, isolating a lung the anaesthetist's
-  `anaesthesia`). Leave untagged what a body without the control does today: a count board or an RF wand (no policy of
-  the team works them yet), a camera's white balance, a drainage unit's steps on the ward or in recovery (a ward or
-  recovery nurse holds no control). A member meant to do a tagged step must resolve to a position that holds it: a team
+  `anaesthesia`). Leave untagged what a body without the control does today: a count board or an RF wand (the
+  operating surgeon, who holds no `count`, may work them; the team's one use of the wand is the circulating nurse's scan
+  when the stand-in surgeon asks for one at closure, TEAM.md §4.3), a camera's white balance, a drainage unit's steps
+  on the ward or in recovery (a ward or recovery nurse holds no control). A member meant to do a tagged step must resolve to a position that holds it: a team
   membership or a facility `position` (a nurse with neither is a ward nurse, an attending a physician — neither holds
   a control).
 * **Line-ups** (`lineups`: id, name, provenance, note, members) add assistants for one encounter (`start {lineup}`):
@@ -647,7 +654,21 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
 * **Rubric items by place** (`rubric[].seats`): an item without `seats` is the operating surgeon's; in another place
   only the items that list it are scored (the web debrief marks the others "Not scored in your place"), and what the
   team did before the learner joined is reported apart. List a place only for what that place does (the scrub nurse's
-  passing and the count, not the extraction).
+  passing and the count, not the extraction). **Credit what the place's member did**, not what the operation reaches:
+  the stand-in surgeon closes the operation, keeps traction within bounds and works the camera itself when nobody
+  answers, so an item met by `{"procedure": {"closed": true}}` or by an upper bound alone (`lte`) is met by a learner
+  who does nothing. Read the place's own part (docs/PROCEDURE.md §6, docs/TEAM.md §1):
+  - `{"procedure": {"steps": ["aim", "zoom"], "by": "first-assistant", "gte": 1}}` — steps of the kinds a colleague
+    may take (`hand-over`, `retract`, `release`, `withdraw`, `suction`, `irrigate`, `aim`, `zoom`, `pass`,
+    `recognise`, `insert`; `"any"`: all of them) taken by that place's member — the camera worked, a traction held
+    (`"retract"`), the scrub nurse's passes (`{"steps": "pass", "by": "scrub-nurse", "gte": 1}`); counted from the
+    learner's join on, never the team's steps before it;
+  - `{"procedure": {"steps": ["aim", "zoom"], "by": "operator", "lte": 0}}` in the camera holder's place — the
+    stand-in never had to work the camera itself (it does when a request to the learner is given up: "No — not
+    now."). Pair such an upper bound with an item the place must earn, never on its own;
+  - `{"count": {"by": "scrub-nurse", "status": ["correct", "reconciled"]}}` — the count settled, and a count after the
+    incision taken by that place's member (the learner, in their own place; never the baseline). Without `by` the
+    item is met when the circulating nurse counts for a silent scrub nurse.
 * **Team scenarios set up conditions, never steps.** A scenario can:
   - post a need (an item for a member, with what the team calls it aloud);
   - put a member on a break (`absent`), with a relief colleague from another room (`relief`) — who takes the place of

@@ -5,7 +5,10 @@
  * Each place sees the reference operation through to its close with the learner's part played by a scripted learner;
  * a resume in the middle of a `team run` — from the transcript or from a snapshot — repeats and skips no step of the
  * stand-in's; a call-out the learner stops stops the stand-in until they say go on; a place is refused at the start where
- * the stand-in could not work.
+ * the stand-in could not work. The team keeps the learner's pace while their answer is owed; the stand-in restores the
+ * exposure the safety pause needs; the scrub nurse's own policy looks for what is out of its sight before declining; the
+ * count at closure is asked, scanned for or said to stop the stand-in — never closed on, never waited on in silence; and
+ * the place's own part is credited to it (core `steps` by place, the count's `by`), never what the stand-in did for it.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

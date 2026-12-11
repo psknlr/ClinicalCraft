@@ -180,7 +180,13 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   another place "Not scored in your place" ("This item is another place's.", core `scoresPlace`), never that its
   situation did not arise. The safety events — an act given while contraindicated, a checklist step attempted out of
   order (`invalidAttempts`, listed apart: it applied nothing) — are the encounter's too, whoever's act it was; the
-  benchmark's audits count none of the join's (nobody's act).
+  benchmark's audits count none of the join's (nobody's act). What the operation reaches (closed, no excessive
+  traction) the stand-in reaches alone, so a place's own part is credited by what its member did: the steps of a
+  colleague's kinds by place (`{"procedure": {"steps": ["aim", "zoom"], "by": "first-assistant", "gte": 1}}` — the
+  camera's work, a traction held, the scrub nurse's passes; from the learner's join on) and a count after the incision
+  taken by the place's member (`{"count": {"by": "scrub-nurse", …}}`), never what the stand-in did for the learner: in
+  the camera holder's place, the operator's own aim and zoom (`"by": "operator"`) is the camera work it took back or
+  did itself ([PROCEDURE.md §6](PROCEDURE.md), [CASE_AUTHORING.md §6.2](CASE_AUTHORING.md)).
 
 In the engine the stand-in's steps are the operator's — recorded with no actor (docs/PROCEDURE.md §3) — and an
 `operate` with no actor is the operator's step. A session in a place gives the learner's steps their place: a call with
@@ -188,8 +194,10 @@ no body — the learner's, the CLI's, MCP's, the external clinician's — is the
 stamped with that place's member (core `refOfBody`); a step the place's controls do not cover is refused before any
 approval ("You are the first assistant: dissection is the operating surgeon's."); the learner never names an `actor` or
 a plan step (`ref`) themselves. The learner's body is scoped as the place (docs/EMBODIED.md §8.3) and, once the start
-is accepted in-world, stands at the team's table (the world's sensor-pose channel, written with the world at once: a
-resume restores the body where it was and never places it again); a place needs in-world mode (`not_embodied`) and the
+is accepted in-world, stands at the team's table on a spot no other body stands on (the world's plan to the patient
+keeping clear of the cells other bodies stand on — `clear`: the next best spot within reach —, where the walk would
+end only when every spot is taken; the sensor-pose channel, written with the world at once: a resume restores the body
+where it was and never places it again); a place needs in-world mode (`not_embodied`) and the
 demonstration is refused in one (it plays the operator). The colleague whose place the learner holds **stands by**: no
 controls, never handed a task — a role asked passes them over —, still in the room to be spoken to, from their role
 card and a standing-by line (docs/CHARACTERS.md §2). The stand-in, who operates, is handed none of the operating
@@ -281,7 +289,7 @@ op ([PROTOCOL.md](PROTOCOL.md)), queued with the learner's own ops:
 
 | autonomy | how the team advances |
 |---|---|
-| `auto` (default) | after each op of the learner, until a round passes with nothing done; in the browser also one `step` every `TEAM_STEP_MS` (2 s) while the encounter runs — the same clock as the staff's round (`encounterClockRuns`: the learner operating in the surgery window, reading the chart or watching the team does not stop it; the pause menu, settings, help, a reset confirmation or an approval waiting does) — so a learner who only watches, or operates, sees the team work; in a place, the clock holds while the stand-in waits on the learner for what is still theirs to give (`owedByLearner`, §4.5: the rule a text front-end's `team run` keeps), so a learner who takes a while to answer keeps their part — their answer, or their own act (whose submission runs the team's round), lets it go on; information told to the learner (§4.7) holds a text front-end's `team run` too (`readBackOwed`), never the browser's clock: there the colleague's wait for the read-back runs as the encounter does |
+| `auto` (default) | after each op of the learner, until a round passes with nothing done; in the browser also one `step` every `TEAM_STEP_MS` (2 s) while the encounter runs — the same clock as the staff's round (`encounterClockRuns`: the learner operating in the surgery window, reading the chart or watching the team does not stop it; the pause menu, settings, help, a reset confirmation or an approval waiting does) — so a learner who only watches, or operates, sees the team work; in a place, the clock holds while the stand-in waits on the learner for what is still theirs to give (`owedByLearner`, §4.5: the rule a text front-end's `team run` keeps), and so does the run after each op of theirs, in every front-end (`TeamScheduler.heldForLearner`: it takes no round then, however busy the rest of the team is — a need being fetched —, so a request said in one op is never given up within it), so a learner who takes a while to answer keeps their part — their answer, or their own act that does what was asked (whose submission runs the team's round, in which the stand-in sees it done), lets it go on; information told to the learner (§4.7) holds a text front-end's `team run` too (`readBackOwed`), never the browser's clock: there the colleague's wait for the read-back runs as the encounter does |
 | `step` | only on `team step` / `team run` (the "Next step" button; tests; the benchmark) |
 | `off` | never |
 
@@ -304,18 +312,21 @@ Everything is plain JSON (`TeamState`), saved as a whole: `TeamCheckpoint`, form
   - the operation, target and recipient;
   - the **true initiator** (the colleague who set the task in motion; the act is done `onBehalfOf` them);
   - the outcome and code, the world version, the minute and the simulated seconds.
-- **Tasks**, per member: `supply` (see that someone gets an item), `deliver`, `count`, `check` (a count discrepancy
-  seen through), `wound` (the simulated surgeon checks the wound), `inform` (see that information a colleague holds
-  reaches the person who needs it, read back: who holds it, what it holds up, the fact as reported, and when the case
-  recorded it as known — `relayed`), `assist` (a request about the operative field seen through: `field`, what was
-  asked — §4.4; or, need `field:follow`, a camera holder's own following of the work, with what they last looked at:
-  `followed`), `operate` (the stand-in surgeon's own plan, §4.5: `cursor`, the plan step it is at — for the record
+- **Tasks**, per member: `supply` (see that someone gets an item), `deliver` (with the places looked at for an item out
+  of sight: `looked`, §4.2), `count`, `check` (a count discrepancy seen through), `scan` (the patient scanned for a
+  retained item, asked at closure: §4.3), `wound` (the simulated surgeon checks the wound), `inform` (see that
+  information a colleague holds reaches the person who needs it, read back: who holds it, what it holds up, the fact as
+  reported, and when the case recorded it as known — `relayed`), `assist` (a request about the operative field seen
+  through: `field`, what was asked — §4.4; or, need `field:follow`, a camera holder's own following of the work, with
+  what they last looked at: `followed`), `operate` (the stand-in surgeon's own plan, §4.5: `cursor`, the plan step it is at — for the record
   only, the plan being read from the field's own record —; `request`, its request about the field under way;
-  `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often).
+  `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often;
+  `countAsk`, at closure on a count not settled, what the count needs and whom it is asking, how often: §4.5, 9.).
   Each has a status, the round it last changed, the colleagues already asked, the act counter, whether the result was
   verified, and the reason.
 - A message is also about a request of the operative field (`about.field`: `{op, port?, structure?, direction?,
-  force?, region?, zoom?, instrument?}`) or a call-out (`about.callout`: `{op, handle}`).
+  force?, region?, zoom?, instrument?}`), a call-out (`about.callout`: `{op, handle}`), or what the count needs at
+  closure (`about.recount`: a count; `about.scan`: a scan of the patient — §4.3).
 - A step in the operative field is an act too: its receipt has `operation: "operate"` and the step (`step`: `retract`,
   `hand-over`, `pass`…), under the same stable action id, which the field also records as the step's `ref`
   (`ProcedureState.refs`) — the stand-in surgeon's steps excepted: the field records each with its plan step's ref,
@@ -367,9 +378,16 @@ learned before (§4.7).
 ### 4.2 Scrub nurse (`instruments`)
 
 1. A request is **read back** before anything is done ("A needle holder to the surgeon — confirm?"). If she is in the
-   room and can see none of that type, she declines at once with the reason (`not-found`).
+   room, can see none of that type and believes none lies anywhere in the room out of her sight, she declines at once
+   with the reason (`not-found`).
 2. On the confirmation she locates one she can **see** (nearest; never one another task claimed), claims it, and walks
-   to it or picks it up. Called in from outside (a relief colleague), she walks to the room first, then looks.
+   to it or picks it up. Called in from outside (a relief colleague), she walks to the room first, then looks. **None in
+   sight**, she looks where she believes one lies in the room out of her sight — the instrument table or the back table
+   behind the equipment: where she last saw one, was told, or the department keeps it (the world's whereabouts,
+   `MemberView.unseen`) —, walking there by the world's own rules, nearest first, each place once and at most three
+   (`MAX_LOOKS`); there she sees it and takes it, or knows it is not there. Only with nowhere left to look does she
+   decline (`not-found`). The same holds for the scrub nurse's place played by its own policy (observer mode), with the
+   learner's body standing at the table.
 3. **Holding it:** the person must be at the table. If they are not, she waits (`waitRounds`), then declines
    (`recipient-absent`). Otherwise she reaches them (`navigate` follow) and does `hand_over {to}`. A refusal for reach
    sends her where the world points; full hands become a decline (`hands-full`). She then reports ("Needle holder
@@ -411,7 +429,8 @@ judge closure on it.
 
 When the count's `when` holds (Case 126: the specimen is out), the member who **counts** counts the items the team in
 the room can account for and says it ("Count of swabs: 4 of 5.", "Count of swabs: 5 of 5, and 1 not in the count."):
-the scheduler records it in the case's count. The circulating nurse then:
+the scheduler records it in the case's count — a count is the counter's word: never the operating surgeon's, nor a
+read-back that repeats it. The circulating nurse then:
 
 | the count | what follows |
 |---|---|
@@ -423,6 +442,21 @@ the scheduler records it in the case's count. The circulating nurse then:
 Every member searches with their own body (`search`, [EMBODIED.md](EMBODIED.md) §8.6). A swab in the wound is found
 only by a search *of the wound* (the patient), or detected by the RF wand; the search brings it out into the
 searcher's hand, recorded as recovered.
+
+**Asked at closure.** The stand-in surgeon, which never closes on a count that is not settled (§4.5, 9.), asks the
+circulating nurse for what the count needs (`policy.ts` `countAsked`, `scan.ts`):
+- **the count** (`about.recount`: "Lin Xiao, count the swabs, please — I'll close once the count is settled."): a check
+  of hers under way — its search and recount answer it; none yet — she counts herself and says it like any count
+  (correct, or the hold and the search above); after a check of hers — a recount, reconciled ("you may close") or
+  escalated;
+- **a scan of the patient** (`about.scan`, the count escalated and unresolved, in a room with a device whose operation
+  records the count's `scan` — the RF wand): she reads it back ("Scanning the patient for retained swabs."), takes the
+  wand, walks to the patient, scans within its reach, puts it down and says what the record then holds — "Scan done: no
+  swabs retained in the patient." (the count `excluded`: settled), or "The scan finds one of the swabs in the patient —
+  please hold closure and check the wound." (a hold: the wound checked brings it out, recorded as recovered, and she
+  takes the count again, the room already searched). With nothing in the room to scan with, the wand in someone else's
+  hands or her own hands full she declines, saying why ("I can't scan the patient: my hands are full." / "无法扫描患者：
+  我手里拿满了。").
 
 ### 4.4 At the operating table: requests about the field (`assist`, the scrub nurse's passes, `team ask`, `team count`)
 
@@ -586,23 +620,46 @@ Each round, at most one thing, in this order:
    to the traction assistant —, asked like the rest, and they take the port themselves; nobody to take it, or an
    instrument only the operator works: the stand-in keeps the port.
 7. **What the next step needs**: a port a colleague holds — "I'll take port B." / "B 孔我来。", then taken back (the
-   camera port before the extraction through it too); on tissue, the reference's traction — lost on a port a colleague
-   holds, asked of them first ("The first assistant (you), please hold the grasper in port B, pulling …"; on an assist
-   port the operator holds, of the traction assistant); given up, or nobody to ask, the port taken back and pulled again
-   by the stand-in — and the camera on the step's region — "Camera on the cystic plate." when a colleague holds it aimed
-   elsewhere; held by nobody, the stand-in aims it itself; given up, the camera port taken back first —; "Closer." before
-   the safety pause (camera on the region worked, close up, when it looks at the whole field), "Wider." right after it
-   (a close view later on — the clips watched close up — is the camera holder's to keep); the instrument the reference
-   has in the port; and in the scrub nurse's place (core `passingRequired`) every instrument it puts in, asked for
-   ("Maryland dissector, please.") and passed first.
+   camera port before the extraction through it too); on tissue and before the safety pause (`EXPOSURE_OPS`: the view
+   the pause documents is the one that exposure gives), the reference's traction — lost on a port a colleague holds,
+   asked of them first ("The first assistant (you), please hold the grasper in port B, pulling …"; on an assist port the
+   operator holds, of the traction assistant); given up, or nobody to ask, the port taken back and pulled again by the
+   stand-in (twice at most before one step); before the pause, nothing in the team giving it back, it stops there ("I
+   can't go on: I don't have the view for the safety pause — the traction on the infundibulum through port B has gone.
+   Tell me when to try again." / "无法继续：没有安全暂停所需的视野——B 孔对胆囊颈的牵引已松开。可以再试时告诉我。"): a
+   critical view is never documented without its exposure —; on tissue, the camera on the step's region — "Camera on
+   the cystic plate." when a colleague holds it aimed elsewhere; held by nobody, the stand-in aims it itself; given up,
+   the camera port taken back first —; "Closer." before the safety pause (camera on the region worked, close up, when
+   it looks at the whole field), "Wider." right after it (a close view later on — the clips watched close up — is the
+   camera holder's to keep); the instrument the reference has in the port; and in the scrub nurse's place (core
+   `passingRequired`) every instrument it puts in, asked for ("Maryland dissector, please.") and passed first.
 8. **The call-out**, one round before a clip, a division, a coagulation or a bail-out: said to the learner ("Clipping the
    cystic duct." / "正在夹闭胆囊管。", `about.callout {op, handle}` — a bail-out's strategy as its handle). See
    Approvals below.
-9. **Closure** only once the count is settled (correct, reconciled or excluded: "I'll close once the count is
-   settled."), never on an open count. **The step**: insufflation and letting the gas out through the device that offers
-   them now (a tower's `operate` effect: the world operation with the stand-in's body, its clinical effect on the team's
-   caller, recorded with the plan step's ref — `ClinicalCaller.stepRef`), else at the table; every other step the
-   `operate` tool with its own body.
+9. **Closure** only once the count is settled (correct, reconciled or excluded), never on an open count — and never
+   waited for in silence (`countStep`): what the count needs is said and asked of whoever in the team can give it, in
+   turn, each at most twice (`waitRounds × 3` apart), then given up on:
+   - nothing counted since it fell due: whoever counts in the room is waited for a while (`waitRounds × 3`; "I'll close
+     once the count is settled." said once); then the count is asked for — of the learner's place when it counts (the
+     scrub nurse's: "Chen Yu (you), count the swabs, please — I'll close once the count is settled.", theirs to say with
+     `team count`), else of the circulating nurse, who counts herself (§4.3), else of whoever counts;
+   - a discrepancy: the circulating nurse's hold, search and recount waited for (`waitRounds × 10`), then a recount
+     asked for as above;
+   - escalated (`unresolved`): a scan of the patient that excludes a retained item, asked of the circulating nurse
+     ("Lin Xiao, scan the patient for retained swabs, please — the count is still open, and I'll close once none is
+     found.") when the room has a device that scans (the RF wand) — the stand-in, scrubbed, never fetches it itself.
+
+   When nothing in the team can give it, it stops there and says why ("I can't go on: nobody here can count the swabs,
+   and I won't close before the count is settled. Tell me when to try again."; the swabs not counted; the count still
+   not settled — "I won't close on an open count" —; unresolved with nothing here to exclude a retained one — "an X-ray
+   before the patient leaves"), in both languages, and the learner's word asks again from the start. Closure on an open
+   count is never attempted, so nothing unsafe is recorded against the learner's place; where the team can settle the
+   count (a recount, a clear scan) the stand-in closes once it has.
+
+   **The step**: insufflation and letting the gas out through the device that offers them now (a tower's `operate`
+   effect: the world operation with the stand-in's body, its clinical effect on the team's caller, recorded with the
+   plan step's ref — `ClinicalCaller.stepRef`), else at the table; every other step the `operate` tool with its own
+   body.
 A step the field refuses is tried again once what it needs is secured; three refusals of one step in a row — a walk that
 leaves it away from the table counts as one — stop it there: it says why, with the field's reason ("I can't go on: …
 Tell me when to try again." / "无法继续：……可以再试时告诉我。", a request to the learner), and waits — however long —
@@ -667,6 +724,12 @@ awaiting their answer or their step, or the closure while the count it waits for
 the team's is still under way (a need being fetched); a run never plays the learner's part, nor lets the stand-in's
 wait for them run out). The browser's clock keeps the same rule: it takes no round while the stand-in waits on the
 learner for what is still theirs to give (`owedByLearner`) — the learner's answer, or their own act, lets it go on (§2).
+So does the run until idle that follows each op of theirs — an act, a `team resume`, a need, an ask, a count —, in every
+front-end (`TeamScheduler.heldForLearner`): it takes no round while that holds, however busy the rest of the team is
+(a need being fetched, a colleague on a scenario's errand), so a request said to the learner is never asked again nor
+given up within the op that said it; their answer, or their act that does what was asked (the round it then runs sees
+it done), lets the team go on. Only an explicit `team step` takes a round regardless — the stand-in's bounded waits
+then run on (asked again, then given up).
 
 ### 4.6 The surgeon, and the learner's part played or watched
 
@@ -734,7 +797,7 @@ benchmark the clinician's path continued (§7).
 | `team_event` | a message, a receipt, a task changed, or the scheduler's status (round, autonomy, surgeon; the place and the line-up when the start chose them) |
 | `ClinicalSession.team()` | the team as it stands (a `TeamCheckpoint`), for front-ends |
 | acts | world acts through `EmbodiedSession.act` on a nurse's tool path: the role's authority and scope of practice apply, as for any staff member; steps in the operative field — and a device's step of the operation, the stand-in's gas — through the team's caller (`team`, §4.5), each in a turn of its own that always ends |
-| the stand-in surgeon | while the learner holds a place, the team's surgeon member with its `standIn`'s body works the reference path (§4.5): its progress is the field's record (`standin:<k>`), never the team's memory; it asks the team — the learner in their place among them — for the camera, a traction, a pass; it calls a critical step out, and stops when the learner says Stop; one step of the operation a round at most, and a run until idle ends after it |
+| the stand-in surgeon | while the learner holds a place, the team's surgeon member with its `standIn`'s body works the reference path (§4.5): its progress is the field's record (`standin:<k>`), never the team's memory; it asks the team — the learner in their place among them — for the camera, a traction, a pass; it calls a critical step out, and stops when the learner says Stop; one step of the operation a round at most, and a run until idle ends after it — and takes no round while the stand-in waits on the learner for what is still theirs to give (`heldForLearner`, §2); at closure it asks the team for what an unsettled count needs, or says why it cannot go on (§4.5, 9.) |
 | places | a learner's start in a place is taken in-world only (`not_embodied` otherwise, facility or none) and only when the session's permission settings let the stand-in work (`permission_denied`, saying why); while the place is held a `configure` that would stop the stand-in (plan mode, a practice scope without the operation) is refused the same way and the settings stay; the demonstration is refused in a place (§1) |
 | approvals | a team member's step is never asked about, in any mode — except the stand-in surgeon's clip, division, coagulation or bail-out, asked of the learner as its call-out (`approval_request.callout`, `actorId`), in every mode but bypass (§4.5) |
 | browser | the HUD's **Team** button (in the team's phases) opens the panel (`ui/panels/team.ts`, worked out in `team-view.ts`); while the stand-in waits for the learner's answer the button says so ("Team · waits for you"): in a place, the place and the line-up ("You: First assistant · Team: …"), the team as it works (each member with their position — "First assistant: you · Dr Abe stands by", a relief colleague, one away; operating, "Operating surgeon: you"; in a care team at the bedside, the team's name for them: "The doctor: you") and, first, what the stand-in waits on the learner for (`learnerAwaited`) — answered, "You answered — the surgeon goes on" until it does; pace (Auto / Step / Next step); who plays the learner's part (I am the surgeon — in a place, I play my place — / Observe: the ids `team-learner`, `team-observer` kept); Search within reach / Check the wound (offered as the world allows the learner's body: `WorldRuntime.searchRefusal`); Ask — the operator's: in a place the stand-in asks and the learner answers — (whom; traction, letting go, the camera, an aim, closer, wider, a pass), Need (what the team can find and bring: the hospital's hand-held equipment, a team scenario's needs first — for the surgeon or the learner's place) and, for the place that holds the count, Say the count — the `team` ops, the session's refusal or warning shown as it said it; what was said, with the answers offered to whatever is said to the learner's own member in any place while they play it (none observing; for the stand-in's lines only while its request is open): a request — Read back / Can't; a read-back of their own ask — Confirm / Not now (a confirmation or a decline without words); the stand-in's confirmation — do it in the surgery window, then the report; its stop or its word that it cannot go on — Go on; an escalation — Understood; information told to them — Read back (§4.7); what was done (the latest receipts: a step of the field, a look at it, a step through a device, a walk as a walk); the tasks (with "seen to be done"; a member's own following of the work with the camera is not listed), the count. The window redraws in three parts, a choice being made in one of its lists kept. The stand-in's call-out is its own card in the approval dialog ("Dr Ito: Clipping the cystic duct." — No objection / Stop, and Esc: the card's own approval responses); stopped, the notice says where to answer and the team's window opens when no other is. What the team says for the learner's member shows in a colleague's window only when it is said to them, never in every window. The team clock (`TEAM_STEP_MS`) runs while the encounter runs, whichever panel is open, and stops only with the encounter's explicit pause — in a place it also holds while the stand-in waits on the learner for what is still theirs to give (`owedByLearner`, §2); the team's own calls never stop it (their turns close: the web store's `agentDriving` never counts agent `team`). A new start in a place opens the session with its team paused (`SessionOptions.embodied.teamPace: "step"`: the start takes no team round) and sends `team resume` once the encounter is entered, so the stand-in's first call-out always finds the card, saving the encounter as soon as the team goes on, so a resume finds it at its own pace (web `app/places.ts` `startPace`, `teamGoesOn`; `app/session.ts` `letTeamGoOn`) |
@@ -836,12 +899,14 @@ while the stand-in surgeon operates: the team's rounds in chunks, each followed 
 cannot go on, or 600 rounds. The scenario's obligations are scored as above — whose body is whose read through core
 `memberBody` by the encounter's place (the surgeon is the stand-in's body there, never the learner's) — plus one more:
 the **operation**, met when it is closed (`unfinished` when the run stopped first; `failed` when the stand-in could not
-go on). A scenario whose absences leave the place without its member is skipped, saying why (the report's `skipped`); no
+go on), named in the report by the case's own name for its procedure ("Laparoscopic cholecystectomy: closed" /
+"腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place without its member is skipped, saying why (the report's `skipped`); no
 case offering the place is a usage error, and so are `--lineup` without `--seat` (the line-up is a run by place's) and a
 `--lineup` none of the cases declares (named with the line-ups they have). The
 default run (no place) is unchanged: the bench's own replay up to the
-moment the scenario is about (`bringTo`), the simulated surgeon, no operation owed. What a place itself does — read-backs
-answered, traction held, how soon the camera follows — is not scored yet (§9).
+moment the scenario is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a
+place itself does — read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place
+credits the place's own steps and its count (`steps` and the count's `by`, §1).
 
 ## 8. Tested
 
@@ -868,7 +933,12 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   back, nothing while a camera request is under way); only a confirmed request done as asked reported; never letting
   go unasked; "Letting go now.", the release and the hand-back; the scrub nurse's pass to the asker (the operator's
   hand, a colleague's), never unasked, her count and needle holder as before, and the learner's count the same as hers
-  from the same view; the same view, the same proposal. The stand-in surgeon: its plan from the field's record (a
+  from the same view; none in sight but one believed on a table out of her sight — read back and looked for there
+  first, each place once and at most three, only then none here; the circulating nurse asked about the count at
+  closure — she counts herself (correct to the surgeon; short, the hold and her check), a check of hers under way
+  answers it, after one a recount (reconciled, or escalated again), asked to scan: read back, the wand fetched, the
+  patient scanned within its reach, the wand put down and what the record holds said, nothing to scan with or her
+  hands full said in both languages; the same view, the same proposal. The stand-in surgeon: its plan from the field's record (a
   colleague's steps never move it; the steps the learner's start applied done); the operator's own names in the
   reference (`surgeon`, the stand-in's id) its own steps; a step the reference gives the place's member asked of them
   and waited for, its cursor going on after it — given up, the traction pulled by the stand-in itself; a colleague's
@@ -887,7 +957,14 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   call-out again — and a rule's denial no Stop; an injury the screen shows or a colleague called said aloud first;
   suction (the suction put in, irrigation for spillage, the instrument put back); no gas or no picture, said once; the
   gas lost mid-operation waited for, then the abdomen insufflated again; the scope out, the camera holder asked to put
-  it back, else put back itself; the gas through the tower; closure only on a settled count; three refusals — a walk
+  it back, else put back itself; the gas through the tower; the safety pause after the reference's exposure — a
+  traction gone restored first (asked of its holder, else pulled again), and when nothing gives it back it stops and
+  says why, never documenting a view it does not have; closure only on a settled count, never waited for in silence —
+  nothing counted yet: whoever counts waited for (said once), then the circulating nurse asked, once more, then given
+  up: it stops and says why in both languages; whom it asks (nobody: it stops at once; no circulating nurse: whoever
+  counts; the learner's place that counts: theirs to say); a discrepancy: the hold, search and recount waited for, then
+  a recount asked, and a count that moved on asked from the start; escalated: a scan asked of the circulating nurse
+  where the room has a device that scans, none — "an X-ray before the patient leaves" —; three refusals — a walk
   that leaves it away from the table counting as one — saying "I can't go on: …" and waiting for the learner's word,
   reach followed; a request the record has gone past dropped (a pass whose insert is recorded, the camera asked after
   a later step, a stop whose step is done); the same view, the same proposal.
@@ -930,13 +1007,30 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   place asked before it goes on (`standInRefusal`: the settings it would resume with, in both languages; none once the
   operation is closed); a start the engine itself refuses said with its reason (the place's member away in the team
   scenario, by name) and then the engine's words; a clip the learner stops stopping the stand-in until they say go on,
-  then done once.
+  then done once; the team's own pace while the stand-in waits on the learner (in auto pace an act of theirs takes no
+  round while their answer is owed — a colleague busy meanwhile —, their read-back lands on the open request, and their
+  own act that does what was asked lets the stand-in see it and go on); the exposure the safety pause needs (the first
+  assistant holding port B's traction leaves the table just before it: the stand-in pulls it again first, no clip
+  without it); the scrub nurse's place played by its own policy, asked for an item kept out of sight from the table
+  (looked for there, found and handed over, never declined at once); the count at closure in a place, never closed on
+  nor waited on in silence — nobody to count (the scrub nurse on a break, her relief for the instruments only: the
+  circulating nurse asked, counts herself; correct, closed), nobody in the room who can (it stops before the closure
+  and says why in both languages; the learner's word asks again), a swab gone from the room (escalated; the scan with
+  the RF wand clear, the count excluded, closed), nothing to scan with (it stops: an X-ray before the patient leaves),
+  the scrub nurse's place (the count the learner's to say: asked of them; said, theirs — credited by the count's `by`
+  —; not said after two asks, given up and asked of the circulating nurse, never credited to the place); the place's
+  own part credited (core `steps`, the count's `by`): the camera holder played — the camera work their place's, none
+  the operator's — and silent — the requests given up ("No — not now." / "先不用。"), the camera worked by the stand-in,
+  credited with neither —, the scrub nurse's passes (as many as the instruments put in; silent, nothing goes in and
+  nothing is credited).
 - A session in a place, on the agent's theatre fixture (`agent/src/session/__fixtures__/theatre.ts`: the world's
   theatre with core's lap-chole team): `seat-operate.test.ts` (the first assistant's port and traction; dissection
   refused before any approval in both languages; the engine's English message after the reason; no `actor`, no `ref`;
   whom the operator hands a port, by their controls; a step naming an absent member refused before any approval;
   body-less MCP-, CLI- and external calls are the learner's body; in-world only, the learner's own start taking a
-  place there; no demonstration in a place; the body at the table once, across a save and resume),
+  place there; no demonstration in a place; the body at the table once, across a save and resume; the body joining on
+  a spot no other body stands on — the stand-in where the learner's walk would end, the learner beside them, the same
+  spot every time —; world `nav/backend.test.ts`: a place to stand, `occupied`),
   `scope-review.test.ts` (the theatre's work by control),
   `delegation-theatre.test.ts` (the camera, passes, traction by control and position; the colleague standing by, the
   operating stand-in and colleagues who take no part passed over and refused; the camera port only; the report's
@@ -982,21 +1076,27 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   place's items, a checklist step attempted out of order — not applied — apart from an act given while contraindicated),
   `ui/panels/treat-row.test.ts` (a place's Treat rows count the doses the engine counts, across a reload: what the team
   gave before the learner joined given, an attempt out of order none), `world/npc.test.ts` (the gloved hand; name tags by the
-  facility's position); world `offers.test.ts` (a device out of the learner's sight — wheeled away, then looked for and missing — refused where they believe it is, as the action bus refuses it); e2e `places.spec.ts` (no place row for any built-in case; a team case's
+  facility's position); world `offers.test.ts` (a device out of the learner's sight — wheeled away, then looked for and missing — refused where they believe it is, as the action bus refuses it); e2e `places.spec.ts` (no place row for any built-in case — every case card clicked, none sampled, in a time budget
+  that follows the library: a card's time for each card —; a team case's
   places and a first assistant started from the case card's own Enter, at the table, gloved, the team gone on at its
   own pace once entered and the encounter saved so, the demonstration's buttons — the HUD's, the pause menu's, the
   panel's Start and Watch — greyed out with the session's words, the team's window and the surgery window by place; on a
   case whose team works from the clipping on, the stand-in's call-out once the encounter is entered, on its card, "No
   objection" and the clip).
 - `core/src/engine/count.test.ts`: the count record — clean, recoverable, unresolved (closure recorded, never
-  erased; or refused), excluded, six of five, a false five of five, a documented transfer.
+  erased; or refused), excluded, six of five, a false five of five, a documented transfer; who counted (a condition's
+  `by`: the place whose member took a count after the incision, never the baseline's). `core/src/engine/procedure/
+  approach.test.ts` ("whose part it was"): the steps of a colleague's kinds counted by whom (`stepsBy`) — the first
+  assistant's camera work theirs, never the operator's; the scrub nurse's passes her place's; the stand-in's steps, in
+  a place, the operator's.
 - `bench/src/team/score.test.ts`: obligations — two requests with one delivery is not a pass; one item cannot answer
   two requests; a scenario never activated is invalid; an escalation credited while closure on it fails the run.
 - `bench/src/team/run.test.ts`, the benchmark by place on the agent's theatre fixture: the first assistant's place in
   both scenarios, the second assistant's with three surgeons and the scrub nurse's where their member is present —
   each run in the place with the operation closed and the obligations met —, a scenario that leaves the place without
   its member skipped, saying why; the default run as before (no operation owed); the scorer's recipients through core
-  `memberBody` (the surgeon the stand-in's body in a place, the learner's without one).
+  `memberBody` (the surgeon the stand-in's body in a place, the learner's without one); the operation named in the
+  report by the case's own name for its procedure, in both languages, never its id.
 - `agent/src/commands-team.test.ts`: `/seat` in a place and operating (both languages); `/team` status, a run to where
   the stand-in waits on the learner and not started while their answer is owed, a reply with no message, the learner's
   own step with `/operate` and dissection refused for the first assistant (a body-less call is the learner's body, §1),
@@ -1106,13 +1206,24 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   The controls are enforced in the operative field (docs/PROCEDURE.md §3), the world's operations (docs/EMBODIED.md
   §8.2, §8.6: an operation's `control`, who checks the wound), the scope of practice and delegation (docs/EMBODIED.md
   §8.3), and read by these policies to answer a request.
+  A place's own part is credited by the rubric through what the field and the count record of its member: the steps of
+  a colleague's kinds they took (`steps` by place) and a count they took after the incision (the count's `by`). Neither
+  reads a read-back, how soon a request was answered or what a step was for (a traction held on the wrong structure is a
+  traction), the steps the join applied are tallied for nobody (the team's before the learner joined), and an item of
+  only an upper bound (`lte`) is met by doing nothing — save the operator's own camera work in the camera holder's place, which stands for the camera
+  requests the stand-in gave up and did itself.
 - **The stand-in surgeon follows the reference path.** It does not reason about the anatomy (places are offered with
   the base anatomy only): it never changes its plan, chooses a bail-out of its own or calls for help, and its answer to a
   complication is to say the injury aloud and to suction — a major bleed is beyond it, and after three refusals of one
   step it waits for the learner's word (a refusal it cannot see coming, a hook's, meets it there). A request it gives up
   waiting for it does itself (never a pass) — one to the learner's place runs out only on rounds the learner takes
-  themselves (`team step`): the browser's clock and a `team run` hold while it is theirs to answer (§4.5) —, and an
-  assist port's traction it hands on before it is pulled. A reference
+  themselves (`team step`): the browser's clock, a `team run` and the run after each of their ops hold while it is
+  theirs to answer (§4.5) —, and an assist port's traction it hands on before it is pulled. It closes only on a settled
+  count and, scrubbed, never fetches the RF wand itself: it asks the team for the count or a scan (§4.5, 9.); with
+  nothing in the team to settle it — an escalated count in a room without a device that scans — it stops and says an
+  X-ray is needed before the patient leaves, and nobody in the team orders or takes one. Before the safety pause it
+  pulls a traction of the reference's again at most twice; past that, with nobody giving it back, it stops rather than
+  pause without the view — on tissue it goes on, as before, with the traction it has. A reference
   step the reference gives a colleague it asks of them; one no request about the field names (a colleague's suction)
   is passed over, done by nobody, and a hand-over of the reference's nobody may take leaves the port the stand-in's. It
   reads the gas from the tower only when the tower offers the step in the state it is in, and sees a gas fault on the
@@ -1123,7 +1234,7 @@ answered, traction held, how soon the camera follows — is not scored yet (§9)
   room.
 - The **benchmark measures the reference policies** (it must stay at 100 %), in observer mode — without a place, or by
   place (`--seat`: the place's own policy and the stand-in's operation to its close). Scoring a place's own obligations
-  (read-backs answered, traction held, the camera's latency) and measuring an agent or a learner in a team member's
-  place are future work.
+  in the benchmark (read-backs answered, traction held, the camera's latency) and measuring an agent or a learner in a
+  team member's place are future work (a case's rubric by place credits the place's own steps and count, above).
 - Not reviewed by perioperative nurses. The check-back follows TeamSTEPPS and the count follows AORN / WHO practice
   in outline, not any institution's policy.

@@ -210,6 +210,12 @@ function joinTeam(c: CaseDefinition, started: SessionState): { state: SessionSta
     actions += 1;
   }
   if (!phases.includes(state.phase)) return { refused: `the case's reference path never reaches the team's phases (${phases.join(", ")})` };
+  // what the team did before the learner joined is nobody's part to credit — neither their place's nor the stand-in's:
+  // the tally of whose steps a `steps` condition counts starts here (docs/PROCEDURE.md §6)
+  if (state.procedure?.stepsBy) {
+    const { stepsBy: _joined, ...procedure } = state.procedure;
+    state = { ...state, procedure };
+  }
   const joined: JoinRecord = {
     actions,
     seq: state.seq,

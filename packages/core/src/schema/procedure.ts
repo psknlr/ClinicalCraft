@@ -633,8 +633,9 @@ export interface ProcedureState {
   counters: { steps: number; exchanges: number; clashes: number; crossings: number; falseAlarms: number; colleague?: number; offView?: number };
   /**
    * The steps of the kinds a colleague may take (`COLLEAGUE_STEPS`), by whose they were: the operator's own
-   * (`operator`) and each colleague's (`colleagues`, by staff id) — absent until the first such step; a field recorded
-   * before it existed counts none. What a `steps` condition counts (docs/PROCEDURE.md §6).
+   * (`operator`) and each colleague's (`colleagues`, by staff id) — absent until the first such step, and kept from a
+   * place's start on (the steps its join applied are the team's before the learner joined: none of them); a field
+   * recorded before it existed counts none. What a `steps` condition counts (docs/PROCEDURE.md §6).
    */
   stepsBy?: { operator?: StepTally; colleagues?: Record<string, StepTally> };
 }
