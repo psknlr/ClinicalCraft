@@ -214,6 +214,25 @@ describe("simulated surgeon (observer mode)", () => {
     expect(say(p)).toMatchObject({ to: CIRC, message: { kind: "report", replyTo: "msg-9", text: { en: "Understood." } } });
   });
 
+  it("checks the wound for a hold: takes out what the search brought to light, never a swab lying near that it did not reveal", () => {
+    const me = member(SURGEON, ["surgeon"]);
+    const swabs: CountView = { item: "swab", of: 5, due: true, places: [], name: { en: "swabs", "zh-CN": "纱布" }, seen: () => [], check: () => ({ missing: [], unexpected: [] }) };
+    const wound = task({ id: "task-7", kind: "wound", need: "count", item: "swab", for: SURGEON, owner: SURGEON, initiator: CIRC, thread: "thread-7", status: "accepted" });
+    // on the Mayo stand, in sight and 1.8 m away: not what the search found
+    const mayo = sighting({ id: "eq:swab-4", distance: 1.8 });
+    const loose = sighting({ id: "eq:swab-5", distance: 1.2, inReach: true });
+    const at = (t: TeamTask, items: ItemSighting[]) => propose(view(me, { tasks: [t], count: swabs, items }));
+    expect(at(wound, [mayo])).toMatchObject({ kind: "act", operation: "search", targetId: "patient:or" });
+    // the search done: what it brought to light kept on the task
+    expect(afterAct(view(me), wound, { status: "completed", message: "Searched everything within reach: nothing there.", operation: "search", found: [] })).toEqual({ kind: "update", patch: [{ id: "task-7", set: { step: "searched", found: [] } }] });
+    // nothing found: the swab on the Mayo stand stays there, the wound reported checked
+    expect(say(at({ ...wound, step: "searched", found: [] }, [mayo]))).toMatchObject({ to: CIRC, message: { kind: "report", text: { en: "Wound checked." } } });
+    // one found loose within reach: taken out (and not the other)
+    expect(at({ ...wound, step: "searched", found: ["eq:swab-5"] }, [mayo, loose])).toMatchObject({ kind: "act", operation: "pick_up", targetId: "eq:swab-5" });
+    // a check saved before its finds were kept: what lies near, as before
+    expect(at({ ...wound, step: "searched" }, [mayo])).toMatchObject({ kind: "act", operation: "approach", targetId: "eq:swab-4" });
+  });
+
   it("the same view, the same proposal (a replay decides as the original did)", () => {
     const me = member(CIRC, ["circulate"]);
     const v = () => view(me, { tasks: [task({})], colleagues: [colleague(SCRUB, ["instruments"])] });

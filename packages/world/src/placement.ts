@@ -58,6 +58,14 @@ export function placesByBoth(o: OperationSpec): boolean {
 }
 
 /**
+ * Does the patient alone place the operation (`patientWithin`, no `actorWithin`)? Its spot is then sought round the
+ * patient (`jointSpot`'s band), and a walk to it ends at the patient (EMBODIED §7: named and faced as the patient).
+ */
+export function placedByPatient(o: OperationSpec): boolean {
+  return !o.requires.some((p) => "actorWithin" in p) && o.requires.some((p) => "patientWithin" in p);
+}
+
+/**
  * Does where the actor stands decide whether the operation can be done: a placement predicate in its `requires`
  * (`actorWithin` / `patientWithin`, at any depth: `isPlacementPredicate`) or a clinical effect (the spatial policy's rule
  * for its act)? An operation that only its reach places (neither) is done from the thing's interaction point.
@@ -175,7 +183,7 @@ function jointSpot(host: EffectsHost, actor: ActorState, id: EntityId, o: Operat
   const actorWithin = o.requires.find((p): p is { actorWithin: number } => "actorWithin" in p)?.actorWithin;
   const patientWithin = o.requires.find((p): p is { patientWithin: number } => "patientWithin" in p)?.patientWithin;
   // the band to search: around the device (its own range), or around the patient for an operation placed only by the patient
-  const byPatient = actorWithin === undefined && patientWithin !== undefined;
+  const byPatient = placedByPatient(o);
   const anchor = byPatient ? locator.patient() : place;
   if (!anchor) return null;
   const band = Math.max(byPatient ? patientWithin! : (actorWithin ?? locator.reach(place)), MIN_RANGE) + 0.05;

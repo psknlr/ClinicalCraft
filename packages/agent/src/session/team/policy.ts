@@ -739,12 +739,15 @@ function lookFor(v: MemberView, task: TeamTask): Proposal | null {
   return { kind: "act", task: task.id, operation: "navigate", goal: { kind: "interact", id }, patch: [{ id: task.id, set: { looked: [...looked, id] } }] };
 }
 
-/** After an act: what the member does with its outcome (a refusal they cannot recover from is said, with the reason). */
-export function afterAct(v: MemberView, task: TeamTask, outcome: { status: string; code?: string; message: string; operation: string; hint?: NavGoal }): Proposal | null {
+/**
+ * After an act: what the member does with its outcome (a refusal they cannot recover from is said, with the reason).
+ * `found`: what a search brought to light (the items it revealed) — a wound check takes out those, and only those.
+ */
+export function afterAct(v: MemberView, task: TeamTask, outcome: { status: string; code?: string; message: string; operation: string; hint?: NavGoal; found?: string[] }): Proposal | null {
   if (task.kind === "scan") return afterScan(v, task, outcome);
   const release = task.itemId ? [{ release: task.itemId }] : [];
   if (outcome.status === "completed") {
-    if (outcome.operation === "search" && task.kind === "wound") return { kind: "update", patch: [{ id: task.id, set: { step: "searched" } }] };
+    if (outcome.operation === "search" && task.kind === "wound") return { kind: "update", patch: [{ id: task.id, set: { step: "searched", found: outcome.found ?? [] } }] };
     if (outcome.operation === "hand_over") return say(v, task.initiator, "report", "handed", task, { patch: [{ id: task.id, set: { status: "done", since: v.round } }, ...release] });
     return null;
   }

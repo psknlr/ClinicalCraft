@@ -102,7 +102,7 @@ import type { WorldLocator } from "./locate.js";
 import { GridAStarBackend } from "./nav/backend.js";
 import type { NavGrids } from "./nav/grid.js";
 import type { Perception, StaleBelief } from "./perception.js";
-import { operationPlacement, operationSpot, placedOperation, placesByBoth } from "./placement.js";
+import { operationPlacement, operationSpot, placedByPatient, placedOperation, placesByBoth } from "./placement.js";
 import type { SpatialChecker } from "./policy.js";
 import type { Reachability } from "./reach.js";
 import type { Area } from "./raster.js";
@@ -149,11 +149,15 @@ export function instantMover(poseOf: (actorId: ActorId) => Pose | null): Mover {
 
 const MOVE_OPS = ["navigate", "approach", "look_at"];
 
-/** What `placeOperations` found of a goal's operations: one done where the actor stands, the spots walked to, none. */
+/**
+ * What `placeOperations` found of a goal's operations: one done where the actor stands, the spots walked to, none. Each
+ * names what the walk ends at (`NavPlan.targetEntity`): the thing whose range placed the spot — the patient for an
+ * operation the patient alone places (`placedByPatient`), else the thing whose operation it is.
+ */
 interface OperationSpots {
-  /** The thing whose operation can be done where the actor stands (a walk of length 0). */
+  /** What an operation that can be done where the actor stands names (a walk of length 0). */
   here?: EntityId;
-  /** The spots the walk may end at, each with the thing whose operation is done there. */
+  /** The spots the walk may end at, each with what it names. */
   at: { id: EntityId; level: string; x: number; z: number }[];
   /** A thing whose operation can be done from no spot, and that operation's name. */
   none?: EntityId;
@@ -392,7 +396,7 @@ export class ActionBus implements EffectsHost, TransportHost {
     const request = { actorId: actor.id, from: actor.pose, goal: walkTo, role: actor.role, ...(opts.accessibleOnly ? { accessibleOnly: true } : {}), ...(Object.keys(believed).length ? { believed } : {}), ...(opts.occupied?.length ? { occupied: opts.occupied } : {}) };
     const plan = this.d.backend.plan(request);
     if (walkTo === usable) return { plan, goal: usable, beliefs };
-    // the requested goal, and the thing whose operation the walk ends at (its spot), facing it
+    // the requested goal, and what the walk ends at (the thing whose range placed its spot), facing it
     if (!plan.ok) return { plan: { ...plan, goal: usable }, goal: usable, beliefs };
     const at = spots.at.find((x) => x.level === plan.target.level && Math.hypot(x.x - plan.target.x, x.z - plan.target.z) < 1e-6);
     const thing = at ? this.d.locator.place(at.id) : null;
@@ -417,8 +421,10 @@ export class ActionBus implements EffectsHost, TransportHost {
     const o = id ? this.d.rules.operation(id, g.operation) : null;
     if (!id || !o || !placedOperation(o) || beliefs.has(id)) return { kind: "interact", id: g.id };
     const spot = spots.here ? null : operationSpot(this, actor, id, o, occupied);
-    if (spot === "here") spots.here = id;
-    else if (spot && spot.kind === "point") spots.at.push({ id, level: spot.level ?? actor.pose.level, x: spot.x, z: spot.z });
+    // what the walk ends at: the patient for an operation the patient alone places (the spot was sought round them)
+    const named = placedByPatient(o) ? (this.d.locator.patient()?.id ?? id) : id;
+    if (spot === "here") spots.here = named;
+    else if (spot && spot.kind === "point") spots.at.push({ id: named, level: spot.level ?? actor.pose.level, x: spot.x, z: spot.z });
     else if (!spots.here) {
       spots.none ??= id;
       spots.operation ??= this.d.rules.operationLabel(o);

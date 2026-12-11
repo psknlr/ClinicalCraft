@@ -638,7 +638,9 @@ export class TeamScheduler {
     this.host.emit({ type: "team_event", event: { kind: "receipt", receipt: structuredClone(receipt) } });
     // the member inspects the receipt at once: a hand-over done is reported; a refusal they cannot fix is said (a field
     // task's walk to the table, in its own words)
-    const outcome = { status: r.status, ...(r.errorCode ? { code: r.errorCode } : {}), message: r.message, operation: p.operation, ...(r.hint?.goal ? { hint: r.hint.goal } : {}) };
+    // a search's finds: the items it brought to light (its `entity.concealed` events)
+    const found = p.operation === "search" ? r.events.flatMap((e) => (e.type === "entity.concealed" && !e.concealed ? [e.entityId] : [])) : undefined;
+    const outcome = { status: r.status, ...(r.errorCode ? { code: r.errorCode } : {}), message: r.message, operation: p.operation, ...(r.hint?.goal ? { hint: r.hint.goal } : {}), ...(found ? { found } : {}) };
     // (a device's step of the operation — the gas — is never a call-out: a denial of it is a rule's, never the learner's Stop)
     const follow =
       task.kind === "assist"

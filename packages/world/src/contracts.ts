@@ -902,7 +902,10 @@ export type NavPlan =
       travelSeconds: number;
       /** Final pose (facing the target for interact/look goals). */
       target: Pose;
-      /** The entity whose interaction point was chosen (interact/any goals). */
+      /**
+       * The entity whose interaction point was chosen (interact/any goals); for a goal's `operation` (EMBODIED §7), what
+       * placed the spot: the patient for an operation the patient alone places, else the thing whose operation it is.
+       */
       targetEntity?: EntityId;
     }
   | { ok: false; goal: NavGoal; code: NavErrorCode; message: string; details?: Record<string, unknown> };

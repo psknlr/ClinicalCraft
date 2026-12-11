@@ -3,14 +3,17 @@
  * decides — a placement predicate (`patientWithin` / `actorWithin`) or a clinical effect — leads to where the world's own
  * check of it passes: where the body stands when it does (a walk of length 0), else the free spot nearest by walking
  * where both the operation's placement and the policy's rule for its act hold — the very spot a refusal's hint names —,
- * never one another body stands on with `clear`; none: `NO_INTERACTION_POINT`. An operation only its reach places, or
- * one the thing does not offer, is walked to exactly as `{interact, id}`. A goal's `operation` is a non-empty string.
+ * never one another body stands on with `clear`; none: `NO_INTERACTION_POINT`. The walk ends at what placed the spot
+ * (`targetEntity`, named and faced): the patient for an operation the patient alone places. An operation only its reach
+ * places, or one the thing does not offer, is walked to exactly as `{interact, id}`. A goal's `operation` is a
+ * non-empty string.
  */
 import { describe, expect, it } from "vitest";
 import { parseCatalog, type EquipmentCatalog } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type NavGoal, type NavPlan, type Pose } from "./contracts.js";
 import { operationTitle } from "./behaviors.js";
 import { BODY_FOOTPRINT } from "./registry.js";
+import { yawTowards } from "./visibility.js";
 import { catalogs, makeWorld, type TestWorld } from "./__fixtures__/world.js";
 import { STAFF, THEATRE, theatreCase, theatreCatalog, theatreFacility } from "./__fixtures__/theatre.js";
 
@@ -76,7 +79,8 @@ describe("a walk to an operation ends where the world's check of it passes", () 
     w.runtime.updatePose(A, { x: p.x, y: 0, z: p.z + 0.9, yaw: 0, pitch: 0, level: p.level });
     expect(fromPatient(w, A)).toBeLessThanOrEqual(1.4);
     const plan = ok(w.runtime.plan(A, START));
-    expect(plan).toMatchObject({ length: 0, path: [], targetEntity: GAS, goal: START });
+    // placed by the patient alone: it ends at the patient
+    expect(plan).toMatchObject({ length: 0, path: [], targetEntity: w.patientId, goal: START });
   });
 
   it("else the nearest spot where it does — the spot the refusal's hint names —, and the operation then works from there", async () => {
@@ -86,13 +90,19 @@ describe("a walk to an operation ends where the world's check of it passes", () 
     expect(fromPatient(w, A)).toBeGreaterThan(1.4);
     const plan = ok(w.runtime.plan(A, START));
     expect(plan.length).toBeGreaterThan(0);
-    expect(plan.targetEntity).toBe(GAS);
+    // the spot was sought round the patient: the walk ends at the patient, facing them
+    expect(plan.targetEntity).toBe(w.patientId);
+    const patient = w.runtime.patientPlace()!;
+    expect(plan.target.yaw).toBeCloseTo(yawTowards(plan.target, { x: patient.x, y: 0, z: patient.z }), 9);
     // the refusal from here hints that same spot
     const refused = await w.act({ actorId: A, operation: "start_insufflation", targetId: GAS });
     expect(refused).toMatchObject({ status: "failed", errorCode: "NOT_IN_RANGE" });
     expect(refused.hint?.goal).toMatchObject({ kind: "point", x: plan.target.x, z: plan.target.z });
-    // walked there, the operation works at the first attempt
-    expect((await w.act({ actorId: A, operation: "navigate", goal: START })).status).toBe("completed");
+    // walked there — arrived at the patient, by their name —, the operation works at the first attempt
+    const walked = await w.act({ actorId: A, operation: "navigate", goal: START });
+    expect(walked.status).toBe("completed");
+    expect(walked.message).toContain(`"${w.runtime.inspect(A, w.patientId)!.name}"`);
+    expect(walked.message).not.toContain("Insufflator");
     const here = w.runtime.actor(A)!.pose;
     expect([here.x, here.z]).toEqual([plan.target.x, plan.target.z]);
     expect(fromPatient(w, A)).toBeLessThanOrEqual(1.4);
@@ -113,7 +123,7 @@ describe("a walk to an operation ends where the world's check of it passes", () 
     expect([plain.target.x, plain.target.z]).toEqual([free.target.x, free.target.z]);
     const clear = ok(w.runtime.plan(A, START, { clear: true }));
     expect(Math.hypot(clear.target.x - free.target.x, clear.target.z - free.target.z)).toBeGreaterThanOrEqual(BODY_FOOTPRINT.standing.d - 1e-9);
-    expect(clear.targetEntity).toBe(GAS);
+    expect(clear.targetEntity).toBe(w.patientId);
   });
 
   it("an operation only its reach places, or one the thing does not offer: exactly as `{interact, id}`", () => {
