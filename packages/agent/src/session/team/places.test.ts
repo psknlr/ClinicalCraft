@@ -596,3 +596,56 @@ describe("the call-out the learner stops", () => {
     await t.session.close();
   });
 });
+
+describe("the team's own pace while the stand-in waits on the learner", () => {
+  it("auto pace: an act of the learner takes no round while their answer is owed — a colleague busy meanwhile —, their read-back lands on the open request, and their own act that does what was asked lets the stand-in see it and go on", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant", team: "scrub-break" });
+    const team = () => t.session.team()!;
+    // a colleague kept busy: the relief scrub nurse called in to bring a swab to the anaesthetist
+    const need = await t.session.run({ type: "team", action: "need", item: "test-swab", for: "anaes-1" });
+    expect(msgsOf(need, "error")).toEqual([]);
+    const asked = () => team().state.messages.filter((m) => m.from === STAFF.standIn && m.to === PRIMARY_ACTOR && m.kind === "request");
+    for (let i = 0; i < 40 && asked().length === 0; i++) await t.session.run({ type: "team", action: "step" });
+    expect(asked().map((m) => m.text.en)).toEqual(["The first assistant (you), take the camera, please."]);
+    const delivering = () => team().state.tasks.some((x) => x.owner === STAFF.relief && x.kind === "deliver" && !["done", "declined", "escalated"].includes(x.status));
+    expect(delivering()).toBe(true);
+    const round = team().state.round;
+    // acts of the learner while it is theirs to answer (`/team run` held by `runHeld`, then the team's run after the
+    // act): no round — the request neither said again nor given up, the colleague's errand waiting with it
+    for (let i = 0; i < 4; i++) {
+      const r = await t.session.run({ type: "slash_command", name: "team", args: "run" });
+      expect(msgsOf(r, "error")).toEqual([]);
+    }
+    expect(team().state.round).toBe(round);
+    expect(asked()).toHaveLength(1);
+    expect(team().state.messages.filter((m) => m.from === STAFF.standIn && m.kind === "decline")).toEqual([]);
+    // their read-back lands on the open request, which the stand-in confirms in its next round
+    const readBack = await t.session.run({ type: "team", action: "reply", message: asked()[0]!.id, kind: "readback" });
+    expect(msgsOf(readBack, "error")).toEqual([]);
+    await t.session.run({ type: "team", action: "step" });
+    const confirmed = team().state.messages.filter((m) => m.thread === asked()[0]!.thread).map((m) => [m.from, m.kind]);
+    expect(confirmed).toEqual([
+      [STAFF.standIn, "request"],
+      [PRIMARY_ACTOR, "readback"],
+      [STAFF.standIn, "confirm"],
+    ]);
+    // the confirmation waits for their act: still held
+    const held = team().state.round;
+    await t.session.run({ type: "slash_command", name: "team", args: "status" });
+    expect(team().state.round).toBe(held);
+    // their own act that does what was asked runs the team's round: the stand-in sees the camera in their hands, the
+    // request over — done, not given up — and goes on (no report needed)
+    const took = await t.session.run({ type: "clinical_action", action: { type: "operate", op: { op: "hand-over", port: "A", to: "doc-1" } } });
+    expect(msgsOf(took, "error")).toEqual([]);
+    expect(team().state.round).toBeGreaterThan(held);
+    const operate = team().state.tasks.find((x) => x.kind === "operate" && x.owner === STAFF.standIn)!;
+    expect(operate.request?.key ?? "").not.toMatch(/^camera:/u);
+    expect(operate.requested).toEqual(expect.arrayContaining([expect.stringMatching(/^camera:/u)]));
+    expect(operate.undone ?? []).toEqual([]);
+    // the colleague's errand goes on with the team, and the operation is seen through
+    await play(t);
+    seenThrough(t, WHOLE_OPERATION.length);
+    expect(team().state.receipts.some((r) => r.operation === "hand_over" && r.outcome === "completed" && r.actor === STAFF.relief && r.recipient === STAFF.anaesthetist)).toBe(true);
+    await t.session.close();
+  });
+});

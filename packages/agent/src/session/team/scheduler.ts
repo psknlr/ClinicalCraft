@@ -53,9 +53,10 @@ import { scopeActorOf } from "../../tools/scope-actor.js";
 import type { SurgicalCount } from "../count.js";
 import { afterFieldWalk, afterOperate, followStep } from "./assistant.js";
 import { askText } from "./asks.js";
-import { learnerAwaited, readBackOwed } from "./awaits.js";
+import { learnerAwaited, owedByLearner, readBackOwed } from "./awaits.js";
 import { both, phrase, SURGEON_NAME, type Bilingual } from "./i18n.js";
 import { afterStandIn, type StandInOutcome } from "./operator.js";
+import { requestDone } from "./operator-asks.js";
 import { planOf } from "./operator-plan.js";
 import { afterAct, learnerCount, propose, type ColleagueView, type DeviceStep, type ItemSighting, type MemberView } from "./policy.js";
 import { validTeamCheckpoint } from "./checkpoint.js";
@@ -315,26 +316,47 @@ export class TeamScheduler {
    * Run rounds until the team is idle (no message said, no act done in a round) — `untilIdle`, which also ends after a
    * round in which the stand-in surgeon took a step of the operation: the operation goes on one step at a time, with the
    * team's clock and each act of the learner, never in one burst — or until every need is settled, or `maxRounds`. A run
-   * until settled ends too as soon as the stand-in waits on the learner playing their place (`awaitsLearner`), or
-   * information told to the learner waits for their read-back (`readBackOwed`, §4.7): a run never plays the learner's
-   * part, nor lets a colleague's wait for them run out. Returns the rounds run.
+   * until idle takes no round while the team holds for the learner (`heldForLearner`: what the stand-in waits on them for
+   * is still theirs to give), whatever else of the team's is under way. A run until settled ends too as soon as the
+   * stand-in waits on the learner playing their place (`awaitsLearner`), or information told to the learner waits for
+   * their read-back (`readBackOwed`, §4.7): a run never plays the learner's part, nor lets a colleague's wait for them run
+   * out. Returns the rounds run.
    */
   async run(signal: AbortSignal, opts: { maxRounds?: number; untilIdle?: boolean } = {}): Promise<number> {
     if (!this.active()) return 0;
     const max = opts.maxRounds ?? 40;
+    const untilIdle = opts.untilIdle !== false;
     let n = 0;
     for (; n < max && !signal.aborted; n++) {
+      if (untilIdle && this.heldForLearner()) break;
       const r = await this.round(signal);
-      if (opts.untilIdle !== false && (!r.busy || r.operated)) {
+      if (untilIdle && (!r.busy || r.operated)) {
         n++;
         break;
       }
-      if (opts.untilIdle === false && (this.settled() || this.awaitsLearner() || readBackOwed(this.state, this.surgeon) !== null)) {
+      if (!untilIdle && (this.settled() || this.awaitsLearner() || readBackOwed(this.state, this.surgeon) !== null)) {
         n++;
         break;
       }
     }
     return n;
+  }
+
+  /**
+   * Whether the team holds for the learner playing their place (learner mode; docs/TEAM.md §2, §4.5): what the stand-in
+   * waits on them for is still theirs to give (`owedByLearner`: a line of its request, its stop or its word that it cannot
+   * go on, unanswered; the count while it is theirs to say) and their own act has not given it — the field does not show
+   * what its request asked of them done. A run until idle (after an act of the learner, a `resume`, a need, an ask or a
+   * count of theirs) takes no round then: a round would only let the stand-in's wait for them run on, whatever else of
+   * the team's is under way. The same rule as a text front-end's `runHeld` and the browser's team clock; their act that
+   * does what was asked lets the round run, in which the stand-in sees it done and goes on. Observing: never.
+   */
+  heldForLearner(): boolean {
+    if (!owedByLearner(this.state, this.surgeon)) return false;
+    const task = learnerAwaited(this.state, this.surgeon);
+    const req = task?.request;
+    const operator = task ? this.member(task.owner) : null;
+    return !(req?.field && req.to === PRIMARY_ACTOR && operator && requestDone(this.view(operator), req));
   }
 
   /**
