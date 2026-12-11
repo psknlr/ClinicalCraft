@@ -318,8 +318,9 @@ Everything is plain JSON (`TeamState`), saved as a whole: `TeamCheckpoint`, form
   information a colleague holds reaches the person who needs it, read back: who holds it, what it holds up, the fact as
   reported, and when the case recorded it as known — `relayed`), `assist` (a request about the operative field seen
   through: `field`, what was asked — §4.4; or, need `field:follow`, a camera holder's own following of the work, with
-  what they last looked at: `followed`), `operate` (the stand-in surgeon's own plan, §4.5: `cursor`, the plan step it is at — for the record
-  only, the plan being read from the field's own record —; `request`, its request about the field under way;
+  what they last looked at: `followed`), `operate` (the stand-in surgeon's own plan, §4.5: `cursor`, the plan step it
+  is at — for the record only, the plan being read from the field's own record —; `request`, its request about the
+  field under way;
   `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often;
   `countAsk`, at closure on a count not settled, what the count needs and whom it is asking, how often: §4.5, 9.).
   Each has a status, the round it last changed, the colleagues already asked, the act counter, whether the result was
@@ -904,11 +905,11 @@ cannot go on, or 600 rounds. The scenario's obligations are scored as above — 
 `memberBody` by the encounter's place (the surgeon is the stand-in's body there, never the learner's) — plus one more:
 the **operation**, met when it is closed (`unfinished` when the run stopped first; `failed` when the stand-in could not
 go on), named in the report by the case's own name for its procedure ("Laparoscopic cholecystectomy: closed" /
-"腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place without its member is skipped, saying why (the report's `skipped`); no
-case offering the place is a usage error, and so are `--lineup` without `--seat` (the line-up is a run by place's) and a
-`--lineup` none of the cases declares (named with the line-ups they have). The
-default run (no place) is unchanged: the bench's own replay up to the
-moment the scenario is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a
+"腹腔镜胆囊切除术：已关闭"; the obligation's `name`), never by its id. A scenario whose absences leave the place
+without its member is skipped, saying why (the report's `skipped`); no case offering the place is a usage error, and
+so are `--lineup` without `--seat` (the line-up is a run by place's) and a `--lineup` none of the cases declares (named
+with the line-ups they have). The default run (no place) is unchanged: the bench's own replay up to the moment the
+scenario is about (`bringTo`), the simulated surgeon, no operation owed. The benchmark does not score what a
 place itself does — read-backs answered, traction held, how soon the camera follows (§9); a case's rubric by place
 credits the place's own steps and its count (`steps` and the count's `by`, §1).
 
@@ -1085,8 +1086,10 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   place's items, a checklist step attempted out of order — not applied — apart from an act given while contraindicated),
   `ui/panels/treat-row.test.ts` (a place's Treat rows count the doses the engine counts, across a reload: what the team
   gave before the learner joined given, an attempt out of order none), `world/npc.test.ts` (the gloved hand; name tags by the
-  facility's position); world `offers.test.ts` (a device out of the learner's sight — wheeled away, then looked for and missing — refused where they believe it is, as the action bus refuses it); e2e `places.spec.ts` (no place row for any built-in case — every case card clicked, none sampled, in a time budget
-  that follows the library: a card's time for each card —; a team case's
+  facility's position); world `offers.test.ts` (a device out of the learner's sight — wheeled away, then looked for
+  and missing — refused where they believe it is, as the action bus refuses it); e2e `places.spec.ts` (no place row
+  for any built-in case — every case card clicked, none sampled, in a time budget that follows the library: a card's
+  time for each card —; a team case's
   places and a first assistant started from the case card's own Enter, at the table, gloved, the team gone on at its
   own pace once entered and the encounter saved so, the demonstration's buttons — the HUD's, the pause menu's, the
   panel's Start and Watch — greyed out with the session's words, the team's window and the surgery window by place; on a
@@ -1219,8 +1222,8 @@ credits the place's own steps and its count (`steps` and the count's `by`, §1).
   a colleague's kinds they took (`steps` by place) and a count they took after the incision (the count's `by`). Neither
   reads a read-back, how soon a request was answered or what a step was for (a traction held on the wrong structure is a
   traction), the steps the join applied are tallied for nobody (the team's before the learner joined), and an item of
-  only an upper bound (`lte`) is met by doing nothing — save the operator's own camera work in the camera holder's place, which stands for the camera
-  requests the stand-in gave up and did itself.
+  only an upper bound (`lte`) is met by doing nothing — save the operator's own camera work in the camera holder's
+  place, which stands for the camera requests the stand-in gave up and did itself.
 - **The stand-in surgeon follows the reference path.** It does not reason about the anatomy (places are offered with
   the base anatomy only): it never changes its plan, chooses a bail-out of its own or calls for help, and its answer to a
   complication is to say the injury aloud and to suction — a major bleed is beyond it, and after three refusals of one

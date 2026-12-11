@@ -1755,10 +1755,11 @@ not the place's. A session in a place gives the learner's steps their place: a c
 CLI's, MCP's, the external clinician's) is the learner's body, its operative step stamped with that place's member and
 refused before any approval when the place's controls do not cover it; the learner's body is scoped as the place
 (§8.3) and, once the start is accepted, stands at the team's table on a spot no other body stands on (the world's
-sensor-pose channel, written with the world at once: a resume restores it where it was); a place needs in-world mode (`not_embodied`, whether or not the case
-is played in a facility) and permission settings that let the stand-in work (`permission_denied` otherwise: plan mode, a
-practice scope without the operation, a deny rule on its steps — and, while the place is held, a `configure` that would
-is refused the same way), and the demonstration is refused in one. Meanwhile the
+sensor-pose channel, written with the world at once: a resume restores it where it was); a place needs in-world mode
+(`not_embodied`, whether or not the case is played in a facility) and permission settings that let the stand-in work
+(`permission_denied` otherwise: plan mode, a practice scope without the operation, a deny rule on its steps — and,
+while the place is held, a `configure` that would is refused the same way), and the demonstration is refused in one.
+Meanwhile the
 **stand-in surgeon operates** (TEAM.md §4.5): the team's surgeon member, with its stand-in's body, works the reference
 path one step a round, its progress read from the field's record (`standin:<k>`), and asks the team for its part. The
 browser's case-start card offers the places, and its team window, call-out card, chips, badge, scrub nurse's bar,
@@ -1812,8 +1813,8 @@ team, never waited on in silence; three refusals of one step, or nothing in the 
 count, and it says it cannot go on, why, and waits for the learner's word. It takes at most one step of the operation a
 round, and the team's turn after an act of the learner ends after it: the operation goes on with the team's clock; a
 `team run` ends as soon as it waits on the learner, and the team's turn after the learner's act, the browser's team
-clock with it, holds while what it waits for is still theirs to give. In observer mode the learner's place is played by its own policy with the
-learner's body (a demonstration of the place).
+clock with it, holds while what it waits for is still theirs to give. In observer mode the learner's place is played
+by its own policy with the learner's body (a demonstration of the place).
 
 ### 8.6 Concealed items and search
 

@@ -645,9 +645,9 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
   `anaesthesia`). Leave untagged what a body without the control does today: a count board or an RF wand (the
   operating surgeon, who holds no `count`, may work them; the team's one use of the wand is the circulating nurse's scan
   when the stand-in surgeon asks for one at closure, TEAM.md §4.3), a camera's white balance, a drainage unit's steps
-  on the ward or in recovery (a ward or recovery nurse holds no control). A member meant to do a tagged step must resolve to a position that holds it: a team
-  membership or a facility `position` (a nurse with neither is a ward nurse, an attending a physician — neither holds
-  a control).
+  on the ward or in recovery (a ward or recovery nurse holds no control). A member meant to do a tagged step must
+  resolve to a position that holds it: a team membership or a facility `position` (a nurse with neither is a ward
+  nurse, an attending a physician — neither holds a control).
 * **Line-ups** (`lineups`: id, name, provenance, note, members) add assistants for one encounter (`start {lineup}`):
   new staff of the room, each with the duties `["assist"]` and a first or second assistant's position. Keep the base
   team as the source reports it and mark an added line-up `provenance: "authored"`.
