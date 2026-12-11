@@ -5,7 +5,7 @@
  * this object; the world only talks to it through `WorldCallbacks`.
  */
 import { encounterClockRuns } from "./clocks.js";
-import type { AgentEvent, Op } from "@clinicalcraft/agent";
+import { startRefusalText, type AgentEvent, type Op } from "@clinicalcraft/agent";
 import { historyVoice, POSITION_TITLES, procedureFor, procedureStateOf, t, type CaseDefinition, type ClinicalAction, type Place } from "@clinicalcraft/core";
 import type { BlockInfo, InteractionTarget, SoundKind, WorldCallbacks, WorldSave } from "../contracts.js";
 import { ct, getLocale, initLocale, onLocaleChange, setLocale as setUiLocale, tr, type UiLocale } from "../i18n/index.js";
@@ -41,7 +41,7 @@ import { fetchPlacePath, fetchServerCase, loadContent, loadServerContent, PlaceP
 import type { App, Game, PanelName } from "./context.js";
 import { detectServer, fetchJson, runtimeChoice, STANDALONE, type RuntimeChoice, type ServerInfo } from "./llm.js";
 import { BLOCK_TYPES, download, MAX_IMPORT_BYTES, SaveStore, type BlockType, type Inventory } from "./persistence.js";
-import { heldWear, pendingStart, placeOf, savedPlace, startAction, startChoiceFromSearch, startPace, withStartArgs, type StartAction, type StartChoice } from "./places.js";
+import { heldWear, pendingStart, placeOf, placeUnavailable, savedPlace, startAction, startChoiceFromSearch, startPace, unavailableWords, withStartArgs, type StartAction, type StartChoice } from "./places.js";
 import { buildLearningRecord } from "./record.js";
 import { letTeamGoOn, startAppSession } from "./session.js";
 import { BrowserCamera, BrowserMover } from "./embodied.js";
@@ -771,15 +771,16 @@ export class ClinicalCraftApp implements App {
   /**
    * The start's choices for the next new encounter (docs/EMBODIED.md §2.1): a team scenario a facilitator chose
    * (`?team=<scenario id>`, set at `start` when the case has it — docs/TEAM.md §6), a place in the care team and a
-   * line-up (`?seat=`, `?lineup=`, the intro's picker, or `__QA__.start`'s). A place is sent when the case's card offers
-   * it with the line-up chosen (`startAction`): the session says whether it can be taken.
+   * line-up (`?seat=`, `?lineup=`, the intro's picker, or `__QA__.start`'s). A place is sent only when the case offers
+   * it with the line-up and team scenario chosen (`startCase`, `placeUnavailable`): the session says whether it can be
+   * taken now.
    */
   startChoice: StartChoice = startChoiceFromSearch(location.search);
 
   /**
    * The last start in a place that did not happen, with its words (shown under the intro's picker until the next start):
-   * refused by the session, a saved encounter in a place its settings would stop (`resume`), or a place path that could
-   * not be had.
+   * a place the case does not offer with the team chosen (never sent), refused by the session, a saved encounter in a
+   * place its settings would stop (`resume`), or a place path that could not be had.
    */
   placeRefusal: { caseId: string; seat: Place; text: string; resume?: boolean } | null = null;
 
@@ -794,15 +795,20 @@ export class ClinicalCraftApp implements App {
 
   /**
    * A start in a place in the team, before the encounter is entered (docs/TEAM.md §1): run to its end, so a refusal —
-   * in-world mode, a setting that would stop the stand-in surgeon, the engine's own — is known and shown as the session
-   * words it, and the notices it gave (joining the team at the table) can follow the welcome. Its team began paused
-   * (`startPace`), so the start takes no team round: nothing waits on an answer the learner cannot give yet.
+   * in-world mode, a setting that would stop the stand-in surgeon, the engine's own — is known and shown, and the
+   * notices it gave (joining the team at the table) can follow the welcome. The engine's refusal is worded from its
+   * reason in the UI language (agent `startRefusalText`: people by name, places and line-ups by their words); any other
+   * as the session words it. Its team began paused (`startPace`), so the start takes no team round: nothing waits on an
+   * answer the learner cannot give yet.
    */
   private async startInPlace(game: Game, start: StartAction): Promise<{ ok: true; notices: { title: string; body: string }[] } | { ok: false; words: string }> {
     const events: AgentEvent[] = await game.session.session.run({ type: "clinical_action", action: start });
     const said = events.map((e) => e.msg);
     if (game.session.session.state.seat === start.seat) return { ok: true, notices: said.flatMap((m) => (m.type === "notification" ? [{ title: m.title, body: m.body }] : [])) };
-    return { ok: false, words: said.flatMap((m) => (m.type === "error" || m.type === "warning" ? [m.message] : [])).join("\n") };
+    const refused = said.find((m) => m.type === "clinical_event" && m.event.type === "action.rejected" && m.event.action === "start");
+    const reason = refused?.type === "clinical_event" && refused.event.type === "action.rejected" ? refused.event.reason : undefined;
+    const words = startRefusalText({ caseDef: game.caseDef, facility: game.facility, locale: getLocale() }, reason);
+    return { ok: false, words: words ?? said.flatMap((m) => (m.type === "error" || m.type === "warning" ? [m.message] : [])).join("\n") };
   }
 
   /** Why a case's place path could not be had (`PlacePathError`), in the UI language; the cause as it came goes to the console. */
@@ -846,6 +852,20 @@ export class ClinicalCraftApp implements App {
           const why = this.placePathWords(err);
           this.placeRefusal = { caseId, seat, text: tr("intro.place.pathFailedWhy", { why }), ...(prior ? { resume: true } : {}) };
           this.toast(tr("intro.place.pathFailed"), why, "critical", "place-refused");
+          this.intro.render();
+          return;
+        }
+      }
+      // the one gate every new start passes (Enter, Start new, a double-click, `?seat=`, `__QA__.start`): a place the case
+      // does not offer with the line-up and team scenario chosen — read from the full case, its place path fetched — is
+      // never sent; the intro says why, and nothing of the current encounter or the case's save is touched
+      if (!prior && wanted.seat) {
+        const offers = card ?? { seats: [], lineups: [] };
+        const why = placeUnavailable(offers, { seat: wanted.seat, lineup: wanted.lineup ?? null }, wanted.team ?? null, caseDef);
+        if (why) {
+          const text = unavailableWords(why, offers);
+          this.placeRefusal = { caseId, seat: wanted.seat, text };
+          this.toast(tr("intro.place.refused", { place: t(POSITION_TITLES[wanted.seat], getLocale()) }), text, "warning", "place-refused");
           this.intro.render();
           return;
         }

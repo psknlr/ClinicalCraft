@@ -1011,6 +1011,19 @@ describe("the stand-in surgeon", () => {
     expect(stepOf(propose(standIn(1, { gasControl: offered, tasks: [planTask({ failed: { ref: "standin:1", times: 1, code: "PRECONDITION_FAILED" } })] })))).toEqual({ op: { op: "insufflate", pressure: 12 }, ref: "standin:1" });
   });
 
+  it("the gas through a device worked from elsewhere: first, once for the step, the walk to where the world's check of it passes; then the step from there", () => {
+    const goal = { kind: "interact", id: "eq:tower", operation: "start_insufflation" } as const;
+    const tower = (walk: number | null) => (step: string) => (step === "insufflate" ? { id: "eq:tower", operation: "start_insufflation", at: walk === null ? null : { goal, walk } } : null);
+    // 2.5 m to walk: the walk first — on a spot no other body stands on —, noted for the step
+    const walk = propose(standIn(1, { gasControl: tower(2.5) }));
+    expect(walk).toMatchObject({ kind: "act", operation: "navigate", goal, parameters: { clear: true } });
+    expect(sets(walk)).toContainEqual({ walked: "standin:1" });
+    // walked for it: the step itself, wherever the walk ended (a refusal there is said as any other)
+    expect(propose(standIn(1, { gasControl: tower(2.5), tasks: [planTask({ walked: "standin:1" })] }))).toMatchObject({ kind: "act", operation: "start_insufflation", targetId: "eq:tower", ref: "standin:1" });
+    // nothing to walk, or no spot it can be done from: the step where it stands
+    for (const none of [0, null]) expect(propose(standIn(1, { gasControl: tower(none) }))).toMatchObject({ kind: "act", operation: "start_insufflation", targetId: "eq:tower", ref: "standin:1" });
+  });
+
   it("closes only once the count is settled — never on an open count", () => {
     const out = at(40, { specimen: "extracted" }, null);
     expect(said(propose(standIn(40, { field: out, countSettled: false })))).toMatchObject({ to: LEARNER, kind: "notice", text: "I'll close once the count is settled." });
@@ -1310,7 +1323,7 @@ describe("the circulating nurse asked about the count at closure (docs/TEAM.md �
     expect(still).toMatchObject({ to: STANDIN, message: { kind: "escalate", text: { en: "Still 4 of 5 swabs after searching the room — an X-ray before the patient leaves." }, about: { stage: "recount", missing: ["s5"] } } });
   });
 
-  it("asked to scan: read back; the wand fetched, the patient scanned within its reach, the wand put down — then what the record holds said", () => {
+  it("asked to scan: read back; the wand fetched, walked to where the scan works, the patient scanned, the wand put down — then what the record holds said", () => {
     const readBack = say(propose(circ({ inbox: [scanAsk] })));
     expect(readBack).toMatchObject({ to: STANDIN, message: { kind: "readback", text: { en: "Scanning the patient for retained swabs.", "zh-CN": "扫描患者有无纱布遗留。" }, replyTo: "msg-71" } });
     expect(readBack!.patch).toContainEqual({ create: expect.objectContaining({ kind: "scan", owner: CIRC, initiator: STANDIN, status: "accepted" }) });
@@ -1321,7 +1334,8 @@ describe("the circulating nurse asked about the count at closure (docs/TEAM.md �
     expect(propose(circ({ tasks: [scanTask()], items: wand({ inReach: true }) }))).toMatchObject({ kind: "act", operation: "pick_up", targetId: "eq:wand" });
     const holding = { me: { ...me, holding: ["eq:wand"], inRoom: true } };
     const walk = propose(circ({ ...holding, tasks: [scanTask()] }));
-    expect(walk).toMatchObject({ kind: "act", operation: "navigate", goal: { kind: "interact", id: PATIENT } });
+    // to where the world's own check of the scan passes (the wand's operation: within its reach of the patient)
+    expect(walk).toMatchObject({ kind: "act", operation: "navigate", goal: { kind: "interact", id: "eq:wand", operation: "scan" } });
     expect(sets(walk)).toContainEqual({ step: "near" });
     expect(propose(circ({ ...holding, tasks: [scanTask({ step: "near" })] }))).toMatchObject({ kind: "act", operation: "scan", targetId: "eq:wand" });
     expect(sets(afterAct(circ(holding), scanTask({ step: "near" }), { status: "completed", message: "Done.", operation: "scan" }))).toContainEqual({ step: "scanned" });

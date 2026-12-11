@@ -257,6 +257,17 @@ export function behaviorOf(e: SemanticEntity): BehaviorSpec {
   return spec;
 }
 
+/**
+ * An operation of an entity by its name in the reader's language, as the world's own prompts name it
+ * (`DeviceRules.operationLabel`): the name the entity's catalog gives it, else the built-in name (`OPERATION_NAMES`),
+ * else its id; null when the entity does not offer it. For a front-end naming what was done with a thing (a team's
+ * receipt, a delegation's step) — never the operation's id when either names it.
+ */
+export function operationTitle(entity: SemanticEntity, op: string, locale: string): string | null {
+  const o = behaviorOf(entity).operations.find((x) => x.id === op);
+  return o ? operationName(o.id, locale, o.name) : null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Predicates                                                          */
 /* ------------------------------------------------------------------ */

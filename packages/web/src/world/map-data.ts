@@ -10,7 +10,7 @@ import { buildZoneName } from "@clinicalcraft/world";
 import type { WorldApi, WorldPoint } from "../contracts.js";
 import { drawMap as paintMap, type MapConnector, type MapData, type MapWall } from "./map.js";
 import { stopOn } from "./rides.js";
-import { roleName, strings, tx } from "./strings.js";
+import { isQualifiedName, roleName, strings, tx } from "./strings.js";
 import type { WallRecord } from "./structures.js";
 import type { VoxelWorld } from "./voxel-world.js";
 
@@ -138,7 +138,11 @@ export class MapLayers {
       return at(npc?.x ?? sl.x, npc?.z ?? sl.z, people.patients.get(id)?.name ?? S.patient, entityLevel(facility, sl));
     }
     const st = (facility.staff ?? []).find((s) => s.id === id);
-    if (st) return at(st.x, st.z, `${roleName(st.role, locale)} · ${tx(st.name, locale)}`, entityLevel(facility, st));
+    // a name the facility qualifies in brackets stands alone (`isQualifiedName`), never after a role
+    if (st) {
+      const name = tx(st.name, locale);
+      return at(st.x, st.z, isQualifiedName(name) ? name : `${roleName(st.role, locale)} · ${name}`, entityLevel(facility, st));
+    }
     const room = facility.rooms.find((r) => r.id === id);
     if (room) return at(room.rect.x, room.rect.z, tx(room.name, locale), roomLevel(facility, room));
     const bl = facility.buildings.find((r) => r.id === id);

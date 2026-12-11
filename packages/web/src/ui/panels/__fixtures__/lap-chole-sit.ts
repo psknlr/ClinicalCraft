@@ -8,7 +8,7 @@
  * four-port plan and a "habitual" plan with the ports where they would go for usual anatomy. Simple
  * geometry (m, +x patient left, +y cranial, +z anterior) — test data, not anatomy.
  */
-import { parseCase, type CaseDefinition } from "@clinicalcraft/core";
+import { parseCase, type CaseDefinition, type ProcedureOp } from "@clinicalcraft/core";
 
 const L = (en: string) => ({ en, "zh-CN": en });
 
@@ -237,13 +237,57 @@ export function lapCholeCase(): CaseDefinition {
   return parsed.value;
 }
 
+const DISSECT = (region: string, n: number, energy = false): ProcedureOp[] => Array.from({ length: n }, () => ({ op: "dissect", port: "C", region, energy }) as ProcedureOp);
+
+/**
+ * Core's safe operation in the base anatomy (core `lap-chole-team.ts` `REFERENCE_OPS`; `T2` the cystic duct, `T3` the
+ * cystic artery, as the field gives the handles out), the access first: plan, pneumoperitoneum, the scope in A, a
+ * grasper in B, the Maryland in C.
+ */
+export const REFERENCE_OPS: readonly ProcedureOp[] = [
+  { op: "plan-ports", plan: "three-port-left" },
+  { op: "insufflate", pressure: 12 },
+  { op: "insert", port: "A", instrument: "laparoscope" },
+  { op: "insert", port: "B", instrument: "grasper" },
+  { op: "insert", port: "C", instrument: "maryland" },
+  { op: "retract", port: "B", structure: "gallbladder-infundibulum", direction: ["patient-left", "caudal"], force: "firm" },
+  ...DISSECT("hepatocystic-triangle", 6),
+  ...DISSECT("cystic-plate", 3),
+  { op: "isolate", port: "C", handle: "T2" },
+  { op: "isolate", port: "C", handle: "T3" },
+  { op: "identify", handle: "T2", as: "cystic-duct" },
+  { op: "identify", handle: "T3", as: "cystic-artery" },
+  { op: "safety-pause", view: "cvs", claims: { triangle: true, plate: true, two: true } },
+  { op: "withdraw", port: "C" },
+  { op: "insert", port: "C", instrument: "clip-applier" },
+  { op: "clip", port: "C", handle: "T2", count: 3 },
+  { op: "clip", port: "C", handle: "T3", count: 2 },
+  { op: "withdraw", port: "C" },
+  { op: "insert", port: "C", instrument: "scissors" },
+  { op: "divide", port: "C", handle: "T2" },
+  { op: "divide", port: "C", handle: "T3" },
+  { op: "withdraw", port: "C" },
+  { op: "insert", port: "C", instrument: "hook" },
+  { op: "retract", port: "B", structure: "gallbladder-infundibulum", direction: ["anterior", "cephalad"], force: "firm" },
+  ...DISSECT("gallbladder-bed", 4, true),
+  { op: "inspect" },
+  { op: "withdraw", port: "C" },
+  { op: "insert", port: "C", instrument: "retrieval-bag" },
+  { op: "bag", port: "C" },
+  { op: "extract", port: "A" },
+  { op: "close" },
+];
+
 /**
  * The fixture with a theatre team (as core's `lap-chole-team.ts`, docs/TEAM.md §1): the circulating nurse `nurse-1`, the
  * scrub nurse `nurse-2`, the first assistant `doc-1` (who holds the camera while no second assistant is present), the
  * anaesthetist `anaes-1`, and the surgeon, whose stand-in `doc-0` operates while the learner holds a place; the line-up
  * `three-surgeons` adds the second assistant `doc-2`; team scenarios `scrub-break` (the scrub nurse away, `nurse-9`
  * relieving) and `second-away`. The reference path goes into the theatre, where the team works — the place a learner
- * takes joins there. `extra` replaces top-level fields.
+ * takes joins there — and is core's safe operation (`REFERENCE_OPS`), the operator's alone: what it asks of each place
+ * is what makes the place offered (docs/TEAM.md §1: the first assistant the camera, the second assistant with three
+ * surgeons the camera, the scrub nurse the passes; with three surgeons on three ports nothing is asked of the first
+ * assistant). `extra` replaces top-level fields.
  */
 export function lapCholeTeamCase(extra: Record<string, unknown> = {}): CaseDefinition {
   const L2 = (en: string) => ({ en, "zh-CN": en });
@@ -263,7 +307,28 @@ export function lapCholeTeamCase(extra: Record<string, unknown> = {}): CaseDefin
       { id: "second-away", name: L2("Second assistant away"), summary: L2("The second assistant has been called away."), provenance: "authored", absent: ["doc-2"] },
     ],
   };
-  const parsed = parseCase({ ...structuredClone(LAP_CHOLE_SIT), team, solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }], ...extra });
+  const solution = [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...REFERENCE_OPS.map((op) => ({ type: "operate", op })), { type: "finish" }];
+  const parsed = parseCase({ ...structuredClone(LAP_CHOLE_SIT), team, solution, ...extra });
   if (!parsed.ok) throw new Error(`fixture invalid: ${JSON.stringify(parsed.issues.slice(0, 3))}`);
   return parsed.value;
+}
+
+/** Core's safe operation on four ports (the world fixture's `FOUR_PORTS`): the stand-in's own grasper in the assist port D pulls the fundus cephalad first. */
+export const FOUR_PORT_OPS: readonly ProcedureOp[] = [
+  { op: "plan-ports", plan: "mirror-four-port" },
+  { op: "insufflate", pressure: 12 },
+  { op: "insert", port: "A", instrument: "laparoscope" },
+  { op: "insert", port: "D", instrument: "grasper" },
+  { op: "retract", port: "D", structure: "gallbladder-fundus", direction: ["cephalad"], force: "firm" },
+  ...REFERENCE_OPS.slice(3),
+];
+
+/**
+ * The team fixture whose reference plans four ports (`FOUR_PORT_OPS`): with three surgeons the second assistant holds the
+ * camera and the first assistant the traction on the assist port D — both places have a part in the operation, and
+ * both are offered (on three ports the first assistant's is not: docs/TEAM.md §1). `extra` replaces top-level fields.
+ */
+export function fourPortTeamCase(extra: Record<string, unknown> = {}): CaseDefinition {
+  const solution = [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...FOUR_PORT_OPS.map((op) => ({ type: "operate", op })), { type: "finish" }];
+  return lapCholeTeamCase({ solution, ...extra });
 }

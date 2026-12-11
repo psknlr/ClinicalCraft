@@ -18,6 +18,7 @@
 import { actionIntent } from "@clinicalcraft/agent";
 import { t, type CaseDefinition, type ClinicalAction, type FacilityDefinition } from "@clinicalcraft/core";
 import { placeAt } from "../world/region.js";
+import { isQualifiedName } from "../world/strings.js";
 import type { Op } from "@clinicalcraft/agent";
 import { PRIMARY_ACTOR, type ActionHint, type ActorId, type ClinicalIntent, type NavGoal, type NavPlan, type PatientPlace, type WorldActionRequest, type WorldActionResult, type WorldEvent, type WorldRuntime } from "@clinicalcraft/world";
 import type { BodyMove, PatientSpot, WorldApi } from "../contracts.js";
@@ -697,10 +698,13 @@ export function delegationOf(data: unknown): Delegation | null {
   return pick(data) ?? pick(data && typeof data === "object" ? (data as { data?: unknown }).data : undefined);
 }
 
-/** A staff member's role and name ("Nurse Lin Xiao" / "护士林晓"); the name alone when it already says the role. */
+/**
+ * A staff member's role and name ("Nurse Lin Xiao" / "护士林晓"); the name alone when it already says the role, or says
+ * who they are in brackets ("Dr Ito (surgeon)", "伊藤医生（主刀）": `isQualifiedName`) — never a title before it.
+ */
 export function staffLabel(role: string, name: string): string {
   const label = trMaybe(`role.${role}`, "");
-  if (!label || name.toLowerCase().includes(label.toLowerCase())) return name;
+  if (!label || isQualifiedName(name) || name.toLowerCase().includes(label.toLowerCase())) return name;
   return tr("emb.staff", { role: label, name });
 }
 

@@ -590,6 +590,8 @@ const zh = {
   "debrief.notScoredHint": "本次接诊中没有出现该项评分的情形，因此不计入得分。",
   "debrief.otherPlace": "不计入你担任的岗位",
   "debrief.otherPlaceHint": "该项属于其他岗位。",
+  "debrief.notScoredPlace": "本次接诊中没有计入你担任岗位的评分项。",
+  "debrief.notScoredNone": "本次接诊中没有计分项。",
   "debrief.met": "达成",
   "debrief.unmet": "未达成",
   "debrief.judgedMet": "考官判定 · 达成",

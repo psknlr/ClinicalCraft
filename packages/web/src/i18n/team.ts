@@ -130,8 +130,10 @@ export const TEAM_ZH = {
   /* ---------------- what was done ---------------- */
   "team.done": "做了什么",
   "team.done.observe": "查看了术野",
-  "team.done.device": "{op}（通过设备）",
+  "team.done.device": "{op}——{device}",
+  "team.done.deviceUnnamed": "{op}（通过设备）",
   "team.done.failed": "未能：{op}",
+  "team.done.failedWhy": "未能：{op}（{why}）",
   /* ---------------- the stand-in's call-out (approval_request.callout) ---------------- */
   "callout.kicker": "关键步骤前告知",
   "callout.title": "{name}：{line}",
@@ -291,8 +293,13 @@ export const TEAM_EN: Record<keyof typeof TEAM_ZH, string> = {
   /* ---------------- what was done ---------------- */
   "team.done": "What was done",
   "team.done.observe": "looked at the field",
-  "team.done.device": "{op} (through the device)",
+  // a step of the operation through a device: the operation and the device by the names the world gives them
+  "team.done.device": "{op} — {device}",
+  // without a world to name the device
+  "team.done.deviceUnnamed": "{op} (through the device)",
   "team.done.failed": "could not: {op}",
+  // refused, with why in words (`trace.code.*`)
+  "team.done.failedWhy": "could not: {op} ({why})",
   /* ---------------- the stand-in's call-out (approval_request.callout) ---------------- */
   "callout.kicker": "CALL-OUT",
   "callout.title": "{name}: {line}",

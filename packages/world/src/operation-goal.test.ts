@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { parseCatalog, type EquipmentCatalog } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type NavGoal, type NavPlan, type Pose } from "./contracts.js";
+import { operationTitle } from "./behaviors.js";
 import { BODY_FOOTPRINT } from "./registry.js";
 import { catalogs, makeWorld, type TestWorld } from "./__fixtures__/world.js";
 import { STAFF, THEATRE, theatreCase, theatreCatalog, theatreFacility } from "./__fixtures__/theatre.js";
@@ -138,5 +139,18 @@ describe("a walk to an operation ends where the world's check of it passes", () 
       const plan = w.runtime.plan(A, goal as unknown as NavGoal);
       expect(plan).toMatchObject({ ok: false, details: { reason: "invalid-goal", problem: "operation is a non-empty string of interact goals" } });
     }
+  });
+});
+
+describe("an operation by its name (`operationTitle`): as the world's prompts name it", () => {
+  it("the catalog's name in the reader's language, a built-in operation's built-in name, null when not offered", () => {
+    const w = gasWorld();
+    const gas = w.runtime.entity(GAS)!;
+    expect(operationTitle(gas, "start_insufflation", "en")).toBe("Start insufflation");
+    expect(operationTitle(gas, "start_insufflation", "zh-CN")).toBe("开始气腹");
+    const builtIn = operationTitle(w.runtime.entity(w.patientId)!, "transport_patient", "en");
+    expect(builtIn).toBeTruthy();
+    expect(builtIn).not.toBe("transport_patient");
+    expect(operationTitle(gas, "no-such-operation", "en")).toBeNull();
   });
 });

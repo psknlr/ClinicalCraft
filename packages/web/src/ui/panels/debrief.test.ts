@@ -9,7 +9,7 @@ import { assess, replay, type ClinicalAction } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
 import { PLACES_TEAM, placesCase } from "../../../../core/src/engine/__fixtures__/team-places.js";
 import { setLocale, tr } from "../../i18n/index.js";
-import { firstTryMetric, notScoredWhy } from "./debrief.js";
+import { firstTryMetric, notScoredWhy, scoreMetric } from "./debrief.js";
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const MINI: Json = JSON.parse(readFileSync(new URL("../../../../core/src/engine/__fixtures__/mini-anaphylaxis.case.json", import.meta.url), "utf8"));
@@ -62,3 +62,29 @@ describe("a rubric item the debrief does not score", () => {
     expect([tr("debrief.otherPlace"), tr("debrief.otherPlaceHint")]).toEqual(["不计入你担任的岗位", "该项属于其他岗位。"]);
   });
 });
+
+describe("the debrief's score: an encounter nothing scores says so, never 0%", () => {
+  it("'Not scored' and why — your place, or nothing at all —, in both languages; a score as its percent; an operation's held back", () => {
+    const k = placesCase(MINI, PLACES_TEAM);
+    // the mini case's rubric is the operating surgeon's (no `seats`): nothing scores the scrub nurse's place
+    const scrub = assess(k, replay(k, [{ type: "start", seat: "scrub-nurse" }]).state);
+    expect([scrub.score.possible, scrub.score.percent]).toEqual([0, 0]);
+    setLocale("en");
+    expect(scoreMetric(k, scrub, true)).toEqual({ value: "Not scored", hint: "Nothing in this encounter scores your place." });
+    setLocale("zh-CN");
+    expect(scoreMetric(k, scrub, true)).toEqual({ value: "未计分", hint: "本次接诊中没有计入你担任岗位的评分项。" });
+    // no place, no point possible (a case with no rubric item that arose)
+    const none = { score: { ...scrub.score, possible: 0, percent: 0 }, seat: undefined };
+    expect(scoreMetric(k, none, true)).toEqual({ value: "未计分", hint: "本次接诊中没有计分项。" });
+    setLocale("en");
+    expect(scoreMetric(k, none, true)).toEqual({ value: "Not scored", hint: "Nothing in this encounter is scored." });
+    // operating: the percent, as always — 0% when points were possible and none was earned
+    const operating = assess(k, replay(k, [{ type: "start" }]).state);
+    expect(operating.score.possible).toBeGreaterThan(0);
+    expect(scoreMetric(k, operating, true)).toEqual({ value: `${operating.score.percent}%`, hint: null });
+    // before the report, and an operation's score mid-case: as before
+    expect(scoreMetric(k, null, true)).toEqual({ value: "…", hint: null });
+    expect(scoreMetric({ procedure: {} as never }, scrub, false)).toEqual({ value: "—", hint: null });
+  });
+});
+

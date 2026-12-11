@@ -17,7 +17,7 @@
  * controls, the record — so a choice being made in one of the controls' lists is never closed by the team's work: the
  * other parts redraw, the controls once the choice is made.
  */
-import { PRIMARY_ACTOR } from "@clinicalcraft/world";
+import { operationTitle, PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { observeField, operatingTeam, procedureFor, type CaseDefinition, type FieldView, type SessionState } from "@clinicalcraft/core";
 import type { AgentEvent, TeamCheckpoint, TeamMessage, TeamTask } from "@clinicalcraft/agent";
 import type { App } from "../../app/context.js";
@@ -25,7 +25,7 @@ import { ct, getLocale, tr, trMaybe } from "../../i18n/index.js";
 import { clear, h, mount, type Child } from "../dom.js";
 import type { PanelView } from "../panel.js";
 import { DIRECTION_NAMES, FORCES, label } from "./surgery-controls.js";
-import { answersFor, ASK_KINDS, askOp, askable, awaitedOf, countRow, handheldTypes, learnerName, memberName, needItems, needOp, placeHeader, receiptText, taskLabel, taskShown, teamRows, woundSearch, type AskChoice, type AskKind, type TeamAnswer, type TeamOp } from "./team-view.js";
+import { answersFor, ASK_KINDS, askOp, askable, awaitedOf, countRow, handheldTypes, learnerName, memberName, needItems, needOp, placeHeader, receiptText, taskLabel, taskShown, teamRows, woundSearch, type AskChoice, type AskKind, type ReceiptNames, type TeamAnswer, type TeamOp } from "./team-view.js";
 
 /** Messages shown (the latest). */
 const SHOWN = 14;
@@ -50,6 +50,14 @@ export function teamPanel(app: App): () => PanelView {
     const worldName = (id: string): string | null => {
       const e = world()?.entity(id);
       return e ? (typeof e.name === "string" ? e.name : (e.name[getLocale()] ?? e.name.en ?? id)) : null;
+    };
+    // a receipt's thing and its operation by the names the world gives them (a refusal always shown, with why)
+    const receiptNames: ReceiptNames = {
+      entity: worldName,
+      operation: (id, op) => {
+        const e = world()?.entity(id);
+        return e ? operationTitle(e, op, getLocale()) : null;
+      },
     };
     // the learner's own member: the team's name for them while they operate (`leadName`), else their place ("First
     // assistant (you)") or the surgeon (`memberName`)
@@ -294,7 +302,7 @@ export function teamPanel(app: App): () => PanelView {
         "section",
         { class: "team-done" },
         h("h3", null, tr("team.done")),
-        h("ul", null, list.map((r) => h("li", { class: ["team-receipt", `outcome-${r.outcome}`], dataset: { operation: r.operation } }, tr("team.line", { name: name(r.actor), text: receiptText(r, cp.state.tasks) })))),
+        h("ul", null, list.map((r) => h("li", { class: ["team-receipt", `outcome-${r.outcome}`], dataset: { operation: r.operation } }, tr("team.line", { name: name(r.actor), text: receiptText(r, cp.state.tasks, world() ? receiptNames : undefined) })))),
       );
     };
 

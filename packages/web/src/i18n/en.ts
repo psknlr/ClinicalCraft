@@ -587,6 +587,8 @@ const en: Messages = {
   "debrief.notScoredHint": "The situation this item scores did not arise in this encounter, so it counts neither way.",
   "debrief.otherPlace": "Not scored in your place",
   "debrief.otherPlaceHint": "This item is another place's.",
+  "debrief.notScoredPlace": "Nothing in this encounter scores your place.",
+  "debrief.notScoredNone": "Nothing in this encounter is scored.",
   "debrief.met": "Met",
   "debrief.unmet": "Not met",
   "debrief.judgedMet": "Examiner · met",

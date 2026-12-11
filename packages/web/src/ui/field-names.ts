@@ -8,6 +8,7 @@ import { nameOfRef, reasonText, type FieldContext, type ReasonWords } from "@cli
 import { LEARNER_BODY, memberBody, SurgicalControlSchema, type CaseDefinition, type FacilityDefinition, type FieldView, type ProcedureDefinition, type RefusalReason, type SessionState } from "@clinicalcraft/core";
 import { bodyPosition } from "@clinicalcraft/world";
 import { ct, getLocale, tr, trMaybe } from "../i18n/index.js";
+import { isQualifiedName } from "../world/strings.js";
 
 /**
  * The words' context: what the learner reads (no acting body — the learner's — and nobody else addressed), in the UI
@@ -37,9 +38,6 @@ export function partyName(ctx: FieldContext, ref: string | undefined): string {
   return bodyOf(ctx, ref) === LEARNER_BODY ? tr("holder.you") : nameOfRef(ctx, ref === "" ? undefined : ref);
 }
 
-/** A name that already says who someone is in brackets ("Dr Mori (assistant surgeon)", "林护士（洗手）"): a facility's own. */
-const QUALIFIED = /[)）]\s*$/u;
-
 /**
  * A port's holder, a step's party (a staff id; absent or `""`: the operator) in the learner's words: "you" for the
  * learner, anyone else by name and, for a member of staff, position ("Dr Ito (operating surgeon)") — unless the
@@ -50,7 +48,7 @@ export function partyWords(ctx: FieldContext, ref: string | undefined): string {
   if (body === LEARNER_BODY) return tr("holder.you");
   const name = nameOfRef(ctx, ref === "" ? undefined : ref);
   const position = bodyPosition(ctx.caseDef, ctx.state(), ctx.facility, body);
-  return position && !QUALIFIED.test(name) ? tr("holder.named", { name, position: tr(`position.${position}`) }) : name;
+  return position && !isQualifiedName(name) ? tr("holder.named", { name, position: tr(`position.${position}`) }) : name;
 }
 
 /** A sentence of the web's for a reason key (`<key>` or its "you" variant `<key>.you`), its blanks filled. */

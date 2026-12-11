@@ -39,6 +39,19 @@ describe("delegations", () => {
     expect(staffLabel("unknown-role", "Sam")).toBe("Sam");
   });
 
+  it("a name the facility already qualifies in brackets stands alone: never a role word before it", () => {
+    // "Attending Dr Ito (surgeon) is walking to OR 7 …" said the title twice: the name says who they are
+    setLocale("en");
+    expect(staffLabel("attending", "Dr Ito (surgeon)")).toBe("Dr Ito (surgeon)");
+    expect(staffLabel("nurse", "Nurse Lim (scrub)")).toBe("Nurse Lim (scrub)");
+    expect(staffLabel("attending", "Dr Ito")).toBe("Attending Dr Ito");
+    setLocale("zh-CN");
+    expect(staffLabel("attending", "伊藤医生（主刀）")).toBe("伊藤医生（主刀）");
+    expect(staffLabel("nurse", "林护士（洗手）")).toBe("林护士（洗手）");
+    expect(staffLabel("attending", "伊藤医生")).toBe("上级医师伊藤医生");
+    setLocale("en");
+  });
+
   it("pauses real time for the world tools that move a body", () => {
     for (const tool of ["navigate_to", "approach_object", "interact_object", "delegate_task", "execute_skill"]) expect(BODY_TOOLS.has(tool)).toBe(true);
     expect(BODY_TOOLS.has("observe_world")).toBe(false);

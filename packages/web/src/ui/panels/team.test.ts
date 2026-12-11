@@ -357,6 +357,18 @@ describe("the team as it works, and what is still the learner's to answer", () =
     expect(receiptText(receipt({ operation: "navigate", outcome: "failed" }), tasks)).toBe("could not: Walk");
     expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower" }), tasks)).toMatch(/\(through the device\)$/u);
     expect(receiptText(receipt({ operation: "operate", step: "clip" }), tasks)).toBe("clip");
+    // with the world: the device's operation and the device by the names it gives them — a refusal with why, in words
+    const names = { entity: (id: string) => (id === "eq:or-tower" ? "Laparoscopy tower" : null), operation: (id: string, op: string) => (id === "eq:or-tower" && op === "start_insufflation" ? "Start insufflation" : null) };
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower" }), tasks, names)).toBe("Start insufflation — Laparoscopy tower");
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower", outcome: "failed", code: "NOT_IN_RANGE" }), tasks, names)).toBe("could not: Start insufflation — Laparoscopy tower (out of range)");
+    // a code without words: no bare code; a thing the world does not name: its operation's words alone
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower", outcome: "failed", code: "SOMETHING_ELSE" }), tasks, names)).toBe("could not: Start insufflation — Laparoscopy tower");
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:gone" }), tasks, names)).toBe("start_insufflation (through the device)");
+    setLocale("zh-CN");
+    const zh = { entity: () => "腹腔镜主机", operation: () => "开始气腹" };
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower" }), tasks, zh)).toBe("开始气腹——腹腔镜主机");
+    expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower", outcome: "failed", code: "NOT_IN_RANGE" }), tasks, zh)).toBe("未能：开始气腹——腹腔镜主机（距离不够）");
+    setLocale("en");
     // "No objection" sends the card's go, "Stop" (and Esc) its stop
     const card = calloutOf({ requestId: "r-1", callout: "Clipping the cystic duct.", actorId: "staff:doc-0" }, theatreCase(), { seat: "first-assistant" })!;
     expect(calloutAnswer(card, "approved")).toBe(card.go);

@@ -13,7 +13,7 @@ import { t, type CaseDefinition, type FacilityDefinition, type SessionState } fr
 import type { WorldRuntime } from "@clinicalcraft/world";
 import { getLocale, tr, trMaybe } from "../i18n/index.js";
 import { label } from "../ui/panels/surgery-controls.js";
-import { nameLabel } from "../ui/panels/trace-labels.js";
+import { nameLabel, operationLabel } from "../ui/panels/trace-labels.js";
 import { trTask } from "./embodied-link.js";
 import { learnerText, refusalLead } from "./spatial.js";
 
@@ -122,10 +122,10 @@ function delegationData(data: unknown): DelegationData | null {
  * A delegation's outcome (`/delegate` output data, `{ delegation }`) as the learner reads it: who did which
  * task and how it went, then — refused before it started — the session's reason as it is (the scope of practice;
  * for the operating table's work, who in this team holds its control), then each step — its operation and target by
- * name, why it failed in words. The session's own text names operations and entities by id (it is also a model's
- * tool output). Null when the data is no delegation.
+ * name (a catalog operation by the name the world gives it: `operationOf`), why it failed in words. The session's own
+ * text names operations and entities by id (it is also a model's tool output). Null when the data is no delegation.
  */
-export function delegationSummary(data: unknown, nameOf: (id: string) => string | null): { head: string; steps: string[] } | null {
+export function delegationSummary(data: unknown, nameOf: (id: string) => string | null, operationOf?: (id: string, op: string) => string | null): { head: string; steps: string[] } | null {
   const d = delegationData(data);
   if (!d) return null;
   const who = d.staffId ? (nameOf(d.staffId) ?? d.staffId.replace(/^staff:/, "")) : trMaybe(`role.${d.role}`, d.role);
@@ -135,7 +135,8 @@ export function delegationSummary(data: unknown, nameOf: (id: string) => string 
   const steps = d.steps.map((s, i) => {
     // a step in the operative field: the step by its name ("Hand over", "交接器械"), never its id
     const field = s.operation === "operate";
-    const op = field ? (s.target ? capitalised(label("op", s.target)) : nameLabel("operate")) : nameLabel(s.operation);
+    // any other: by the name the world gives the thing's operation (`operationOf`, world `operationTitle`), never its id
+    const op = field ? (s.target ? capitalised(label("op", s.target)) : nameLabel("operate")) : operationLabel(s.operation, s.target, operationOf);
     return tr("conv.delegateStepLine", {
       n: i + 1,
       op,

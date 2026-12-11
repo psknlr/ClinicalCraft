@@ -27,10 +27,12 @@ import {
 import { atOperatingTable } from "@clinicalcraft/world";
 import { describe, expect, it } from "vitest";
 import { STAFF, theatreWorld, standBeside, operate as operateIn } from "../../../../world/src/__fixtures__/theatre.js";
-import { lapCholeTeamCase } from "./__fixtures__/lap-chole-sit.js";
+import { fourPortTeamCase, lapCholeTeamCase } from "./__fixtures__/lap-chole-sit.js";
 import { cameraOffer, controlsForPlace, holderOf, learnerRef, portsForPlace, stepOffered, tableOffer, type FieldSeat } from "./surgery-controls.js";
 
-const k = lapCholeTeamCase();
+// the reference works on four ports: each place below has a part in it — with three surgeons the first assistant the
+// traction on the assist port D (on three ports nothing is asked of them, and their place is not offered: docs/TEAM.md §1)
+const k = fourPortTeamCase();
 const def = k.procedure!;
 type Start = Extract<ClinicalAction, { type: "start" }>;
 
@@ -93,6 +95,12 @@ const PLACES = [
 ] as const;
 
 describe("the window by place: the field's own verdicts, never a rule of the web's own", () => {
+  it("on three ports, with three surgeons, the first assistant's place is not offered: nothing in the operation is asked of it", () => {
+    const three = lapCholeTeamCase();
+    expect(reduce(three, createSession(three), { type: "start", seat: "first-assistant", lineup: "three-surgeons" }).rejected?.reason?.key).toBe("place-no-part");
+    expect(reduce(k, createSession(k), { type: "start", seat: "first-assistant", lineup: "three-surgeons" }).rejected).toBeUndefined();
+  });
+
   it("every port offer of every place is what the session would take — each offer taken, each step not offered refused", () => {
     // the places as the operator's access leaves them, and after the place has taken the grasper in port B
     const states = PLACES.flatMap((place) => {
@@ -273,7 +281,7 @@ describe("the camera block: aimed only by the camera holder, or by the operator 
 
 describe("the instrument table and 'Ask for': every instrument passed first in the scrub nurse's place", () => {
   /** The team with a scrub nurse who also holds the camera (a member's own controls) and a second one at the instrument table. */
-  const two = lapCholeTeamCase({
+  const two = fourPortTeamCase({
     team: {
       room: "theatre-1",
       phases: ["theatre"],

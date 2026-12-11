@@ -46,7 +46,7 @@ import {
   type Intervention,
   type SessionState,
 } from "@clinicalcraft/core";
-import { atOperatingTable } from "@clinicalcraft/world";
+import { atOperatingTable, operationTitle } from "@clinicalcraft/world";
 import type { App } from "../../app/context.js";
 import { statusLabel } from "../../app/llm.js";
 import { trTask } from "../../app/embodied-link.js";
@@ -448,6 +448,11 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         const e = staffCtx.world?.entity(id);
         return e ? ct(e.name) : null;
       };
+      // a thing's operation by the name the world gives it (a delegation's step: never the catalog operation's id)
+      const operationOf = (id: string, op: string): string | null => {
+        const e = staffCtx.world?.entity(id);
+        return e ? operationTitle(e, op, getLocale()) : null;
+      };
       // what an operating table's delegation names, by name (a port by its letter, a region, an instrument)
       const targetName = (x: string): string | null => {
         const s0 = store.snapshot?.state ?? game.session.session.state;
@@ -458,7 +463,7 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         if (def?.instruments.some((i) => i.id === x)) return label("instrument", x);
         return entityName(x);
       };
-      for (const m of items) log.append(chatBubble(m, c, nameOf, entityName, targetName));
+      for (const m of items) log.append(chatBubble(m, c, nameOf, entityName, targetName, operationOf));
       const busy = store.busyAmong(agents);
       typing.hidden = !busy;
       if (busy) {
@@ -775,9 +780,9 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
   };
 }
 
-function chatBubble(m: ChatItem, c: CaseDefinition, nameOf: (staffId: string) => string | null = () => null, entityName: (id: string) => string | null = () => null, targetName: (target: string) => string | null = () => null): HTMLElement {
+function chatBubble(m: ChatItem, c: CaseDefinition, nameOf: (staffId: string) => string | null = () => null, entityName: (id: string) => string | null = () => null, targetName: (target: string) => string | null = () => null, operationOf: (id: string, op: string) => string | null = () => null): HTMLElement {
   // a delegation's outcome in words (the session's text names operations and entities by id)
-  const delegation = m.role === "system" && m.speaker === "/delegate" ? delegationSummary(m.data, entityName) : null;
+  const delegation = m.role === "system" && m.speaker === "/delegate" ? delegationSummary(m.data, entityName, operationOf) : null;
   if (delegation) {
     return h(
       "div",

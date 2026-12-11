@@ -12,7 +12,7 @@ import { PRIMARY_ACTOR, type WorldRuntime } from "@clinicalcraft/world";
 import { ct, getLocale, tr, trMaybe } from "../../i18n/index.js";
 import type { ApprovalRequest } from "../../app/store.js";
 import { label } from "./surgery-controls.js";
-import { nameLabel } from "./trace-labels.js";
+import { operationLabel, traceCodeLabel } from "./trace-labels.js";
 
 /** A `team` op (the panel's controls send these). */
 export type TeamOp = Extract<Op, { type: "team" }>;
@@ -191,15 +191,39 @@ export function taskLabel(x: TeamTask): string {
   return trMaybe(`team.task.${x.kind}`, x.kind);
 }
 
+/** What names a receipt's thing and its operation in the learner's words: the front-end's world, when it has one. */
+export interface ReceiptNames {
+  /** A thing by its name (null: unknown). */
+  entity(id: string): string | null;
+  /** A thing's operation by the name its catalog gives it (world `operationTitle`; null: not offered). */
+  operation(id: string, op: string): string | null;
+}
+
 /**
  * What a receipt says was done, in words: a step of the field by its name, a look at the field, a step of the operation
- * through a device (an act of the stand-in's plan task on a device: it names its target), any other world act — a walk
- * included — by its name; refused or cancelled: "could not: …".
+ * through a device (an act of the stand-in's plan task on a device: "Start insufflation — Laparoscopy tower", the
+ * operation and the device by the names the world gives them), any other world act — a walk included — by its name;
+ * refused or cancelled: "could not: …", with why when the code has words ("could not: Start insufflation (out of
+ * range)"). Without a world (`names`): the operation by its built-in name, "(through the device)".
  */
-export function receiptText(r: ActionReceipt, tasks: readonly TeamTask[]): string {
+export function receiptText(r: ActionReceipt, tasks: readonly TeamTask[], names?: ReceiptNames): string {
   const device = r.target !== undefined && tasks.some((x) => x.id === r.task && x.kind === "operate");
-  const op = r.operation === "operate" ? label("op", r.step ?? "operate") : r.operation === "observe_field" ? tr("team.done.observe") : device ? tr("team.done.device", { op: nameLabel(r.operation) }) : nameLabel(r.operation);
-  return r.outcome === "completed" ? op : tr("team.done.failed", { op });
+  const named = operationLabel(r.operation, r.target, names ? (id, op) => names.operation(id, op) : undefined);
+  const thing = device && r.target !== undefined ? (names?.entity(r.target) ?? null) : null;
+  const op =
+    r.operation === "operate"
+      ? label("op", r.step ?? "operate")
+      : r.operation === "observe_field"
+        ? tr("team.done.observe")
+        : device
+          ? thing
+            ? tr("team.done.device", { op: named, device: thing })
+            : tr("team.done.deviceUnnamed", { op: named })
+          : named;
+  if (r.outcome === "completed") return op;
+  // why, when the code has words (never a bare code)
+  const why = r.code ? traceCodeLabel(r.code) : "";
+  return why && why !== r.code ? tr("team.done.failedWhy", { op, why }) : tr("team.done.failed", { op });
 }
 
 /* ------------------------------------------------------------------ */

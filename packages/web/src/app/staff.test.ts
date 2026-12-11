@@ -104,6 +104,9 @@ describe("a delegation's outcome as the learner reads it", () => {
     const s = delegationSummary(failed, () => null)!;
     expect(s.head).toContain("failed");
     expect(s.steps).toEqual(["1. Wheel it there · cub2-ecg: failed — The way is blocked."]);
+    // a catalog operation by the name the world gives it, never its id
+    const tower = { ok: true, data: { delegation: { staffId: "staff:ed-nurse", role: "nurse", task: "record_ecg", status: "completed", steps: [{ operation: "start_insufflation", target: "eq:or-tower", status: "completed", message: "" }], elapsedSeconds: 0 } } };
+    expect(delegationSummary(tower, () => "Laparoscopy tower", (id, op) => (id === "eq:or-tower" && op === "start_insufflation" ? "Start insufflation" : null))!.steps).toEqual(["1. Start insufflation · Laparoscopy tower: done"]);
     expect(delegationSummary({ ok: true, data: null }, nameOf)).toBeNull();
     expect(delegationSummary(undefined, nameOf)).toBeNull();
   });

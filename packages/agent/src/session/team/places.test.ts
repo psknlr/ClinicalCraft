@@ -479,9 +479,10 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     await t.session.close();
   });
 
-  it("a device worked at the table (within 1.4 m of the patient): the stand-in walks once to where the world's check of it passes, then insufflates at the first attempt", async () => {
-    const t = await inPlace({ type: "start", seat: "first-assistant" }, insufflatorWorld([{ patientWithin: 1.4 }]));
-    console.log("DIST0", t.session.world()!.inspect(STAFF.standIn, t.session.world()!.patientId!)!.distance, JSON.stringify(t.session.world()!.actor(STAFF.standIn)!.pose), JSON.stringify(t.session.world()!.patientPlace()));
+  it("a device worked closer to the patient than the stand-in stands at the table: it walks once to where the world's check of it passes, then insufflates at the first attempt", async () => {
+    const t = await inPlace({ type: "start", seat: "first-assistant" }, insufflatorWorld([{ patientWithin: 1 }]));
+    const fromPatient = () => t.session.world()!.find(STAFF.standIn, { kind: ["patient"] })[0]!.distance;
+    expect(fromPatient()).toBeGreaterThan(1);
     await t.session.run({ type: "team", action: "surgeon", surgeon: "simulated" });
     const ran = await t.session.run({ type: "team", action: "run", rounds: 12 });
     expect(msgsOf(ran, "error")).toEqual([]);
@@ -495,7 +496,7 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     expect(mine.filter((r) => r.outcome !== "completed")).toEqual([]);
     const walk = msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[gas - 1]!.id)!;
     expect(walk.result.navigation?.goal).toEqual({ kind: "interact", id: "eq:t-insufflator", operation: "start_insufflation" });
-    expect(t.session.world()!.inspect(STAFF.standIn, t.session.world()!.patientId!)!.distance).toBeLessThanOrEqual(1.4);
+    expect(fromPatient()).toBeLessThanOrEqual(1);
     await t.session.close();
   });
 });

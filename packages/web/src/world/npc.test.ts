@@ -5,7 +5,7 @@ import { heldWear } from "../app/places.js";
 import { buildHeld, GLOVE } from "./figure/held.js";
 import { rgb } from "./figure/sculpt.js";
 import { STERILE_GOWN } from "./figure/wear.js";
-import { staffTag } from "./strings.js";
+import { isQualifiedName, staffTag } from "./strings.js";
 import { frameOf } from "./figure/anatomy.js";
 import { buildPerson, disposeRig, heightOf, looksOf, PATIENT_WEAR, PERSON_HEIGHT, presentationOf, presentationOfSex, ROLE_UNIFORMS, setBlink, setBreath, setDistressed, setMouth, STATURE_SCALE, uniformOf, type AppearanceLike, type PersonRig } from "./npc.js";
 
@@ -357,5 +357,13 @@ describe("staff name tags (people.ts): the position the facility gives them", ()
     expect(staffTag({ role: "nurse", position: "scrub-nurse", name: "林护士（洗手）" }, "zh-CN")).toBe("林护士（洗手）");
     // an unknown position word: the role
     expect(staffTag({ role: "porter", position: "juggler", name: "Li Qiang" }, "en")).toBe("Porter · Li Qiang");
+    // a qualified name with no position (or one with no title) stands alone too: never "{role} · {name}"
+    expect(staffTag({ role: "attending", name: "Dr Ito (surgeon)" }, "en")).toBe("Dr Ito (surgeon)");
+    expect(staffTag({ role: "nurse", position: "juggler", name: "林护士（洗手）" }, "zh-CN")).toBe("林护士（洗手）");
+  });
+
+  it("isQualifiedName: a name that ends in a bracketed qualifier, in either script", () => {
+    expect(["Dr Ito (surgeon)", "林护士（洗手）", "Dr Mori (assistant surgeon) "].map(isQualifiedName)).toEqual([true, true, true]);
+    expect(["Dr Ito", "林晓", "(locum) Dr Abe", "陈雨（"].map(isQualifiedName)).toEqual([false, false, false, false]);
   });
 });

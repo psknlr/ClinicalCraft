@@ -12,7 +12,7 @@
  * (docs/PROTOCOL.md §3.2) — and a run that did not pass is never shown as passed.
  */
 import { joinedLines, safetySummary, type SafetySummary } from "@clinicalcraft/agent";
-import { availableDecisions, progress, scoresPlace, type AssessmentReport, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
+import { availableDecisions, isScored, progress, scoresPlace, type AssessmentReport, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
 import type { App } from "../../app/context.js";
 import type { AssessmentView } from "../../app/store.js";
 import { ct, getLocale, joinList, reviewLine, tr, trMaybe } from "../../i18n/index.js";
@@ -226,6 +226,23 @@ function safetyTile(safety: SafetySummary | null): HTMLElement {
 }
 
 /**
+ * The debrief's score tile: the script score's percent — "…" before the report, "—" for an operation's mid-case (it
+ * would tell whether a hidden view or injury holds: docs/PROCEDURE.md §7) — or, for an encounter nothing scores (core
+ * `isScored`: no rubric point possible — a place no rubric item lists), "Not scored" and why (`hint`), never "0%".
+ */
+export function scoreMetric(c: Pick<CaseDefinition, "procedure">, report: Pick<AssessmentReport, "score" | "seat"> | null, unlocked: boolean): { value: string; hint: string | null } {
+  if (!report) return { value: "…", hint: null };
+  if (c.procedure && !unlocked) return { value: "—", hint: null };
+  if (!isScored(report.score)) return { value: tr("debrief.notScored"), hint: tr(report.seat ? "debrief.notScoredPlace" : "debrief.notScoredNone") };
+  return { value: `${report.score.percent}%`, hint: null };
+}
+
+/** The score tile (`scoreMetric`): the hint, when there is one, under its label. */
+function scoreTile(metric: { value: string; hint: string | null }): HTMLElement {
+  return h("div", { id: "debrief-score-metric", dataset: { scored: metric.hint ? "false" : "" } }, h("b", null, metric.value), h("small", null, tr("debrief.metric.score")), metric.hint ? h("small", { class: "score-hint" }, metric.hint) : null);
+}
+
+/**
  * "病例完成 · {title}" unless the case title already carries that prefix (V4 SMZL does); "病例结束 · {title}"
  * when the case ended (finished or timed out) before every objective was done — never "complete" then.
  */
@@ -315,8 +332,9 @@ export function debriefPanel(app: App): () => PanelView {
           h("div", null, h("b", null, String(s.seen.length)), h("small", null, tr("debrief.metric.seen"))),
           h("div", null, h("b", null, `${firstTry}/${decisions}`), h("small", null, tr("debrief.metric.firstTry"))),
           h("div", null, h("b", null, String(s.hints)), h("small", null, tr("debrief.metric.hints"))),
-          // an operation's score mid-case would tell whether a hidden view or injury holds (docs/PROCEDURE.md §7)
-          h("div", null, h("b", null, report ? (c.procedure && !unlocked ? "—" : `${report.score.percent}%`) : "…"), h("small", null, tr("debrief.metric.score"))),
+          // an operation's score mid-case would tell whether a hidden view or injury holds (docs/PROCEDURE.md §7); an
+          // encounter nothing scores says so, never "0%"
+          scoreTile(scoreMetric(c, report, unlocked)),
           safetyTile(safety),
         ),
         c.clock.mode === "simulated" ? h("p", { class: "small muted", style: "text-align:center" }, tr("debrief.minutes", { n: Math.round(s.clock) })) : null,

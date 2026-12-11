@@ -1,13 +1,17 @@
 /**
  * A place in the care team at the start of an encounter (docs/EMBODIED.md §2.1, docs/TEAM.md §1) — pure: what the
- * intro's picker offers for a case (its index entry's `seats` and `lineups`; with a team scenario chosen, less the places
- * whose member it makes absent), the choices a page address makes (`?team=`, `?seat=`, `?lineup=`), the `start` the web
- * sends, and a saved encounter's own place. The operating surgeon's place is the learner as always — no place recorded
- * (`start {seat: "surgeon"}` is normalised away) —, so it is the picker's default and never sent. Whether a place can be
- * taken is the session's to say: a place asked for is sent, never dropped, and the web shows the session's words.
+ * intro's picker offers for a case (core's `seatsOf` once the full case is loaded; before, its index entry's `seats` and
+ * `lineups`, with a team scenario chosen less the places whose member it makes absent), why a place asked for is not
+ * offered (`placeUnavailable`, in the learner's words: `unavailableWords`), the choices a page address makes (`?team=`,
+ * `?seat=`, `?lineup=`), the `start` the web sends, and a saved encounter's own place. The operating surgeon's place is
+ * the learner as always — no place recorded (`start {seat: "surgeon"}` is normalised away) —, so it is the picker's
+ * default and never sent. A place the case does not offer with the line-up and team scenario chosen is never sent: the
+ * start is held back (`app.startCase`) and the picker says why; any other the session says whether it can be taken, in
+ * its words.
  */
 import type { TeamOp } from "@clinicalcraft/agent";
-import { canonicalPosition, effectiveTeam, isSterilePosition, placeMember, TEAM_PLACES, type CaseDefinition, type ClinicalAction, type Place, type SessionState } from "@clinicalcraft/core";
+import { canJoinTeam, canonicalPosition, effectiveTeam, isSterilePosition, placeMember, seatsOf, TEAM_PLACES, type CaseDefinition, type ClinicalAction, type Place, type SessionState } from "@clinicalcraft/core";
+import { ct, joinList, tr } from "../i18n/index.js";
 import type { CaseCard } from "./content.js";
 
 /** The start's own choices besides the case and the facility (null: none). */
@@ -48,26 +52,71 @@ export function withStartArgs(choice: StartChoice, team?: string, seat?: string,
   };
 }
 
-/** A team scenario chosen, with the case it is read from (the full case: the index entry carries no scenario). */
+/** A team scenario chosen (null: none), with the full case once it is loaded (null: not yet — the index entry carries no scenario). */
 export interface ScenarioOf {
-  def: Pick<CaseDefinition, "team"> | null;
+  def: CaseDefinition | null;
   scenario: string | null;
 }
 
 /**
- * The places a case's card offers with a line-up (null: its own team) — the index entry's, as core's `seatsOf` gives
- * them — and, given the full case and a team scenario, less the places whose member that scenario makes absent (core
- * `placeMember`, `effectiveTeam`: the team as it is in that encounter).
+ * The places a case offers with a line-up (null: its own team) and the team scenario chosen: core's `seatsOf` once the
+ * full case is loaded and can be joined (`canJoinTeam`) — the team as it is in that encounter, each place's part in its
+ * operation judged so —; before, the card's (the index entry's, judged with everyone present: docs/TEAM.md §9), less the
+ * places whose member the team scenario makes absent (core `placeMember`, `effectiveTeam`).
  */
 export function placesOffered(card: Pick<CaseCard, "seats" | "lineups">, lineup: string | null, scenario?: ScenarioOf): Place[] {
+  const def = scenario?.def ?? null;
+  const teamScenario = scenario?.scenario ?? null;
+  const choice = { ...(lineup ? { lineup } : {}), ...(teamScenario ? { teamScenario } : {}) };
+  if (def?.team && canJoinTeam(def)) return seatsOf(def, choice).filter((x): x is Place => x !== "surgeon");
   const places = lineup ? (card.lineups.find((l) => l.id === lineup)?.seats ?? []) : card.seats;
-  const def = scenario?.def as CaseDefinition | null | undefined;
-  if (!def?.team || !scenario?.scenario) return [...places];
-  const present = new Set(effectiveTeam(def, { ...(lineup ? { lineup } : {}), teamScenario: scenario.scenario }).map((m) => m.staff));
+  if (!def?.team || !teamScenario) return [...places];
+  const present = new Set(effectiveTeam(def, choice).map((m) => m.staff));
   return places.filter((p) => {
     const m = placeMember(def, p, lineup ?? undefined);
     return !m || present.has(m.staff);
   });
+}
+
+/**
+ * Why a place asked for is not offered (null: it is, or none was asked for) — with the line-up chosen (`choice.lineup`; one
+ * the card does not have reads as the case's own team) and the team scenario (`scenario`), read as `placesOffered` reads
+ * them (`def`: the full case, once loaded):
+ * - `lineup` — it is offered with other teams in this team scenario (`offered`: null the case's own team, else a line-up
+ *   id, in the card's order): another line-up chosen takes it;
+ * - `scenario` — it is offered with the case's teams, but not in this encounter's team scenario (its member is absent,
+ *   or has no part with the team as it is then);
+ * - `case` — the case does not offer it with any of its teams.
+ */
+export type PlaceUnavailable = { why: "lineup"; offered: (string | null)[] } | { why: "scenario" } | { why: "case" };
+
+/** Why a place asked for is not offered with the line-up and team scenario chosen (`PlaceUnavailable`), or null. */
+export function placeUnavailable(card: Pick<CaseCard, "seats" | "lineups">, choice: Pick<StartChoice, "seat" | "lineup">, scenario?: string | null, def?: CaseDefinition | null): PlaceUnavailable | null {
+  const seat = choice.seat;
+  if (!seat) return null;
+  const lineup = choice.lineup && card.lineups.some((l) => l.id === choice.lineup) ? choice.lineup : null;
+  const teams = [null, ...card.lineups.map((l) => l.id)];
+  const offeredWith = (team: string | null, teamScenario: string | null) => placesOffered(card, team, { def: def ?? null, scenario: teamScenario }).includes(seat);
+  if (offeredWith(lineup, scenario ?? null)) return null;
+  const offered = teams.filter((team) => team !== lineup && offeredWith(team, scenario ?? null));
+  if (offered.length > 0) return { why: "lineup", offered };
+  if (scenario && teams.some((team) => offeredWith(team, null))) return { why: "scenario" };
+  return { why: "case" };
+}
+
+/**
+ * Why a place is not offered in the learner's words (docs/GLOSSARY.md "team scenario", "the case's own team"): the teams
+ * it is offered with — the case's own, its line-ups by their names —, not in this encounter's team scenario, or not by
+ * this case.
+ */
+export function unavailableWords(why: PlaceUnavailable, card: Pick<CaseCard, "lineups">): string {
+  if (why.why === "scenario") return tr("intro.place.notInScenario");
+  if (why.why === "case") return tr("intro.place.notInCase");
+  const name = (id: string | null) => {
+    const l = id ? card.lineups.find((x) => x.id === id) : undefined;
+    return l ? tr("intro.place.lineupNamed", { name: ct(l.name) }) : tr("intro.place.ownTeam");
+  };
+  return tr("intro.place.offeredWith", { teams: joinList(why.offered.map(name)) });
 }
 
 /** Whether a case's card offers any place in the team, with its own team or with a line-up. */
@@ -84,8 +133,9 @@ export interface PlacePicker {
   places: Place[];
   seat: Place | null;
   /**
-   * A place asked for (the page's address, `__QA__.start`) that is not offered with that line-up or team scenario: shown
-   * as chosen, saying so — it is sent as asked, and the session's refusal says why (null: none).
+   * A place asked for (the picker, the page's address, `__QA__.start`) that is not offered with that line-up or team
+   * scenario: shown as chosen, saying so and why (`placeUnavailable`) — never sent: a new encounter cannot be started in
+   * it (`app.startCase` holds the start back; a save's Continue is not a new start) (null: none).
    */
   unavailable: Place | null;
 }
@@ -93,8 +143,8 @@ export interface PlacePicker {
 /**
  * The intro's place picker for a case (null: no rows) — shown only in in-world mode for a case that offers places in
  * its team (docs/EMBODIED.md §2.1). A line-up the case does not have reads as its own team; a place asked for that the
- * case does not offer with the line-up or the team scenario chosen (`scenario`: read from the full case once loaded) is
- * shown as chosen but not offered (`unavailable`), so the picker never says a start other than the one sent.
+ * case does not offer with the line-up or the team scenario chosen (`scenario`: the full case read once loaded) is shown
+ * as chosen but not offered (`unavailable`), so the picker never says a start other than the one asked for.
  */
 export function placePicker(card: Pick<CaseCard, "seats" | "lineups">, embodied: boolean, choice: Pick<StartChoice, "seat" | "lineup">, scenario?: ScenarioOf): PlacePicker | null {
   if (!embodied || !offersPlaces(card)) return null;
@@ -107,8 +157,10 @@ export function placePicker(card: Pick<CaseCard, "seats" | "lineups">, embodied:
 /**
  * The `start` of a new encounter: the team scenario and the line-up when the case has them (others are dropped, as
  * `?team=` always was); a place asked for whenever the case has a care team — given its library card, one that offers
- * places at all (a page's `?seat=` leaves a case with none as it is) —, never dropped: the session says whether it can
- * be taken now (in-world mode, the settings, the line-up, the team scenario), and its words are shown.
+ * places at all (a page's `?seat=` leaves a case with none as it is). Whether it is sent is `app.startCase`'s: a place
+ * the case does not offer with the line-up and team scenario chosen (`placeUnavailable`) holds the start back — nothing
+ * is sent, and the picker says why —; any other is sent, and the session says whether it can be taken now (in-world
+ * mode, the settings), its words shown.
  */
 export function startAction(c: Pick<CaseDefinition, "team">, choice: StartChoice, card?: Pick<CaseCard, "seats" | "lineups">): StartAction {
   const team = choice.team && c.team?.scenarios.some((x) => x.id === choice.team) ? choice.team : null;

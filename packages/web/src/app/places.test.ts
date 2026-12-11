@@ -9,7 +9,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { caseIndexEntry, type AgentEvent } from "@clinicalcraft/agent";
-import { canJoinTeam, createSession, parseCase, placePath, reduce, seatsOf, type CaseDefinition } from "@clinicalcraft/core";
+import { canJoinTeam, createSession, parseCase, placePath, reduce, seatsOf, type CaseDefinition, type Place } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { LAP_CHOLE_TEAM, REFERENCE_OPS } from "../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { LAP_CHOLE_SIT } from "../../../core/src/engine/procedure/__fixtures__/lap-chole-sit.js";
@@ -17,13 +17,14 @@ import { THEATRE, theatreCase, theatreCatalog, theatreFacility } from "../../../
 import { catalogs } from "../../../world/src/__fixtures__/world.js";
 import type { WorldApi } from "../contracts.js";
 import { ActionFeedback } from "../ui/feedback.js";
-import { lapCholeTeamCase } from "../ui/panels/__fixtures__/lap-chole-sit.js";
+import { fourPortTeamCase, lapCholeTeamCase } from "../ui/panels/__fixtures__/lap-chole-sit.js";
 import { answerCallouts } from "../ui/panels/__fixtures__/team-play.js";
+import { setLocale } from "../i18n/index.js";
 import { POSITIONS_EN, POSITIONS_ZH } from "../i18n/positions.js";
 import { fetchPlacePath, loadContent, placePathOf, placeReady } from "./content.js";
 import { BrowserMover } from "./embodied.js";
 import { EmbodiedLink } from "./embodied-link.js";
-import { offersPlaces, pendingStart, placePicker, placesOffered, savedPlace, startAction, startChoiceFromSearch, startPace, teamGoesOn, withStartArgs, type StartChoice } from "./places.js";
+import { offersPlaces, pendingStart, placePicker, placesOffered, placeUnavailable, savedPlace, startAction, startChoiceFromSearch, startPace, teamGoesOn, unavailableWords, withStartArgs, type StartChoice } from "./places.js";
 import { letTeamGoOn, startAppSession, type AppSession } from "./session.js";
 import { defaultSettings } from "./settings.js";
 
@@ -95,12 +96,52 @@ describe("the intro's place picker", () => {
     const card = cardOf(lapCholeTeamCase());
     expect(offersPlaces(card)).toBe(true);
     expect(placePicker(card, false, NONE)).toBeNull();
-    expect(placePicker(card, true, NONE)).toEqual({ lineups: [{ id: "three-surgeons", name: { en: "Three surgeons", "zh-CN": "Three surgeons" }, provenance: "authored", seats: ["first-assistant", "second-assistant", "scrub-nurse"] }], lineup: null, places: ["first-assistant", "scrub-nurse"], seat: null, unavailable: null });
-    // the second assistant without the line-up that has one: shown as asked, not offered — the start sends it, the session refuses it
+    // with three surgeons on three ports nothing in the operation is asked of the first assistant: their place is not offered
+    expect(placePicker(card, true, NONE)).toEqual({ lineups: [{ id: "three-surgeons", name: { en: "Three surgeons", "zh-CN": "Three surgeons" }, provenance: "authored", seats: ["second-assistant", "scrub-nurse"] }], lineup: null, places: ["first-assistant", "scrub-nurse"], seat: null, unavailable: null });
+    // the second assistant without the line-up that has one: shown as asked, not offered — never sent: no new start in it
     expect(placePicker(card, true, { seat: "second-assistant", lineup: null })).toMatchObject({ seat: null, unavailable: "second-assistant" });
     expect(placePicker(card, true, { seat: "second-assistant", lineup: "three-surgeons" })).toMatchObject({ lineup: "three-surgeons", seat: "second-assistant", unavailable: null });
+    expect(placePicker(card, true, { seat: "first-assistant", lineup: "three-surgeons" })).toMatchObject({ lineup: "three-surgeons", seat: null, unavailable: "first-assistant" });
     expect(placePicker(card, true, { seat: "first-assistant", lineup: "nope" })).toMatchObject({ lineup: null, seat: "first-assistant", unavailable: null });
     expect(placesOffered(card, "three-surgeons")).toEqual(seatsOf(lapCholeTeamCase(), { lineup: "three-surgeons" }).filter((x) => x !== "surgeon"));
+    // on four ports the first assistant holds the traction on the assist port with three surgeons: offered
+    expect(placesOffered(cardOf(fourPortTeamCase()), "three-surgeons")).toEqual(["first-assistant", "second-assistant", "scrub-nurse"]);
+  });
+
+  it("says why a place chosen is not offered — the teams it is offered with, not in this team scenario, not by this case — in both languages", () => {
+    const k = lapCholeTeamCase();
+    const card = cardOf(k);
+    const seat = (s: Place, lineup: string | null = null) => ({ seat: s, lineup });
+    // offered: nothing to say; none asked for: nothing either
+    expect(placeUnavailable(card, seat("first-assistant"))).toBeNull();
+    expect(placeUnavailable(card, NONE)).toBeNull();
+    // another team offers it: which — the case's own team, a line-up by its id (in the card's order)
+    expect(placeUnavailable(card, seat("first-assistant", "three-surgeons"))).toEqual({ why: "lineup", offered: [null] });
+    expect(placeUnavailable(card, seat("second-assistant"))).toEqual({ why: "lineup", offered: ["three-surgeons"] });
+    // the team scenario: the scrub nurse on a break, the second assistant away — read from the full case once loaded
+    expect(placeUnavailable(card, seat("scrub-nurse"), "scrub-break", k)).toEqual({ why: "scenario" });
+    expect(placeUnavailable(card, seat("second-assistant", "three-surgeons"), "second-away", k)).toEqual({ why: "scenario" });
+    // second-away gives the first assistant the camera back with three surgeons: offered then (the full case's word) ...
+    expect(placeUnavailable(card, seat("first-assistant", "three-surgeons"), "second-away", k)).toBeNull();
+    // ... while the index alone, judged with everyone present, says another team (docs/TEAM.md §9)
+    expect(placeUnavailable(card, seat("first-assistant", "three-surgeons"), "second-away", null)).toEqual({ why: "lineup", offered: [null] });
+    // no team of the case has the place
+    const noLineups = lapCholeTeamCase({ team: { ...JSON.parse(JSON.stringify(k.team)), lineups: [] } });
+    expect(placeUnavailable(cardOf(noLineups), seat("second-assistant"), null, noLineups)).toEqual({ why: "case" });
+
+    const words = (why: NonNullable<ReturnType<typeof placeUnavailable>>) => unavailableWords(why, card);
+    setLocale("en");
+    expect(words({ why: "lineup", offered: [null] })).toBe("Offered with: the case's own team.");
+    expect(words({ why: "lineup", offered: ["three-surgeons"] })).toBe("Offered with: “Three surgeons”.");
+    expect(words({ why: "lineup", offered: [null, "three-surgeons"] })).toBe("Offered with: the case's own team, “Three surgeons”.");
+    expect(words({ why: "scenario" })).toBe("Not offered in this encounter's team scenario.");
+    expect(words({ why: "case" })).toBe("This case does not offer it.");
+    setLocale("zh-CN");
+    expect(words({ why: "lineup", offered: [null] })).toBe("提供该岗位的团队配置：病例原有团队。");
+    expect(words({ why: "lineup", offered: [null, "three-surgeons"] })).toBe("提供该岗位的团队配置：病例原有团队、“Three surgeons”。");
+    expect(words({ why: "scenario" })).toBe("本次接诊的团队情境下不提供。");
+    expect(words({ why: "case" })).toBe("本病例不提供该岗位。");
+    setLocale("en");
   });
 
   it("with a team scenario chosen (?team=), leaves out the places whose member it makes absent — as core's seatsOf does —, once the full case is read", () => {
