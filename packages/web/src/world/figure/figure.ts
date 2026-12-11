@@ -50,7 +50,18 @@ export interface FigureSpec {
   flex?: number;
 }
 
+/** Half-open vertex ranges in the merged limbs mesh, before and after mirroring. */
+interface Segments {
+  arm: number;
+  armEnd: number;
+  free: boolean;
+  leg: number;
+  foot: number;
+  end: number;
+}
+
 export interface Figure {
+  segments: Segments[];
   body: BufferGeometry;
   chest: BufferGeometry;
   head: BufferGeometry;
@@ -154,10 +165,12 @@ export function buildFigure(spec: FigureSpec): Figure {
   const sleeve = sleeveOf(wear, gown);
   const sleevePaint = over ?? shirt;
   const arms = armRadii(f);
+  const segments: Segments[] = [];
   const side = (index: 0 | 1, fn: () => void) => (index === 0 ? fn() : body.within(MIRROR, fn));
   for (const index of [0, 1] as const) {
     const armL = sk.arms[index];
     const slung = sling && index === 0;
+    const armStart = body.vertexCount;
     side(index, () => {
       // the forearm turns with its hand, so every piece of the arm is cut with `turn`
       const arm = (t0: number, t1: number, radii: (t: number) => number[]) => limbStations(armL, t0, t1, radii, 0.05, true);
@@ -189,10 +202,12 @@ export function buildFigure(spec: FigureSpec): Figure {
       // the identity band on the left wrist (the right when the left arm is in a sling)
       if (wear.wristband && index === (sling ? 1 : 0)) body.sweep(arm(1.86, 1.9, armRadii(f, 0.0022)), paint("#f4f4f0", 0.2), { seg: 10, start: "flat", end: "flat" });
     });
+    segments.push({ arm: armStart, armEnd: body.vertexCount, free: !slung && pose === "relaxed", leg: 0, foot: 0, end: 0 });
   }
   const bareLegs = top === "gown" || undressed;
   for (const index of [0, 1] as const) {
     const leg = sk.legs[index];
+    segments[index].leg = body.vertexCount;
     side(index, () => {
       if (bareLegs) body.tagged("skin", () => body.sweep(limbStations(leg, 0, 2, legRadii(f), 0.075), skin, { seg: 12, start: "open", end: "open" }));
       else {
@@ -206,6 +221,7 @@ export function buildFigure(spec: FigureSpec): Figure {
         body.sweep(limbStations(leg, 1.8, 2, legRadii(f, 0.002), 0.075), shoeKind === "bare" || prone ? skin : paint("#3a3f45"), { seg: 10, start: "open", end: "open" });
       }
       // in bed the feet are under the covers, on the table under the sheet; on a treatment couch they are bare
+      segments[index].foot = body.vertexCount;
       const barefoot = towels || prone;
       const footKind: ShoeKind = barefoot ? "bare" : shoeKind;
       const shoe = () => body.within(footFrame(leg), () => addShoe(body, footKind, footKind === "bare" ? skin : shoeUpper, shoeSole, f.limb));
@@ -213,6 +229,7 @@ export function buildFigure(spec: FigureSpec): Figure {
       if (footKind === "bare") body.tagged("skin", shoe);
       else shoe();
     });
+    segments[index].end = body.vertexCount;
   }
   if (lying && !towels) addBlanket(chest, sk, f, lift);
   if (towels) {
@@ -252,6 +269,7 @@ export function buildFigure(spec: FigureSpec): Figure {
     pivotTurn = at.turn;
   }
   return {
+    segments,
     body: bodyG,
     chest: chestG,
     head: headG,

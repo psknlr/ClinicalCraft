@@ -51,7 +51,7 @@ Schemas: `packages/core/src/schema/facility.ts`. Content lives in
   it starts, or once per state named (`--states all`: the storyboard of its states; "A look for each state" below).
   `node scripts/preview/render.mjs people --facility <facility file> [--only <staff ids>] [--view front|iso|back|side|face|face-iso|face-side|chest|hands] --out <png>`
   draws the facility's staff as the world does ("Staff in the 3D world" below; `--blink 0..1` and `--speak 0..1`
-  shut their eyes and open their mouths that far); `--case <case.json>` draws a case's
+  shut their eyes and open their mouths that far, and `--walk 0.86` shows a standing figure after 0.86 m of travel); `--case <case.json>` draws a case's
   patient standing, sitting and in bed, and their companion; `--posture lateral [--up right] [--cover blanket|drapes]
   [--flex 9] [--asleep 1]` lays whoever is drawn on their side on an operating table ("A body drawn with
   equipment" below; `--view front|back|head|top`; `--breath` and `--rise` draw the chest that far out); `--posture prone` or
@@ -182,6 +182,14 @@ stands 1.74 m; the web's `src/world/figure/`), dressed for the job:
 | position `anaesthetist`, `circulating-nurse` | theatre scrubs, cap and mask (the anaesthetist a stethoscope) |
 | position `theatre-coordinator` | theatre scrubs and cap |
 | position `recovery-nurse`, `radiographer` | scrubs — with a stethoscope, with a dosimeter |
+
+Standing staff, patients on foot and companions share a distance-driven gait.
+Step length scales with the leg. A two-segment solve bends the knee to keep the
+supporting foot planted during steady straight walking. The other foot lifts,
+swings and lands. Free arms counter-swing, while a sling or clasped hands keep
+their authored pose. Staff walk at 1.48 m/s or 1.16 m/s when pushing equipment.
+Each turn transforms the equipment's screen, lights and aim box from their
+original placement. Its solid collider is restored when it is parked.
 
 A `position` (CHARACTERS.md §2) changes what its `role` wears, so nobody stands in theatre in a
 white coat. `appearance` sets skin, hair and its style, build, stature, an accessory (glasses, a

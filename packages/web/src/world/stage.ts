@@ -16,12 +16,15 @@ import {
   PCFSoftShadowMap,
   PerspectiveCamera,
   PointLight,
+  PMREMGenerator,
+  type WebGLRenderTarget,
   SRGBColorSpace,
   Scene,
   WebGLRenderer,
   type Material,
   type Mesh,
 } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { FacilityDefinition } from "@clinicalcraft/core";
 import type { WorldSettings } from "../contracts.js";
 import type { LightCandidate } from "./context.js";
@@ -61,6 +64,8 @@ export class Stage {
   private readonly followShadow: boolean;
   private readonly aimSun: (x: number, z: number) => void;
   private shadowCentre = "";
+  private reflection?: WebGLRenderTarget;
+  private warmFrames = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -135,6 +140,37 @@ export class Stage {
     scene.add(root);
   }
 
+  /** Defer the optional probe until real frames show sufficient headroom.
+   * Slow devices keep the same lights, without the extra texture lookups. */
+  warmLighting(dt: number): void {
+    if (this.quality !== "high" || this.reflection || this.warmFrames >= 15) return;
+    this.warmFrames = dt > 0 && dt < 0.04 ? this.warmFrames + 1 : 0;
+    if (this.warmFrames === 15) this.reflect();
+  }
+
+  /** Small prefiltered light probe for polished metal, glass and skin in the high preset. */
+  private reflect(): void {
+    if (this.warmFrames >= 15 && this.quality === "high" && this.renderer.extensions.has("EXT_color_buffer_float")) {
+      if (!this.reflection) {
+        const studio = new RoomEnvironment();
+        const pmrem = new PMREMGenerator(this.renderer);
+        try {
+          this.reflection = pmrem.fromScene(studio, 0.04, 0.1, 100, { size: 64 });
+        } finally {
+          studio.dispose();
+          pmrem.dispose();
+        }
+      }
+      this.scene.environment = this.reflection.texture;
+      this.scene.environmentIntensity = 0.22;
+    } else this.scene.environment = null;
+  }
+
+  /** Release the world-owned reflection map. */
+  dispose(): void {
+    this.reflection?.dispose();
+  }
+
   /** The canvas size in CSS pixels (at least 1 × 1). */
   viewSize(): readonly [number, number] {
     const w = this.canvas.clientWidth || innerWidth;
@@ -173,6 +209,7 @@ export class Stage {
     if (s.quality === this.quality) return;
     const prevShadows = renderer.shadowMap.enabled;
     this.quality = s.quality;
+    this.reflect();
     const q = QUALITY[this.quality] ?? QUALITY.high;
     renderer.setPixelRatio(Math.min(this.dpr, q.ratio));
     this.resize();
@@ -204,12 +241,18 @@ export class LightPool {
 
   constructor(private readonly world: VoxelWorld) {}
 
+  /** A device moved or was put away. Update active emitters even when the camera stays put. */
+  moved(): void {
+    this.lightsAt = null;
+  }
+
   /** Move the pool to the fixtures nearest (px, pz) on the level at height py (`force`: even when it barely moved). */
   assign(px: number, pz: number, force = false, py = 0): void {
     const { ctx, levels, level, stage } = this.world;
     const here = levels.at(py);
     if (!force && this.lightsAt && this.lightsAt.level === here && Math.hypot(px - this.lightsAt.x, pz - this.lightsAt.z) < 1.5) return;
     this.lightsAt = { x: px, z: pz, level: here };
+    const candidates = ctx.lights.filter((l) => !l.source || !ctx.portables.get(l.source)?.hidden);
     const budget = Math.min(ctx.lights.length, (QUALITY[stage.quality] ?? QUALITY.high).lights);
     // pool size only changes with the quality setting (a different light count recompiles shaders)
     while (ctx.realLights.length < budget) {
@@ -218,7 +261,7 @@ export class LightPool {
       ctx.realLights.push(pl);
     }
     while (ctx.realLights.length > budget) ctx.realLights.pop()!.removeFromParent();
-    const nearest = ctx.lights
+    const nearest = candidates
       .map((l) => ({ l, d: Math.hypot(l.x - px, l.z - pz) + (levels.multi && (l.level ?? level) !== here ? OTHER_LEVEL_LIGHT : 0) }))
       .sort((p, q) => p.d - q.d)
       .slice(0, budget)
@@ -228,8 +271,15 @@ export class LightPool {
     const taken = new Set<LightCandidate>();
     for (const pl of ctx.realLights) {
       const cur = pl.userData.candidate as LightCandidate | undefined;
-      if (cur && nearest.includes(cur) && !taken.has(cur)) taken.add(cur);
+      if (cur && nearest.includes(cur) && !taken.has(cur)) {
+        pl.position.set(cur.x, cur.y, cur.z);
+        taken.add(cur);
+      }
       else free.push(pl);
+    }
+    for (const pl of free) {
+      pl.intensity = 0;
+      delete pl.userData.candidate;
     }
     for (const l of nearest) {
       if (taken.has(l)) continue;

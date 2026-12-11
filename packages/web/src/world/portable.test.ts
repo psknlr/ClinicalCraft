@@ -4,11 +4,11 @@
  * moves it; then it is promoted once — its static instances hidden, its
  * boxes merged into its own movable group.
  */
-import { Group, InstancedMesh, Matrix4, MeshStandardMaterial, Vector3, type Mesh, type Object3D } from "three";
+import { Box3, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Vector3, type Mesh, type Object3D } from "three";
 import { describe, expect, it } from "vitest";
-import type { BuildContext } from "./context.js";
+import type { BuildContext, LightCandidate, PlacementInfo, ScreenRecord, TargetRecord } from "./context.js";
 import type { MaterialLibrary } from "./materials.js";
-import { beginPortable, placePortable, promotePortable, RecordingBatch, type PortableHost } from "./portable.js";
+import { beginPortable, dragPortable, placePortable, promotePortable, pushPortable, RecordingBatch, type PortableHost } from "./portable.js";
 import { BoxBatch } from "./voxels.js";
 
 /** Material library stand-in: one material per name, nothing goes to the atlas. */
@@ -115,4 +115,34 @@ describe("portable placements", () => {
     ]);
     expect(target.count).toBe(2);
   });
+});
+
+it("moves a display, emitter, aim box and parked collision box together through turns and floor changes", () => {
+  const { record, host, ctx } = fixture();
+  host.elevation = (level) => level === "L1" ? 4 : 0;
+  const light = { x: 2.1, y: 1.4, z: 3.2, source: "cart" } as LightCandidate;
+  const screen = { x: 2.1, z: 3.2, placementId: "cart" } as ScreenRecord;
+  const box = new Box3(new Vector3(1.7, 0, 2.8), new Vector3(2.3, 1.5, 3.2));
+  const initial = box.clone();
+  ctx.lights.push(light);
+  ctx.screens.push(screen);
+  ctx.placements.set("cart", { type: { footprint: { w: 0.6, d: 0.4, h: 1.5 } }, solid: true } as PlacementInfo);
+  ctx.targets.set("cart", { box } as TargetRecord);
+  pushPortable(host, record, "avatar");
+  dragPortable(host, record, 5.95, 1, Math.PI / 2, "L1");
+  expect([record.x, record.z]).toEqual([5, expect.closeTo(1)]);
+  expect(screen).toMatchObject({ x: expect.closeTo(5.2), z: expect.closeTo(0.9), level: "L1" });
+  expect(light).toMatchObject({ x: screen.x, z: screen.z, y: 5.4, level: "L1" });
+  expect(box.getSize(new Vector3()).toArray()).toEqual([expect.closeTo(0.4), 1.5, expect.closeTo(0.6)]);
+  expect(ctx.physics.has("eq:cart")).toBe(false);
+  for (let i = 0; i < 40; i++) dragPortable(host, record, 3, 4, i / 3, "L1");
+  placePortable(host, record, { x: 5, z: 1, y: 4, level: "L1", rot: 90 });
+  expect(ctx.physics.get("eq:cart")).toMatchObject({ minX: expect.closeTo(4.8), minZ: expect.closeTo(0.7), minY: 4 });
+  expect(ctx.placements.get("cart")).toMatchObject({ w: 0.4, d: 0.6 });
+  expect(light.y).toBe(5.4);
+  placePortable(host, record, "home");
+  expect(box.min.distanceTo(initial.min)).toBeLessThan(1e-9);
+  expect(box.max.distanceTo(initial.max)).toBeLessThan(1e-9);
+  expect(light.y).toBeCloseTo(1.4);
+  expect(screen).toMatchObject({ x: 2.1, z: 3.2, level: "L0" });
 });

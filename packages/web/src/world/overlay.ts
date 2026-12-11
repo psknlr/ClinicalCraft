@@ -4,7 +4,7 @@
  * outline around the aimed target or block, and the golden waypoint beacon over the current objective's
  * destination, with its label (`WorldApi.setWaypoint`).
  */
-import { BoxGeometry, Color, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, type Vector3 } from "three";
+import { BoxGeometry, Color, EdgesGeometry, Group, MathUtils, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, type Vector3 } from "three";
 import type { WorldPoint } from "../contracts.js";
 import { buildHeld } from "./figure/held.js";
 import { UNIT_BOX } from "./voxels.js";
@@ -87,7 +87,12 @@ export class Overlay {
         beaconLabel.position.y = 4.1 + Math.sin(now * 0.003) * 0.25;
         beaconLabel.rotation.y = Math.atan2(cam.x - beacon.position.x, cam.z - beacon.position.z);
       }
-      this.beaconMat.opacity = 0.3 + 0.08 * Math.sin(now * 0.004);
+      // Keep the destination legible at a distance without tinting the
+      // patient, equipment or live ECG once the learner reaches the bed.
+      const dist = Math.hypot(cam.x - beacon.position.x, cam.z - beacon.position.z);
+      const strength = MathUtils.smoothstep(dist, 3.2, 7.5);
+      this.beaconMat.opacity = (0.3 + 0.08 * Math.sin(now * 0.004)) * strength;
+      this.beaconMat.visible = strength > 0;
     }
   }
 }

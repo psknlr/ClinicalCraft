@@ -1,12 +1,11 @@
 /**
- * V4 player physics (pure, unit-testable). Constants are V4's exactly:
+ * Player physics. Default motion retains V4 replay constants:
  * walk 3.9, sprint 6.2, gravity 18, jump 6.3, height 1.78, radius .28,
  * eye 1.62, fov 73 → 79 while sprinting, dt capped at 50 ms.
  *
- * `stepPlayer` is a faithful port of V4 `Pd()` (axis-separated XZ moves
- * rejected on collision, then vertical integration with landing / head
- * bumping against AABB colliders, ground plane at y = 0), generalised to a
- * facility's walkable bounds.
+ * `stepPlayer` keeps the V4 layout and bounds. Resolve each horizontal
+ * axis to contact, then integrate constant acceleration and resolve the
+ * first vertical surface crossed, independently of collider order.
  *
  * Moved from packages/web/src/world/physics.ts (the web module re-exports
  * it); `Aabb` there is `PhysicsCollider` here (the contract `Aabb` is the
@@ -16,8 +15,7 @@
  * surface is a solid wedge whose top rises along an axis. The avatar stands
  * on the highest point of the surface under its disc, steps onto it when
  * that is at most `RAMP.stepUp` above its feet (otherwise the flight is a
- * wall), and stays on it walking down (`RAMP.snapDown`). Without ramp
- * colliders every step is exactly V4's.
+ * wall), and stays on it walking down (`RAMP.snapDown`).
  */
 import type { Aabb, RampSurface } from "./contracts.js";
 
@@ -40,6 +38,9 @@ export const PHYSICS = {
   mouse: 0.0024,
   pitchLimit: 1.48,
 } as const;
+
+/** SI units for the live avatar. A 2.55 m/s takeoff clears about 33 cm. */
+const HUMAN = { gravity: 9.81, jump: 2.55 } as const;
 
 /** Ramp walking: the highest step (m) climbed without jumping, and how far below the feet the surface is followed when walking down. */
 export const RAMP = { stepUp: 0.5, snapDown: 0.6 } as const;
@@ -68,6 +69,8 @@ export interface MoveInput {
   yaw: number;
   sprint: boolean;
   jump: boolean;
+  /** Optional horizontal speed cap (m/s) for e.g. an escort. Never changes gravity. */
+  speedLimit?: number;
 }
 
 export interface Bounds {
@@ -135,8 +138,10 @@ function stepTarget(p: PlayerState, next: { x: number; y: number; z: number }, c
 }
 
 /** Movement vector (dx, dz) per second for an input (V4 basis: yaw 0 looks towards −Z). */
-export function moveVector(input: Pick<MoveInput, "forward" | "side" | "yaw" | "sprint">): { dx: number; dz: number } {
-  const speed = input.sprint ? PHYSICS.sprint : PHYSICS.speed;
+export function moveVector(input: Pick<MoveInput, "forward" | "side" | "yaw" | "sprint" | "speedLimit">): { dx: number; dz: number } {
+  const nominal = input.sprint ? PHYSICS.sprint : PHYSICS.speed;
+  const cap = input.speedLimit ?? nominal;
+  const speed = Number.isFinite(cap) ? Math.min(nominal, Math.max(0, cap)) : nominal;
   const cos = Math.cos(input.yaw);
   const sin = Math.sin(input.yaw);
   let f = input.forward || 0;
@@ -147,38 +152,76 @@ export function moveVector(input: Pick<MoveInput, "forward" | "side" | "yaw" | "
   return { dx: (s * cos - f * sin) * speed, dz: (-f * cos - s * sin) * speed };
 }
 
-/** One physics step (V4 `Pd()`); mutates and returns `p`. */
-export function stepPlayer(p: PlayerState, input: MoveInput, dtIn: number, colliders: PhysicsCollider[], bounds: Bounds): PlayerState {
+/**
+ * Stop at the contact instead of discarding the last partial step.
+ * maxDt * sprint < 2 * radius, so one axis step cannot cross an
+ * entire expanded box, even for a zero-thickness partition.
+ */
+function moveAxis(p: PlayerState, axis: "x" | "z", to: number, boxes: PhysicsCollider[], ramps: boolean): void {
+  const start = p[axis];
+  if (to === start) return;
+  const next = { x: p.x, y: p.y, z: p.z };
+  const blocked = (value: number) => {
+    next[axis] = value;
+    return collides(ramps ? stepTarget(p, next, boxes) : next, boxes);
+  };
+  if (!blocked(to)) {
+    p[axis] = to;
+    return;
+  }
+  let safe = start, hit = to;
+  // At most 0.1 mm of clearance. Always retain the last valid point.
+  for (let i = 0; i < 14 && Math.abs(safe - hit) > 0.0001; i++) {
+    const mid = (safe + hit) / 2;
+    if (blocked(mid)) hit = mid;
+    else safe = mid;
+  }
+  p[axis] = safe;
+}
+
+/** One physics step. Mutates and returns `p`. */
+export function stepPlayer(p: PlayerState, input: MoveInput, dtIn: number, colliders: PhysicsCollider[], bounds: Bounds, profile: "v4" | "human" = "v4"): PlayerState {
+  const { gravity, jump } = profile === "human" ? HUMAN : PHYSICS;
+  if (!(dtIn > 0)) return p;
   const dt = Math.min(dtIn, PHYSICS.maxDt);
   const { dx, dz } = moveVector(input);
   const ramps = colliders.some((c) => c.ramp);
   // standing on a flight at the start of the step (walking off its foot keeps the feet on the floor)
   const onRamp = ramps && p.grounded && Math.abs(p.y - rampGround(p, colliders)) < 0.05;
-  const nx = { ...p, x: Math.max(bounds.minX, Math.min(bounds.maxX, p.x + dx * dt)) };
-  if (!collides(ramps ? stepTarget(p, nx, colliders) : nx, colliders)) p.x = nx.x;
-  const nz = { ...p, z: Math.max(bounds.minZ, Math.min(bounds.maxZ, p.z + dz * dt)) };
-  if (!collides(ramps ? stepTarget(p, nz, colliders) : nz, colliders)) p.z = nz.z;
+  moveAxis(p, "x", Math.max(bounds.minX, Math.min(bounds.maxX, p.x + dx * dt)), colliders, ramps);
+  moveAxis(p, "z", Math.max(bounds.minZ, Math.min(bounds.maxZ, p.z + dz * dt)), colliders, ramps);
   const wasGrounded = p.grounded;
   let jumped = false;
   if (input.jump && p.grounded) {
-    p.vy = PHYSICS.jump;
+    p.vy = jump;
     p.grounded = false;
     jumped = true;
   }
   const prevY = p.y;
-  p.vy -= PHYSICS.gravity * dt;
-  p.y += p.vy * dt;
+  const vy = p.vy;
+  const apexTime = Math.max(0, Math.min(dt, vy / gravity));
+  const heightAt = (t: number) => prevY + t * (vy - 0.5 * gravity * t);
+  const peak = heightAt(apexTime);
+  p.y = heightAt(dt);
+  p.vy = vy - gravity * dt;
   p.grounded = false;
+  let ceiling = Infinity, floor = -Infinity;
   for (const c of colliders) {
     if (c.enabled === false || c.ramp || !overlapsXZ(p, c)) continue;
-    if (p.vy <= 0 && prevY >= c.maxY - 0.01 && p.y <= c.maxY) {
-      p.y = c.maxY;
-      p.vy = 0;
-      p.grounded = true;
-    } else if (p.vy > 0 && prevY + PHYSICS.height <= c.minY + 0.01 && p.y + PHYSICS.height >= c.minY) {
-      p.y = c.minY - PHYSICS.height;
-      p.vy = 0;
-    }
+    if (prevY >= c.maxY - 0.01) floor = Math.max(floor, c.maxY);
+    if (prevY + PHYSICS.height <= c.minY + 0.01) ceiling = Math.min(ceiling, c.minY - PHYSICS.height);
+  }
+  if (vy > 0 && peak >= ceiling) {
+    // A thin ceiling can be touched even when both ends of this step lie below it.
+    const hit = (vy - Math.sqrt(Math.max(0, vy * vy - 2 * gravity * (ceiling - prevY)))) / gravity;
+    const rest = dt - Math.max(0, hit);
+    p.vy = -gravity * rest;
+    p.y = ceiling + 0.5 * p.vy * rest;
+  }
+  if (p.vy <= 0 && p.y <= floor) {
+    p.y = floor;
+    p.vy = 0;
+    p.grounded = true;
   }
   if (ramps && !p.grounded) {
     // stand on the flight: land on / walk up its surface, or follow it walking down

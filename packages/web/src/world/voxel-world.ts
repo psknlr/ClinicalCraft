@@ -223,6 +223,10 @@ export class VoxelWorld {
         const st = (facility.staff ?? []).find((s) => s.id === n.id);
         return st ? { x: st.x, z: st.z, rot: MathUtils.degToRad(st.rot ?? 0), level: entityLevel(facility, st) } : null;
       },
+      pushing: (id) => {
+        for (const cart of ctx.portables.values()) if (cart.pushedBy === id && cart.pushAt !== "beside") return true;
+        return false;
+      },
       markShadows: stage.markShadows,
     });
     this.carts = new Carts(this);
@@ -256,6 +260,7 @@ export class VoxelWorld {
     const camera = this.stage.camera;
     // standing on a floor (the ground or a level's slab) counts as grounded
     const onFloor = y <= 0 || (levels.multi && Math.abs(y - levels.elevation(levels.at(y))) < 0.01);
+    this.loop.resetMotion();
     Object.assign(player, { x, z, y, vy: 0, grounded: onFloor });
     if (newYaw != null && Number.isFinite(newYaw)) this.yaw = newYaw;
     if (newPitch != null && Number.isFinite(newPitch)) this.pitch = clampPitch(newPitch);
@@ -292,6 +297,7 @@ export class VoxelWorld {
     const particles = this.blocks.particles;
     for (const p of particles) p.m.removeFromParent();
     particles.length = 0;
+    stage.dispose();
     sun.shadow.dispose(); // shadow-map render target (not released by renderer.dispose)
     lib.dispose();
     signs.dispose();

@@ -64,7 +64,7 @@
         {"m":"coal","p":[0.13,1.17,0.04],"s":[0.02,0.34,0.02]},
         {"m":"blue","p":[0.178,1.21,0.038],"s":[0.015,0.26,0.015]}
       ],
-      "model": {"uri":"models/patient-monitor.glb","sha256":"5d1d64d929e3fa65c791705a7aeed7813ab33506250f9c33836b1dd916e31230","scale":1,"offset":[0.01,0.0005,0.0],"license":"MIT","attribution":{"zh-CN":"ClinicalCraft 贡献者，依据该设备类型的体素部件在 Blender 中建模（scripts/blender）","en":"ClinicalCraft contributors, modelled in Blender from the type's voxel parts (scripts/blender)"},"source":{"name":"ClinicalCraft scripts/blender","url":"https://github.com/psknlr/ClinicalCraft","version":"Blender 5.0.1","changes":"modelled procedurally from the type's voxel parts and footprint"},"use":"cleared"}
+      "model": {"uri":"models/patient-monitor.glb","sha256":"07a7acfcaedd1cb342a714639b6e1d6e120fdcb695938f7483efbbe80d84f18f","scale":1,"offset":[0.0098,0.0,0.0],"license":"MIT","attribution":{"zh-CN":"ClinicalCraft 贡献者，依据该设备类型的体素部件在 Blender 中建模（scripts/blender）","en":"ClinicalCraft contributors, modelled in Blender from the type's voxel parts (scripts/blender)"},"source":{"name":"ClinicalCraft scripts/blender","url":"https://github.com/psknlr/ClinicalCraft","version":"Blender 4.3.2","changes":"modelled procedurally from the type's voxel parts and footprint"},"use":"cleared"}
     },
     {
       "id": "ecg-machine",

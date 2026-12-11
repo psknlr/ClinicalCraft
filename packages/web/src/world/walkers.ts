@@ -11,7 +11,7 @@
 import type { Object3D } from "three";
 import type { BodyMove, BodyPose, RoutePoint } from "../contracts.js";
 import type { DoorRecord, NpcRecord } from "./context.js";
-import { connectorIdOf, normAngle, rigRotationOf, stepTowards, STAFF_RIDE_SECONDS, STAFF_SPEED, yawOfRig, type ConnectorKindOf } from "./embodiment.js";
+import { connectorIdOf, normAngle, rigRotationOf, stepTowards, polylineLength, STAFF_RIDE_SECONDS, STAFF_SPEED, yawOfRig, type ConnectorKindOf } from "./embodiment.js";
 import type { Aabb } from "./physics.js";
 
 /** What walking needs from the world (index.ts). */
@@ -29,6 +29,7 @@ export interface WalkersHost {
   removeCollider(box: Aabb): void;
   /** The staff member's post (facility data): position, rig rotation (rad), level. */
   post(n: NpcRecord): { x: number; z: number; rot: number; level: string } | null;
+  pushing(staffId: string): boolean;
   markShadows(): void;
 }
 
@@ -43,7 +44,7 @@ interface Walk {
   /** Seconds left inside an elevator car (0: walking). */
   riding: number;
   yaw: number | undefined;
-  phase: number;
+  remaining: number;
   /** Doors this walk opened (closed again once passed and clear). */
   opened: Set<DoorRecord>;
   resolve(r: BodyMove): void;
@@ -92,7 +93,7 @@ export class StaffWalkers {
         n.collider = null;
       }
       const y = this.host.elevation(n.level);
-      const w: Walk = { n, route: route.map((p) => ({ ...p })), i: 0, y, from: { x: n.x, z: n.z, y }, riding: 0, yaw: opts.yaw, phase: 0, opened: new Set(), resolve, ...(opts.signal ? { signal: opts.signal } : {}) };
+      const w: Walk = { n, route: route.map((p) => ({ ...p })), i: 0, y, from: { x: n.x, z: n.z, y }, riding: 0, yaw: opts.yaw, remaining: polylineLength(n.x, n.z, route), opened: new Set(), resolve, ...(opts.signal ? { signal: opts.signal } : {}) };
       if (opts.signal) {
         w.onAbort = () => this.stop(n.id, false);
         opts.signal.addEventListener("abort", w.onAbort, { once: true });
@@ -154,8 +155,10 @@ export class StaffWalkers {
     if (w.riding > 0) {
       w.riding -= dt;
       if (w.riding > 0) return;
+      dt = -w.riding; // only the unused time is available to walk
       // out of the car on the destination level
       const p = w.route[w.i]!;
+      w.remaining = polylineLength(p.x, p.z, w.route.slice(w.i + 1));
       w.riding = 0;
       this.moveLevel(n, p.level);
       n.x = p.x;
@@ -166,19 +169,36 @@ export class StaffWalkers {
       rig.root.visible = true;
       rig.root.position.set(n.x, w.y, n.z);
     }
-    let budget = STAFF_SPEED * dt;
+    const pushing = this.host.pushing(n.id);
+    const speed = pushing ? 1.16 : STAFF_SPEED;
+    let budget = speed * dt;
+    let travelled = 0;
     while (budget > 1e-6 && w.i < w.route.length) {
       const p = w.route[w.i]!;
       const kind = p.via ? this.host.connectorKind(connectorIdOf(p.via)) : null;
       if (kind === "elevator") {
         // into the car: hidden for the ride
-        w.riding = STAFF_RIDE_SECONDS;
+        rig.walk?.rest();
+        w.riding = STAFF_RIDE_SECONDS - budget / speed;
         rig.root.visible = false;
         return;
       }
       const seg = Math.hypot(p.x - w.from.x, p.z - w.from.z);
+      // Spend time pivoting before a sharp turn, especially with a bed.
+      // Consume only the time actually used so a slow frame can also walk.
+      const heading = Math.atan2(p.x - n.x, p.z - n.z);
+      const delta = normAngle(heading - rig.root.rotation.y);
+      const turnRate = pushing ? 2.6 : 4.6;
+      if (Math.hypot(p.x - n.x, p.z - n.z) > 1e-6 && Math.abs(delta) > 0.36) {
+        const angle = Math.min(Math.abs(delta) - 0.36, turnRate * budget / speed);
+        rig.root.rotation.y += Math.sign(delta) * angle;
+        budget -= speed * angle / turnRate;
+        if (budget <= 1e-6) break;
+      }
       const s = stepTowards(n.x, n.z, p, budget);
-      if (Math.hypot(p.x - n.x, p.z - n.z) > 1e-4) rig.root.rotation.y = this.turn(rig.root.rotation.y, Math.atan2(p.x - n.x, p.z - n.z), dt);
+      const used = budget - s.rest;
+      travelled += used;
+      if (used > 1e-6) rig.root.rotation.y = this.turn(rig.root.rotation.y, heading, used / speed);
       n.x = s.x;
       n.z = s.z;
       budget = s.rest;
@@ -194,10 +214,8 @@ export class StaffWalkers {
         w.i++;
       }
     }
-    // walking bob (the merged body moves as one): a step every ~0.55 m
-    w.phase += STAFF_SPEED * dt * 5.7;
-    rig.body.position.y = Math.abs(Math.sin(w.phase)) * 0.045;
-    rig.body.rotation.z = Math.sin(w.phase) * 0.035;
+    w.remaining = Math.max(0, w.remaining - travelled);
+    rig.walk?.advance(travelled, dt, w.remaining, pushing);
     rig.root.position.set(n.x, w.y, n.z);
     this.doors(w);
     if (w.i >= w.route.length) this.finish(w, true);
@@ -206,7 +224,7 @@ export class StaffWalkers {
   /** Turn smoothly towards `target` (rig rotation). */
   private turn(from: number, target: number, dt: number): number {
     const d = normAngle(target - from);
-    return from + d * Math.min(1, dt * 10);
+    return from + d * (1 - Math.exp(-dt * 12));
   }
 
   private moveLevel(n: NpcRecord, level: string): void {
@@ -242,8 +260,7 @@ export class StaffWalkers {
     if (w.signal && w.onAbort) w.signal.removeEventListener("abort", w.onAbort);
     // stopped inside a car: out on the level it was on
     rig.root.visible = true;
-    rig.body.position.y = 0;
-    rig.body.rotation.z = 0;
+    rig.walk?.rest();
     if (arrived && w.yaw !== undefined) rig.root.rotation.y = rigRotationOf(w.yaw);
     n.rot = rig.root.rotation.y;
     // half-way up a flight: on the floor of the level it is assigned to

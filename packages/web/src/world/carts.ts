@@ -38,6 +38,7 @@ export class Carts {
     const rec = world.ctx.portables.get(placementId.replace(/^eq:/, ""));
     if (!rec) return;
     placePortable(this.host, rec, at);
+    if (rec.home?.lights.size) world.lights.moved();
     world.map.invalidate(); // map dots of moved carts
     world.culling.invalidate();
   }
@@ -52,17 +53,31 @@ export class Carts {
     world.stage.markShadows();
   }
 
+  /** Pushing occupies the avatar's hands. */
+  avatarPushing(): boolean {
+    for (const cart of this.world.ctx.portables.values()) if (cart.pushedBy === "avatar") return true;
+    return false;
+  }
+
   /** Draw the carts being pushed in front of their walkers (each frame while any is pushed). */
-  drag(): void {
+  drag(): boolean {
+    let moved = false;
     const world = this.world;
     const { ctx, player, levels, level } = world;
     for (const rec of ctx.portables.values()) {
       if (!rec.pushedBy) continue;
+      const { x, z, level: previous } = rec;
+      const rotation = rec.group.rotation.y;
       if (rec.pushedBy === "avatar") dragPortable(this.host, rec, player.x, player.z, world.yaw, levels.multi ? world.currentLevel() : level);
       else {
         const n = ctx.npcs.get(`staff:${rec.pushedBy}`);
         if (n) dragPortable(this.host, rec, n.x, n.z, yawOfRig(n.rig.root.rotation.y), n.level);
       }
+      if (x !== rec.x || z !== rec.z || rotation !== rec.group.rotation.y || previous !== rec.level) {
+        moved = true;
+        if (rec.home?.lights.size) world.lights.moved();
+      }
     }
+    return moved;
   }
 }

@@ -72,7 +72,18 @@ export function buildWall(ctx: BuildContext, spec: WallSpec): WallRecord {
   const pieces = segmentWall(wall, height, resolved);
   // visual pieces: V4 1×1 blocks merged per course into tiled boxes (same pixels, far fewer instances)
   const matOf = (p: { course: string }) => (p.course === "base" ? mats.base : p.course === "top" ? mats.top : mats.body);
-  for (const p of mergeWallPieces(pieces, matOf)) addBox(ctx, p.key, wall, p.a, p.b, p.y0 + e, p.y1 + e, thickness, 0, true);
+  for (const p of mergeWallPieces(pieces, matOf)) {
+    addBox(ctx, p.key, wall, p.a, p.b, p.y0 + e, p.y1 + e, thickness, 0, true);
+    // Baseboards and a low bumper return at every opening. Keep both faces
+    // of a partition continuous without protruding into a doorway.
+    if (p.y0 === 0 && p.y1 >= 0.96 && p.b - p.a > 0.08 && ctx.lib.has("steel")) {
+      const trim = (h: number, width: number, mat: string, depth: number) =>
+        addBox(ctx, mat, wall, p.a + 0.01, p.b - 0.01, e + h, e + h + width, thickness + depth);
+      trim(0.022, 0.106, "steel", 0.026);
+      trim(0.803, 0.105, "steel", 0.036);
+      trim(0.817, 0.075, mats.body, 0.046);
+    }
+  }
   // openings
   const ownerName = tx(spec.ownerName, ctx.locale);
   resolved.forEach((o, i) => {
@@ -214,7 +225,7 @@ export function setDoorOpen(door: DoorRecord, open: boolean, locale: string): vo
 
 /** Per-frame door animation (V4 lerp, factor dt·9). Returns whether any leaf visibly moved (shadow refresh). */
 export function animateDoors(doors: DoorRecord[], dt: number): boolean {
-  const k = Math.min(1, dt * 9);
+  const k = 1 - Math.exp(-10 * dt);
   let moved = false;
   for (const d of doors)
     for (const l of d.leaves) {
@@ -290,7 +301,7 @@ export function buildStructures(ctx: BuildContext): WallRecord[] {
       ctx.onLevel(level);
       const e = ctx.levels.elevation(level);
       // floor slab (top at y = .01; avoids V4's grass z-fighting); upper floors are the model's slabs (stairs.ts)
-      if (level === ctx.level) ctx.batch.add(b.floor ?? "floor", b.rect.x, -0.09, b.rect.z, b.rect.w + t, 0.2, b.rect.d + t);
+      if (level === ctx.level) ctx.batch.addTiled(b.floor ?? "floor", b.rect.x, -0.09, b.rect.z, b.rect.w + t, 0.2, b.rect.d + t);
       for (const spec of specs) if (!spec.partition && spec.owner === b.id && spec.level === level) walls.push(buildWall(ctx, spec));
       // roof on the building's top level only (rect + 1.5 overhang, 1-unit tiles, skylight holes) at H + .15
       if (level === top) buildRoof(ctx, b, e + H);
@@ -319,16 +330,17 @@ export function buildStructures(ctx: BuildContext): WallRecord[] {
       const holes = level === ctx.level ? [] : ctx.levels.flights.filter((fl) => fl.head.level === level).map((fl) => fl.area);
       const rect = { minX: r.rect.x - r.rect.w / 2, maxX: r.rect.x + r.rect.w / 2, minZ: r.rect.z - r.rect.d / 2, maxZ: r.rect.z + r.rect.d / 2 };
       const cut = holes.some((h) => h.minX < rect.maxX && h.maxX > rect.minX && h.minZ < rect.maxZ && h.maxZ > rect.minZ);
-      if (!cut) ctx.batch.add(r.floor, r.rect.x, e - 0.08, r.rect.z, r.rect.w, 0.2, r.rect.d);
-      else for (const a of subtractAreas(rect, holes)) ctx.batch.add(r.floor, (a.minX + a.maxX) / 2, e - 0.08, (a.minZ + a.maxZ) / 2, a.maxX - a.minX, 0.2, a.maxZ - a.minZ);
+      if (!cut) ctx.batch.addTiled(r.floor, r.rect.x, e - 0.08, r.rect.z, r.rect.w, 0.2, r.rect.d);
+      else for (const a of subtractAreas(rect, holes)) ctx.batch.addTiled(r.floor, (a.minX + a.maxX) / 2, e - 0.08, (a.minZ + a.maxZ) / 2, a.maxX - a.minX, 0.2, a.maxZ - a.minZ);
     }
     const building = (r.building && f.buildings.find((b) => b.id === r.building)) || buildingAt(ctx, r.rect.x, r.rect.z);
     const bH = building?.walls?.height ?? 5;
     for (const spec of specs) if (spec.partition && spec.owner === r.id) walls.push(buildWall(ctx, spec));
     const rodMat = ctx.lib.has("steel") ? "steel" : "coal";
     for (const l of r.lights ?? []) {
-      ctx.batch.add("lamp", l.x, e + bH - 0.27, l.z, 2.4, 0.08, 1.2);
-      ctx.lights.push({ x: l.x, y: e + bH - 1.3, z: l.z, color: "#fff2d3", intensity: 13, distance: 11, decay: 2, level });
+      ctx.batch.add(rodMat, l.x, e + bH - 0.263, l.z, 2.46, 0.072, 1.26);
+      for (const dz of [-0.3, 0.3]) ctx.batch.add("lamp", l.x, e + bH - 0.301, l.z + dz, 2.35, 0.02, 0.55);
+      ctx.lights.push({ x: l.x, y: e + bH - 1.3, z: l.z, color: "#fff9f0", intensity: 14, distance: 11, decay: 2, level });
       if (building) {
         // pendant rods up to the ceiling (or the skylight glazing) so fixtures do not float
         const underSky = (building.roof?.skylights ?? []).some((s) => Math.abs(l.x - s.x) < s.w / 2 + 1.2 && Math.abs(l.z - s.z) < s.d / 2 + 0.6);

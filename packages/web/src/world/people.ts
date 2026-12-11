@@ -57,6 +57,13 @@ export class People {
     this.buildStaff();
   }
 
+  /** Is the avatar responsible for a patient travelling with it? */
+  travellingWithAvatar(): boolean {
+    for (const by of this.patientPushes.values()) if (by === "avatar") return true;
+    for (const by of this.patientEscorts.values()) if (by === "avatar") return true;
+    return false;
+  }
+
   /** Draw a patient where the world model has them (their slot, a spot, or travelling with a walker). */
   place(p: WorldPatient): void {
     const { facility, ctx, levels, signs, S, merged, levelRoots, colliderLevels, stage } = this.world;
@@ -355,7 +362,11 @@ export class People {
   }
 
   /** Move a rig to a point (and to that level's root), facing `yaw` (a rig's rotation: `rigRotationOf`). */
-  private moveRig(n: NpcRecord, x: number, z: number, level: string, rotation: number): void {
+  private moveRig(n: NpcRecord, x: number, z: number, level: string, rotation: number, dt: number): boolean {
+    const distance = Math.hypot(x - n.x, z - n.z);
+    const moved = distance > 0 || rotation !== n.rot || level !== n.level || !!n.rig.walk?.stride.weight;
+    if (level !== n.level || !dt || distance > 3.2) n.rig.walk?.rest();
+    else n.rig.walk?.advance(distance, dt);
     const { levels, levelRoots, stage } = this.world;
     if (level !== n.level) {
       (levelRoots.get(level) ?? stage.root).add(n.rig.root);
@@ -366,13 +377,16 @@ export class People {
     n.x = x;
     n.z = z;
     n.rot = rotation;
+    return moved;
   }
 
   /**
    * Draw the patients travelling with a walker or walking with someone (each frame while any is): on the trolley the
    * walker pushes, else a step behind it on its trail; their companion a step further back.
    */
-  drag(): void {
+  drag(dt = 0): boolean {
+    if (!this.patientPushes.size && !this.patientEscorts.size) return false;
+    let moved = false;
     const { ctx } = this.world;
     for (const slotId of new Set([...this.patientPushes.keys(), ...this.patientEscorts.keys()])) {
       const by = this.patientPushes.get(slotId) ?? this.patientEscorts.get(slotId)!;
@@ -385,16 +399,17 @@ export class People {
       const trolley = this.patientPushes.has(slotId) ? [...ctx.portables.values()].find((r) => r.trolley && r.pushedBy === by) : undefined;
       if (trolley) {
         // lying along the trolley (its long axis follows the walking direction)
-        this.moveRig(n, trolley.x, trolley.z, walker.level, walker.yaw);
+        moved = this.moveRig(n, trolley.x, trolley.z, walker.level, walker.yaw, dt) || moved;
       } else {
         // walking: a step behind the walker where it walked, facing the way
         const at = trail.at(STEP_BEHIND);
-        if (at) this.moveRig(n, at.x, at.z, at.level, rigRotationOf(at.yaw ?? walker.yaw));
+        if (at) moved = this.moveRig(n, at.x, at.z, at.level, rigRotationOf(at.yaw ?? walker.yaw), dt) || moved;
       }
       const companion = ctx.npcs.get(`companion:${slotId}`);
       const back = trail.at(trolley ? STEP_BEHIND : COMPANION_BEHIND);
-      if (companion && back) this.moveRig(companion, back.x, back.z, back.level, rigRotationOf(back.yaw ?? walker.yaw));
+      if (companion && back) moved = this.moveRig(companion, back.x, back.z, back.level, rigRotationOf(back.yaw ?? walker.yaw), dt) || moved;
     }
+    return moved;
   }
 
   /** Where a patient is drawn (EMBODIED §8): position, level, posture, travelling or walking with someone, their companion (QA). */

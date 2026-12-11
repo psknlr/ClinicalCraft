@@ -6,6 +6,8 @@ import {
   CanvasTexture,
   Color,
   MeshStandardMaterial,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   NearestFilter,
   NearestMipmapNearestFilter,
   RepeatWrapping,
@@ -141,12 +143,35 @@ export class MaterialLibrary {
     if (base.map) {
       const tex = base.map.clone();
       tex.wrapS = tex.wrapT = RepeatWrapping;
+      tex.magFilter = LinearFilter;
+      tex.minFilter = LinearMipmapLinearFilter;
       tex.needsUpdate = true;
       this.textures.push(tex);
       m.map = tex;
     }
     m.name = base.name;
+    // Soft enamel and vinyl on the large architectural surfaces. Keep the
+    // seeded texture as fine variation, with grout at metric intervals.
+    const def = this.def(id);
+    const tiled = def?.pattern === "tile";
+    const enamel = id === "teal";
+    if (tiled || enamel) m.roughness = def?.castShadow === false ? 0.46 : 0.68;
     m.onBeforeCompile = (shader) => {
+      if (def && (tiled || enamel)) {
+        shader.uniforms.ccPaint = { value: new Color(def.color) };
+        shader.fragmentShader = "uniform vec3 ccPaint;\n" + shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          diffuseColor.rgb = mix(ccPaint, diffuseColor.rgb, 0.17);
+          ${tiled ? `
+          vec2 tile = vMapUv * 2.0;
+          vec2 width = max(fwidth(tile), vec2(0.0001));
+          vec2 seam = 1.0 - smoothstep(vec2(0.0), width + 0.005, abs(fract(tile + 0.5) - 0.5));
+          seam *= min(vec2(1.0), 0.009 / width);
+          diffuseColor.rgb *= 1.0 - 0.19 * max(seam.x, seam.y);
+          ` : ""}`,
+        );
+      }
       shader.vertexShader = shader.vertexShader.replace(
         "#include <uv_vertex>",
         `#include <uv_vertex>
@@ -160,7 +185,7 @@ export class MaterialLibrary {
 #endif`,
       );
     };
-    m.customProgramCacheKey = () => "cc-tiled";
+    m.customProgramCacheKey = () => tiled ? "cc-tile" : enamel ? "cc-enamel" : "cc-tiled";
     this.tiledMats.set(id, m);
     return m;
   }

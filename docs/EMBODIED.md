@@ -676,10 +676,14 @@ code path returns it.
   failure code). Interrupted (`cancel(actorId)`, the signal, a mover
   stopping short): `cancelled` with `MOVEMENT_INTERRUPTED`; the partial pose
   is kept and the part walked is charged — the flat distance walked along
-  the plan at `WALK_SPEED` (3.9 m/s, the avatar's walking speed) plus the
+  the plan at `WALK_SPEED` (3.9 m/s for the simulation clock) plus the
   connector seconds of every ride completed (a walk stopped before the
   stairs never pays a share of them); the record's `length` adds the climb
   of every flight completed, as the planner's does.
+  The web view caps manual walking at 1.55 m/s and running at 3.65 m/s.
+  The avatar slows to 1.48 m/s on escort and 1.40 m/s when pushing.
+  Both tasks disable jumping and sprinting. The display speed does not
+  change the time charged to the case.
 * **A cart's destination is checked before and after** (`move_to`): a cart
   already as close as a move would leave it (within 1.25 m of its target, in
   its room; at the patient's bedside by the bedside rule) is not moved —

@@ -21,20 +21,19 @@ export class Doors {
     if (sound) this.world.callbacks.onSound("door");
   }
 
-  /** Is the player in this door's doorway (on its level)? */
-  playerInDoorway(door: DoorRecord): boolean {
-    const world = this.world;
-    const { player, levels } = world;
-    const a = door.area;
-    if (levels.multi && door.level !== world.currentLevel()) return false;
-    return player.x + PHYSICS.radius > a.minX && player.x - PHYSICS.radius < a.maxX && player.z + PHYSICS.radius > a.minZ && player.z - PHYSICS.radius < a.maxZ;
-  }
-
-  /** Is anybody (the player, a walking or standing NPC) in a doorway — `except` left out? */
+  /** Is anybody (the player, a cart or an NPC) in a doorway — `except` left out? */
   doorwayOccupied(d: DoorRecord, except: NpcRecord | null): boolean {
     const world = this.world;
     const { player, levels, ctx } = world;
     if ((!levels.multi || d.level === world.currentLevel()) && inDoorway(d, player.x, player.z)) return true;
+    for (const cart of ctx.portables.values()) {
+      if (cart.hidden || cart.level !== d.level) continue;
+      const info = ctx.placements.get(cart.id);
+      if (!info?.solid) continue;
+      const { w, d: depth } = info;
+      const a = d.area;
+      if (cart.x + w / 2 > a.minX && cart.x - w / 2 < a.maxX && cart.z + depth / 2 > a.minZ && cart.z - depth / 2 < a.maxZ) return true;
+    }
     for (const n of ctx.npcs.values()) if (n !== except && n.level === d.level && inDoorway(d, n.x, n.z, 0.35)) return true;
     return false;
   }

@@ -9,9 +9,9 @@
  * and door leaves), and its LEDs and static screens taken out of the
  * level-wide merged meshes into that group (equipment.ts `detachShared`).
  */
-import { Group, Mesh, Vector3, type Object3D } from "three";
+import { Group, Mesh, type Object3D } from "three";
 import type { BuildContext, PortableRecord } from "./context.js";
-import { DEG, placementBox } from "./geometry.js";
+import { DEG, placementBox, rotatedFootprint } from "./geometry.js";
 import type { MaterialLibrary } from "./materials.js";
 import { mergeGroup } from "./merge.js";
 import { BoxBatch, UNIT_BOX, type InstanceRef } from "./voxels.js";
@@ -160,7 +160,7 @@ function homeOf(ctx: BuildContext, rec: PortableRecord): NonNullable<PortableRec
     rec.home = {
       box: target ? target.box.clone() : null,
       screens: new Map(ctx.screens.filter((sc) => sc.placementId === rec.id).map((sc) => [sc, { x: sc.x, z: sc.z }])),
-      lights: new Map(ctx.lights.filter((l) => l.source === rec.id).map((l) => [l, { x: l.x, z: l.z }])),
+      lights: new Map(ctx.lights.filter((l) => l.source === rec.id).map((l) => [l, { x: l.x, y: l.y, z: l.z }])),
     };
   }
   return rec.home;
@@ -188,7 +188,7 @@ export function placePortable(host: PortableHost, rec: PortableRecord, at: { x: 
   promotePortable(host, rec);
   const { ctx } = host;
   const info = ctx.placements.get(rec.id);
-  const home = homeOf(ctx, rec);
+  homeOf(ctx, rec);
   const hide = at === null;
   const spot = at === "home" || at === null ? { x: rec.origin.x, y: host.elevation(rec.origin.level), z: rec.origin.z, level: rec.origin.level, rot: rec.origin.rot } : at;
   rec.pushedBy = null;
@@ -215,33 +215,48 @@ export function placePortable(host: PortableHost, rec: PortableRecord, at: { x: 
     const box = placementBox({ x: spot.x, z: spot.z, y, rot }, info.type.footprint);
     ctx.physics.set(`eq:${rec.id}`, host.addCollider({ ...box }, spot.level));
   }
-  const dx = spot.x - rec.origin.x, dz = spot.z - rec.origin.z;
-  const dy = host.elevation(spot.level) - host.elevation(rec.origin.level);
+  syncAttachments(host, rec, rot);
+  host.markShadows();
+}
+
+/**
+ * The portable's inner transform maps original world coordinates to their
+ * current position. Derive every attachment from home, including while in
+ * transit, so repeated turns never compound a previous axis-aligned box.
+ */
+function syncAttachments(host: PortableHost, rec: PortableRecord, rot: number): void {
+  const { ctx } = host;
+  const { x, z, level, origin, group } = rec;
+  const home = homeOf(ctx, rec);
+  const info = ctx.placements.get(rec.id);
   if (info) {
-    info.x = spot.x;
-    info.z = spot.z;
-    info.level = spot.level;
-    info.elevation = host.elevation(spot.level);
-    info.rot = rot;
+    const { w, d } = info.type.footprint;
+    const size = rotatedFootprint(w, d, rot);
+    Object.assign(info, { x, z, level, rot, w: size.w, d: size.d, elevation: host.elevation(level) });
   }
   const target = ctx.targets.get(rec.id);
   if (target) {
-    if (home.box) target.box.copy(home.box).translate(new Vector3(dx, dy, dz));
-    target.x = spot.x;
-    target.z = spot.z;
-    target.level = spot.level;
+    if (home.box) {
+      group.updateMatrix();
+      rec.inner.updateMatrix();
+      target.box.copy(home.box).applyMatrix4(rec.inner.matrix).applyMatrix4(group.matrix);
+    }
+    target.x = x;
+    target.z = z;
+    target.level = level;
   }
+  const c = Math.cos(group.rotation.y), s = Math.sin(group.rotation.y);
   for (const [sc, h] of home.screens) {
-    sc.x = h.x + dx;
-    sc.z = h.z + dz;
-    sc.level = spot.level;
+    sc.x = x + c * (h.x - origin.x) + s * (h.z - origin.z);
+    sc.z = z - s * (h.x - origin.x) + c * (h.z - origin.z);
+    sc.level = level;
   }
   for (const [l, h] of home.lights) {
-    l.x = h.x + dx;
-    l.z = h.z + dz;
-    l.level = spot.level;
+    l.x = x + c * (h.x - origin.x) + s * (h.z - origin.z);
+    l.z = z - s * (h.x - origin.x) + c * (h.z - origin.z);
+    l.y = h.y + group.position.y - origin.y;
+    l.level = level;
   }
-  host.markShadows();
 }
 
 /** How far in front of the walker (m) a pushed cart is drawn. */
@@ -272,8 +287,8 @@ export function trolleyAhead(rec: Pick<PortableRecord, "trolley">): number {
 
 /**
  * Draw a pushed cart in front of its walker (each frame): (x, z) feet, `yaw`
- * the walker's facing (world convention: 0 looks −Z), on `level`. A trolley
- * (a bed) is turned to lie along the walking direction.
+ * the walker's facing (world convention: 0 looks −Z), on `level`. The equipment's
+ * +Z face turns towards the pusher, including the display of a monitor.
  */
 export function dragPortable(host: PortableHost, rec: PortableRecord, x: number, z: number, yaw: number, level: string): void {
   // at the walker's side (the monitor travelling with the patient, beside their bed), else in front of them
@@ -287,8 +302,9 @@ export function dragPortable(host: PortableHost, rec: PortableRecord, x: number,
     rec.level = level;
   }
   rec.group.position.set(ax, host.elevation(level) + lift, az);
-  if (rec.trolley) rec.group.rotation.y = yaw - rec.origin.rot * DEG;
+  rec.group.rotation.y = yaw - rec.origin.rot * DEG;
   rec.x = ax;
   rec.z = az;
+  syncAttachments(host, rec, rec.origin.rot + rec.group.rotation.y / DEG);
 }
 

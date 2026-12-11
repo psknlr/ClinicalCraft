@@ -9,6 +9,8 @@
 import { MathUtils, Vector3 } from "three";
 import { monitorRenderer } from "../shared/monitor-render.js";
 import { clampPitch, PHYSICS, stepPlayer, targetFov, type Aabb } from "./physics.js";
+import { ContactShadows } from "./contact-shadows.js";
+import { Footfalls, Locomotion } from "./motion.js";
 import { placeAt } from "./region.js";
 import { animateDoors } from "./structures.js";
 import { normAngle, rigRotationOf, yawTowards } from "./embodiment.js";
@@ -49,8 +51,10 @@ export class FrameLoop {
   private raf = 0;
   private lastFrame = performance.now();
   private aimTimer = 0;
-  private walkPhase = 0;
-  private lastStep = 0;
+  private footfalls = new Footfalls();
+  private readonly locomotion = new Locomotion();
+  private shadowTime = 0;
+  private movingShadow = false;
   private qualityCheck = 0;
   private readonly tmpV = new Vector3();
   private readonly tmpCam = new Vector3();
@@ -58,7 +62,17 @@ export class FrameLoop {
   /** Where the player was when last reported (`reportMove`); null: not yet. */
   private reported: { x: number; z: number; y: number } | null = null;
 
-  constructor(private readonly world: VoxelWorld) {}
+  private readonly contacts: ContactShadows;
+
+  constructor(private readonly world: VoxelWorld) {
+    this.contacts = new ContactShadows(world);
+  }
+
+  /** A teleport is not a footstep or a fall. */
+  resetMotion(): void {
+    this.footfalls = new Footfalls();
+    this.locomotion.reset();
+  }
 
   /** Request the first frame. */
   start(): void {
@@ -145,6 +159,7 @@ export class FrameLoop {
     const dt = Math.min(PHYSICS.maxDt, realDt);
     this.lastFrame = now;
     const s = world.settings();
+    stage.warmLighting(realDt);
     if (now - this.qualityCheck > 1000) {
       this.qualityCheck = now;
       stage.applyQuality(world.settings(), () => world.lights.assign(player.x, player.z, true, player.y));
@@ -161,16 +176,23 @@ export class FrameLoop {
     if (world.playing() || walking) {
       const keys = world.keys;
       const px = player.x, pz = player.z;
-      const sprint = walking ? walking.sprint : !!keys.ShiftLeft || !!keys.ShiftRight;
+      const pushing = world.carts.avatarPushing();
+      const escort = people.travellingWithAvatar();
+      const sprint = !pushing && !escort && (walking ? walking.sprint : !!keys.ShiftLeft || !!keys.ShiftRight);
+      const speedLimit = pushing ? 1.4 : escort ? 1.48 : walking ? undefined : sprint ? 3.65 : 1.55;
+      const wasGrounded = player.grounded, vy = player.vy;
       const input = walking
-        ? { forward: walking.forward, side: 0, yaw: world.yaw, sprint, jump: false }
-        : { forward: (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), side: (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), yaw: world.yaw, sprint, jump: !!keys.Space };
+        ? { forward: walking.forward, side: 0, yaw: world.yaw, sprint, speedLimit, jump: false }
+        : { forward: (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), side: (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), yaw: world.yaw, sprint, speedLimit, jump: !pushing && !escort && !!keys.Space };
       if (!world.frozen && !world.rides.current) {
-        stepPlayer(player, input, walking ? stepDt : dt, this.nearbyColliders(), walkBounds);
+        if (walking) this.locomotion.reset();
+        const move = walking ? input : this.locomotion.advance(input, dt, player.grounded);
+        stepPlayer(player, move, walking ? stepDt : dt, this.nearbyColliders(), walkBounds, "human");
+        if (!walking) this.locomotion.contact(move, dt, player.x - px, player.z - pz);
         for (let i = 1; i < subSteps && walking && world.walk.current && !world.rides.current; i++) {
           const more = world.walk.input(stepDt);
           if (!more) break;
-          stepPlayer(player, { forward: more.forward, side: 0, yaw: world.yaw, sprint: more.sprint, jump: false }, stepDt, this.nearbyColliders(), walkBounds);
+          stepPlayer(player, { forward: more.forward, side: 0, yaw: world.yaw, sprint: more.sprint, speedLimit, jump: false }, stepDt, this.nearbyColliders(), walkBounds, "human");
         }
       }
       if (!walking) {
@@ -180,19 +202,18 @@ export class FrameLoop {
         if (world.keys.ArrowDown) world.pitch = clampPitch(world.pitch - dt);
       }
       const moved = Math.hypot(player.x - px, player.z - pz);
-      this.walkPhase += moved * 2.7;
-      if (moved > 0.001 && player.grounded && now - this.lastStep > (sprint ? PHYSICS.stepMsSprint : PHYSICS.stepMs)) {
-        this.lastStep = now;
-        callbacks.onSound("step");
-      }
+      const steps = this.footfalls;
+      const travel = player.grounded && wasGrounded && !world.rides.current ? moved : 0;
+      const impact = player.grounded && !wasGrounded ? Math.max(0, -vy) : 0;
       const bob = s.bob !== false;
-      camera.position.set(player.x, player.y + PHYSICS.eye + (bob ? Math.sin(this.walkPhase * 2) * 0.026 : 0), player.z);
+      if (steps.update(travel, dt, sprint, impact)) callbacks.onSound("step");
+      camera.position.set(player.x, player.y + PHYSICS.eye + (bob ? steps.eye : 0), player.z);
       camera.rotation.set(world.pitch, world.yaw, 0);
-      camera.fov = MathUtils.lerp(camera.fov, targetFov(sprint, moved > 0.001), dt * 5);
+      camera.fov = MathUtils.lerp(camera.fov, targetFov(sprint, moved > 0.001), 1 - Math.exp(-5 * dt));
       camera.updateProjectionMatrix();
       world.swing = Math.max(0, world.swing - dt * 4);
       overlay.hand.rotation.x = -0.12 - world.swing * 0.7;
-      overlay.hand.position.y = -0.39 + (bob ? Math.sin(this.walkPhase) * 0.013 : 0);
+      overlay.hand.position.set(0.4 + (bob ? steps.sway : 0), -0.39 + (bob ? steps.hand : 0), -0.58);
       this.aimTimer += dt;
       if (this.aimTimer > 0.09) {
         this.aimTimer = 0;
@@ -200,6 +221,7 @@ export class FrameLoop {
         if (now - this.lastMove > 95) this.reportMove(now, moved > 0.001);
       }
     } else {
+      if (player.grounded) this.locomotion.reset();
       camera.position.set(player.x, player.y + PHYSICS.eye, player.z);
       camera.rotation.set(world.pitch, world.yaw, 0);
       // nobody plays (a window is open): a body put somewhere else all the same — a reposition, the end of a walk
@@ -207,9 +229,18 @@ export class FrameLoop {
       if (movedSince(this.reported, player) && now - this.lastMove > 95) this.reportMove(now, false);
     }
     // staff walking world-model routes (delegated tasks): an animation, real time
-    if (walkers.update(Math.min(realDt, 0.25))) world.culling.cullWalkers();
-    world.carts.drag();
-    people.drag();
+    const staffMoving = walkers.update(Math.min(realDt, 0.25));
+    if (staffMoving) world.culling.cullWalkers();
+    const cartMoving = world.carts.drag();
+    overlay.hand.visible = !world.carts.avatarPushing();
+    const escortMoving = people.drag(Math.min(realDt, 0.25));
+    // Cache stationary shadows, including when the learner stops mid-escort.
+    const moving = staffMoving || cartMoving || escortMoving;
+    if (stage.quality !== "low" && (moving ? now - this.shadowTime >= 100 : this.movingShadow)) {
+      stage.markShadows();
+      this.shadowTime = now;
+    }
+    this.movingShadow = moving;
     if (animateDoors(ctx.doors, Math.max(dt, walkTime))) stage.markShadows();
     stage.followSun(player.x, player.z);
     world.lights.assign(player.x, player.z, false, player.y);
@@ -227,16 +258,20 @@ export class FrameLoop {
         rig.root.rotation.y += turn * Math.min(1, dt * 4);
         n.rot = rig.root.rotation.y;
       }
-      if (dist < 5) {
+      let gaze = 0;
+      if (dist < 5 && Math.abs(rig.root.position.y - player.y) < 2) {
         tmpV.copy(tmpCam);
         rig.body.worldToLocal(tmpV);
         const local = tmpV.sub(rig.head.position);
         const ang = Math.atan2(local.x, local.z);
         const lim = rig.posture === "lying" ? 0.8 : 0.55;
-        rig.head.rotation.y = MathUtils.lerp(rig.head.rotation.y, Math.max(-lim, Math.min(lim, ang)), dt * 3);
+        // Avoid snapping left/right at ±pi as someone passes behind the head.
+        const attention = MathUtils.smoothstep(local.z / Math.max(0.001, Math.hypot(local.x, local.z)), -0.8, -0.1);
+        gaze = attention * MathUtils.clamp(ang, -lim, lim) * (1 - MathUtils.smoothstep(dist, 4, 5));
       }
       const bob = s.bob !== false;
-      let hy = rig.headBaseY + (bob ? Math.sin(now * 0.0018) * 0.005 : 0);
+      rig.head.rotation.y = MathUtils.damp(rig.head.rotation.y, gaze, 5, dt);
+      let hy = rig.headBaseY + (bob && rig.posture === "standing" ? Math.sin(now * 0.0018 + rig.phase * 6) * 0.003 : 0);
       if (n.speaking) {
         // syllables: the jaw opens and closes about five times a second, some wider than others
         setMouth(rig, Math.abs(Math.sin(now * 0.0155)) * (0.62 + 0.38 * Math.sin(now * 0.0043 + rig.phase * 6)));
@@ -244,7 +279,7 @@ export class FrameLoop {
         hy += Math.abs(Math.sin(now * 0.0055)) * 0.004;
       } else {
         setMouth(rig, 0);
-        rig.head.rotation.x *= 0.9;
+        rig.head.rotation.x *= Math.exp(-6 * dt);
       }
       rig.head.position.y = hy;
       setBreath(rig, n.distressed ? 0.035 * Math.sin(now * 0.016) : 0.014 * Math.sin(now * 0.0022 + rig.phase * 6));
@@ -270,6 +305,7 @@ export class FrameLoop {
       else if (a.anim === "spin") a.mesh.rotation.y = a.base.ry + t * 2.4;
     }
     this.updateScreens(now);
+    this.contacts.update();
     renderer.render(scene, camera);
   };
 }

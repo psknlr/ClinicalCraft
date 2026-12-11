@@ -115,10 +115,20 @@ def hospital_bed(k: Kit, eq):
     foot end and the red CPR release under the head end."""
     for x in (-0.38, 0.38):
         for z in (-0.9, 0.9):
-            k.caster(x, z, r=0.055, stem=0.04, lite=True)
+            # The top of each stem meets the chassis at 180 mm. Fork cheeks
+            # carry the axle instead of leaving a gap above the tyre.
+            k.wheel((x, 0.06, z), 0.06, 0.038, hub="steel", seg=12)
+            k.cyl((x, 0.06, z), 0.013, 0.062, "coal", axis="x", seg=8)
+            for side in (-1, 1):
+                k.box((x + side * 0.025, 0.096, z), (0.01, 0.092, 0.028), "chrome")
+            k.cyl((x, 0.14, z), 0.032, 0.018, "steel", seg=10)
+            k.cyl((x, 0.17, z), 0.017, 0.05, "chrome", seg=8)
     k.slab(rrect(0.84, 1.9, 0.1, 3), 0.18, 0.12, "plastic", r=0.03)
     k.box((0, 0.172, 0), (0.6, 0.03, 1.4), "coal")
-    k.tube((-0.3, 0.1, 1.0), (0.3, 0.1, 1.0), 0.011, "steel", seg=6)
+    # The foot brake is supported at both ends by the undercarriage.
+    k.tube((-0.335, 0.1, 1.0), (0.335, 0.1, 1.0), 0.011, "steel", seg=8)
+    for x in (-0.225, 0.225):
+        k.tube((x, 0.1, 1.0), (x, 0.21, 0.91), 0.012, "steel", seg=8)
     for x, m in ((-0.33, "ambulance-red"), (0.33, "green")):
         k.box((x, 0.1, 1.03), (0.08, 0.016, 0.07), m, r=0.006, seg=1)
     for z in (-0.55, 0.55):
@@ -127,12 +137,16 @@ def hospital_bed(k: Kit, eq):
     # platform, mattress, bedding
     k.slab(rrect(0.9, 2.0, 0.06, 2), 0.45, 0.05, "steel")
     k.slab(rrect(0.88, 1.92, 0.07, 3), 0.5, 0.12, "mattress", r=0.035)
-    k.box((0, 0.67, -0.77), (0.6, 0.1, 0.3), "white", r=0.042, seg=2)
+    # Piped pillow and a turned-down cuff on the coverlet.
+    k.box((0, 0.67, -0.77), (0.61, 0.1, 0.31), "white", r=0.048, seg=3)
+    k.slab(rrect(0.62, 0.32, 0.055, 3), 0.665, 0.008, "mattress", at=(0, 0, -0.77))
     k.box((0, 0.64, 0.32), (0.91, 0.04, 1.24), "blue", r=0.016, seg=1)
     for x in (-0.4475, 0.4475):
         k.box((x, 0.575, 0.32), (0.015, 0.11, 1.24), "blue")
     k.box((0, 0.575, 0.9475), (0.91, 0.11, 0.015), "blue")
     k.box((0, 0.645, -0.33), (0.91, 0.05, 0.1), "white", r=0.02, seg=1)
+    for x in (-0.411, 0.411):
+        k.box((x, 0.661, 0.322), (0.013, 0.003, 1.218), "mattress")
     # head board (behind the pillow) and foot board, each with a grip rail along its top
     k.panel(moved(rrect(0.96, 0.7, 0.1, 3), 0, 0.65), -1.09, 0.06, "plastic", r=0.02, seg=1)
     k.pipe([(-0.44, 0.86, -1.06), (-0.44, 1.0, -1.06), (0.44, 1.0, -1.06), (0.44, 0.86, -1.06)], 0.02, "teal", bend=0.09, seg=6, step=30)
@@ -144,19 +158,66 @@ def hospital_bed(k: Kit, eq):
     k.box((0.1, 0.715, 1.0915), (0.04, 0.03, 0.004), "led-green")
     for i in range(5):
         k.box((-0.12 + 0.06 * i, 0.645, 1.0915), (0.036, 0.024, 0.004), "plastic")
+    # Recessed chart sleeve and two retaining tabs on the foot board.
+    k.panel(moved(rrect(0.47, 0.143, 0.018, 2), 0, 0.461), 1.079, 0.008, "mint")
+    k.box((0, 0.47, 1.088), (0.365, 0.108, 0.003), "white")
+    for x in (-0.18, 0.18):
+        k.box((x, 0.47, 1.091), (0.025, 0.065, 0.006), "teal")
     # split side rails on their posts; the head-end pair carries the patient controls
     for sx in (-1, 1):
         x0 = 0.4525 if sx > 0 else -0.4875
         for zc, length in ((-0.525, 0.65), (0.45, 0.6)):
             k.side(moved(rrect(length, 0.24, 0.07, 3), zc, 0.76), x0, 0.035, "plastic", r=0.012, seg=1)
             k.box((sx * 0.47, 0.872, zc), (0.045, 0.026, length - 0.16), "teal", r=0.011, seg=1)
+            k.box((sx * 0.488, 0.806, zc), (0.005, 0.014, length - 0.12), "mint")
             for dz in (-0.3, 0.3):
+                k.cyl((sx * 0.489, 0.683, zc + dz * length), 0.019, 0.009, "steel", axis="x", seg=8)
                 k.tube((sx * 0.46, 0.49, zc + dz * length), (sx * 0.46, 0.66, zc + dz * length), 0.014, "chrome", seg=6)
         k.box((sx * 0.4915, 0.76, -0.46), (0.008, 0.08, 0.12), "coal")
         k.box((sx * 0.4925, 0.755, -0.58), (0.006, 0.03, 0.04), "led-green")
         k.box((sx * 0.43, 0.425, -0.62), (0.035, 0.03, 0.11), "ambulance-red", r=0.008, seg=1)
         for z in (-1.0, 1.0):
             k.cyl((sx * 0.452, 0.475, z), 0.036, 0.04, "coal", seg=10)
+
+
+@builder("patient-monitor")
+def patient_monitor(k: Kit, eq):
+    """Rolling vital signs monitor. Leave the authored display face clear for the live canvas."""
+    for axis in ("x", "z"):
+        k.cyl((0, 0.087, 0), 0.022, 0.53, "coal", axis=axis, seg=10)
+        for end in (-0.24, 0.24):
+            x, z = (end, 0) if axis == "x" else (0, end)
+            k.caster(x, z, r=0.031, stem=0.026, lite=True)
+    k.cyl((0, 0.118, 0), 0.058, 0.088, "steel", seg=16, bevel=0.008)
+    k.cyl((0, 0.45, 0), 0.025, 0.59, "steel", seg=12)
+    k.cyl((0, 0.74, 0), 0.031, 0.058, "teal", seg=12)
+    k.cyl((0, 1.04, 0), 0.019, 0.56, "chrome", seg=12)
+    k.box((0, 1.32, 0.01), (0.115, 0.08, 0.1), "steel", r=0.016, seg=2)
+    # Cuff basket, retaining lip and coiled cuff.
+    k.box((0, 0.86, 0.088), (0.236, 0.115, 0.15), "steel", r=0.018, seg=2)
+    k.box((0, 0.921, 0.09), (0.211, 0.014, 0.12), "coal", r=0.006, seg=1)
+    k.cyl((-0.014, 0.944, 0.092), 0.042, 0.156, "navy", axis="x", seg=14)
+    k.cyl((-0.014, 0.944, 0.092), 0.044, 0.028, "blue", axis="x", seg=14)
+    # Strain reliefs at both sockets. The leads hang in loops, with their free
+    # ends parked in the basket; they imply no connection to a patient.
+    for i, colour in enumerate(("coal", "blue")):
+        x = 0.134 + i * 0.052
+        k.cyl((x, 1.327, 0.035), 0.013, 0.04, "coal", seg=8)
+        k.hose([(x, 1.314, 0.035), (x + 0.01, 1.17, 0.035), (x + 0.016, 0.94, 0.043),
+                (x + 0.006, 0.869 - i * 0.058, 0.05), (0.131, 0.874 - i * 0.048, 0.062),
+                (0.092, 0.964, 0.078), (0.075, 0.918, 0.087)], 0.005, colour, seg=6, steps=4)
+    k.box((0, 1.56, 0.025), (0.56, 0.44, 0.15), "plastic", r=0.032, seg=3)
+    k.panel(moved(rrect(0.532, 0.404, 0.025, 3), 0, 1.56), 0.096, 0.014, "coal", r=0.004, seg=1)
+    k.box((0, 1.56, 0.113), (0.48, 0.35, 0.006), "screen-dark")
+    for i in range(5):
+        k.box((-0.213 + i * 0.042, 1.372, 0.112), (0.026, 0.011, 0.005), "steel")
+    k.cyl((0.225, 1.372, 0.114), 0.012, 0.012, "teal", axis="z", seg=12)
+    k.box((0.18, 1.372, 0.112), (0.018, 0.005, 0.004), "led-green")
+    k.box((0.286, 1.56, 0.025), (0.023, 0.318, 0.111), "teal", r=0.01, seg=2)
+    for i in range(8):
+        k.box((0.298, 1.498 + i * 0.018, 0.025), (0.003, 0.008, 0.072), "coal")
+    k.pipe([(-0.142, 1.77, 0.02), (-0.142, 1.823, 0.02), (0.142, 1.823, 0.02),
+            (0.142, 1.77, 0.02)], 0.014, "plastic", bend=0.031, seg=10)
 
 
 @builder("stool")

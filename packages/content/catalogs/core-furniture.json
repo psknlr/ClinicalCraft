@@ -439,7 +439,7 @@
         {"m": "led-green", "p": [0.495, 0.755, -0.58], "s": [0.01, 0.03, 0.04]},
         {"m": "coal", "p": [0.495, 0.76, -0.46], "s": [0.01, 0.08, 0.12]}
       ],
-      "model": {"uri":"models/hospital-bed.glb","sha256":"8ab6da9125bcc9593b155f01e377fe65865922add9ec902646f7bd08242737c0","scale":1,"offset":[0.0,0.0,0.0017],"license":"MIT","attribution":{"zh-CN":"ClinicalCraft 贡献者，依据该设备类型的体素部件在 Blender 中建模（scripts/blender）","en":"ClinicalCraft contributors, modelled in Blender from the type's voxel parts (scripts/blender)"},"source":{"name":"ClinicalCraft scripts/blender","url":"https://github.com/psknlr/ClinicalCraft","version":"Blender 5.0.1","changes":"modelled procedurally from the type's voxel parts and footprint"},"use":"cleared"}
+      "model": {"uri":"models/hospital-bed.glb","sha256":"d429b4d9b95ce062a9115f849b362b5a7d24de257d8a56df711acb512174ee88","scale":1,"offset":[0.0,0.0,0.002],"license":"MIT","attribution":{"zh-CN":"ClinicalCraft 贡献者，依据该设备类型的体素部件在 Blender 中建模（scripts/blender）","en":"ClinicalCraft contributors, modelled in Blender from the type's voxel parts (scripts/blender)"},"source":{"name":"ClinicalCraft scripts/blender","url":"https://github.com/psknlr/ClinicalCraft","version":"Blender 4.3.2","changes":"modelled procedurally from the type's voxel parts and footprint"},"use":"cleared"}
     },
     {
       "id": "stretcher",

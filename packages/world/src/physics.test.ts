@@ -155,9 +155,9 @@ describe("ramps (stairs and ramp flights, EMBODIED R10)", () => {
   it("the flight's sides and its underside are walls; a low part can be stepped onto", () => {
     const side = player({ x: 3, z: 2 }); // beside the high part, walking west into it
     go(side, Math.PI / 2, 30);
-    // V4 rejects a colliding move (no slide to contact): it stops within one step of the wall
+    // Approach the side wall to within 0.1 mm.
     expect(side.x).toBeGreaterThanOrEqual(1 + PHYSICS.radius);
-    expect(side.x).toBeLessThan(1 + PHYSICS.radius + PHYSICS.speed * 0.05);
+    expect(side.x).toBeLessThan(1 + PHYSICS.radius + 0.0001);
     expect(side.y).toBe(0);
     const under = player({ z: -0.5 }); // on the lower floor beyond the head, walking under the flight
     go(under, Math.PI, 30);
@@ -196,4 +196,46 @@ describe("ramps (stairs and ramp flights, EMBODIED R10)", () => {
     };
     expect(run([ramp])).toEqual(run([]));
   });
+});
+
+describe("contact and ballistic consistency", () => {
+  it("stops at the same contact at different frame rates, including a 1 mm divider", () => {
+    const wall = boxCollider(0, 1, -1, 4, 2, 0.001);
+    for (const fps of [20, 30, 60, 144]) {
+      const p = player();
+      for (let i = 0; i < fps; i++) stepPlayer(p, { ...still, forward: 1, sprint: true }, 1 / fps, [wall], bounds);
+      expect(p.z).toBeGreaterThanOrEqual(wall.maxZ + PHYSICS.radius);
+      expect(p.z).toBeLessThan(wall.maxZ + PHYSICS.radius + 0.0001);
+      expect(collides(p, [wall])).toBe(false);
+    }
+  });
+  it("preserves the analytic jump arc under a horizontal speed cap", () => {
+    for (const fps of [20, 60, 120]) {
+      const p = player();
+      for (let i = 0; i < fps / 4; i++) stepPlayer(p, { ...still, speedLimit: 1.4, forward: 1, jump: i === 0 }, 1 / fps, [], bounds);
+      expect(p.z).toBeCloseTo(-0.35, 8);
+      expect(p.y).toBeCloseTo(6.3 * 0.25 - 9 * 0.25 ** 2, 8);
+    }
+  });
+  it("hits the nearest of multiple ceilings in either order, including an apex between samples", () => {
+    const a = boxCollider(0, PHYSICS.height + 0.09, 0, 1, 0.02, 1);
+    const b = boxCollider(0, PHYSICS.height + 0.15, 0, 1, 0.02, 1);
+    const run = (boxes: PhysicsCollider[]) => stepPlayer(player(), { ...still, jump: true }, 0.05, boxes, bounds);
+    expect(run([a, b])).toEqual(run([b, a]));
+    expect(run([a, b]).y).toBeLessThan(0.08);
+    const p = player({ grounded: false, y: 0.078, vy: 0.45 });
+    stepPlayer(p, still, 0.05, [a], bounds);
+    expect(p.vy).toBeLessThan(-0.45);
+    expect(p.y).toBeLessThan(0.078);
+  });
+});
+
+it("uses Earth gravity and a short jump in the live human profile", () => {
+  for (const hz of [20, 60, 120]) {
+    const p = player();
+    for (let i = 0; i < hz / 4; i++) stepPlayer(p, { ...still, jump: i === 0 }, 1 / hz, [], bounds, "human");
+    expect(p.y).toBeCloseTo(2.55 * 0.25 - 4.905 * 0.25 ** 2, 8);
+    for (let i = 0; i < hz / 3; i++) stepPlayer(p, still, 1 / hz, [], bounds, "human");
+    expect(p).toMatchObject({ grounded: true, vy: 0, y: 0 });
+  }
 });

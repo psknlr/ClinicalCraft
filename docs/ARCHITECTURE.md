@@ -1001,13 +1001,17 @@ spoken by the patient — those come from engine actions.
 ## 5. Front-ends
 
 * **web** — three.js voxel world built from facility + catalogs (V4 look:
-  procedural 16×16 pixel textures, instanced boxes, V4 player physics,
+  procedural 16×16 pixel textures, instanced boxes, shared player physics,
   doors, build zone, crafting). Its walls and every collider come from the
   `@clinicalcraft/world` collision model (EMBODIED R2), so the headless
   world and the 3D view agree box for box. Patients and staff are figures of real
   proportions built in code (`src/world/figure/`: an appearance, a posture, the uniform of
   a role as a position wears it — FACILITIES.md "Staff in the 3D world"); the player's hand
-  holds a stethoscope; equipment is
+  holds a stethoscope when free. Manual walking integrates acceleration and braking,
+  carries horizontal momentum in flight and uses Earth gravity (9.81 m/s²).
+  The default physics API keeps V4 replay constants. The live view adds instanced
+  contact shadows on medium and high. High quality can also prefilter a room
+  reflection probe after 15 consecutive frames under 40 ms. Equipment is
   interactive (workstations order exams, monitors show live vitals/ECG,
   the case board takes decisions, atlas kiosk opens the anatomy viewer).
   Panels: conversation (streaming, free text + suggested questions), exam,

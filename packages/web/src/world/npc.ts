@@ -11,6 +11,7 @@ import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMater
 import { HEIGHT, LATERAL, STATURE_SCALE as SCALES, type Frame, type Posture as FigurePosture, type Skeleton } from "./figure/anatomy.js";
 import type { SideBend } from "./figure/bend.js";
 import { trunkAt } from "./figure/body.js";
+import { WalkSkin } from "./figure/walk-skin.js";
 import { buildFigure } from "./figure/figure.js";
 import { blinkRound, MOVES } from "./figure/head.js";
 import { figureMaterial } from "./figure/material.js";
@@ -64,7 +65,9 @@ export interface PersonOptions {
 
 export interface PersonRig {
   root: Group;
-  /** Everything of the figure, scaled for stature (laid down when lying; a walker bobs it). */
+  /** Articulated gait, only for an upright figure. */
+  walk?: WalkSkin;
+  /** Everything of the figure, scaled for stature (laid down when lying; a walker lowers the pelvis). */
   body: Group;
   /** The head about the top of the neck (turns and nods). */
   head: Group;
@@ -253,7 +256,8 @@ export function buildPerson(appearance: AppearanceLike | undefined, opts: Person
   }
 
   const phase = (hashString(opts.seed ?? "someone") % 1000) / 1000;
-  return { root, body, head, torso, face, tagY, headBaseY: fig.pivot[1], scale, posture: opts.posture, skin, distressed: false, phase, triangles: fig.triangles, frame: fig.frame, skeleton: fig.skeleton, bend: fig.bend };
+  const walk = opts.posture === "standing" ? new WalkSkin(fig, body) : undefined;
+  return { root, body, walk, head, torso, face, tagY, headBaseY: fig.pivot[1], scale, posture: opts.posture, skin, distressed: false, phase, triangles: fig.triangles, frame: fig.frame, skeleton: fig.skeleton, bend: fig.bend };
 }
 
 /** Disposes what a rig owns: its geometries (the materials are shared by every figure). */

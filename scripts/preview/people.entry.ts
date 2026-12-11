@@ -230,6 +230,8 @@ export async function render(): Promise<{ count: number; width: number; height: 
     scene.add(floor);
     const rig = buildPerson(e.appearance, e.options);
     triangles.push(rig.triangles);
+    const walk = Number(params.get("walk"));
+    if (Number.isFinite(walk) && walk > 0) rig.walk?.advance(walk, 1 / 60);
     if (params.get("distress") === "1") setDistressed(rig, true);
     setMouth(rig, Number(params.get("speak")) || 0);
     if (!e.options.asleep) setBlink(rig, Number(params.get("blink")) || 0);

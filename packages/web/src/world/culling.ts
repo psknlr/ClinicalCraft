@@ -48,7 +48,9 @@ export class DetailCulling {
       if (bi >= 0) this.details.push({ obj, x, z, building: bi, level: lv });
     };
     for (const [lv, g] of levelRoots) for (const o of g.children) if (o.name === "sign") addDetail(o, o.position.x, o.position.z, lv);
-    for (const sc of ctx.screens) addDetail(sc.mesh, sc.x, sc.z, sc.level);
+    // A portable display is already a child of the moving group. A static
+    // entry here would keep hiding it based on its original room and level.
+    for (const sc of ctx.screens) if (!ctx.portables.has(sc.placementId)) addDetail(sc.mesh, sc.x, sc.z, sc.level);
     for (const d of ctx.doors) if (d.interior) for (const l of d.leaves) addDetail(l.pivot, d.centre.x, d.centre.z, d.level);
   }
 

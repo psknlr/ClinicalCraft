@@ -18,6 +18,12 @@ const TARGET_RANGE = 3.5;
 /** Build-zone blocks are mined / placed within this distance (m). */
 export const BUILD_RANGE = 5.3;
 
+/** Visibility of the complete object hierarchy, independent of material opacity. */
+export function visibleInWorld(o: Object3D): boolean {
+  for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+  return true;
+}
+
 /** Identity of an aim target (re-announced to the UI only when it changes). */
 function targetId(t: InteractionTarget): string {
   switch (t.kind) {
@@ -56,12 +62,15 @@ export class Interaction {
     const world = this.world;
     const { ctx, callbacks, S } = world;
     if (!world.started || world.paused) return;
+    // A turn and E can arrive between two periodic aim samples.
+    world.stage.camera.rotation.set(world.pitch, world.yaw, 0);
+    this.update();
     const t = this.aimTarget;
     if (t) {
       if (t.kind === "door") {
         const door = ctx.doors.find((d) => d.id === t.id);
         if (!door) return;
-        if (door.open && world.doors.playerInDoorway(door)) {
+        if (door.open && world.doors.doorwayOccupied(door, null)) {
           world.toast(S.leaveDoor);
           return;
         }
@@ -115,16 +124,6 @@ export class Interaction {
     return { target: o.userData.action as InteractionTarget, box };
   }
 
-  /** Pickables the aim ray may hit: in a multi-level facility, not those of a hidden level (or culled rig). */
-  private aimables(): Object3D[] {
-    const { ctx, levels } = this.world;
-    if (!levels.multi) return ctx.pickables;
-    return ctx.pickables.filter((o) => {
-      for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
-      return true;
-    });
-  }
-
   /** Cast the aim ray from the camera: target, block, highlight; tells the app when the target changes. */
   update(): void {
     const world = this.world;
@@ -135,8 +134,10 @@ export class Interaction {
     camera.updateMatrixWorld();
     raycaster.setFromCamera(centre, camera);
     raycaster.far = AIM_FAR;
-    const hits = raycaster.intersectObjects(this.aimables(), true);
-    let hit: Intersection | null = hits.find((h) => h.object.visible !== false) ?? null;
+    const hits = raycaster.intersectObjects(world.ctx.pickables, true);
+    // Raycaster also hits a GLB's invisible-material proxy. Keep that
+    // proxy, but never hit a hidden parent (carried item or culled rig).
+    let hit: Intersection | null = hits.find((h) => visibleInWorld(h.object)) ?? null;
     // analytic ground plane (y = 0) — the ground grid is not ray-tested
     const ray = raycaster.ray;
     if (ray.direction.y < -1e-4) {
