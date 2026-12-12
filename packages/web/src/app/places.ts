@@ -6,9 +6,10 @@
  * offered (`placeUnavailable`, in the learner's words: `unavailableWords`), the choices a page address makes (`?team=`,
  * `?seat=`, `?lineup=`), the `start` the web sends, and a saved encounter's own place. The operating surgeon's place is
  * the learner as always — no place recorded (`start {seat: "surgeon"}` is normalised away) —, so it is the picker's
- * default and never sent. A place the case does not offer with the line-up and team scenario chosen is never sent: the
- * start is held back (`app.startCase`) and the picker says why; any other the session says whether it can be taken, in
- * its words.
+ * default and never sent. In in-world mode a place the case does not offer with the line-up and team scenario chosen is
+ * never sent: the start is held back (`app.startCase`) and the picker says why; any other the session says whether it
+ * can be taken, in its words. Out of in-world mode a place asked for (`?seat=`, `__QA__.start`: there is no picker) is
+ * sent, offered or not, and the session refuses it (`not_embodied`).
  */
 import type { TeamOp } from "@clinicalcraft/agent";
 import { canJoinTeam, canonicalPosition, effectiveTeam, isSterilePosition, partJudged, placeMember, seatsOf, TEAM_PLACES, type CaseDefinition, type ClinicalAction, type Place, type SessionState } from "@clinicalcraft/core";
@@ -181,10 +182,11 @@ export function placePicker(card: Pick<CaseCard, "seats" | "lineups">, embodied:
 /**
  * The `start` of a new encounter: the team scenario and the line-up when the case has them (others are dropped, as
  * `?team=` always was); a place asked for whenever the case has a care team — given its library card, one that offers
- * places at all (a page's `?seat=` leaves a case with none as it is). Whether it is sent is `app.startCase`'s: a place
- * the case does not offer with the line-up and team scenario chosen (`placeUnavailable`) holds the start back — nothing
- * is sent, and the picker says why —; any other is sent, and the session says whether it can be taken now (in-world
- * mode, the settings), its words shown.
+ * places at all (a page's `?seat=` leaves a case with none as it is). Whether it is sent is `app.startCase`'s: in
+ * in-world mode a place the case does not offer with the line-up and team scenario chosen (`placeUnavailable`) holds
+ * the start back — nothing is sent, and the picker says why —; any other is sent, and the session says whether it can
+ * be taken now (the settings), its words shown. Out of in-world mode it is sent, offered or not, and the session
+ * refuses any place (`not_embodied`).
  */
 export function startAction(c: Pick<CaseDefinition, "team">, choice: StartChoice, card?: Pick<CaseCard, "seats" | "lineups">): StartAction {
   const team = choice.team && c.team?.scenarios.some((x) => x.id === choice.team) ? choice.team : null;

@@ -836,7 +836,11 @@ export interface ClinicalView {
 
 /** Goals (mineflayer-pathfinder semantics, EMBODIED §7). Ranges in metres from the target footprint. */
 export type NavGoal =
-  | { kind: "point"; x: number; z: number; level?: string; range?: number }
+  /**
+   * `yaw`: the heading to arrive with (radians, `Pose.yaw`'s convention) — a body back where it stood, turned as it
+   * stood; absent: along the walk's last segment (where it stands already: as it is).
+   */
+  | { kind: "point"; x: number; z: number; level?: string; range?: number; yaw?: number }
   | { kind: "entity"; id: EntityId; range?: number }
   | { kind: "interact"; id: EntityId; operation?: string }
   | { kind: "room"; id: string }

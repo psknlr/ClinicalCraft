@@ -23,6 +23,7 @@ import { MemoryTranscript, replayTranscript } from "../../transcript.js";
 import { parseCatalog } from "@clinicalcraft/core";
 import { FOUR_PORTS, fourPortCase, SWAB, theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
 import { catalogs } from "../../../../world/src/__fixtures__/world.js";
+import { yawTowards } from "../../../../world/src/visibility.js";
 import { operatorSteps, sendToScrubRoom, STAFF, THEATRE, theatreCase, theatreFacility, theatreSession, WHOLE_OPERATION } from "../__fixtures__/theatre.js";
 import type { TeamMessage } from "./types.js";
 
@@ -517,12 +518,15 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     await t.session.close();
   });
 
-  it("a device worked closer to the patient than the stand-in stands at the table: it walks once to where the world's check of it passes, insufflates at the first attempt, then goes back to its post", async () => {
+  it("a device worked closer to the patient than the stand-in stands at the table: it walks once to where the world's check of it passes, insufflates at the first attempt, then goes back to its post — turned to the patient there as at the device", async () => {
     const t = await inPlace({ type: "start", seat: "first-assistant" }, insufflatorWorld([{ patientWithin: 1 }]));
     const w = t.session.world()!;
-    const fromPatient = () => w.find(STAFF.standIn, { kind: ["patient"] })[0]!.distance;
+    const patient = () => w.find(STAFF.standIn, { kind: ["patient"] })[0]!;
+    const fromPatient = () => patient().distance;
     const post = { ...w.actor(STAFF.standIn)!.pose };
     expect(fromPatient()).toBeGreaterThan(1);
+    // at its post the stand-in faces the patient (the world's bearing from its heading: straight ahead)
+    expect(Math.abs(patient().bearing)).toBeLessThan(1);
     await t.session.run({ type: "team", action: "surgeon", surgeon: "simulated" });
     const ran = await t.session.run({ type: "team", action: "run", rounds: 12 });
     expect(msgsOf(ran, "error")).toEqual([]);
@@ -536,11 +540,21 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     expect(mine[gas - 1]).toMatchObject({ operation: "navigate", outcome: "completed" });
     expect(mine[gas + 1]).toMatchObject({ operation: "navigate", outcome: "completed" });
     expect(mine.filter((r) => r.outcome !== "completed")).toEqual([]);
-    const walk = (i: number) => msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[i]!.id)!.result.navigation;
+    const result = (i: number) => msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[i]!.id)!.result;
+    const walk = (i: number) => result(i).navigation;
+    // where a walk left the stand-in, turned as the world turned it
+    const arrived = (i: number) => result(i).events.flatMap((e) => (e.type === "actor.moved" && e.actorId === STAFF.standIn ? [e.to] : [])).at(-1)!;
     // (the gas at the first attempt: the walk ended within the metre its check asks for)
     expect(walk(gas - 1)?.goal).toEqual({ kind: "interact", id: "eq:t-insufflator", operation: "start_insufflation" });
-    expect(walk(gas + 1)?.goal).toEqual({ kind: "point", level: post.level, x: post.x, z: post.z });
-    expect(w.actor(STAFF.standIn)!.pose).toMatchObject({ level: post.level, x: post.x, z: post.z });
+    // at the device's spot, turned to the patient (what placed the spot: the operation's `patientWithin`)
+    const there = arrived(gas - 1);
+    const at = w.entity(patient().id)!.position;
+    expect(there.yaw).toBeCloseTo(yawTowards(there, at), 9);
+    // back at the post as it stood there: the walk back carries its heading, and it faces the patient again
+    expect(walk(gas + 1)?.goal).toEqual({ kind: "point", level: post.level, x: post.x, z: post.z, yaw: post.yaw });
+    expect(arrived(gas + 1)).toMatchObject({ level: post.level, x: post.x, z: post.z, yaw: post.yaw });
+    expect(w.actor(STAFF.standIn)!.pose).toMatchObject({ level: post.level, x: post.x, z: post.z, yaw: post.yaw });
+    expect(Math.abs(patient().bearing)).toBeLessThan(1);
     expect(fromPatient()).toBeGreaterThan(1);
     // the operation went on from the post: its next step after the gas recorded
     expect(standInRefs(t)).toContain("standin:2");

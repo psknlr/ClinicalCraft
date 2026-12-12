@@ -310,8 +310,9 @@ function walkStep(v: MemberView, task: TeamTask): Proposal | null {
 
 /**
  * Back to its post at the table (`post`) once the step through a device it walked away for (`walked`) is done — before
- * the operation goes on, so the team works round it where it stood; on a spot no other body stands on: its own, unless
- * someone stands there by then — it works on from where it is (the post forgotten either way).
+ * the operation goes on, so the team works round it where it stood, turned as it stood there (the post's `yaw`: to the
+ * patient); on a spot no other body stands on: its own, unless someone stands there by then — it works on from where it
+ * is (the post forgotten either way).
  */
 function returnStep(v: MemberView, task: TeamTask): Proposal | null {
   if (!task.post || !task.walked || !v.refs.includes(task.walked)) return null;

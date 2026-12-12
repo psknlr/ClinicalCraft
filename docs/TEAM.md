@@ -372,8 +372,8 @@ Everything is plain JSON (`TeamState`), saved as a whole: `TeamCheckpoint`, form
   is at — for the record only, the plan being read from the field's own record —; `request`, its request about the
   field under way;
   `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often; `walked`
-  and `post`, a step through a device worked from elsewhere — walked to once — and the spot at the table it left, walked
-  back to once that step is done;
+  and `post`, a step through a device worked from elsewhere — walked to once — and the spot at the table it left with
+  the heading it stood with there, walked back to — turned as it stood — once that step is done;
   `countAsk`, at closure on a count not settled, what the count needs and whom it is asking, how often: §4.5, 9.).
   Each has a status, the round it last changed, the colleagues already asked, the act counter, whether the result was
   verified, and the reason.
@@ -735,9 +735,11 @@ Each round, at most one thing, in this order:
    operation's placement rule and the bedside rule both hold — round the table when the spots beside it are taken, as on
    Case 126 where the first assistant stands on the only one —, docs/EMBODIED.md §7), so the step is never tried first
    from where it cannot work; no such spot, it takes the step where it stands and the world's refusal is said. Once
-   that step is done it walks back to the spot at the table it left (its post, `post`: a point, keeping clear of the
-   other bodies), so the operation goes on from where the stand-in operates — unless the walk back would take it
-   nowhere or another body now stands there; then it works on from where it is.
+   that step is done it walks back to the spot at the table it left (its post, `post`: a point with the heading it
+   stood with there — the world's point goal with its `yaw`, docs/EMBODIED.md §7 —, keeping clear of the other
+   bodies) and arrives turned as it stood, to the patient, so the operation goes on from where, and as, the stand-in
+   operates — unless the walk back would take it nowhere or another body now stands there; then it works on from where
+   it is.
 A step the field refuses is tried again once what it needs is secured; three refusals of one step in a row — a walk that
 leaves it away from the table counts as one — stop it there: it says why, with the field's reason ("I can't go on: …
 Tell me when to try again." / "无法继续：……可以再试时告诉我。", a request to the learner), and waits — however long —
@@ -1030,9 +1032,12 @@ traction held, how soon the camera follows (§9); a case's rubric by place credi
   the walk ending at the patient, named and faced, for an operation the patient alone places, reach-only and an
   operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's shape);
   `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than the
-  stand-in stands at the table: walked to once, the gas started, no failed attempt, then back to its post — not when
-  another body stands there); the team window's receipts by the world's names, a failure with why — the field's reason,
-  "you stopped it" for a call-out the learner stopped — (web `ui/panels/team.test.ts`).
+  stand-in stands at the table: walked to once, turned to the patient there, the gas started, no failed attempt, then
+  back to its post, turned to the patient as it stood there — not when another body stands there);
+  `world/src/nav/backend.test.ts` and `nav/goals.test.ts` (a point goal's `yaw`: the walk arrives turned that way,
+  within a range or standing there already too, the same walk otherwise; a finite number, of point goals only —
+  through the action bus as well); the team window's receipts by the world's names, a failure with why — the field's
+  reason, "you stopped it" for a call-out the learner stopped — (web `ui/panels/team.test.ts`).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
   reach or of what they are in, kept by a snapshot.
 - `agent/src/session/team/policy.test.ts`: every rule above on hand-built views — and at the operating table: an

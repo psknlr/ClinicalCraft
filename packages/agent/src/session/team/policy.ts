@@ -50,7 +50,8 @@ export interface DeviceStep {
    * operation}`, planned with `clear`, EMBODIED §7): `goal` and the metres to walk there first (0: where they stand);
    * null: no spot it can be done from — they act where they are, and its refusal is said. Absent: not planned (the
    * walk is to the operation's goal itself, when it is time to go). `from`, with a walk: the spot they leave (a point
-   * goal where they stand now) — the stand-in surgeon's post at the table, walked back to once the step is done.
+   * goal where they stand now, with the heading they stand with: `yaw`) — the stand-in surgeon's post at the table,
+   * walked back to once the step is done, arriving turned as it stood (to the patient).
    */
   at?: { goal: NavGoal; walk: number; from?: NavGoal } | null;
 }

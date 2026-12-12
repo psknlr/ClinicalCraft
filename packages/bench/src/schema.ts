@@ -99,7 +99,7 @@ const JsonObject = z.record(z.string().max(80), BenchJsonSchema);
 /** A navigation goal (`@clinicalcraft/world` `NavGoal`). */
 export const NavGoalSchema: z.ZodType<NavGoal> = z.lazy(() =>
   z.union([
-    z.object({ kind: z.literal("point"), x: z.number(), z: z.number(), level: Ref.optional(), range: z.number().positive().max(50).optional() }).strict(),
+    z.object({ kind: z.literal("point"), x: z.number(), z: z.number(), level: Ref.optional(), range: z.number().positive().max(50).optional(), yaw: z.number().finite().optional() }).strict(),
     z.object({ kind: z.literal("entity"), id: Ref, range: z.number().positive().max(50).optional() }).strict(),
     z.object({ kind: z.literal("interact"), id: Ref, operation: Ref.optional() }).strict(),
     z.object({ kind: z.literal("room"), id: Ref }).strict(),

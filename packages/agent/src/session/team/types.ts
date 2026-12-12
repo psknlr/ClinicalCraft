@@ -295,9 +295,9 @@ export interface TeamTask {
    */
   walked?: string;
   /**
-   * `operate`: the stand-in's post at the table that walk left (`DeviceStep.at.from`, a point goal): walked back to once
-   * that step is done, before the operation goes on — unless another body stands there by then (it works on from where
-   * it is).
+   * `operate`: the stand-in's post at the table that walk left (`DeviceStep.at.from`, a point goal with the heading it
+   * stood with there): walked back to once that step is done, before the operation goes on, arriving turned as it stood
+   * (to the patient) — unless another body stands there by then (it works on from where it is).
    */
   post?: NavGoal;
   /** Why it ended this way (declined, escalated): a short code, and what was said. */

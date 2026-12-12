@@ -779,17 +779,20 @@ export class ClinicalCraftApp implements App {
   /**
    * The start's choices for the next new encounter (docs/EMBODIED.md §2.1): a team scenario a facilitator chose
    * (`?team=<scenario id>`, set at `start` when the case has it — docs/TEAM.md §6), a place in the care team and a
-   * line-up (`?seat=`, `?lineup=`, the intro's picker, or `__QA__.start`'s). A place is sent only when the case offers
-   * it with the line-up and team scenario chosen (`startCase`, `placeUnavailable`): the session says whether it can be
-   * taken now.
+   * line-up (`?seat=`, `?lineup=`, the intro's picker, or `__QA__.start`'s). In in-world mode a place is sent only when
+   * the case offers it with the line-up and team scenario chosen (`startCase`, `placeUnavailable`): the session says
+   * whether it can be taken now. Out of in-world mode it is sent, offered or not, and the session refuses any place
+   * (`not_embodied`).
    */
   startChoice: StartChoice = startChoiceFromSearch(location.search);
 
   /**
-   * The last start in a place that did not happen (shown under the intro's picker until the next start, worded when
-   * shown): refused by the session, a saved encounter in a place its settings would stop (`resume`), or a place path
-   * that could not be had. A place the case does not offer with the team chosen is never one: the picker says why as
-   * the choice stands (`#place-unavailable`), and the start it holds back only says so as it happens (a toast).
+   * The last start in a place that did not happen (shown under the intro's picker — out of in-world mode, with no
+   * picker, alone in its place rows — until the next start, worded when shown): refused by the session, a saved
+   * encounter in a place its settings would stop (`resume`), or a place path that could not be had. In in-world mode a
+   * place the case does not offer with the team chosen is never one: the picker says why as the choice stands
+   * (`#place-unavailable`), and the start it holds back only says so as it happens (a toast); out of in-world mode such
+   * a place is sent and the session's refusal of it (`not_embodied`) is one.
    */
   placeRefusal: PlaceRefusal | null = null;
 

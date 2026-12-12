@@ -63,7 +63,7 @@ function standIn(def: CaseDefinition, choice: StartChoice, embodiment: "embodied
   return { app, start, touched, toasts, renders };
 }
 
-describe("app.startCase: a place not offered is never sent", () => {
+describe("app.startCase: in in-world mode a place not offered is never sent", () => {
   it("the first assistant with three surgeons on three ports: held back, said as it happens — nothing kept under the rows, nothing ended, saved or started", async () => {
     setLocale("en");
     const k = lapCholeTeamCase();

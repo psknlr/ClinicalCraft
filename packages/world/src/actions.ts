@@ -205,6 +205,7 @@ function goalShape(g: unknown, depth: number, leaves: string[]): string | null {
     case "point":
       if (!finite(goal.x) || !finite(goal.z)) return "point goals need finite x and z";
       if (goal.level !== undefined && typeof goal.level !== "string") return "level must be a string";
+      if (goal.yaw !== undefined && !finite(goal.yaw)) return "yaw is a finite number of point goals";
       return leaf();
     case "entity":
     case "interact":
@@ -212,6 +213,7 @@ function goalShape(g: unknown, depth: number, leaves: string[]): string | null {
     case "look":
     case "room":
       if (typeof goal.id !== "string" || !goal.id.trim()) return `${goal.kind} goals need an id`;
+      if (goal.yaw !== undefined) return "yaw is a finite number of point goals";
       if (goal.sameRoom !== undefined && (goal.kind !== "look" || typeof goal.sameRoom !== "boolean")) return "sameRoom is a boolean of look goals";
       if (goal.operation !== undefined && (goal.kind !== "interact" || typeof goal.operation !== "string" || !goal.operation.trim())) return "operation is a non-empty string of interact goals";
       return leaf();

@@ -5,8 +5,9 @@
  * facility's connectors for multi-level routes.
  *
  * Goals (ranges in metres from the target's footprint):
- * - `point` {x, z, level?, range?}: within `range` of the point (default 0:
- *   the point itself, or the nearest free cell when it is inside furniture).
+ * - `point` {x, z, level?, range?, yaw?}: within `range` of the point (default 0:
+ *   the point itself, or the nearest free cell when it is inside furniture);
+ *   final yaw `yaw` when given (else along the last segment).
  * - `entity` {id, range = 1.5}: within range of the entity.
  * - `interact` {id}: the best interaction point — a free cell within the
  *   entity's `reach` of its footprint (or one of its declared
@@ -92,6 +93,8 @@ interface Target {
   slack: number;
   /** Final yaw faces this point. */
   face?: Vec2;
+  /** Final yaw (a point goal's own `yaw`). */
+  yaw?: number;
   /** End exactly here when the path ends in its cell. */
   exact?: Vec2;
   /** Look goals: the vantage range (a failed look with no vantage cell at all is NO_INTERACTION_POINT). */
@@ -245,15 +248,17 @@ export class GridAStarBackend implements NavigationBackend {
         if (!inFrame(g, goal.x, goal.z)) return this.fail(goal, "TARGET_NOT_REACHABLE", { target: label }, { reason: "out-of-bounds" });
         const range = Math.min(MAX_RANGE, Math.max(0, goal.range ?? 0));
         const p = { x: goal.x, z: goal.z };
+        // the heading to arrive with, when the goal gives one (a body back where it stood, turned as it stood)
+        const yaw = goal.yaw !== undefined && Number.isFinite(goal.yaw) ? { yaw: goal.yaw } : {};
         if (range > 0) {
           const cells = cellsNear(g, pointArea(p), range, 0);
           if (!cells.size) return this.fail(goal, "TARGET_NOT_REACHABLE", { target: label }, { reason: "inside-obstacle" });
-          return [{ goal, level, label, cells, area: pointArea(p), slack: range }];
+          return [{ goal, level, label, cells, area: pointArea(p), slack: range, ...yaw }];
         }
         const own = cellIndex(g, p.x, p.z);
         const cell = nearestFreeCell(g, g.base, own, 12);
         if (cell === null) return this.fail(goal, "TARGET_NOT_REACHABLE", { target: label }, { reason: "inside-obstacle" });
-        return [{ goal, level, label, cells: new Set([cell]), area: pointArea(cellPoint(g, cell)), slack: 0, ...(cell === own ? { exact: p } : {}) }];
+        return [{ goal, level, label, cells: new Set([cell]), area: pointArea(cellPoint(g, cell)), slack: 0, ...(cell === own ? { exact: p } : {}), ...yaw }];
       }
       case "room": {
         const id = this.registry.resolveId(goal.id.startsWith("room:") ? goal.id : `room:${goal.id}`) ?? this.registry.resolveId(goal.id);
@@ -640,10 +645,11 @@ export class GridAStarBackend implements NavigationBackend {
     seconds += walking / WALK_SPEED;
     const lastLeg = route.legs[route.legs.length - 1];
     const end = path.length ? path[path.length - 1] : { x: request.from.x, z: request.from.z, level: request.from.level };
-    // arrival heading: the last segment on the final level (a connector arrival keeps the start yaw)
+    // arrival heading: facing the target, else a point goal's own yaw, else the last segment on the final level (a
+    // connector arrival keeps the start yaw)
     const before = path.length >= 2 ? path[path.length - 2] : { x: request.from.x, z: request.from.z, level: request.from.level };
     const moved = path.length > 0 && !path[path.length - 1].via && before.level === end.level && (end.x !== before.x || end.z !== before.z);
-    const yaw = route.target.face ? yawTowards(end, route.target.face) : moved ? yawTowards(before, end) : request.from.yaw;
+    const yaw = route.target.face ? yawTowards(end, route.target.face) : route.target.yaw !== undefined ? route.target.yaw : moved ? yawTowards(before, end) : request.from.yaw;
     const target: Pose = { x: end.x, y: levelElevation(this.facility, lastLeg.level), z: end.z, yaw, pitch: 0, level: lastLeg.level };
     const plan: NavPlan = { ok: true, goal: request.goal, path, length, travelSeconds: seconds, target };
     if (route.target.entity) plan.targetEntity = route.target.entity;

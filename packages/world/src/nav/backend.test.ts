@@ -6,6 +6,7 @@ import { WALK_SPEED, type ActorRole, type DynamicObstacle, type NavGoal, type Na
 import { lineOfSight } from "../pathfind.js";
 import { distanceToArea, footprintArea, type WorldDynamics } from "../raster.js";
 import { BODY_FOOTPRINT, buildRegistry } from "../registry.js";
+import { yawTowards } from "../visibility.js";
 import { facilityFrom, loadCatalogs, loadFacility } from "../__fixtures__/content.js";
 import { twoLevelInput } from "../__fixtures__/two-level.js";
 import { GridAStarBackend, MIN_RANGE } from "./backend.js";
@@ -258,6 +259,23 @@ describe("routes in general-hospital", () => {
 
     const anyEcg = ok(w.plan({ kind: "any", goals: [{ kind: "interact", id: "ward-ecg" }, { kind: "interact", id: "resus1-ecg" }] }));
     expect(anyEcg.targetEntity).toBe("eq:resus1-ecg"); // the nearer of the two from the entrance
+  });
+
+  it("a point goal's yaw: the walk arrives turned that way — within a range, or already standing there, too —; none: along its last segment", () => {
+    const along = ok(w.plan({ kind: "point", x: -36, z: -33 }));
+    const last = along.path.at(-2) ?? w.spawn;
+    expect(along.target.yaw).toBeCloseTo(yawTowards(last, along.target), 9);
+    const turned = ok(w.plan({ kind: "point", x: -36, z: -33, yaw: 0.5 }));
+    // the same walk, only the heading at its end
+    expect(turned.path).toEqual(along.path);
+    expect(turned.length).toBe(along.length);
+    expect(turned.target).toEqual({ ...along.target, yaw: 0.5 });
+    expect(ok(w.plan({ kind: "point", x: -36, z: -33, range: 3, yaw: -1 })).target.yaw).toBe(-1);
+    // already there: no walk, only the turn
+    const still = ok(w.plan({ kind: "point", x: -36, z: -33, yaw: 2 }, turned.target));
+    expect(still.path).toEqual([]);
+    expect(still.target).toMatchObject({ x: -36, z: -33, yaw: 2 });
+    expect(ok(w.plan({ kind: "point", x: -36, z: -33 }, turned.target)).target.yaw).toBe(0.5);
   });
 
   it("follow: the target's current pose (a staff member who walked away)", () => {

@@ -1095,7 +1095,7 @@ export class TeamScheduler {
    * The device in the team's room that offers a step of the operation now — the operation whose clinical effect is that
    * step (`operate`: the tower's gas), offered in the state the device is in — or null (the step is done at the table);
    * with where `who` works it from: the world's own walk to the operation (`at`), on a spot no other body stands on, and
-   * the spot that walk leaves (`at.from`).
+   * the spot that walk leaves, turned as `who` stands there (`at.from`).
    */
   private gasControl(step: "insufflate" | "desufflate", who: MemberId): DeviceStep | null {
     const w = this.host.world();
@@ -1107,9 +1107,10 @@ export class TeamScheduler {
       if (!op) continue;
       const goal: NavGoal = { kind: "interact", id: e.id, operation: op.id };
       const plan = w.plan(who, goal, { clear: true });
-      // walked away for it: the spot left (where `who` stands now), to come back to once the step is done
+      // walked away for it: the spot left (where `who` stands now, turned as it stands), to come back to once the step
+      // is done — facing the way it faced there (at the table: the patient)
       const pose = plan.ok && plan.length > 0 ? w.actor(who)?.pose : undefined;
-      const from: NavGoal | undefined = pose ? { kind: "point", level: pose.level, x: pose.x, z: pose.z } : undefined;
+      const from: NavGoal | undefined = pose ? { kind: "point", level: pose.level, x: pose.x, z: pose.z, yaw: pose.yaw } : undefined;
       return { id: e.id, operation: op.id, at: plan.ok ? { goal, walk: plan.length, ...(from ? { from } : {}) } : null };
     }
     return null;

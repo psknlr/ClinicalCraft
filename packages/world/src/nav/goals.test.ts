@@ -1,7 +1,8 @@
 /**
  * S7 — navigation goals have a global cost bound: a goal has at most 16
  * leaves in all, no duplicates, ranges of at most 30 m (`goalProblem`, every
- * entry point that takes a goal); and `plan()` shares ONE expansion budget
+ * entry point that takes a goal; a point goal's `yaw`, the heading to arrive
+ * with, a finite number); and `plan()` shares ONE expansion budget
  * (and an optional wall-time budget) across every target a goal resolves to,
  * memoising identical targets and clamping ranges — so the reviewer's
  * denial-of-service shapes finish fast or are refused.
@@ -46,6 +47,13 @@ describe("S7: goal shape bounds (goalProblem)", () => {
     expect(goalProblem({ kind: "look", id: "eq:ct-scanner", range: 15 })).toBeNull();
     expect(goalProblem({ kind: "point", x: 0, z: 0, range: 31 })).toMatch(/30/);
     expect(goalProblem({ kind: "entity", id: "patient", range: 30 })).toBeNull();
+  });
+
+  it("a point goal's yaw (the heading to arrive with) is a finite number, and of point goals only", () => {
+    expect(goalProblem({ kind: "point", x: 0, z: 0, yaw: -0.5 })).toBeNull();
+    expect(goalProblem({ kind: "point", x: 0, z: 0, range: 2, yaw: Math.PI })).toBeNull();
+    for (const yaw of [Number.NaN, Number.POSITIVE_INFINITY, "north"]) expect(goalProblem({ kind: "point", x: 0, z: 0, yaw } as unknown as NavGoal)).toBe("yaw is a finite number of point goals");
+    for (const goal of [{ kind: "entity", id: "patient", yaw: 0 }, { kind: "interact", id: "patient", yaw: 0 }, { kind: "any", goals: [{ kind: "look", id: "patient", yaw: 1 }] }]) expect(goalProblem(goal as unknown as NavGoal)).toBe("yaw is a finite number of point goals");
   });
 });
 
@@ -100,5 +108,16 @@ describe("S7: plan() is bounded whatever reaches it", () => {
     const r = await w.act({ actorId: A, operation: "navigate", goal: nest(Array.from({ length: 64 }, (_, i) => ({ kind: "interact", id: ids[i % ids.length]! }) as NavGoal)) });
     expect(r).toMatchObject({ status: "failed", errorCode: "INVALID_REQUEST" });
     expect(performance.now() - t0).toBeLessThan(200);
+  });
+
+  it("through the action bus: a walk to a point with a yaw leaves the body there turned that way; a yaw on another goal is an INVALID_REQUEST", async () => {
+    const w = makeWorld("stemi-inferior-rv");
+    const from = { ...w.runtime.actor(A)!.pose };
+    const to = { kind: "point", level: from.level, x: from.x + 1, z: from.z, yaw: 0.75 } as const;
+    const r = await w.act({ actorId: A, operation: "navigate", goal: to });
+    expect(r.status).toBe("completed");
+    expect(w.runtime.actor(A)!.pose).toMatchObject({ level: from.level, x: from.x + 1, z: from.z, yaw: 0.75 });
+    const bad = await w.act({ actorId: A, operation: "navigate", goal: { kind: "interact", id: "patient", yaw: 0.75 } as unknown as NavGoal });
+    expect(bad).toMatchObject({ status: "failed", errorCode: "INVALID_REQUEST" });
   });
 });

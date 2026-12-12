@@ -3218,6 +3218,9 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 50
+            },
+            "yaw": {
+              "type": "number"
             }
           },
           "required": [
