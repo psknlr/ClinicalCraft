@@ -24,7 +24,8 @@
  * theatre position, the looks an appearance can ask for; `--posture prone` or `lying` with `--cover towels` lays them
  * on a treatment couch, face down or on their back, under towels; `--posture lateral` (with `--up right`, `--cover blanket|drapes`,
  * `--flex <degrees>`, `--asleep 1`) lays them on their side on an operating table; `--view held` is the first-person hand and its
- * stethoscope as the camera sees them, `--view hand` the hand by itself in each of its poses (`--detail 0`: as
+ * stethoscope as the camera sees them (`--wear sterile`: gloved in a gown's sleeve, as a place at the sterile field dresses
+ * it), `--view hand` the hand by itself in each of its poses (`--detail 0`: as
  * it is on a figure). Each label gives the figure's triangle count.
  * Facility mode renders a labelled 2D floor plan of one level (default: the default level) —
  * buildings, rooms, walls/openings, placements, slots, staff, spawn, stairs/ramp flights,
@@ -108,7 +109,7 @@ if (args.case) args.case = servedPath(args.case);
 async function bundlePeople() {
   const { build } = await import("esbuild").catch(() => { console.error("people mode needs esbuild (installed with vite: run `npm install`)"); process.exit(2); });
   const outfile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cc-preview-")), "people.js");
-  await build({ entryPoints: [path.join(root, "scripts/preview/people.entry.ts")], bundle: true, format: "esm", platform: "browser", target: "es2022", outfile, logLevel: "error", absWorkingDir: root });
+  await build({ entryPoints: [path.join(root, "scripts/preview/people.entry.ts")], bundle: true, format: "esm", platform: "browser", target: "es2022", conditions: ["source"], outfile, logLevel: "error", absWorkingDir: root });
   aliases.set("__bundle/people.js", outfile);
 }
 if (mode === "people") await bundlePeople();
@@ -169,7 +170,7 @@ try {
     console.log(JSON.stringify({ ok: true, ...info, errors: errors.filter((e) => !/404/.test(e)) }));
   } else if (mode === "people") {
     const q = new URLSearchParams();
-    for (const k of ["facility", "case", "sheet", "only", "view", "cell", "cols", "posture", "up", "cover", "draped", "flex", "asleep", "distress", "speak", "blink", "breath", "rise", "turn", "bg", "detail", "skin"]) if (args[k] !== undefined) q.set(k, args[k]);
+    for (const k of ["facility", "case", "sheet", "only", "view", "cell", "cols", "posture", "up", "cover", "draped", "flex", "asleep", "distress", "speak", "blink", "breath", "rise", "turn", "bg", "detail", "skin", "wear"]) if (args[k] !== undefined) q.set(k, args[k]);
     await page.goto(`http://127.0.0.1:${port}/scripts/preview/people.html?${q}`);
     await rendered();
     const info = await page.evaluate(() => window.__done);

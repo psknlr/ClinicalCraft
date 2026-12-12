@@ -2,6 +2,7 @@
  * English UI strings — exactly the keys of zh-CN.ts (type-checked).
  */
 import { SURGERY_EN } from "./surgery.js";
+import { POSITIONS_EN } from "./positions.js";
 import { TEAM_EN } from "./team.js";
 import type { Messages } from "./zh-CN.js";
 
@@ -560,6 +561,7 @@ const en: Messages = {
   "debrief.formative": "Formative feedback · not a validated competency score",
   "debrief.assessment": "Assessment",
   "debrief.objectives": "Objectives",
+  "debrief.byTeam": "done by the team before you joined (not credited to you)",
   "debrief.history": "History taking",
   "debrief.exam": "Examination",
   "debrief.coverage": "Required items covered {done}/{total}",
@@ -583,6 +585,10 @@ const en: Messages = {
   "debrief.critical": "critical",
   "debrief.notScored": "Not scored",
   "debrief.notScoredHint": "The situation this item scores did not arise in this encounter, so it counts neither way.",
+  "debrief.otherPlace": "Not scored in your place",
+  "debrief.otherPlaceHint": "This item is another place's.",
+  "debrief.notScoredPlace": "Nothing in this encounter scores your place.",
+  "debrief.notScoredNone": "Nothing in this encounter is scored.",
   "debrief.met": "Met",
   "debrief.unmet": "Not met",
   "debrief.judgedMet": "Examiner · met",
@@ -942,6 +948,17 @@ const en: Messages = {
   "emb.task.deliver_item": "Take an item to someone and hand it over",
   "emb.task.give_intervention": "Give a treatment",
   "emb.task.transport_patient": "Take the patient there on their trolley",
+  "emb.task.hold_traction": "Hold the traction",
+  "emb.task.release_traction": "Let go of the traction",
+  "emb.task.hold_camera": "Hold the camera",
+  "emb.task.aim_camera": "Aim the camera",
+  "emb.task.pass_instrument": "Pass an instrument",
+  "emb.chip.hold_traction": "Hold port {port}",
+  "emb.chip.release_traction": "Let go",
+  "emb.chip.hold_camera": "Hold the camera",
+  "emb.chip.aim_camera": "Camera on …",
+  "emb.chip.pass_instrument": "Pass the …",
+  "emb.badgeSeat": "{place} · {seat}",
   "emb.toast.patientMoved": "The patient was moved to {place}",
   "emb.toast.patientFollows": "{patient} walks with you",
   "emb.toast.patientStopped": "{patient} stopped walking with you",
@@ -1014,6 +1031,10 @@ const en: Messages = {
   "conv.delegateStatus.failed": "failed",
   "conv.delegateStatus.cancelled": "cancelled",
   "conv.delegateTitle": "Delegation",
+  "conv.theatre": "At the operating table",
+  "conv.theatreHint": "Asked of them by name: they walk to the table and do it with their own hands, as their controls allow; the result shows here.",
+  "conv.addressAmbiguous": "Several colleagues answer to that: {names}. Name one.",
+  "conv.addressSelf": "{place} is your own place in the team: name a colleague.",
   "auto.trace": "Live trace",
   "auto.traceLead": "Observation → navigation → interaction → clinical action → verification, step by step (failures and hints included).",
   "auto.traceEmpty": "No trace yet: once started, every step of the agent shows here.",
@@ -1078,6 +1099,7 @@ const en: Messages = {
   "trace.name.finish_case": "Finish the case",
   "trace.name.consult": "Consult",
   "trace.name.delegate_task": "Delegate a task",
+  "trace.name.operate": "A step in the operative field",
   "trace.name.execute_skill": "Run a skill",
   "trace.name.list_options": "List the options",
   "trace.name.case_status": "Case status",
@@ -1209,6 +1231,9 @@ const en: Messages = {
   /* ---------------- laparoscopic surgery (i18n/surgery.ts) ---------------- */
   ...SURGERY_EN,
   ...TEAM_EN,
+
+  /* ---------------- places in the care team (i18n/positions.ts) ---------------- */
+  ...POSITIONS_EN,
 };
 
 export default en;

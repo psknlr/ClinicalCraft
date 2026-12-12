@@ -7,7 +7,9 @@ import type { z } from "zod";
 import type { Decision } from "../schema/case.js";
 import type { VitalKey, Vitals } from "../schema/common.js";
 import type { PatientSlotSchema } from "../schema/facility.js";
+import type { Place } from "../schema/positions.js";
 import type { ClinicalAction, DomainEvent, DoseErrorRecord, OrderRecord, RejectionCode, SessionState } from "../schema/session.js";
+import type { RefusalReason } from "../schema/procedure.js";
 import type { LocalizedText } from "../i18n.js";
 
 /* ------------------------------------------------------------------ */
@@ -65,6 +67,8 @@ export interface ReplayRejection {
   action: ClinicalAction;
   code: RejectionCode;
   message: string;
+  /** Why, for a front-end to word (as on `action.rejected`: a start's `START_REFUSALS`, the field's). */
+  reason?: RefusalReason;
 }
 
 /** Result of `replay`. */
@@ -177,6 +181,11 @@ export interface AssessmentReport {
   completed: boolean;
   finished: boolean;
   /**
+   * The learner's place in the care team (`start {seat}`, docs/TEAM.md §1) when it was not the operating surgeon's:
+   * only the place's rubric items are scored (`rubric[].seats`), and `joined` holds what the team did before.
+   */
+  seat?: Place;
+  /**
    * `source-only`: the encounter used the published record alone; `expanded`: it ordered new investigations
    * (simulated, docs/STUDIES.md) — scores of the two are reported apart, never compared.
    */
@@ -186,6 +195,13 @@ export interface AssessmentReport {
   minutes: number;
   hints: number;
   objectives: { id: string; done: boolean; at?: number }[];
+  /**
+   * In a place (`seat`): what the team had done when the learner joined — the case's reference path up to the team's
+   * phase (`SessionState.joined`): history credited, findings examined, tests ordered, decisions answered, objectives
+   * done. It is the team's, never credited to the learner: `history`, `exam`, `investigations` and `decisions` below
+   * count what was left to do then.
+   */
+  joined?: { history: string[]; exam: string[]; investigations: string[]; decisions: string[]; objectives: string[] };
   history: { asked: number; required: number; requiredAsked: number; missingRequired: string[] };
   exam: { performed: number; required: number; requiredPerformed: number; missingRequired: string[] };
   /** `unread` lists result keys (`${id}@${phase}`) ordered but never read. */
@@ -225,13 +241,17 @@ export interface AssessmentReport {
   /**
    * What the operation really did (cases with a `procedure`, once it has begun): unsafe acts, injuries and
    * whether they were recognised, safety pauses with what was claimed against what the field showed, and
-   * the counters. For the debrief — never shown to an operator during the case.
+   * the counters. `by`: the colleague whose step an unsafe act or an injury was (a staff id; absent: the operator's),
+   * `recognisedBy` the colleague who said an injury aloud before anyone else (`recognised`: the operator said it),
+   * `colleagueFalseAlarms` the injuries colleagues said aloud that the field did not have (the operator's are
+   * `counters.falseAlarms`). For the debrief — never shown to an operator during the case.
    */
   procedure?: {
-    unsafe: { code: string; structure?: string; at: number }[];
-    injuries: { kind: string; structure: string; recognised: boolean; severity: "minor" | "major" }[];
+    unsafe: { code: string; structure?: string; at: number; by?: string }[];
+    injuries: { kind: string; structure: string; recognised: boolean; severity: "minor" | "major"; by?: string; recognisedBy?: string }[];
     pauses: { view: string; at: number; achieved: boolean; claimsMatchField: boolean }[];
-    counters: { steps: number; exchanges: number; clashes: number; crossings: number; falseAlarms: number };
+    counters: { steps: number; exchanges: number; clashes: number; crossings: number; falseAlarms: number; colleague?: number; offView?: number };
+    colleagueFalseAlarms?: { injury: string; by: string; at: number }[];
   };
   /**
    * The surgical count (cases whose team keeps one; docs/TEAM.md §4.3), by item identity: its status, the items

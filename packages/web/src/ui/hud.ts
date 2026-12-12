@@ -22,8 +22,10 @@ import { statusLabel } from "../app/llm.js";
 import type { BlockType } from "../app/persistence.js";
 import type { BlockInfo, InteractionTarget, MoveInfo } from "../contracts.js";
 import { caseDisclaimer, ct, getLocale, tr, trMaybe } from "../i18n/index.js";
-import { append, clear, clockLabel, h } from "./dom.js";
+import { append, clear, clockLabel, h, mount } from "./dom.js";
+import { demonstrationLock } from "./demonstration.js";
 import { phaseBadge } from "./panels/common.js";
+import { awaitedOf } from "./panels/team-view.js";
 import { surgeryOffered } from "./panels/surgery-controls.js";
 import { nameLabel } from "./panels/trace-labels.js";
 import { placeTexts, type Where } from "./place.js";
@@ -390,6 +392,15 @@ export class Hud {
     if (e.surgery.hidden === surgery) e.surgery.hidden = !surgery;
     const team = !!game.embodied && !!c.team?.phases.includes(s.phase);
     if (e.team.hidden === team) e.team.hidden = !team;
+    // the stand-in waits for the learner's answer (its request, its stop, the count): the Team button says so — only
+    // while the learner holds a place (there is a stand-in to wait only then)
+    const cp = team && s.seat ? game.session.session.team() : null;
+    const awaited = cp ? awaitedOf(cp) : null;
+    const waits = !!awaited && (awaited.kind === "count" || !awaited.answered);
+    const teamLabel = waits ? tr("team.hudWaits") : tr("team.hud");
+    if (e.team.textContent !== teamLabel) e.team.textContent = teamLabel;
+    e.team.title = waits ? tr("team.hudWaitsTitle") : tr("team.hudTitle");
+    e.team.classList.toggle("waits", waits);
     if (c.clock.mode === "simulated") {
       e.clock.hidden = false;
       e.clock.textContent = c.clock.startTime ? ` · ${tr("hud.clock", { time: clockLabel(c.clock.startTime, s.clock) })}` : ` · ${tr("hud.elapsed", { min: Math.round(s.clock) })}`;
@@ -433,16 +444,19 @@ export class Hud {
    * connecting / reconnecting / failed, with the bridge's localised error), the live-session id and the attach
    * key — what the learner hands to their own agent (`--world-session`, `--attach-key-file`), copyable —, the
    * calls running and the last one, and Disconnect (cancels running external calls, withdraws their approval
-   * prompts, unregisters). Off: hidden, and the autopilot button is enabled again.
+   * prompts, unregisters). Off: hidden, and the autopilot button is enabled again — unless the learner holds a place in
+   * the care team, where the demonstration does not run (`demonstrationLock`: the session's words as its title).
    */
   private renderExternal(): void {
     const e = this.el;
     const ext = this.app.external;
     const st = ext.status;
     if (e.autopilot) {
-      const locked = ext.on;
+      // greyed out with the reason: external control on, or a place held in the care team (the session's own words)
+      const why = demonstrationLock(ext.on, this.app.game?.session.session.state);
+      const locked = why !== null;
       if (e.autopilot.hasAttribute("disabled") !== locked) e.autopilot.toggleAttribute("disabled", locked);
-      e.autopilot.title = locked ? tr("ext.autopilotOff") : "";
+      e.autopilot.title = why ?? "";
     }
     const b = e.external;
     if (!b) return;
@@ -523,8 +537,9 @@ export class Hud {
 
   /**
    * The embodiment badge: embodied — the place where the learner's body is (`where`: the same lookup of the same
-   * position as the place beside the map; the world model has the body there, the avatar being its input device),
-   * "walking…" while the world moves it; clinical mode says so. Clicking it opens the settings ("In-world mode").
+   * position as the place beside the map; the world model has the body there, the avatar being its input device) and,
+   * holding a place in the care team, that place ("In-world · OR 7 · First assistant"), "walking…" while the world
+   * moves it; clinical mode says so. Clicking it opens the settings ("In-world mode").
    */
   private renderEmbodiment(): void {
     const b = this.el.embodiment;
@@ -536,16 +551,26 @@ export class Hud {
     // the same place as beside the map: one lookup (`placeTexts`)
     const text = placeTexts(this.where, emb ? { walking: emb.walking } : null).badge;
     let cls: string;
+    // holding a place in the care team, the badge says which, whatever the room's name: "In-world · OR 7 · First
+    // assistant" — the place in its own part that never shortens (the room's name gives way)
+    let seatText: string | null = null;
     if (emb) {
-      cls = `embodiment-badge mode-embodied${emb.walking ? " walking" : ""}`;
+      const seat = (game.session.store.snapshot?.state ?? game.session.session.state).seat;
+      seatText = seat ? tr(`place.${seat}`) : null;
+      cls = `embodiment-badge mode-embodied${emb.walking ? " walking" : ""}${seatText ? " seated" : ""}`;
       b.title = tr("emb.badgeTitle");
     } else {
       cls = "embodiment-badge mode-clinical";
       b.title = tr("emb.badgeClinicalTitle");
     }
-    if (b.textContent !== text) b.textContent = text;
+    const full = seatText ? tr("emb.badgeSeat", { place: text, seat: seatText }) : text;
+    if (b.dataset.text !== full) {
+      b.dataset.text = full;
+      if (seatText) mount(b, h("span", { class: "badge-where" }, text), h("span", { class: "badge-seat", id: "badge-seat" }, full.slice(text.length)));
+      else b.textContent = text;
+    }
     if (b.className !== cls) b.className = cls;
-    b.setAttribute("aria-label", `${text} — ${b.title}`);
+    b.setAttribute("aria-label", `${full} — ${b.title}`);
     b.dataset.mode = emb ? "embodied" : "clinical";
   }
 

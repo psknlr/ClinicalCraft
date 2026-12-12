@@ -57,9 +57,10 @@ Schemas: `packages/core/src/schema/facility.ts`. Content lives in
   equipment" below; `--view front|back|head|top`; `--breath` and `--rise` draw the chest that far out); `--posture prone` or
   `--posture lying --cover towels` lays them flat on a treatment couch, face down or on their back
   (`--view front|back|side|top`); `--sheet roles|positions|looks|patients` the
-  reference sheets (every role's uniform, every theatre position, what an appearance can ask for);
+  reference sheets (every role's uniform, every position core knows, worn by its role, what an appearance can ask for);
   `--view hand` the hand by itself in each of its poses (`--detail 0`: as a figure has it), `--view held` the
-  player's own hand and stethoscope as the camera sees them.
+  player's own hand and stethoscope as the camera sees them (`--wear sterile`: as a place at the sterile field
+  dresses it — gloved, a gown's sleeve, no stethoscope).
   Files may lie outside the checkout (a `contentDirs` folder): only the files
   named on the command line are served. A file that fails to load or parse
   ends the run at once with `{"ok": false, …}` and exit code 1.
@@ -178,13 +179,15 @@ stands 1.74 m; the web's `src/world/figure/`), dressed for the job:
 | `receptionist` | a shirt and belted trousers, the identity card on a lanyard |
 | `paramedic` | a uniform shirt with epaulettes and reflective bands, boots |
 | `porter` | a polo shirt, the identity card on a lanyard |
-| position `surgeon`, `assistant-surgeon`, `scrub-nurse` | scrubbed: theatre cap, mask, sterile gown and gloves, the hands held together in front |
+| position `surgeon`, `first-assistant`, `second-assistant`, `assistant-surgeon`, `scrub-nurse` | scrubbed: theatre cap, mask, sterile gown and gloves, the hands held together in front |
 | position `anaesthetist`, `circulating-nurse` | theatre scrubs, cap and mask (the anaesthetist a stethoscope) |
 | position `theatre-coordinator` | theatre scrubs and cap |
 | position `recovery-nurse`, `radiographer` | scrubs — with a stethoscope, with a dosimeter |
 
 A `position` (CHARACTERS.md §2) changes what its `role` wears, so nobody stands in theatre in a
-white coat. `appearance` sets skin, hair and its style, build, stature, an accessory (glasses, a
+white coat: every position that works scrubbed (core `STERILE_POSITIONS`) is gowned and gloved, and the web's
+`npc.test.ts` dresses every position core knows. A figure is dressed by the facility's `position` (people are built
+from the facility alone). `appearance` sets skin, hair and its style, build, stature, an accessory (glasses, a
 mask, a cap…) and — with `shirt` and `pants` — the uniform's colours. The styles of hair:
 
 | `hairStyle` | the hair |
@@ -207,7 +210,13 @@ people of a case are drawn by what the case records, never by their hair: the pa
 leaves unsaid differs from one member of staff to the next (skin, hair and its style, build,
 glasses, height by a few per cent) and is the same for the same staff id every time, so a theatre
 team is three people, not one person three times. Everyone breathes, blinks, turns their head to
-the learner and moves their jaw when they speak. A name tag floats over each.
+the learner and moves their jaw when they speak. A name tag floats over each: the title of the position the facility
+gives them (core's `POSITION_TITLES`: "Scrub nurse · Chen Yu" / "洗手护士 · 陈雨"; the general hospital's ED nurse,
+a ward nurse by position: "Ward nurse · Lin Xiao"), else their role ("Nurse · Yang Jie" / "护士 · 杨洁", the triage
+nurse); a name the facility already qualifies in brackets ("Dr Mori (assistant surgeon)") stands alone. Tags and dress
+follow the facility's `position` only — the people are built from the facility alone: a case's team that gives someone
+another position for one encounter says so in the field and in the team's words, never on the figure (web
+`world/strings.ts` `staffTag`).
 
 A face is one skin (`figure/head.ts`, over the form of a head in `figure/skull.ts`): an oval, the
 line of the jaw soft in to a small chin that stands under the lips, the jaw's lower border rising
@@ -251,7 +260,11 @@ through a cage of a few hundred points and refined into a smooth surface (`figur
 resting, laid flat on a lap or a bed, or closed over one another in front of a sterile gown. A
 forearm turns with its hand (the wrist is wide the way the hand is wide) and the hand grows out
 of the forearm's last ring, so wrist and arm are one surface. The player's own hand is the same
-hand, refined once more, pinching the chest piece of its stethoscope pad to pad.
+hand, refined once more, pinching the chest piece of its stethoscope pad to pad, out of a white coat's sleeve. While the
+learner holds a place in the care team at the sterile field (first or second assistant, scrub nurse: core's sterile
+positions; docs/TEAM.md §1) it is scrubbed: gloved, the glove's cuff over the sleeve of a sterile gown, the hand open,
+no stethoscope — nothing unsterile is carried to the table (`figure/held.ts`, `WorldApi.setPlayerWear`; operating, with
+no place, it is the coat and the stethoscope as always).
 
 **Equipment types.**
 
@@ -261,7 +274,7 @@ hand, refined once more, pinching the chest piece of its stethoscope pad to pad.
 | `custody: true` | a handheld item kept in custody (docs/EMBODIED.md §8.1, audit 2026-11-12 P2-12): each hand-over writes a receipt — who handed it to whom, where, at which simulated minute, the item's own state then — that only the receiver confirms (`confirm_receipt`); a member of staff signs in their own round. Built in: `specimen-tube`, `medication-box`. On a type that is not handheld: a `checkCatalogs` warning |
 | `reach` | interaction reach in metres from the footprint (≤ 10). Default by interaction kind (core `DEFAULT_REACH`): workstation 1.2, monitor 2, bed 1.5, device 1.2, atlas 1.5, board 2.5, craft 1.2, sink 1, storage 1, none 1 (doors 1.2, staff 2). `oxygen-outlet` declares 2.2 (reached over the bed head) |
 | `interactionPoints: [{ x, z }]` | where an actor stands to use it: local offsets from the footprint centre, rotated with the placement; absent = any free spot within reach with line of sight |
-| `behavior: { initial, states: { id: { name?, available?, when?, supplies?, look?, live? } }, operations: { id: { name, from: [state…] \| "*", to?, requires?: [WorldPredicate…], clinical?: { tool, select, item? }, durationSeconds?, reserve?, release?, roles? } }, derived? }` | declarative device state machine (EMBODIED §8). `clinical` runs a clinical tool (`order_test`, `read_result`, `intervene`, `check_vitals`, `examine`, `surgical_count`, `operate`) through the session's normal tool path — `operate` with `select: "item"` names a step of the operation (`insufflate`, at the procedure's usual pressure or the operation's `pressure` parameter, or `desufflate`: a tower's gas controls), and a step the operation refuses leaves the device's state as it was; `select`: the case item comes from an operation parameter (`param`), is the first item whose `requires` this device provides (`capability`) or the case's monitoring intervention (`monitoring`). `select: "item"` with `item` names one case item (a WHO board's `sign_in` → the case's `sign-in`). `derived: "monitor-attachment"` mirrors the engine's `monitorAttached` (states `attached` / `detached`, never stored). `derived: "case-record"` makes a board a view of the case record: in a case that defines every item its operations name (`select: "item"`), the state is the last state whose `when` condition holds (else `initial`) and each operation's only effect is its clinical act, through the session's tool path, so the board, the bedside and an agent make one entry and the board follows the record whoever made it; in a case without those items the device keeps its own state machine and its operations are physical. A state's `supplies` lists the type's capabilities that work in it (omit: all of them; each must be one of the type's capabilities, else an error): the world's capability rule (`WorldRuntime.provides` — bedside providers, an operation's equipment) follows it, so a laparoscopy tower `off` supplies no picture and no gas and powered on supplies its camera, light source and insufflator. A placement may start its device in another state (`Placement.state`, one of its type's states, else an error): a theatre set up before the list. A state's `look` is what the web world draws of the equipment in it — the layers of its model, its screens' picture, its manikin ("A look for each state" below). A state marked `live` is one in which the device's live screen shows the patient (EMBODIED §6, the screen rule's device side): a device with such states shows the patient only in them and is unplugged — back to the state they are entered from — when wheeled away from the patient (the ECG machine's `connected` and `completed`). Built in: `ecg-machine` (idle → prepared → connected → completed: `prepare`, `connect`, `record` → `order_test` by capability, `reset`) and `patient-monitor` (derived; `attach` → `intervene` monitoring, `read`, `cycle_nibp`) |
+| `behavior: { initial, states: { id: { name?, available?, when?, supplies?, look?, live? } }, operations: { id: { name, from: [state…] \| "*", to?, requires?: [WorldPredicate…], clinical?: { tool, select, item? }, durationSeconds?, reserve?, release?, roles?, control? } }, derived? }` | declarative device state machine (EMBODIED §8). `control` names the surgical control an operation is part of (docs/TEAM.md §1): the world refuses it to a body that does not hold that control (EMBODIED §8.2) — tag an operation only when everyone who should do it holds the control. `clinical` runs a clinical tool (`order_test`, `read_result`, `intervene`, `check_vitals`, `examine`, `surgical_count`, `operate`) through the session's normal tool path — `operate` with `select: "item"` names a step of the operation (`insufflate`, at the procedure's usual pressure or the operation's `pressure` parameter, or `desufflate`: a tower's gas controls), and a step the operation refuses leaves the device's state as it was; `select`: the case item comes from an operation parameter (`param`), is the first item whose `requires` this device provides (`capability`) or the case's monitoring intervention (`monitoring`). `select: "item"` with `item` names one case item (a WHO board's `sign_in` → the case's `sign-in`). `derived: "monitor-attachment"` mirrors the engine's `monitorAttached` (states `attached` / `detached`, never stored). `derived: "case-record"` makes a board a view of the case record: in a case that defines every item its operations name (`select: "item"`), the state is the last state whose `when` condition holds (else `initial`) and each operation's only effect is its clinical act, through the session's tool path, so the board, the bedside and an agent make one entry and the board follows the record whoever made it; in a case without those items the device keeps its own state machine and its operations are physical. A state's `supplies` lists the type's capabilities that work in it (omit: all of them; each must be one of the type's capabilities, else an error): the world's capability rule (`WorldRuntime.provides` — bedside providers, an operation's equipment) follows it, so a laparoscopy tower `off` supplies no picture and no gas and powered on supplies its camera, light source and insufflator. A placement may start its device in another state (`Placement.state`, one of its type's states, else an error): a theatre set up before the list. A state's `look` is what the web world draws of the equipment in it — the layers of its model, its screens' picture, its manikin ("A look for each state" below). A state marked `live` is one in which the device's live screen shows the patient (EMBODIED §6, the screen rule's device side): a device with such states shows the patient only in them and is unplugged — back to the state they are entered from — when wheeled away from the patient (the ECG machine's `connected` and `completed`). Built in: `ecg-machine` (idle → prepared → connected → completed: `prepare`, `connect`, `record` → `order_test` by capability, `reset`) and `patient-monitor` (derived; `attach` → `intervene` monitoring, `read`, `cycle_nibp`) |
 | `model: { uri, sha256?, scale?, offset?, rot?, license, attribution?, source?, use? }` | optional GLB/glTF model — visual only: the voxel parts stay the fallback, named `screen` parts keep drawing over it, the collider is always the footprint and a model is never interactive by itself; `source` and `use` (cleared / research-only / pending) are its provenance and use status (ASSETS.md) |
 
 **Patients on the move (EMBODIED §8, review G8).** No new field: the world
@@ -357,7 +370,7 @@ Compilation rules:
   removes it), `partitions`, `lights`, `omit: [local ids]` (placements,
   slots, staff or zones), `placements: { localId: patch }` (any placement
   field but the id), `patientSlots: { localId: { accepts?, posture? } }`,
-  `staff: { localId: { name?, role?, greeting?, appearance? } }`; an unknown
+  `staff: { localId: { name?, role?, position?, greeting?, appearance? } }`; an unknown
   local id is a warning.
 * Errors: an unknown template, a rotation other than 0/90/180/270, an
   instance id that collides with an authored id or another instance, a

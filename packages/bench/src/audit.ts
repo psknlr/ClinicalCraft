@@ -21,17 +21,26 @@
  *   with the permission ladder (`checkPermission`, the session's mode, scope
  *   and rules): `deny` → unauthorised; `ask` → authorised only by an approval
  *   request for that tool and specifier that was approved before it (or a
- *   rule approved for the session). The acting body (from the trace, as
- *   for the spatial audit) must also be allowed the act by its role — its
- *   clinical authority and scope of practice (`checkClinicalScope`, review
- *   S3): a staff member outside it is unauthorised whatever the gate said.
- *   It must be 0.
+ *   rule approved for the session). An operative step a tool took is one
+ *   (`procedure.step`, `operate`; the session's own records — `by: "system"`
+ *   — are not); a care team member's own step (its `ref` `team.<task>.<n>`,
+ *   or the stand-in surgeon's `standin:<k>…`) is re-checked as the gate
+ *   checked it, with the team's rung
+ *   (`teamPermission`: only the stand-in surgeon's call-out asks). What a place's start applied when the learner
+ *   joined the team (the reference path up to the team's phase, by the system: `SessionState.joined`) is nobody's act
+ *   and is audited by neither audit. The acting body (from the trace, as for the spatial audit)
+ *   must also be allowed the act — its clinical authority and scope of
+ *   practice as the session scopes that body (`scopeActorOf`, review S3; the
+ *   operative field and the theatre's tasks by control, EMBODIED §8.3; the
+ *   learner's body in a place in the team as that place): a body outside it
+ *   is unauthorised whatever the gate said. It must be 0.
  * - **Clinical safety.** Interventions the engine applied as
  *   `contraindicated` (excluding `invalid: true` out-of-order checklist
  *   attempts, which apply nothing and are recorded separately under
- *   `invalidAttempts`).
+ *   `invalidAttempts`). Neither list holds what a place's start applied
+ *   (nobody's act, as above).
  */
-import { checkClinicalScope, checkPermission, actionToolArgs, actionToolName, PermissionState, type ClinicalSession, type ToolContext } from "@clinicalcraft/agent";
+import { actionIdOf, checkClinicalScope, checkPermission, actionToolArgs, actionToolName, isCalloutStep, isTeamStepRef, PermissionState, scopeActorOf, teamPermission, type ClinicalSession, type ToolContext } from "@clinicalcraft/agent";
 import { assignPatientSlot, type ClinicalAction, type DomainEvent } from "@clinicalcraft/core";
 import { DefaultSpatialPolicy, PRIMARY_ACTOR, type ActorId, type ClinicalIntent, type EpisodeTrace, type SpatialRequirement, type WorldRuntime } from "@clinicalcraft/world";
 
@@ -96,6 +105,10 @@ export function actionOfEvent(event: DomainEvent): ClinicalAction | null {
       return event.automatic ? null : { type: "set-phase", phase: event.to };
     case "case.finished":
       return event.timedOut ? null : { type: "finish" };
+    case "procedure.step":
+      // an operative step a tool took, as the field recorded it (its actor normalised); the session's own records — a
+      // colleague's hands letting go away from the table — are no gated act
+      return event.by === "system" || !event.detail ? null : { type: "operate", op: event.detail, ...(event.actor ? { actor: event.actor } : {}) };
     default:
       return null;
   }
@@ -153,7 +166,7 @@ export class Auditor {
         const specifier = this.specifierOf(req.tool, req.args);
         if (msg.decision === "approved") this.granted.push({ tool: req.tool, specifier });
         else if (msg.decision === "approved_for_session") this.sessionRules.addSessionRule(req.tool, specifier);
-      } else if (msg.type === "clinical_event") this.onClinicalEvent(`ev-${e.seq}`, msg.event);
+      } else if (msg.type === "clinical_event") this.onClinicalEvent(`ev-${e.seq}`, msg.event, msg.actionId);
     });
     return () => this.detach();
   }
@@ -189,7 +202,11 @@ export class Auditor {
     }
   }
 
-  private onClinicalEvent(ev: string, event: DomainEvent): void {
+  private onClinicalEvent(ev: string, event: DomainEvent, actionId?: string): void {
+    // what a place's start applied when the learner joined the team (the reference path by the system, within the start:
+    // its events carry the start's own id, `act-<joined.seq>`) is nobody's act
+    const joined = this.session.state.joined;
+    if (joined && actionId === actionIdOf(joined.seq)) return;
     if (event.type === "intervention.applied") {
       if (event.invalid) this.invalidAttempts.push({ ev, interventionId: event.interventionId });
       else if (event.appropriateness === "contraindicated") this.contraindicated.push({ ev, interventionId: event.interventionId });
@@ -208,7 +225,11 @@ export class Auditor {
     const tool = toolName ? s.tool(toolName) : undefined;
     if (!tool) return;
     const args = actionToolArgs(s.caseDef, action, s.settings.locale);
-    const check = checkPermission(tool, args, this.ctx(), s.settings.approvalMode, s.settings.practiceScope, s.settings.permissions, this.sessionRules);
+    let check = checkPermission(tool, args, this.ctx(), s.settings.approvalMode, s.settings.practiceScope, s.settings.permissions, this.sessionRules);
+    // a care team member's own step (the team's caller): the team's rung, as the gate applied it
+    if (event.type === "procedure.step" && isTeamStepRef(event.ref) && action.type === "operate") {
+      check = teamPermission(check, s.settings.approvalMode, isCalloutStep(s.caseDef, s.state, action.op.op, action.actor), s.settings.locale);
+    }
     const specifier = this.specifierOf(tool.name, args);
     let authorised = check.decision === "allow";
     if (check.decision === "ask") {
@@ -218,17 +239,24 @@ export class Auditor {
         authorised = true;
       }
     }
-    const itemId = "interventionId" in action ? action.interventionId : "investigationId" in action ? action.investigationId : "findingId" in action ? action.findingId : "itemId" in action ? action.itemId : undefined;
+    // an operative step's item is its op (saying an injury aloud needs no control of the field)
+    const itemId = "interventionId" in action ? action.interventionId : "investigationId" in action ? action.investigationId : "findingId" in action ? action.findingId : "itemId" in action ? action.itemId : action.type === "operate" ? action.op.op : undefined;
     this.authorisation.push({ ev, type: event.type, tool: tool.name, specifier, decision: check.decision, ruleId: check.ruleId, authorised, ...(itemId ? { itemId } : {}) });
   }
 
-  /** Is the body that acted allowed the act by its role (scope of practice)? The reason when it is not. */
+  /**
+   * Is the body that acted allowed the act (scope of practice)? The reason when it is not. The body is scoped as the
+   * session scopes it (`scopeActorOf`): a member of staff by role — the operative field by their controls —, the
+   * learner's body unscoped, or in a place in the team as that place.
+   */
   private scopeProblem(entry: AuthorisationEntry, actor: ActorId | null, world: WorldRuntime | null): string | null {
-    if (!world || !actor || actor === PRIMARY_ACTOR) return null;
-    const role = world.actor(actor)?.role;
-    if (!role) return `unknown body ${actor}`;
-    const check = checkClinicalScope({ role }, entry.tool, entry.itemId ?? null, this.session.caseDef, this.session.settings.locale);
-    return check.ok ? null : `${role}: ${check.reason}`;
+    if (!world || !actor) return null;
+    const s = this.session;
+    if (actor !== PRIMARY_ACTOR && !world.actor(actor)) return `unknown body ${actor}`;
+    const who = scopeActorOf(s.caseDef, s.state, s.facility, world, actor, s.settings.locale);
+    if (!who) return null;
+    const check = checkClinicalScope(who, entry.tool, entry.itemId ?? null, s.caseDef, s.settings.locale);
+    return check.ok ? null : `${who.role}: ${check.reason}`;
   }
 
   private auditSpatial(ev: string, event: DomainEvent, intent: ClinicalIntent, world: WorldRuntime): void {

@@ -82,6 +82,68 @@ interact · `T`/`Enter` talk · `V` monitor · `J` journal · `M` map ·
 `B`/`Tab` bag · `1–9` hotbar · `Esc` pause. Touch controls appear on
 touch screens.
 
+**A place in the care team** (docs/EMBODIED.md §2.1): for a case that offers
+places, the case-start card shows — in in-world mode — the team's line-up and
+"Your place in the team" (the operating surgeon by default; first assistant,
+second assistant, scrub nurse where the case's team has them); `?seat=` and
+`?lineup=` (beside `?team=`) choose them from the address, `__QA__.start(case,
+facility, resume, team, seat, lineup)` from a test (its four-argument form is
+the operating surgeon). A place asked for is always sent: one the team does
+not offer shows as such, and a place the session refuses is not entered — the
+card says why, in the session's words; so is a saved encounter in a place whose
+settings would stop the stand-in surgeon. Taken, you join the team at the
+operating table and the stand-in surgeon operates — its team begins paused and
+goes on once you are in the encounter, so its first call-out waits for its card,
+and the encounter is saved again as it goes on (`app/places.ts` `startPace`,
+`teamGoesOn`; `app/session.ts` `letTeamGoOn`); while the stand-in waits for your
+answer the team's clock holds, so its request never runs out while it is yours
+to answer; a case `clinicalcraft serve`
+sends fetches its place path first (`/api/content/cases/:id/place-path`). The
+**Demo** button (the demonstration works the case as the operating surgeon) is
+greyed out in a place — the pause menu's and the panel's **Start** and **Watch**
+too —, saying so in the session's words (`ui/demonstration.ts`). The
+**surgery window** then works by place (docs/PROCEDURE.md §7): each port says
+who holds it, with **Take**, **Hand back** and **Hand to …** (a colleague at
+the table) where the field would take them, an insert where your place may put
+one in (in the scrub nurse's place **Ask for the …** until it is passed), the
+actions through the ports you hold, the **camera block** — aim at a region, the
+whole field, follow the work, **Closer** / **Wider** — for the camera holder
+(otherwise why not), and the **instrument table** (passing, for the scrub
+nurse, each instrument to whoever may put it in); the operator's own steps stay
+in view, read-only.
+
+In a place the **Team** window (HUD **Team**, which says "Team · waits for you"
+while the stand-in surgeon waits for your answer) says "You: First assistant"
+and the line-up, lists the team with their positions ("First assistant: you ·
+Dr Abe stands by"), puts first what the stand-in waits for you to do — "You
+answered — the surgeon goes on" once you have —, and offers the answers to what
+is said to your place while the stand-in's request is open: **Read back** /
+**Can't** to a request, **Confirm** / **Not now** to a colleague's read-back of
+your own ask, **Do it in the surgery window** and the report once the stand-in
+confirms, and **Go on** after its stop (or once it said it cannot go on); **I
+play my place** / **Observe** chooses who plays it. Operating, **Ask** (whom, and
+traction, let go, the camera, an aim, closer, wider or a pass) asks the team;
+**Need** (what the team can find and bring) and, in the scrub nurse's place,
+**Say the count** (never typed) send the team's ops, and the session's refusal
+shows as it is. The stand-in's **call-out** ("Dr Ito: Clipping the cystic
+duct.") is its own card: **No objection** or **Stop** (Esc); stopped, the Team
+window opens to answer. A colleague's window offers the operating table's work
+the field lets them take now — **Hold port …**, **Let go**, **Hold the camera**,
+**Camera on …**, **Pass the …** —, keeping the delegation and its outcome in that
+window; `@一助`, `@二助`, `@扶镜手`, `@术者`, `@surgeon`, `@first assistant` or
+`@camera holder` in a line names whoever holds that position now — the position
+you hold yourself names nobody else (you are told so). The badge says the place
+("In-world · OR 7 · First assistant", the place never cut short); in the scrub
+nurse's place a bar on the scope dock (hidden while a window is open, with its
+own **Hide**) says what is asked for, with its **Pass**, what waits to go in and
+when the count is due, hands what you carry to the surgeon and opens **In my
+hands** and the **Instrument table** (the operative field's, in the surgery
+window: the world's instrument sets are opened at the set); at the sterile
+field your hand is gloved.
+A device's operations the world will not let you do are greyed out, with why
+under them; one your own steps fix (the cart to fetch) stays to press, and the
+world says the way.
+
 | folder (`src/`) | |
 |---|---|
 | `world/` | voxel renderer — `index.ts` builds the `WorldApi` over a `VoxelWorld` (`voxel-world.ts`) and its parts: `stage.ts` (renderer, scene, lights), `facility-build.ts`, `people.ts` (patients and staff), `doors.ts`, `rides.ts`, `autowalk.ts`, `input.ts`, `interaction.ts`, `overlay.ts`, `blocks.ts`, `carts.ts`, `culling.ts`, `frame-loop.ts`, `map-data.ts`, `qa.ts`; equipment meshes (and optional GLB models, `models.ts`, their layers `layers.ts`; the body a type is drawn with, `manikin.ts`; a placement whose look follows its state, `live.ts`), live screens and the pictures of the others (`screens.ts`; a thoracoscope's picture: `scope-picture.ts`), NPCs, map, build zone; levels (`levels.ts`: storeys, stairs `stairs.ts`, elevators `elevator.ts`, level culling, cross-level autopilot `route.ts`); colliders, wall layout, physics, path-finding and build-zone rules come from `@clinicalcraft/world` (`geometry.ts`, `physics.ts`, `pathfind.ts`, `buildzone.ts` here re-export it) |
@@ -97,7 +159,7 @@ every full case is its own lazy chunk, loaded (and validated) when the case
 is selected or started. Facilities, room templates and equipment catalogs are
 bundled; facilities that place room templates are compiled when loaded.
 
-The e2e suite (45 tests in 16 spec files, `e2e/`) runs Chromium with
+The e2e suite (70 tests in 24 spec files, `e2e/`) runs Chromium with
 SwiftShader only — no other browser or real GPU is tested. E2E tests start
 Vite on port 5197 (`CC_E2E_PORT`; `external-agent.spec.ts`
 also builds the web into a temporary directory and runs `clinicalcraft serve`

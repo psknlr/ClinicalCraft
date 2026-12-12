@@ -74,8 +74,23 @@ export * from "./session/examiner.js";
 export * from "./session/autopilot.js";
 export * from "./session/trace.js";
 export * from "./session/embodied-types.js";
-export type { ActionReceipt, MemberId, MessageKind, SurgeonMode, TaskStatus, TeamAutonomy, TeamCheckpoint, TeamMessage, TeamState, TeamTask } from "./session/team/types.js";
+export type { ActionReceipt, FieldAsk, FieldAskOp, MemberId, MessageKind, PlanStep, SeenInjury, StandInRequest, SurgeonMode, TaskStatus, TeamAutonomy, TeamCheckpoint, TeamMessage, TeamState, TeamTask } from "./session/team/types.js";
+export { extraRef, nextStep, planRef } from "./session/team/operator-plan.js";
 export { validTeamCheckpoint } from "./session/team/checkpoint.js";
+export { CALLOUT_OPS, calloutLine, isCallout, isCalloutRequest, isCalloutStep, isTeamStepRef, TEAM_CALLER } from "./session/team/callout.js";
+export { FIELD_ASK_OPS, parseFieldAsk } from "./session/team/ask-input.js";
+export { answered, awaitedLine, haltOf, learnerAwaited, learnerCountState, owedByLearner, readBackOwed, repliesTo, type ReplyKind } from "./session/team/awaits.js";
+export { FOLLOW_NEED } from "./session/team/assistant.js";
+// the care team for text front-ends (docs/TEAM.md §5): `/seat`, `/team`, the `team` tool of an external agent
+export { bodyName, defaultReplyTarget, noReplyTarget, saidLines, seatLines, staffName, startOffers, teamLines, type AnswerWords, type OpenLine, type TeamStatusReport, type TeamTextContext } from "./team-text.js";
+// a start the engine refused, in the learner's words (core START_REFUSALS; docs/TEAM.md §1)
+export { isStartRefusal, startRefusalText, type StartWordsContext } from "./start-words.js";
+export { runHeld, TEAM_TOOL, TEAM_TOOL_ACTIONS, TEAM_TOOL_WORDS, teamTool, teamToolCall, teamToolResult, type CalloutPending, type TeamOp, type TeamToolAction, type TeamToolCall, type TeamToolData, type TeamToolHost } from "./team-tool.js";
+// whom the learner names (docs/PROTOCOL.md §3): the one room-aware resolver, positions in words included
+export { encounterRoom, lookupStaff, type StaffLookup } from "./tools/consult-target.js";
+export { membersInPosition, ownPlaceWord, positionWord, type PositionWord, type TeamView } from "./tools/position-words.js";
+// the debrief of a place in the team (docs/TEAM.md §1): the place and what the team did before the learner joined
+export { joinedLines, joinedParts, ownObjectives } from "./agents/joined.js";
 export type { RoleState } from "./session/staff-autonomy.js";
 export { PROFILE_POSITION, ROLE_CARDS, SHARED_PROTOCOL, positionOf, roleCardOf, roleSection, type RoleCard } from "./characters/roles.js";
 export { lineProblem, ModelTeamMind, type MindHost, type MindModel } from "./characters/team-mind.js";

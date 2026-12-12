@@ -1,9 +1,22 @@
 /**
  * `@role text` addressing for the conversation input: Chinese role names and
  * full-width @ use the agent router's alias table (`ADDRESS_ALIASES`, shared
- * with the CLI, exec and MCP), so `@护士 …` means the same everywhere.
+ * with the CLI, exec and MCP), so `@护士 …` means the same everywhere. A
+ * colleague may also be named — by name, or by the position they hold in this
+ * encounter's team: `@一助`, `@二助`, `@扶镜手`, `@术者`, `@主刀`, `@first
+ * assistant`, `@camera holder`, `@surgeon` (docs/GLOSSARY.md "position",
+ * "camera holder") — through the agent's own mention parse and its one resolver
+ * (`parseMention`, `lookupStaff` and its position tier: the case's team as it
+ * is, the camera holder by who holds the camera port), never a table of the
+ * web's own (`staffAddress`). A position the learner holds themselves names
+ * nobody else: holding the first assistant's place, `@一助` is the learner — the
+ * colleague whose place it is stands by (they can still be named) —, so it is
+ * said so and nothing is sent: the agent's one predicate (`ownPlaceWord`), as a
+ * mention typed to the session and the terminal's `/delegate` read it (the
+ * resolver itself still names that member, for the tool paths: docs/TEAM.md §4.4).
  */
-import { ADDRESS_ALIASES } from "@clinicalcraft/agent";
+import { ADDRESS_ALIASES, encounterRoom, lookupStaff, ownPlaceWord, parseMention, staffAgent } from "@clinicalcraft/agent";
+import type { CaseDefinition, FacilityDefinition, Place, SessionState } from "@clinicalcraft/core";
 
 export { ADDRESS_ALIASES };
 
@@ -22,4 +35,45 @@ export function parseAddress(raw: string, available: string[]): { to: string | n
     .find((a) => body.startsWith(a) && available.includes(ADDRESS_ALIASES[a]!));
   if (alias) return { to: ADDRESS_ALIASES[alias]!, text: body.slice(alias.length).replace(/^[\s,:，：]+/, "").trim() };
   return { to: null, text: input };
+}
+
+/** Where a mention is resolved: the facility's staff, the case (its team) and the encounter's state. */
+export interface AddressContext {
+  facility: FacilityDefinition | null;
+  caseDef: CaseDefinition;
+  state: SessionState;
+}
+
+/**
+ * A colleague an `@` mention names (`@一助 请拉一下`, `@first assistant …`, `@扶镜手 …`, `@术者 …`, `@Lin Xiao …`): `one` —
+ * who, the profile their role speaks through (`agent`) and the rest of the line; `ambiguous` — several equally placed
+ * answer to it (their staff ids); `self` — a position the learner holds themselves (`place`): nobody else answers to
+ * it. Null: the mention names nobody — a role (`parseAddress`), or plain text. The same parse and the same room-aware
+ * resolver as the session's own (`parseMention` with `lookupStaff`, its position tier reading the team as it is in
+ * this encounter), so the web never decides who holds a position.
+ */
+export type StaffAddress =
+  | { kind: "one"; staffId: string; role: string; agent: string; text: string }
+  | { kind: "ambiguous"; staffIds: string[]; text: string }
+  | { kind: "self"; place: Place; text: string };
+
+/** A line's `@` mention of a colleague (see `StaffAddress`): never a bare agent name (`@nurse …` stays `parseAddress`'s). */
+export function staffAddress(raw: string, ctx: AddressContext, available: readonly string[] = []): StaffAddress | null {
+  const room = encounterRoom(ctx.caseDef, ctx.facility);
+  let asked = "";
+  const lookup = (name: string) => {
+    const r = lookupStaff(ctx.facility, name, room, { caseDef: ctx.caseDef, state: ctx.state });
+    if (r.kind === "none") return null;
+    asked = name;
+    return r;
+  };
+  const mention = parseMention(raw, lookup, available);
+  if (!mention) return null;
+  const found = mention.found;
+  // a position word naming only the learner's own place: they hold it — not the colleague standing by (still named by
+  // name) — read by the agent's one predicate, as the session's own mention and `/delegate` read it
+  const self = ownPlaceWord({ caseDef: ctx.caseDef, state: ctx.state }, asked);
+  if (self) return { kind: "self", place: self, text: mention.text };
+  if (found.kind === "one") return { kind: "one", staffId: found.staff.id, role: found.staff.role, agent: staffAgent(found.staff.role), text: mention.text };
+  return { kind: "ambiguous", staffIds: found.staff.map((x) => x.id), text: mention.text };
 }

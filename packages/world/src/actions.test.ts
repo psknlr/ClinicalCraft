@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PRIMARY_ACTOR, type WorldEvent } from "./contracts.js";
 import { hospitalWithTestItems, makeWorld, steppingMover, type TestWorld } from "./__fixtures__/world.js";
+import { abandonableCase, DEVICE, INSTRUMENT_TABLE, operate, STAFF, standBeside, SWAB, THEATRE, theatreWorld, WHOLE_OPERATION } from "./__fixtures__/theatre.js";
 
 const A = PRIMARY_ACTOR;
 const N = "staff:ed-nurse";
@@ -126,6 +127,32 @@ describe("navigation", () => {
     expect(hers.ok && Math.hypot(hers.target.x - usual.x, hers.target.z - usual.z)).toBeLessThan(2);
     // carts cannot be moved by someone who is not at them
     expect(await w.act({ actorId: N, operation: "move_to", targetId: "ed-glucometer", goal: { kind: "room", id: "ed-station" } })).toMatchObject({ errorCode: "NOT_IN_RANGE", hint: { goal: { kind: "interact", id: "eq:ed-glucometer" } } });
+  });
+
+  it("a walk to where the body will stand and work (`parameters.clear`): it ends on a spot no other body stands on — a plain walk ends where it would, bodies meet", async () => {
+    const goal = { kind: "interact", id: "" } as const;
+    const best = (w: TestWorld) => {
+      const p = w.runtime.plan(N, { ...goal, id: w.patientId });
+      if (!p.ok) throw new Error(p.message);
+      return p.target;
+    };
+    // the learner standing where the nurse's walk to the patient would end
+    const plain = makeWorld("stemi-inferior-rv");
+    const spot = best(plain);
+    plain.runtime.updatePose(A, { ...spot });
+    expect(await plain.act({ actorId: N, operation: "navigate", goal: { ...goal, id: plain.patientId } })).toMatchObject({ status: "completed" });
+    expect(plain.runtime.actor(N)!.pose).toMatchObject({ x: spot.x, z: spot.z });
+    const clear = makeWorld("stemi-inferior-rv");
+    clear.runtime.updatePose(A, { ...best(clear) });
+    expect(await clear.act({ actorId: N, operation: "navigate", goal: { ...goal, id: clear.patientId }, parameters: { clear: true } })).toMatchObject({ status: "completed" });
+    const me = clear.runtime.actor(N)!.pose;
+    const them = clear.runtime.actor(A)!.pose;
+    expect(Math.hypot(me.x - them.x, me.z - them.z)).toBeGreaterThanOrEqual(0.6);
+    // nobody in the way: the same walk as a plain one
+    const alone = makeWorld("stemi-inferior-rv");
+    const there = best(alone);
+    expect(await alone.act({ actorId: N, operation: "navigate", goal: { ...goal, id: alone.patientId }, parameters: { clear: true } })).toMatchObject({ status: "completed" });
+    expect(alone.runtime.actor(N)!.pose).toMatchObject({ x: there.x, z: there.z });
   });
 });
 
@@ -332,5 +359,138 @@ describe("availability, authority, scenario controls", () => {
     expect(w.runtime.plan(A, { kind: "room", id: "ed-store" }).ok).toBe(true);
     expect(events.map((e) => e.type)).toEqual(["door.changed", "door.changed", "obstacle.changed", "obstacle.changed"]);
     expect(() => w.runtime.setDoor("eq:ct-scanner", { open: true })).toThrow();
+  });
+});
+
+describe("refusals by control name who holds it and what the actor is (EMBODIED §8.2)", () => {
+  const fire = async (w: TestWorld, actor: string) => {
+    standBeside(w, actor, DEVICE.stapler);
+    return w.act({ actorId: actor, operation: "fire", targetId: DEVICE.stapler });
+  };
+
+  it("NOT_AUTHORIZED with no hint, the holders and the actor's position in English and Chinese — the learner in a place as you", async () => {
+    const en = await fire(theatreWorld(), STAFF.scrub);
+    expect(en).toMatchObject({ status: "failed", errorCode: "NOT_AUTHORIZED", message: "Fire the stapler is for the operating surgeon: Chen Yu is the scrub nurse." });
+    expect(en.hint).toBeUndefined();
+    const zh = await fire(theatreWorld({ locale: "zh-CN" }), STAFF.scrub);
+    expect(zh).toMatchObject({ errorCode: "NOT_AUTHORIZED", message: "击发闭合器由主刀医生负责：陈雨是洗手护士。" });
+    expect(zh.hint).toBeUndefined();
+    // a non-sterile colleague at the equipment that is not theirs: the anaesthetist at the tower
+    const three = theatreWorld({ start: { type: "start", lineup: "three-surgeons" }, locale: "zh-CN" });
+    standBeside(three, STAFF.anaesthetist, DEVICE.tower);
+    expect((await three.act({ actorId: STAFF.anaesthetist, operation: "power_on", targetId: DEVICE.tower })).message).toBe("开机由巡回护士负责：王医生是麻醉医生。");
+    const seat = theatreWorld({ start: { type: "start", seat: "scrub-nurse" }, locale: "zh-CN" });
+    expect((await fire(seat, A)).message).toBe("击发闭合器由主刀医生负责：你是洗手护士。");
+    expect((await fire(seat, STAFF.scrub)).message).toBe("击发闭合器由主刀医生负责：陈雨在旁待命，由你担任洗手护士的岗位。");
+  });
+});
+
+describe("who checks the wound during the operation (EMBODIED §8.6)", () => {
+  /** A body at the operating table (a sensor pose), searching the patient's wound (`wound`) or where it stands. */
+  const search = async (w: TestWorld, actor: string, wound = true) => {
+    standBeside(w, actor, w.patientId, 1.3);
+    return w.act({ actorId: actor, operation: "search", ...(wound ? { targetId: w.patientId } : {}) });
+  };
+  const OPEN = WHOLE_OPERATION.slice(0, 3); // the plan, the gas, the scope in
+
+  it("in the team's room while the operation is in progress: the surgeon and both assistants, never a nurse, the anaesthetist or a porter — after a conversion to open too", async () => {
+    const w = theatreWorld({ start: { type: "start", lineup: "three-surgeons" } });
+    operate(w, OPEN);
+    expect(w.runtime.patientPlace()!.room).toBe(THEATRE);
+    for (const who of [STAFF.circulating, STAFF.scrub, STAFF.anaesthetist, STAFF.porter]) {
+      const r = await search(w, who);
+      expect(r, who).toMatchObject({ status: "failed", errorCode: "NOT_AUTHORIZED" });
+      expect(r.hint, who).toBeUndefined();
+    }
+    expect((await search(w, STAFF.circulating)).message).toBe("Checking the wound during the operation needs Traction, held by the operating surgeon, first assistant, second assistant: Lin Xiao is the circulating nurse.");
+    for (const who of [A, STAFF.first, STAFF.second]) expect((await search(w, who)).status, who).toBe("completed");
+    // converted to open, the wound is open all the more: the rule holds until the operation is closed or abandoned
+    operate(w, [{ op: "bailout", strategy: "convert-open" }]);
+    expect((await search(w, STAFF.circulating)).errorCode).toBe("NOT_AUTHORIZED");
+    expect((await search(w, STAFF.scrub)).errorCode).toBe("NOT_AUTHORIZED");
+    for (const who of [A, STAFF.first, STAFF.second]) expect((await search(w, who)).status, who).toBe("completed");
+    // a search where one stands — the drapes and the floor within reach, the count's searches — is never the wound's
+    for (const who of [STAFF.circulating, STAFF.scrub]) expect((await search(w, who, false)).status, who).toBe("completed");
+  });
+
+  it("names the holders and the position in both languages: the learner in a place as you, the colleague standing by", async () => {
+    const zh = theatreWorld({ locale: "zh-CN" });
+    operate(zh, OPEN);
+    expect((await search(zh, STAFF.circulating)).message).toBe("手术进行中检查术野需要「牵引显露」分工权限，由主刀医生、第一助手持有：林晓是巡回护士。");
+    const seat = theatreWorld({ start: { type: "start", seat: "scrub-nurse" } });
+    operate(seat, WHOLE_OPERATION.slice(0, 2)); // in the scrub nurse's place an instrument goes in only once passed
+    const mine = await search(seat, A);
+    expect(mine).toMatchObject({ errorCode: "NOT_AUTHORIZED", message: "Checking the wound during the operation needs Traction, held by the operating surgeon, first assistant: you are the scrub nurse." });
+    expect(mine.hint).toBeUndefined();
+    expect((await search(seat, STAFF.scrub)).message).toBe("Checking the wound during the operation needs Traction, held by the operating surgeon, first assistant: Chen Yu stands by — you hold the scrub nurse's place.");
+    // the stand-in surgeon operates: theirs to check
+    expect((await search(seat, STAFF.standIn)).status).toBe("completed");
+    // the first assistant's place holds traction: the learner checks it
+    const first = theatreWorld({ start: { type: "start", seat: "first-assistant" } });
+    operate(first, OPEN);
+    expect((await search(first, A)).status).toBe("completed");
+  });
+
+  it("nothing changes before the operation, once it is closed or abandoned, once the case leaves the operation's phases, or outside the team's room", async () => {
+    const w = theatreWorld();
+    expect(w.harness.state().procedure).toBeUndefined();
+    expect((await search(w, STAFF.circulating)).status).toBe("completed");
+    operate(w, WHOLE_OPERATION);
+    expect(w.harness.state().procedure!.closed).toBe(true);
+    expect((await search(w, STAFF.circulating)).status).toBe("completed");
+    // abandoned and referred
+    const a = theatreWorld({ caseDef: abandonableCase() });
+    operate(a, [...OPEN, { op: "bailout", strategy: "abandon-refer" }]);
+    expect((await search(a, STAFF.circulating)).status).toBe("completed");
+    // converted to open, the engine takes no close: the operation is under way while the case is in its phases (as the
+    // engine takes a step), and no longer once the case moves on — the patient still on the theatre's table
+    const v = theatreWorld();
+    operate(v, [...OPEN, { op: "bailout", strategy: "convert-open" }]);
+    expect(v.harness.dispatch({ type: "operate", op: { op: "close" } }).rejected?.message).toMatch(/ended/);
+    expect((await search(v, STAFF.circulating)).errorCode).toBe("NOT_AUTHORIZED");
+    expect(v.harness.dispatch({ type: "set-phase", phase: "ward" }).rejected).toBeUndefined();
+    expect(v.harness.dispatch({ type: "operate", op: { op: "inspect" } }).rejected?.code).toBe("phase-locked");
+    expect(v.runtime.patientPlace()!.room).toBe(THEATRE);
+    expect((await search(v, STAFF.circulating)).status).toBe("completed");
+    expect(v.harness.dispatch({ type: "set-phase", phase: "theatre" }).rejected).toBeUndefined();
+    expect((await search(v, STAFF.circulating)).errorCode).toBe("NOT_AUTHORIZED");
+    // the operation in progress, but the patient taken out of the team's room
+    const r = theatreWorld();
+    operate(r, OPEN);
+    expect((await search(r, STAFF.circulating)).errorCode).toBe("NOT_AUTHORIZED");
+    expect(r.runtime.relocatePatient({ slot: "ward-1" })).toMatchObject({ ok: true, moved: true });
+    expect(r.runtime.patientPlace()!.room).not.toBe(THEATRE);
+    expect((await search(r, STAFF.circulating)).status).toBe("completed");
+  });
+
+  it("during the operation in the team's room a search of anything but the patient is unchanged: a placement searched, or where one stands beside it", async () => {
+    const w = theatreWorld();
+    operate(w, OPEN);
+    const revealed = (r: { events: { type: string }[] }) => r.events.flatMap((e) => (e.type === "entity.concealed" ? [(e as { entityId: string }).entityId] : []));
+    for (const who of [STAFF.circulating, STAFF.scrub]) {
+      expect((await search(w, who)).errorCode, who).toBe("NOT_AUTHORIZED");
+      // a swab hidden inside the instrument table: searching the table finds it, into the searcher's hand
+      w.runtime.placeItem(SWAB, INSTRUMENT_TABLE, { inside: true });
+      standBeside(w, who, INSTRUMENT_TABLE);
+      const table = await w.act({ actorId: who, operation: "search", targetId: INSTRUMENT_TABLE });
+      expect(table.status, `${who} ${table.message}`).toBe("completed");
+      expect(revealed(table), who).toEqual([SWAB]);
+      expect(w.runtime.actor(who)!.holding, who).toContain(SWAB);
+      // lying hidden by it: walking to the table and searching there finds it (as the count's searches do)
+      w.runtime.placeItem(SWAB, INSTRUMENT_TABLE, { concealed: true });
+      expect((await w.act({ actorId: who, operation: "approach", targetId: INSTRUMENT_TABLE })).status, who).toBe("completed");
+      const here = await w.act({ actorId: who, operation: "search" });
+      expect(here.status, `${who} ${here.message}`).toBe("completed");
+      expect(revealed(here), who).toEqual([SWAB]);
+    }
+    expect(w.runtime.patientPlace()!.room).toBe(THEATRE);
+    expect(w.harness.state().procedure!.closed).toBe(false);
+  });
+
+  it("a case without a team keeps every search as it was", async () => {
+    const w = makeWorld("stemi-inferior-rv");
+    await toPatient(w, N);
+    expect(w.caseDef.team).toBeUndefined();
+    expect((await w.act({ actorId: N, operation: "search", targetId: w.patientId })).status).toBe("completed");
   });
 });

@@ -23,41 +23,67 @@
  * clear is not given either, `doseQuery` says what was asked), `transport_patient` (the target or `params.destination` —
  * a device, a bed space or room, `home` — or `params.capability`: the staff
  * member walks to the patient and wheels them there; porters and nurses),
- * `hold_traction` (`params.port`: a doctor walks to the operating table and
- * takes the instrument in that port, keeping its traction — PROCEDURE.md §3
- * `hand-over`), `release_traction` (lets go and hands it back). Someone who
- * holds traction lets go before any other task (`letGo` in the result): the
- * window closes, and the operator sees it.
+ * `hold_traction` (`params.port`: a colleague holding traction walks to the
+ * operating table and takes the instrument in that port, keeping its traction —
+ * PROCEDURE.md §3 `hand-over`), `release_traction` (lets go of every port
+ * they hold and hands it back), `hold_camera` (`params.port`, else the plan's
+ * camera port: the camera holder takes it by hand-over, or puts the laparoscope
+ * into it when it is empty), `aim_camera` (`params.region`, `params.zoom`: the
+ * camera holder — taking the camera port first — aims it there) and
+ * `pass_instrument` (`params.instrument`, `params.to`: the scrub nurse passes it
+ * into that hand, the operator's without `to`). Someone who holds a port lets
+ * go before any other task (`letGo` in the result): the window closes, and the
+ * operator sees it.
  *
  * Staff walk by the rule every body walks by (EMBODIED §4, audit 2026-11-12
  * P1-8): to where they believe a thing is. Not there, they ask around
  * (`askWhereabouts`, a step `ask_whereabouts`) and go where a colleague who
  * knows says it is — once; nobody knows: the task fails with the walk's
  * reason.
+ *
+ * The operating table's tasks go by control (docs/EMBODIED.md §8.3): the scope
+ * check is the control each is worked with (`THEATRE_TASK_CONTROL`) — never for
+ * the colleague standing by, the body that operates (the stand-in while the
+ * learner holds a place: never the camera) or a colleague the field takes
+ * no part from —, and a colleague asked for by role (`attending`, `nurse`) is
+ * chosen among those of that role in the patient's room whom the scope lets be
+ * handed the task, by position (traction: the first assistant, the second, the
+ * surgeon; the camera: whoever holds the camera port), then by distance; a
+ * position in words (`first assistant`, `一助`, `扶镜手`) is whoever holds it in
+ * this encounter. A refused theatre task says who holds its control in the
+ * team. The camera tasks work the camera port only (the scope in it, or none).
+ * A colleague's operative steps report to the learner who delegated them: the
+ * learner is "you" in them (`addressee`).
  */
 import { lookupStaff } from "../tools/consult-target.js";
-import { monitorAttached, t, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
-import { ivAccessIntervention, PRIMARY_ACTOR, type ActorId, type HandoffReceipt, type NavGoal, type WorldActionResult, type WorldRuntime } from "@clinicalcraft/world";
+import { cameraPort, canonicalPosition, CONTROL_TITLES, effectiveTeam, memberBody, memberControls, memberPosition, monitorAttached, normaliseStep, POSITION_TITLES, standingBy, t, type CaseDefinition, type FacilityDefinition, type ProcedureOp, type SessionState, type StaffPosition, type SurgicalControl } from "@clinicalcraft/core";
+import { bodyPosition, ivAccessIntervention, PRIMARY_ACTOR, type ActorId, type ActorState, type HandoffReceipt, type NavGoal, type WorldActionResult, type WorldRuntime } from "@clinicalcraft/world";
 import type { SkillToolCall } from "../skills/interpreter.js";
 import { resolveIntervention, resolveInvestigation, strArg } from "../tools/clinical.js";
 import type { DoseErrorEvent, doseQueryData } from "../tools/dose-order.js";
-import { checkTaskScope } from "../tools/scope.js";
+import { nameOfRef } from "../tools/field-words.js";
+import { checkTaskScope, THEATRE_TASK_CONTROL } from "../tools/scope.js";
+import { scopeActorOf } from "../tools/scope-actor.js";
 import { spatialCodeOf } from "../tools/spatial.js";
 import type { WorldRequestInput } from "../tools/world.js";
 import { DELEGATION_TASKS } from "../tools/world.js";
 import { clinicalOperation, heldBy, operationPath, releaseHeld, releaseOperation } from "./device-ops.js";
 import type { ClinicalCaller } from "./embodied-types.js";
+import { joinList, rt } from "./i18n.js";
 import type { SessionTrace } from "./trace.js";
 
 /** What delegation needs from the embodied session. */
 export interface DelegationHost {
   readonly caseDef: CaseDefinition;
+  /** The facility (a staff member's position, for their controls). */
+  readonly facility: FacilityDefinition | null;
   locale(): string;
   state(): SessionState;
   world(): WorldRuntime;
   readonly trace: SessionTrace;
   act(caller: ClinicalCaller, request: WorldRequestInput): Promise<WorldActionResult>;
-  runTool(caller: ClinicalCaller, tool: string, args: Record<string, unknown>, extra: { actorId: ActorId }): Promise<SkillToolCall>;
+  /** A clinical tool through the delegating caller's tool path, with the staff body (`addressee`: whom its words are said to). */
+  runTool(caller: ClinicalCaller, tool: string, args: Record<string, unknown>, extra: { actorId: ActorId; addressee?: ActorId }): Promise<SkillToolCall>;
   patientId(): string | null;
   patientMonitorId(): string | null;
   atBedside(id: string): boolean;
@@ -88,11 +114,14 @@ export interface DelegationResult {
   clockMinutes: number;
   /** Metres walked. */
   distance: number;
-  /** Why the task could not start (unknown role, task, missing target, `not-authorized`). */
+  /** Why the task could not start (unknown role, task, missing target, `not-camera-port`, `not-authorized`). */
   message?: string;
-  /** `not-authorized`: why, localised (the staff member's scope of practice — review S3). */
+  /**
+   * `not-authorized`: why, localised (the staff member's scope of practice — review S3); for an operating table's task,
+   * with who holds its control in the team.
+   */
   refusal?: string;
-  /** `target-not-intervention` / `unknown-intervention`: what was asked for (an entity id, or the text). */
+  /** `target-not-intervention` / `unknown-intervention`: what was asked for (an entity id, or the text); `not-camera-port`: the port. */
   asked?: string;
   /** Equipment delivered (`fetch_equipment`): where it stands now and how far from the patient. */
   delivered?: { entityId: string; room: string | null; distance: number; x: number; z: number };
@@ -102,6 +131,12 @@ export interface DelegationResult {
   letGo?: { port: string; instrument: string }[];
   /** `hold_traction`: the port taken and its instrument. */
   holding?: { port: string; instrument: string };
+  /** `hold_camera` / `aim_camera`: the camera port held. */
+  camera?: { port: string };
+  /** `aim_camera`: where the camera looks now, and how close. */
+  aimed?: { region: string; zoom: string };
+  /** `pass_instrument`: what was passed, and to whom as the field records it (absent: the operator). */
+  passed?: { instrument: string; to?: string };
   /**
    * `give_intervention`: the order's dose differed from the dose prepared (core `dose.error`) — nothing given; the
    * colleague reads the order back (docs/PROTOCOL.md §3.2).
@@ -117,23 +152,122 @@ export interface DelegationResult {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /**
- * The staff member for a role (or a staff id): the one nearest to the patient where the patient is now. `exclude`: a
- * colleague a role never picks (who carries an item to someone in that role is not its receiver).
+ * What choosing a colleague reads beyond the world: the case, the state and the facility (the team as it is: who stands
+ * by, who holds which control) and, for a delegated task, the task.
  */
-export function pickStaff(world: WorldRuntime, role: string, patientId: string | null, exclude?: ActorId): ActorId | null {
-  const direct = role.startsWith("staff:") ? world.actor(role) : world.actor(`staff:${role}`);
-  if (direct && direct.id.startsWith("staff:")) return direct.id;
-  const candidates = world.actors().filter((a) => a.id.startsWith("staff:") && a.role === role && a.id !== exclude);
-  if (!candidates.length) {
-    // a colleague by name or title ("Nurse Lim", "洗手护士"): the one room-aware resolver, in the patient's room
-    const named = lookupStaff(world.facility, role, patientId ? world.roomOf(patientId) : null);
-    return named.kind === "one" && world.actor(`staff:${named.staff.id}`) ? `staff:${named.staff.id}` : null;
-  }
+export interface StaffPick {
+  caseDef: CaseDefinition;
+  state: SessionState;
+  facility: FacilityDefinition | null;
+  task?: string;
+}
+
+/** The positions traction is asked of, in order: the first assistant, the second, the surgeon (anyone else after). */
+const TRACTION_ORDER: readonly StaffPosition[] = ["first-assistant", "second-assistant", "surgeon"];
+
+/** Distance from the patient where the patient is now (far away on another level or without a patient). */
+function fromPatient(world: WorldRuntime, patientId: string | null): (a: ActorState) => number {
   const place = patientId ? world.patientPlace() : null;
   const entity = patientId && !place ? world.entity(patientId) : null;
   const at = place ? { level: place.level, x: place.x, z: place.z } : entity ? { level: entity.level, x: entity.position.x, z: entity.position.z } : null;
-  const dist = (a: (typeof candidates)[number]) => (at && a.pose.level === at.level ? Math.hypot(a.pose.x - at.x, a.pose.z - at.z) : 1e9);
+  return (a) => (at && a.pose.level === at.level ? Math.hypot(a.pose.x - at.x, a.pose.z - at.z) : 1e9);
+}
+
+/**
+ * Whether the scope of practice lets this body be handed an operating table's task — as `runDelegation` checks it before
+ * they take a step (`checkTaskScope`: the task's control; never the colleague standing by, the body that operates, or
+ * a colleague the field takes no part from).
+ */
+function mayBeHanded(world: WorldRuntime, pick: StaffPick & { task: string }, actorId: ActorId): boolean {
+  const who = scopeActorOf(pick.caseDef, pick.state, pick.facility, world, actorId, "en");
+  return who !== null && checkTaskScope(who, pick.task, pick.caseDef, "en").ok;
+}
+
+/**
+ * Among colleagues of a role, the one for an operating table's task (null: none may be handed it): in the patient's
+ * room, one the scope lets be handed the task (`mayBeHanded`); by position — release: whoever holds a port; traction:
+ * the first assistant, the second, the surgeon (one outside the team: the body that operates is never handed it); the
+ * camera: whoever holds the camera port — then by distance.
+ */
+function theatreChoice(world: WorldRuntime, pick: StaffPick & { task: string }, control: SurgicalControl, pool: readonly ActorState[], patientId: string | null): ActorId | null {
+  const c = pick.caseDef;
+  const s = pick.state;
+  const room = patientId ? world.roomOf(patientId) : null;
+  const eligible = pool.filter((a) => (room === null || world.roomOf(a.id) === room) && mayBeHanded(world, pick, a.id));
+  if (!eligible.length) return null;
+  const ports = s.procedure?.ports ?? [];
+  const ref = (a: ActorState) => a.id.slice("staff:".length);
+  const camera = s.procedure ? cameraPort(s.procedure)?.holder : undefined;
+  const rank = (a: ActorState): number => {
+    if (pick.task === "release_traction") return ports.some((p) => p.holder === ref(a) && p.instrument) ? 0 : 1;
+    if (control === "camera") return camera === ref(a) ? 0 : 1;
+    if (control !== "retract") return 0;
+    const p = bodyPosition(c, s, pick.facility, a.id);
+    const i = p ? TRACTION_ORDER.indexOf(canonicalPosition(p)) : -1;
+    return i < 0 ? TRACTION_ORDER.length : i;
+  };
+  const dist = fromPatient(world, patientId);
+  return [...eligible].sort((a, b) => rank(a) - rank(b) || dist(a) - dist(b) || (a.id < b.id ? -1 : 1))[0]!.id;
+}
+
+/** The body that operates when it is a member of staff's: the stand-in's while the learner holds a place (else null). */
+function operatorBody(pick: StaffPick): ActorId | null {
+  const body = memberBody(pick.caseDef, pick.state, "surgeon");
+  return body.startsWith("staff:") ? body : null;
+}
+
+/**
+ * The staff member for a role (or a staff id): `staff:<id>` is that body; an operating table's task (`pick`: the case,
+ * the state, the task) asked of a role goes to the one of that role the scope lets be handed it (`theatreChoice`) —
+ * before a bare staff id that happens to spell the role (general-hospital's `attending`); then a bare staff id; else the
+ * one of the role nearest to the patient where the patient is now, whose scope then says what they cannot do. With
+ * `pick`, the colleague standing by while the learner holds their place — and, for an operating table's task, the body
+ * that operates — is passed over when the role has anyone else (named alone, their scope says why). A role nobody holds
+ * is looked up as a name, a position in this encounter's team (`first assistant`, `一助`, `扶镜手`) or a title
+ * (`lookupStaff`). `exclude`: a colleague a role never picks (who carries an item to someone in that role is not its
+ * receiver).
+ */
+export function pickStaff(world: WorldRuntime, role: string, patientId: string | null, pick?: StaffPick, exclude?: ActorId): ActorId | null {
+  if (role.startsWith("staff:")) {
+    const named = world.actor(role);
+    if (named) return named.id;
+  }
+  const ofRole = world.actors().filter((a) => a.id.startsWith("staff:") && a.role === role && a.id !== exclude);
+  const control = pick?.task ? THEATRE_TASK_CONTROL[pick.task] : undefined;
+  const standing = pick ? standingBy(pick.caseDef, pick.state) : null;
+  const operator = pick && control ? operatorBody(pick) : null;
+  const working = ofRole.filter((a) => a.id !== standing && a.id !== operator);
+  const candidates = working.length ? working : ofRole;
+  const chosen = pick?.task && control && working.length ? theatreChoice(world, { ...pick, task: pick.task }, control, working, patientId) : null;
+  if (chosen) return chosen;
+  const bare = role.startsWith("staff:") ? null : world.actor(`staff:${role}`);
+  if (bare && bare.id.startsWith("staff:")) return bare.id;
+  if (!candidates.length) {
+    // a colleague by name, a position in the team or a title ("Nurse Lim", "first assistant", "一助", "洗手护士"): the
+    // one room-aware resolver, in the patient's room
+    const named = lookupStaff(world.facility, role, patientId ? world.roomOf(patientId) : null, pick ? { caseDef: pick.caseDef, state: pick.state } : undefined);
+    return named.kind === "one" && world.actor(`staff:${named.staff.id}`) ? `staff:${named.staff.id}` : null;
+  }
+  const dist = fromPatient(world, patientId);
   return [...candidates].sort((a, b) => dist(a) - dist(b) || (a.id < b.id ? -1 : 1))[0]!.id;
+}
+
+/**
+ * Who holds a control in the team as it is, in words, after an operating table's task was refused (null: nobody, or no
+ * team): the members other than the surgeon member — the learner as "you" in their place —, each with their position.
+ */
+function controlHoldersText(h: Pick<DelegationHost, "caseDef" | "facility" | "locale" | "state">, control: SurgicalControl): string | null {
+  const c = h.caseDef;
+  const s = h.state();
+  const L = h.locale();
+  const field = { caseDef: c, facility: h.facility, locale: L, state: () => s };
+  const holders = effectiveTeam(c, s)
+    .filter((m) => m.staff !== "surgeon" && (memberControls(c, s, m.staff) ?? []).includes(control))
+    .map((m) => {
+      const p = memberPosition(c, s, m.staff);
+      return p ? rt(L, "delegate.holder", { name: nameOfRef(field, m.staff), position: t(POSITION_TITLES[canonicalPosition(p)], L) }) : nameOfRef(field, m.staff);
+    });
+  return holders.length ? rt(L, "delegate.controlHeld", { control: t(CONTROL_TITLES[control], L), holders: joinList(L, holders) }) : null;
 }
 
 /** Where a `transport_patient` task takes the patient (world parameters), or null when it names nowhere. */
@@ -183,17 +317,20 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
     return result;
   };
   if (!(DELEGATION_TASKS as readonly string[]).includes(task)) return finish("failed", "unknown-task");
-  const staff = pickStaff(world, role, patient);
+  const staff = pickStaff(world, role, patient, { caseDef: h.caseDef, state: h.state(), facility: h.facility, task });
   if (!staff) return finish("failed", "unknown-role");
   result.staffId = staff;
   if (!patient) return finish("failed", "no-patient");
-  // Only what the staff member's role may do — checked before they take a step (review S3).
+  // Only what the staff member's role — or for the operating table's tasks, their controls — allows: checked before
+  // they take a step (review S3; EMBODIED §8.3).
   const L = h.locale();
-  const entity = world.entity(staff);
-  const who = { role: world.actor(staff)?.role ?? role, name: entity ? t(entity.name, L) : staff };
+  const who = scopeActorOf(h.caseDef, h.state(), h.facility, world, staff, L) ?? { role: world.actor(staff)?.role ?? role, name: staff };
   const scoped = checkTaskScope(who, task, h.caseDef, L, task === "give_intervention" ? interventionOf(h, params, target) : null);
   if (!scoped.ok) {
-    result.refusal = scoped.message;
+    // an operating table's task refused: who holds its control in the team
+    const theatre = THEATRE_TASK_CONTROL[task];
+    const held = theatre ? controlHoldersText(h, theatre) : null;
+    result.refusal = held ? `${scoped.message} ${held}` : scoped.message;
     result.steps.push({ operation: task, status: "failed", code: scoped.code, message: scoped.message });
     return finish("failed", "not-authorized");
   }
@@ -244,7 +381,8 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
   /** A clinical tool as the delegating agent, acting with the staff body; follows a spatial hint once. */
   const clinical = async (tool: string, toolArgs: Record<string, unknown>): Promise<boolean> => {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const call = await h.runTool(caller, tool, toolArgs, { actorId: staff });
+      // the colleague acts with their own body; what the field says of it is said to the learner who delegated
+      const call = await h.runTool(caller, tool, toolArgs, { actorId: staff, addressee: PRIMARY_ACTOR });
       const d = call.output.data as { hint?: { goal: NavGoal } | null; reason?: string; rejected?: { code?: string }; doseError?: DelegationResult["doseError"]; doseQuery?: DelegationResult["doseQuery"] } | undefined;
       if (d?.doseError) result.doseError = d.doseError;
       if (d?.doseQuery) result.doseQuery = d.doseQuery;
@@ -297,7 +435,7 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
   };
 
   const verify = (name: string, ok: boolean) => h.trace.start("verification", name, { actorId: staff, refs: { entities: [patient] } }).end({ ok, worldVersion: world.version });
-  /** Let go of every traction this colleague holds and hand the instruments back (their own steps, at the table). */
+  /** Let go of every port this colleague holds — traction first, the camera too — and hand the instruments back (their own steps, at the table). */
   const letGo = async (): Promise<boolean> => {
     for (const p of holding()) {
       const held = { port: p.site, instrument: p.instrument! };
@@ -307,9 +445,32 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
     }
     return true;
   };
+  /** The plan's camera port: the one with the scope in it, else the first camera port (null: none, or no plan yet). */
+  const cameraSite = (): string | null => {
+    const ports = h.state().procedure?.ports ?? [];
+    return (ports.find((p) => p.role === "camera" && p.instrument === "laparoscope") ?? ports.find((p) => p.role === "camera"))?.site ?? null;
+  };
+  /** A camera port the camera tasks may work: one with the laparoscope in it, or an empty one (never a working port's instrument). */
+  const isCameraPort = (port: string): boolean => {
+    const p = (h.state().procedure?.ports ?? []).find((x) => x.site === port);
+    return p !== undefined && p.role === "camera" && (!p.instrument || p.instrument === "laparoscope");
+  };
+  /** They hold the laparoscope in this port. */
+  const holdsCamera = (port: string): boolean => holding().some((x) => x.site === port && x.instrument === "laparoscope");
+  /** Take the camera port: already theirs; handed over to them; or, empty, the laparoscope put into it (their own steps). */
+  const takeCamera = async (port: string): Promise<boolean> => {
+    const p = (h.state().procedure?.ports ?? []).find((x) => x.site === port);
+    if (!holdsCamera(port)) {
+      if (p && !p.instrument) await clinical("operate", { op: "insert", port, instrument: "laparoscope" });
+      else await clinical("operate", { op: "hand-over", port, to: staffRef });
+    }
+    const ok = holdsCamera(port);
+    if (ok) result.camera = { port };
+    return ok;
+  };
   const run = async (): Promise<DelegationResult> => {
-    // traction is let go before anything else is done with these hands
-    if (task !== "hold_traction" && task !== "release_traction" && holding().length && !(await letGo())) return finish(cancelled ? "cancelled" : "failed");
+    // traction is let go before anything else is done with these hands (the operating table's own tasks keep them)
+    if (!THEATRE_TASK_CONTROL[task] && holding().length && !(await letGo())) return finish(cancelled ? "cancelled" : "failed");
     switch (task as DelegationTask) {
       case "hold_traction": {
         const port = strArg(params, "port") || target;
@@ -324,6 +485,48 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
       case "release_traction": {
         const ok = (await letGo()) && holding().length === 0;
         verify("traction let go", ok);
+        return finish(ok ? "completed" : cancelled ? "cancelled" : "failed");
+      }
+      case "hold_camera": {
+        const port = strArg(params, "port") || target || cameraSite();
+        if (!port) return finish("failed", "no-target");
+        if (!isCameraPort(port)) {
+          result.asked = port;
+          return finish("failed", "not-camera-port");
+        }
+        if ((await toPatient()).status !== "completed") return finish(cancelled ? "cancelled" : "failed");
+        const ok = await takeCamera(port);
+        verify(`camera in port ${port}`, ok);
+        return finish(ok ? "completed" : cancelled ? "cancelled" : "failed");
+      }
+      case "aim_camera": {
+        const region = strArg(params, "region") || target;
+        const zoom = strArg(params, "zoom");
+        const port = strArg(params, "port") || cameraSite();
+        if (!region || !port || (zoom && zoom !== "close" && zoom !== "wide")) return finish("failed", "no-target");
+        if (!isCameraPort(port)) {
+          result.asked = port;
+          return finish("failed", "not-camera-port");
+        }
+        if ((await toPatient()).status !== "completed") return finish(cancelled ? "cancelled" : "failed");
+        let ok = (await takeCamera(port)) && (await clinical("operate", { op: "aim", port, at: region }));
+        if (ok && zoom) ok = await clinical("operate", { op: "zoom", port, level: zoom });
+        const camera = h.state().procedure?.camera;
+        if (ok && camera) result.aimed = { region, zoom: camera.zoom };
+        verify(`camera on ${region}`, ok);
+        return finish(ok ? "completed" : cancelled ? "cancelled" : "failed");
+      }
+      case "pass_instrument": {
+        const instrument = strArg(params, "instrument") || target;
+        const to = strArg(params, "to").replace(/^staff:/u, "");
+        if (!instrument) return finish("failed", "no-target");
+        if ((await toPatient()).status !== "completed") return finish(cancelled ? "cancelled" : "failed");
+        const step = { op: "pass", instrument, ...(to ? { to } : {}) };
+        const ok = await clinical("operate", step);
+        // to whom, as the field records it: the operator's tokens (`surgeon`, the stand-in) are the operator — no `to`
+        const recorded = ok ? normaliseStep(h.caseDef, h.state(), step as ProcedureOp).op : null;
+        if (recorded?.op === "pass") result.passed = { instrument, ...(recorded.to ? { to: recorded.to } : {}) };
+        verify(`passed ${instrument}`, ok);
         return finish(ok ? "completed" : cancelled ? "cancelled" : "failed");
       }
       case "attach_monitor": {
@@ -378,7 +581,7 @@ export async function runDelegation(h: DelegationHost, caller: ClinicalCaller, a
         const wanted = strArg(params, "to");
         // "me" is the delegating clinician; a role, the nearest colleague in it other than the one carrying it
         const named = wanted ? h.resolve(wanted, PRIMARY_ACTOR) : PRIMARY_ACTOR;
-        const to = named && world.actor(named) ? named : wanted ? pickStaff(world, wanted, patient, staff) : null;
+        const to = named && world.actor(named) ? named : wanted ? pickStaff(world, wanted, patient, undefined, staff) : null;
         if (!to || to === staff) return finish("failed", "no-recipient");
         // taken where it lies (in someone else's hands the world refuses, saying whose), unless already in theirs
         if (!world.actor(staff)?.holding.includes(item) && (await operate(item, "pick_up")).status !== "completed") return finish(cancelled ? "cancelled" : "failed");

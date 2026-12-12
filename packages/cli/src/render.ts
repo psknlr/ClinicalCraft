@@ -4,7 +4,7 @@
  * clinical events (✓ objectives, ⚠ alarms, 🔔 critical results), a spinner
  * while the model is thinking, approvals, assessments and a status line.
  */
-import { progress as caseProgress, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
+import { isScored, progress as caseProgress, LEARNER_BODY, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
 import {
   blockedChecklistText,
   criticalMissLines,
@@ -57,6 +57,11 @@ export interface RendererOptions {
    * body can see them — else the status line says "vitals: not in view". Without it: the last state snapshot's.
    */
   vitals?: () => VitalsView;
+  /**
+   * The stand-in surgeon's call-out an approval request is (docs/TEAM.md §4.5): who says it and its line — shown as
+   * "Dr Ito: Clipping the cystic duct." — or null for any other request (shown as always).
+   */
+  callout?: (req: Extract<EventMsg, { type: "approval_request" }>) => { who: string; line: string } | null;
 }
 
 interface Configured {
@@ -200,6 +205,8 @@ export class EventRenderer {
   private finishedShown = false;
   /** Last `command_output` data (REPL reacts to /export, /quit). */
   lastCommand: { name: string; text: string; data?: unknown } | null = null;
+  /** A line the care team just said to the learner's own member (its `team_event`): marked "→ you" when it is heard, with its id. */
+  private toYou: { text: string; id: string } | null = null;
 
   constructor(options: RendererOptions) {
     this.o = options;
@@ -316,9 +323,9 @@ export class EventRenderer {
     }
   }
 
-  private label(agent: string, speaker?: string): string {
+  private label(agent: string, speaker?: string, toYou = false): string {
     const name = speaker && speaker !== agent ? speaker : this.speakerName(agent);
-    return this.p.bold(this.colorFor(agent)(`${name}:`));
+    return this.p.bold(this.colorFor(agent)(`${name}${toYou ? ` ${m(this.L, "render.toYou")}` : ""}:`));
   }
 
   /* ---------------------------------------------------------------- */
@@ -383,6 +390,9 @@ export class EventRenderer {
       }
       case "agent_message": {
         const agent = String(msg.agent);
+        // the care team's line to the learner (its team_event came first): "Dr Ito → you: … [msg-12]" — the id a reply names
+        const toYou = this.toYou && this.toYou.text === msg.text ? this.toYou : null;
+        this.toYou = null;
         // A narration or a monitor announcement is not the agent's name: later streamed lines keep theirs.
         const narration = msg.grounding === "narrated" || msg.speaker === rt(L, "speaker.narrator") || msg.speaker === rt(L, "speaker.monitor");
         if (msg.speaker && msg.speaker !== agent && !narration) this.speakers.set(`${this.L}\u0000${agent}`, msg.speaker);
@@ -396,7 +406,7 @@ export class EventRenderer {
           return;
         }
         if (!msg.text.trim()) return;
-        this.line(`${this.label(agent, msg.speaker)} ${msg.text}`);
+        this.line(toYou ? `${this.label(agent, msg.speaker, true)} ${msg.text} ${p.dim(`[${toYou.id}]`)}` : `${this.label(agent, msg.speaker)} ${msg.text}`);
         return;
       }
       case "agent_reasoning":
@@ -420,11 +430,18 @@ export class EventRenderer {
         }
         return;
       }
-      case "approval_request":
+      case "approval_request": {
+        // the stand-in surgeon's call-out: "Dr Ito: Clipping the cystic duct." (No objection / Stop)
+        const callout = this.o.callout?.(msg) ?? null;
+        if (callout) {
+          this.line(`${p.yellow("?")} ${p.bold(`${sanitizeTerminal(callout.who)}: ${sanitizeTerminal(callout.line)}`)} ${p.dim(`(${m(L, "render.callout")} · ${msg.ruleId})`)}`);
+          return;
+        }
         this.line(
           `${p.yellow("?")} ${p.bold(msg.summary || msg.tool)} ${p.dim(`(${m(L, "render.risk", { risk: msg.risk })} · ${msg.ruleId}${msg.reason ? ` · ${truncate(msg.reason, 80)}` : ""})`)}`,
         );
         return;
+      }
       case "approval_resolved": {
         const text = m(L, `approval.${msg.decision}` as "approval.approved");
         const colored = msg.decision === "approved" || msg.decision === "approved_for_session" ? p.green(text) : p.yellow(text);
@@ -506,9 +523,13 @@ export class EventRenderer {
         this.line(this.p.dim(`  ${mark} ${truncate(text, 160)}${msg.result.errorCode ? ` [${msg.result.errorCode}]` : ""}`));
         return;
       }
-      case "team_event":
-        // the care team's speech is heard as each member's own line (agent_message); receipts and tasks stay in the record
+      case "team_event": {
+        // the care team's speech is heard as each member's own line (agent_message); receipts and tasks stay in the record —
+        // a line said to the learner's own member is marked "→ you" when it is heard
+        const ev = msg.event;
+        if (ev.kind === "message" && ev.message.to === LEARNER_BODY && ev.message.from !== LEARNER_BODY) this.toYou = { text: sanitizeTerminal(t(ev.message.text, L)), id: sanitizeTerminal(ev.message.id) };
         return;
+      }
       default: {
         const never: never = msg;
         void never;
@@ -592,17 +613,14 @@ export class EventRenderer {
     const done = report.objectives.filter((o) => o.done).length;
     const firstTry = report.decisions.filter((d) => d.firstTryCorrect).length;
     this.line(p.bold(`── ${m(L, "assess.title")} ──`));
-    this.line(
-      m(L, "assess.summary", {
-        score: report.score.percent,
-        earned: report.score.earned,
-        possible: report.score.possible,
-        done,
-        total: report.objectives.length,
-        firstTry,
-        decisions: report.decisions.length,
-      }),
-    );
+    const summary = { score: report.score.percent, earned: report.score.earned, possible: report.score.possible, done, total: report.objectives.length, firstTry, decisions: report.decisions.length };
+    if (isScored(report.score)) this.line(m(L, "assess.summary", summary));
+    else {
+      // nothing in the encounter scores (a place no rubric item names): not scored, never 0 % — the safety outcome on its
+      // own line below, as always; the objectives and decisions on theirs
+      this.line(m(L, "assess.notScored", { safety: "" }));
+      this.line(m(L, "assess.summaryNotScored", summary));
+    }
     // The safety outcome beside the score, never folded into it (PROTOCOL §3.2): what the learner did, so mid-case too.
     this.renderSafety(report);
     this.line(

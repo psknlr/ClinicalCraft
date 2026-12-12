@@ -18,12 +18,14 @@ import {
   type ResolvedSettings,
   type RuntimeConfigPatch,
   type SessionSnapshot,
+  type TeamAutonomy,
   type TranscriptItem,
   type TranscriptSink,
 } from "@clinicalcraft/agent";
 import { ClinicalActionSchema, type CaseDefinition, type ClinicalAction, type EquipmentCatalog, type FacilityDefinition } from "@clinicalcraft/core";
 import type { CameraSensor, Mover, WorldRuntime } from "@clinicalcraft/world";
 import { browserResolveProvider, type RuntimeChoice } from "./llm.js";
+import { teamGoesOn, type StartAction } from "./places.js";
 import { resolveAgentSettings, type StoredSettings } from "./settings.js";
 import { trimWorldSnapshot, validWorldSnapshot } from "./spatial.js";
 import { SessionStore } from "./store.js";
@@ -214,9 +216,16 @@ export interface AppSessionOptions {
    * snapshot keeps its recorded mode (absent = clinical). Embodied needs a facility.
    */
   embodiment?: "clinical" | "embodied";
-  /** Embodied mode: the renderer-backed body mover and camera (app/embodied.ts). */
-  embodied?: { mover?: Mover; camera?: CameraSensor };
+  /**
+   * Embodied mode: the renderer-backed body mover and camera (app/embodied.ts), and the pace the care team begins at
+   * (`teamPace`, agent `SessionOptions.embodied.teamPace`: `step` for a new start in a place — `places.ts` `startPace` —,
+   * the session's own otherwise; a restored team keeps the pace it was saved at).
+   */
+  embodied?: { mover?: Mover; camera?: CameraSensor; teamPace?: TeamAutonomy };
 }
+
+/** The approval mode and practice scope a session kept when it refused a change of them (`AppSession.reconfigure`). */
+export type SettingsKept = Pick<ResolvedSettings, "approvalMode" | "practiceScope">;
 
 export interface AppSession {
   readonly session: ClinicalSession;
@@ -227,15 +236,22 @@ export interface AppSession {
   world(): WorldRuntime | null;
   readonly settings: ResolvedSettings;
   readonly transcript: TranscriptSink & { flushOnExit?: () => void };
-  /** Submit an op (logged into the store first, so the learner's own line renders immediately); `view` = the conversation it came from. */
-  submit(op: Op, view?: string): string;
+  /**
+   * Submit an op (logged into the store first, so the learner's own line renders immediately); `view` = the conversation
+   * it came from, `staff` = the colleague of that window (a command sent from it stays in their window).
+   */
+  submit(op: Op, view?: string, staff?: string): string;
   /** Shorthand for a learner clinical action. */
   act(action: ClinicalAction, rationale?: string): string;
   /** Run the clinician autopilot; resolves when it stops. */
   autopilot(goal?: string): Promise<void>;
   interrupt(): void;
-  /** Update provider/model/locale/approval/scope on a running session. */
-  reconfigure(stored: StoredSettings, choice: RuntimeChoice, locale: string): void;
+  /**
+   * Update provider/model/locale/approval/scope on a running session. Resolves, once the session has taken it, with the
+   * approval mode and practice scope the session kept instead of those asked for — while the learner holds a place in
+   * the team it refuses a change that would stop the stand-in surgeon (`place.configRefused`) — else null.
+   */
+  reconfigure(stored: StoredSettings, choice: RuntimeChoice, locale: string): Promise<SettingsKept | null>;
   /** Serializable snapshot (embodied: with its world, the idempotency window trimmed for local storage). */
   snapshot(): SessionSnapshot;
   close(): Promise<void>;
@@ -294,7 +310,7 @@ export async function startAppSession(o: AppSessionOptions): Promise<AppSession>
   const savedTeam = savedWorld ? validTeamCheckpoint(resume?.team) : null;
   const embodiedOption = (withSnapshot: boolean) =>
     embodiment === "embodied"
-      ? { embodied: { ...(o.embodied?.mover ? { mover: o.embodied.mover } : {}), ...(o.embodied?.camera ? { camera: o.embodied.camera } : {}), ...(withSnapshot && savedWorld ? { snapshot: savedWorld, ...(savedTeam ? { team: savedTeam } : {}) } : {}) } }
+      ? { embodied: { ...(o.embodied?.mover ? { mover: o.embodied.mover } : {}), ...(o.embodied?.camera ? { camera: o.embodied.camera } : {}), ...(o.embodied?.teamPace ? { teamPace: o.embodied.teamPace } : {}), ...(withSnapshot && savedWorld ? { snapshot: savedWorld, ...(savedTeam ? { team: savedTeam } : {}) } : {}) } }
       : {};
   const options = (withSnapshot: boolean): Parameters<typeof createSession>[0] => ({
     caseDef: o.caseDef,
@@ -334,9 +350,9 @@ export async function startAppSession(o: AppSessionOptions): Promise<AppSession>
     }
   })();
 
-  const submit = (op: Op, view?: string): string => {
+  const submit = (op: Op, view?: string, staff?: string): string => {
     const id = session.submit(op);
-    store.op(id, op, view);
+    store.op(id, op, view, staff);
     return id;
   };
 
@@ -361,10 +377,20 @@ export async function startAppSession(o: AppSessionOptions): Promise<AppSession>
       }
     },
     interrupt: () => void session.submit({ type: "interrupt" }),
-    reconfigure(stored, choice, locale) {
-      settings = resolveAgentSettings(stored, { provider: choice.provider, model: choice.model, locale, embodiment: session.embodiment }).settings;
+    async reconfigure(stored, choice, locale) {
+      const wanted = resolveAgentSettings(stored, { provider: choice.provider, model: choice.model, locale, embodiment: session.embodiment }).settings;
       mode = choice.mode;
-      submit({ type: "configure", patch: configurePatch(settings, choice, locale) });
+      settings = wanted;
+      // the approval mode and the practice scope only when they change: a value the session kept (a place held) is not
+      // asked for again on every other change or language switch
+      const patch = configurePatch(wanted, choice, locale);
+      if (patch.approvalMode === session.settings.approvalMode) delete patch.approvalMode;
+      if (patch.practiceScope === session.settings.practiceScope) delete patch.practiceScope;
+      await session.run({ type: "configure", patch });
+      const now = session.settings;
+      if (session.isClosed || (now.approvalMode === wanted.approvalMode && now.practiceScope === wanted.practiceScope)) return null;
+      settings = { ...settings, approvalMode: now.approvalMode, practiceScope: now.practiceScope };
+      return { approvalMode: now.approvalMode, practiceScope: now.practiceScope };
     },
     snapshot: () => {
       const snap = session.snapshot();
@@ -379,4 +405,31 @@ export async function startAppSession(o: AppSessionOptions): Promise<AppSession>
       await transcript.flush?.();
     },
   };
+}
+
+/**
+ * Let the care team go on once a place taken at this start is entered (`places.ts` `teamGoesOn`: `team resume`) and save
+ * the encounter as soon as it does: the entry's own save holds the team paused, as it began (`startPace`), and a resumed
+ * save keeps the pace it holds — so a page closed right after entering must find the team at its own pace, not paused.
+ * `saved` is called once: when the team's status says `auto` (its round may still wait on the stand-in's call-out), at
+ * the latest when the op's run ends. Null: nothing to let go on (no place taken at this start, a resume).
+ */
+export function letTeamGoOn(app: Pick<AppSession, "session" | "store">, start: StartAction | null, saved: () => void): Promise<void> | null {
+  const going = teamGoesOn(app.session.state, start);
+  if (!going) return null;
+  let done = false;
+  const save = () => {
+    if (done || app.session.team()?.autonomy !== "auto") return;
+    done = true;
+    off();
+    saved();
+  };
+  const off = app.store.onChange(save);
+  return app.session.run(going).then(
+    () => undefined,
+    (err: unknown) => console.error(err),
+  ).finally(() => {
+    save();
+    off();
+  });
 }

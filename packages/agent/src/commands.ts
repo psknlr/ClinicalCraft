@@ -23,6 +23,9 @@ import {
 import { expandCommandTemplate, splitArgs } from "./agents/markdown.js";
 import type { SlashCommand } from "./agents/types.js";
 import type { PlanItem, RuntimeConfigPatch } from "./protocol.js";
+import type { FacilityDefinition } from "@clinicalcraft/core";
+import type { TeamCheckpoint } from "./session/team/types.js";
+import type { TeamOp } from "./team-tool.js";
 import { PROVIDER_TEMPLATES, localizedName } from "./providers/catalog.js";
 import type { SessionSnapshot } from "./session/types.js";
 import { agentLabel, countedLabel, isZh, joinList, listHeading, reviewStatusLine, rt, type RuntimeKey } from "./session/i18n.js";
@@ -32,7 +35,8 @@ import { answeredDecision, caseStatusText, listOptionsText, orderStatusText } fr
 import { decisionNumber } from "./tools/decision-refs.js";
 import { investigationName, objectiveTitle, phaseLabel, table } from "./tools/format.js";
 import { labelledOptions, optionTokens, resolveOptionToken } from "./tools/option-labels.js";
-import { executeEmbodiedCommand } from "./commands-world.js";
+import { joinedLines } from "./agents/joined.js";
+import { EMBODIED_COMMAND_NAMES, executeEmbodiedCommand, keyValues } from "./commands-world.js";
 import { criticalMisses } from "./critical.js";
 import { safetyLines, safetySummary } from "./safety.js";
 import type { ToolOutput } from "./tools/types.js";
@@ -82,6 +86,12 @@ export interface CommandHost {
   embodied?(): boolean;
   /** The skills `/skill` lists (embodied mode). */
   skills?(): { id: string; name: string }[];
+  /** The care team's record now (docs/TEAM.md): null without one (no case team, clinical mode) or before the encounter starts. Optional. */
+  team?(): TeamCheckpoint | null;
+  /** A `team` op as the learner, in this command's turn (`/team`): the session's own handler — its observer refusal names `/team play`. Optional. */
+  teamOp?(op: TeamOp): Promise<void>;
+  /** The facility the encounter is played in (staff names, positions), or null. Optional. */
+  facility?(): FacilityDefinition | null;
 }
 
 /** `/answer`'s argument hint: the decision's number as /board shows it, then the options' letters (or numbers). */
@@ -108,6 +118,8 @@ const BUILTIN_NAMES = [
   ["talk", "<role>"],
   ["consult", "<role> <question>"],
   ["autopilot", "[goal]"],
+  ["field", ""],
+  ["operate", "<op> [key=value…]"],
   ["finish", ""],
   ["assess", ""],
   ["debrief", ""],
@@ -122,6 +134,13 @@ const BUILTIN_NAMES = [
   ["clear", ""],
   ["quit", ""],
 ] as const;
+
+/**
+ * The names a project's or the user's own command cannot take (`.clinicalcraft/commands/<name>.md`): the built-in
+ * commands' and the in-world ones' — `/team` and `/seat` among them, which answer "needs in-world mode" in a clinical
+ * session — always run instead. A session says which of its commands are not used (`cmd.projectReserved`).
+ */
+export const RESERVED_COMMAND_NAMES: ReadonlySet<string> = new Set([...BUILTIN_NAMES.map(([name]) => name), ...EMBODIED_COMMAND_NAMES]);
 
 /** Built-in slash commands (descriptions in English; `/help` localises them). */
 export const BUILTIN_COMMANDS: readonly SlashCommand[] = BUILTIN_NAMES.map(([name, hint]) => ({
@@ -412,6 +431,8 @@ function debriefCommand(host: CommandHost): void {
   const report = assess(c, s);
   const critical = criticalMisses(c, report, L);
   const safety = safetySummary(c, report, L);
+  // a place in the team: the place, and what the team had done before the learner joined — shown, never credited
+  const joined = joinedLines(c, report, L);
   const section = (key: RuntimeKey, items: string[], marker: (i: number) => string = () => "-") =>
     items.length > 0 ? [`${rt(L, key)}${colon.trimEnd()}`, ...items.map((x, i) => `  ${marker(i)} ${x}`)] : [];
   // The case's learning outcomes (they name the diagnosis: listed here, once the debrief is unlocked) and who
@@ -424,6 +445,7 @@ function debriefCommand(host: CommandHost): void {
     t(d.title, L),
     ...critical.map((x) => rt(L, "critical.missed", { text: x.text })),
     ...safetyLines(c, report, L),
+    ...joined,
     t(d.conclusion, L),
     ...section("cmd.debrief.reasoning", d.keyReasoning.map((x) => t(x, L))),
     ...section("cmd.debrief.outcomes", outcomes, (i) => `${i + 1}.`),
@@ -439,6 +461,8 @@ function debriefCommand(host: CommandHost): void {
     title: t(d.title, L),
     criticalMissed: critical,
     safety,
+    place: report.seat ?? null,
+    joined: report.seat ? (report.joined ?? null) : null,
     conclusion: t(d.conclusion, L),
     keyReasoning: d.keyReasoning.map((x) => t(x, L)),
     learningOutcomes: outcomes,
@@ -459,6 +483,8 @@ async function settingCommand<V extends string>(
   current: string,
   allowed: readonly V[] | null,
   patch: (value: V) => RuntimeConfigPatch,
+  /** The value in force after the change (a change the session refuses keeps the old one: say that one). */
+  now: () => string = () => args,
 ): Promise<void> {
   const L = host.locale;
   if (!args) {
@@ -470,7 +496,8 @@ async function settingCommand<V extends string>(
     return;
   }
   await host.configure(patch(args as V));
-  host.output(rt(host.locale, "cmd.set", { label: rt(host.locale, label), value: args }), { [name]: args });
+  const value = now();
+  host.output(rt(host.locale, "cmd.set", { label: rt(host.locale, label), value }), { [name]: value });
 }
 
 async function providerCommand(host: CommandHost, args: string): Promise<void> {
@@ -535,6 +562,17 @@ export function giveArgs(c: Pick<CaseDefinition, "interventions">, text: string)
   const [first, ...rest] = text.split(/\s+/);
   if (first && rest.length > 0 && c.interventions.some((i) => i.id === first)) return { intervention_id: first, dose: rest.join(" ") };
   return { query: text };
+}
+
+/**
+ * `/operate <op> [key=value…]` → the `operate` tool's arguments (docs/PROTOCOL.md §3): the step's fields as `key=value`
+ * (numbers, booleans and JSON parsed — `claims={"triangle":true}`); a `direction` may list several, comma-separated
+ * (`direction=patient-left,caudal`). The tool validates the rest, and works the field as the learner's place.
+ */
+export function operateArgs(op: string, tokens: readonly string[]): Record<string, unknown> {
+  const args: Record<string, unknown> = { op, ...keyValues(tokens) };
+  if (typeof args.direction === "string") args.direction = args.direction.split(",").map((d) => d.trim()).filter(Boolean);
+  return args;
 }
 
 /* ------------------------------------------------------------------ */
@@ -624,6 +662,13 @@ export async function executeCommand(host: CommandHost, name: string, args: stri
     }
     case "autopilot":
       return host.autopilot(a || undefined);
+    case "field":
+      return toolOut(host, await host.runTool("observe_field", {}));
+    case "operate": {
+      const [op, ...rest] = splitArgs(a);
+      if (!op) return usage(host, name, "<op> [key=value…]");
+      return toolOut(host, await host.runTool("operate", operateArgs(op, rest)));
+    }
     case "finish":
       return toolOut(host, await host.runTool("finish_case", {}));
     case "assess":
@@ -634,10 +679,12 @@ export async function executeCommand(host: CommandHost, name: string, args: stri
       return settingCommand(host, "model", a, "label.model", host.settings.model ?? "-", null, (v) => ({ model: v }));
     case "provider":
       return providerCommand(host, a);
+    // while a place in the team is held a change that would stop the stand-in is refused (`place.configRefused`): the
+    // mode in force is said, not the one asked for
     case "approval":
-      return settingCommand(host, "approvalMode", a, "label.approval", host.settings.approvalMode, APPROVAL_MODES, (v) => ({ approvalMode: v }));
+      return settingCommand(host, "approvalMode", a, "label.approval", host.settings.approvalMode, APPROVAL_MODES, (v) => ({ approvalMode: v }), () => host.settings.approvalMode);
     case "scope":
-      return settingCommand(host, "practiceScope", a, "label.scope", host.settings.practiceScope, SCOPES, (v) => ({ practiceScope: v }));
+      return settingCommand(host, "practiceScope", a, "label.scope", host.settings.practiceScope, SCOPES, (v) => ({ practiceScope: v }), () => host.settings.practiceScope);
     case "permissions":
       return permissionsCommand(host);
     case "compact":

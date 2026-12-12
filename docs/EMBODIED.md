@@ -297,9 +297,175 @@ the world model; the browser supplies its sensors and actuators
     patients, and "Please come to the bedside." / "You can go back now." —
     the same sentences the session understands typed (§8.4); they answer in
     their own voice, and the learner's line reads "Learner → ‹their name›".
+* **A place in the care team** (docs/TEAM.md §1): for a case that offers
+  places, the case-start card shows — in in-world mode only — the team's
+  line-up ("Team: the case's own team / Three surgeons (authored)") and "Your
+  place in the team": the operating surgeon (you may also do the team's parts;
+  the default, no place recorded) or a place the line-up offers (first
+  assistant, second assistant, scrub nurse — core `seatsOf` with the line-up
+  and the team scenario chosen, `?team=`, once the full case is loaded and
+  each place's part can be judged — a served case once its place path has
+  come, fetched as soon as the card shows its places —: a member present who
+  has a part in the operation; before, the index entry's `seats` and
+  `lineups`, judged with everyone present, less the places whose member the
+  team scenario makes absent); every built-in case shows neither
+  row (none offers a place: the one built-in team, `acute-ischemic-stroke`'s,
+  has no stand-in surgeon). A saved encounter's own place is said under them,
+  read-only. The choice also comes from the page's address (`?seat=`,
+  `?lineup=`, beside `?team=`) or `__QA__.start(case, facility, resume, team,
+  seat, lineup)` (its own place and line-up: the four-argument form a pack's
+  demonstrations call is the operating surgeon with the case's own team,
+  whatever the page chose). A place asked for that the line-up or the team
+  scenario does not offer shows in the picker as chosen but not offered, with
+  why under it (`app/places.ts` `placeUnavailable`: "Offered with: the case's
+  own team." / "提供该岗位的团队配置：病例原有团队。", "Not offered in this
+  encounter's team scenario." / "本次接诊的团队情境下不提供。", "This case does
+  not offer it." / "本病例不提供该岗位。"), and no new encounter starts in it:
+  "Enter the world" and "Start over" are disabled, saying why (their title,
+  and that line their `aria-describedby`; a save's "Continue" keeps its own
+  place), and the one gate every new in-world start passes —
+  `app.startCase`: those two buttons, a double-click on a case, `?seat=`,
+  `__QA__.start` — holds it back, read from the full case (its place path
+  fetched): nothing is sent, nothing of the current encounter or the case's
+  save is touched, a toast says so and the place rows come into view, the
+  line under the picker saying why as the choice stands. Out of in-world
+  mode nothing is judged there: the session refuses the place
+  (`not_embodied`). The start's choices are read once, the picker locked
+  while it runs. The start in a place runs before the encounter is entered:
+  refused — a clinical encounter (`not_embodied`), settings that would stop
+  the stand-in surgeon, the engine's own reason (worded from it, agent
+  `startRefusalText`: a member the team scenario makes absent, by name) —
+  nothing is entered, a save it would have replaced is kept, and the card
+  shows the words, worded when shown in the UI language as it is then (the
+  session's own in each language: `ClinicalSession.placeStartRefusal`,
+  `standInRefusal(settings?, locale?)`). Accepted, the learner's body is at
+  the team's operating
+  table (the world's pose, `place.atTable`) and the first-person view follows
+  it there once — a resumed save restores the body and the view, never moving
+  them again. A saved encounter in a place is continued only with settings
+  that let the stand-in work (asked of the session:
+  `ClinicalSession.standInRefusal`); otherwise nothing is entered and the card
+  says why. Its recorded start replays as a record (core `ReduceOptions.recorded`):
+  the place's part in the operation is judged at a new start only. While a place is held, a change of the approval mode or the
+  practice scope the session refuses (`place.configRefused`) is taken back in
+  the settings, which show what the session runs with and do not ask for it
+  again. A case `clinicalcraft serve` sends comes without its reference
+  solution: for a start in a place (or a saved encounter in one) the web
+  fetches the case's place path beside it (`GET
+  /api/content/cases/:id/place-path`, core `placePath`: the start, the actions
+  the join applies, the operator's operative steps — nothing else of the
+  solution) and puts it in as the case's solution — for every such case with
+  a stand-in surgeon, one that starts in the team's phase too (joined at once,
+  its stand-in still works from the path's operative steps) —, so the same
+  places are offered, core's start joins exactly as for the full case and the
+  stand-in works from the same plan. A path that cannot be had (an older
+  server, an error, no answer in time) is said by its kind in the UI language
+  and kept under the picker; the next start asks for it again (the picker
+  does not). A new start in a place opens with its team
+  paused (`teamPace: "step"`: the start takes no team round) and lets it go on
+  once the encounter is entered and the approval dialog can show the
+  stand-in's call-out card (`app/places.ts` `startPace`, `teamGoesOn`). The
+  demonstration is refused in a place, in the session's words, and its
+  buttons — the HUD's **Demo**, the pause menu's, the panel's Start — are
+  greyed out with them (`ui/demonstration.ts`).
+* **The surgery window by place** (docs/PROCEDURE.md §7): holding a place,
+  the window offers what the place may do — steps the field takes now, asked
+  of core (`ui/panels/surgery-controls.ts`: `portsForPlace`,
+  `controlsForPlace`, `cameraOffer`, `tableOffer` from the field's gates,
+  core `fieldGate` — the session's own precheck —, and the engine's own
+  verdict without taking the step, core `operateRefusal`) and of the world
+  (who stands at the operating table: `atOperatingTable`), never a rule of
+  the web's own: who holds each port ("you", the stand-in or a colleague by
+  name and position), Take / Hand back / Hand to (a colleague at the table)
+  by the controls, consent and two hands, an insert (none before the
+  pneumoperitoneum) — in the scrub nurse's place, "Ask for the …" (the team's
+  ask) while no pass waits —, the actions through the ports the place holds,
+  the camera block (aim at a region of the case, the whole field, follow the
+  work, closer / wider — the camera holder's, or the operator's on an unheld
+  camera port; otherwise the field's reason why not) and the instrument table
+  (what was passed and waits; passing, for the place that holds it, each
+  instrument to the operator or to a member who may put it in). The
+  operator's own steps (the plan, the pneumoperitoneum, identification, the
+  safety pause, bail-outs, closing) stay in view, read-only; saying an injury
+  aloud is anyone's. The scope dock and the window name the learner "you"
+  (core `memberBody`), a member of staff by name and position — once, when
+  the facility's name already says it in brackets —, and a refused step's
+  frame says why in the learner's words.
+* **The care team's window by place** (docs/TEAM.md §1, §4.5; `ui/panels/team.ts`, worked out in
+  `team-view.ts`): holding a place, it says the place and the line-up ("You: First assistant · Team: Three surgeons
+  (authored)"), lists the team as it works in this encounter — each member with their position ("Operating surgeon:
+  Dr Ito", "First assistant: you · Dr Abe stands by", a relief colleague, one away; operating, "Operating surgeon:
+  you"; the clinician in charge of an emergency team at the bedside, by the team's name for them: "The doctor: you") —,
+  names the learner's member "First assistant (you)" in what was said and puts first what the stand-in
+  surgeon waits on them for (the agent's `learnerAwaited`: a `team run` stops there), with its answers — answered, it
+  says so ("You answered — the surgeon goes on") until the stand-in goes on; its play / observe row keeps its ids
+  (`#team-learner`, `#team-observer`) and reads "I play my place" / "Observe". Answers are offered to whatever is said
+  to the learner's own member, in any place, while they play it — none while observing, and for the stand-in's lines
+  only while its request is open (one it gave up or saw done in the field asks nothing more): a request — Read back,
+  or Can't (a decline); a member's read-back of the learner's own ask — Confirm / Not now (a confirmation or a decline
+  without words: "Yes — go ahead." / "No — not now."); the stand-in's confirmation of their read-back — do it in the
+  surgery window, then report it ("Holding.", "I have the camera.", "Passed."…); the stand-in's stop after the
+  learner's Stop, or its word that it cannot go on — Go on (a confirmation without words); an escalation — Understood;
+  information told to them — Read back (TEAM.md §4.7: only then is it recorded in the case).
+  The Ask row is the operator's (no place: whom; traction, letting go, the camera, an aim, closer, wider or a pass; its
+  choices from the field the operator sees) — in a place the stand-in asks and the learner answers —; the Need row
+  (what the team can find and bring: the hospital's hand-held equipment, the needs a team scenario names first — for
+  the surgeon, or for the learner's place) and, in the place that holds the count, Count (never typed) send the `team`
+  op, and the session's refusal or warning shows as the session said it. What was done lists the latest receipts (a
+  step of the field, a look at it, a step through a device; a walk as a walk; a step that failed as "could not: …"
+  with why, in this order: the learner's Stop of the call-out — "you stopped it" —, the field's reason in the
+  learner's language, the world's code in words — TEAM.md §3 —); a member's own following of the work with the camera
+  is not listed as a request. The search of the wound is offered as the world allows the learner's body
+  (`WorldRuntime.searchRefusal`; otherwise its reason under it). The window is drawn in three parts, so a choice
+  being made in one of its lists is never closed by the team's work: what is said and waited for, and the record,
+  redraw at once; the controls once the choice is made.
+* **The stand-in's call-out**: an `approval_request` carrying the stand-in surgeon's `callout` line, raised for its
+  body (`actorId`), is its own card in the approval dialog — "Dr Ito: Clipping the cystic duct." — whose "No
+  objection" and "Stop" (and Esc) send the card's own approval responses (`calloutAnswer`); any other request is asked
+  as always. Stopped, a notice says whom the learner stopped and where to answer ("You stopped Dr Ito" — answer in the
+  Team window), the team's window opens when no other window is open, and the stand-in looks at the field and asks
+  "Stopped — tell me what you see." there, which offers Go on. While the stand-in waits for the learner's answer (a
+  request, its stop, the count) the HUD's Team button says so ("Team · waits for you").
+* **Colleagues by position**: a colleague's window offers what the session says they may be handed now
+  (`RoleState.delegable`): the bedside tasks by role, said in words, and the operating table's work by control — Hold
+  port … (a port of an instrument worked with traction that the field lets them take now: core's verdict with their
+  body — never the operator's own instrument, at most two ports), Let go, Hold the camera, Camera on …, Pass the … (what
+  the field lets them pass) — asked of them by name as a delegation (`/delegate staff:<id> <task> [target]`, shown as
+  a sentence that names its port, region or instrument; the stand-in who operates and the colleague standing by are
+  offered none); the line and its outcome stay in that colleague's window, and a delegation's steps in the field are
+  named ("Hand over"). A refused delegation shows the session's words, who holds the control included, in the
+  colleague's window and in its notice. A colleague named in an `@` mention — by name, or by the position they hold in
+  this encounter's team (`@一助`, `@二助`, `@扶镜手`, `@术者` / `@主刀`, `@surgeon`, `@first assistant`, `@camera
+  holder`) — is resolved by the session's own parse and resolver (`parseMention`, `lookupStaff`) and answers in their
+  own window; a position the learner holds themselves names nobody else — said so, nothing sent (the colleague standing
+  by can still be named by name) —, and a role's window (`@nurse`) opens with the colleague the session would pick,
+  never the one standing by. What the team says for the learner's own member (a read-back, "Yes — go ahead.") shows
+  in the team's window, and in a colleague's window only when it was said to them — never in every window. In the scrub nurse's
+  place the patient's window says that no history is taken there.
+* **The HUD and the hand in a place**: the badge says the place ("In-world · OR 7 · First assistant"), in a part of
+  its own that never shortens (the room's name gives way); in the scrub nurse's place a bar stacked on the scope dock
+  (`ui/scrub-bar.ts`) says what the stand-in asks for — its open request, read back and confirmed or not, with its
+  pass when the field takes it now —, what was passed and waits, and the count when it is the learner's (`team
+  count`), and hands what the learner carries to whoever operates (a world `hand_over` to the stand-in's body), opens
+  what they carry (In my hands) and the operative field's instrument table (the surgery window; the world's instrument
+  sets are device panels of their own, opened at the set); observing, it only shows. It is no window — the encounter's
+  time runs on —, it is hidden while a window is open and folds away with its own Hide. In a place at the sterile field
+  (first or second assistant, scrub nurse) the first-person hand is gloved, in a sterile gown's sleeve, without the
+  stethoscope (`WorldApi.setPlayerWear`; FACILITIES.md "Staff in the 3D world"). The debrief of a place says the place
+  and what the team did before the learner joined, not credited to them (the agent's `joinedLines`; the objectives the
+  team met are marked so; the first-try metric counts the learner's own decisions), and its Operation section is the
+  team's: the operating surgeon's pauses and counters, not the learner's judgement.
+* **Device panels ask the world**: a device's operations are greyed out where the world's own verdict for the
+  learner's body refuses them and no step of the learner's fixes it (`WorldRuntime.offers`: where the learner believes
+  a device out of sight is — never its true place or state —, role and control, state, preconditions — never where the
+  learner stands, which a short walk fixes), the world's reasons said under the buttons (a control's first); a refusal
+  the learner's own steps fix (`fixable`: the cart away from the bedside, hands to wash, a device nearby to switch on, a
+  device believed elsewhere to walk to) stays to press, so the world's way comes back ("Go there").
 * **R8**: real-time ticks pause while an agent drives a body (a Mover walk,
   the autopilot, a clinician turn, a running body-moving world tool, an
-  external agent's call).
+  external agent's call). The care team's own calls (agent `team`) never do:
+  each runs in a turn of its own that closes, an approved or stopped call-out
+  included (§8.5).
 * **Who is drawn, who speaks**: the case's companion stands at the patient's
   side (`WorldPatient.companion`; beside the bed's head end, else the other
   side, else its foot — the first spot no collider takes) and goes where the
@@ -331,9 +497,11 @@ the world model; the browser supplies its sensors and actuators
   (the e2e suite asserts that the badge, toast and "Go there" fit at 390 px).
 * **QA** (`window.__QA__` with `?qa`): `embodiment`, `worldModel`,
   `worldSnapshot()`, `observe(actor)`, `traceSpans(n)`, `worldAction(req)`,
-  `cameraFrame(w)`, `moving`, `feedback`, `agentDriving`, `external`; the
-  renderer's records under `world.debug` (a live screen's `showing` /
-  `shown`: whose bedside it drew last, and the snapshot).
+  `cameraFrame(w)`, `moving`, `feedback`, `agentDriving`, `external`;
+  `start(case, facility?, resume?, team?, seat?, lineup?)`; the renderer's
+  records under `world.debug` (`held`: what the first-person hand is dressed
+  in; a live screen's `showing` / `shown`: whose bedside it drew last, and the
+  snapshot).
 
 ## 3. Identifiers and entities
 
@@ -468,7 +636,12 @@ Every entity is labelled with what the actor knows of it:
   (audit 2026-11-12 W1). A thing known to be `missing` is listed with no
   distance or direction in an agent's text; the world measures both to where
   it was looked for, never to where it is. Navigation goes there too
-  (below). Staff therefore know
+  (below). `WorldRuntime.whereabouts` also says whether that believed place
+  is in the actor's sight from where it stands (`inSight`: were the thing
+  there, the actor would perceive it — in view, or close by with a line of
+  sight; nothing recorded): a scrub nurse who sees none looks where one is
+  believed to lie out of her sight before she says none is here (TEAM.md
+  §4.2). Staff therefore know
   their department's equipment: `/delegate staff:ed-nurse record_ecg` from
   the nurse's post finds the bay's cart (regression tests in
   `general-hospital` and `teaching-hospital`). One record is not belief:
@@ -614,8 +787,8 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
              APPROVAL_DENIED
 ```
 
-`STALE_DESTINATION` is reserved: it is declared (and localised) but no v1
-code path returns it.
+`STALE_DESTINATION`: a walk ended where its target was believed to be and
+it is not there, or the target is known to be missing (§4, §7).
 
 **The commit order** (`ActionBus.execute(request, signal)`, `actions.ts`,
 `effects.ts`, `placement.ts`):
@@ -628,7 +801,7 @@ code path returns it.
 | 4. `expectedWorldVersion` (strict), then `expectedTargetVersion` (per entity) | `STALE_STATE` |
 | 5. target (`resolveId`: prefixed ids, unprefixed aliases, `patient`, `clinician`) | `TARGET_NOT_FOUND` |
 | 6. operation offered by the target's behaviour | `OPERATION_NOT_SUPPORTED` (the message lists the offered operations by name, never by id) |
-| 7. authority (§8.2), availability, reservation, state, preconditions | `NOT_AUTHORIZED`, `DEVICE_UNAVAILABLE`, `DEVICE_BUSY`, `PRECONDITION_FAILED`, `HANDS_FULL`, `NOT_HOLDING` |
+| 7. authority (§8.2: the role, then the operation's surgical control; a search of the wound during the operation, §8.6), availability, reservation, state, preconditions | `NOT_AUTHORIZED`, `DEVICE_UNAVAILABLE`, `DEVICE_BUSY`, `PRECONDITION_FAILED`, `HANDS_FULL`, `NOT_HOLDING` |
 | 8. spatial: range from the current footprint, same level, line of sight; an operation involving the device and the patient (a clinical effect, or both `actorWithin` and `patientWithin`): a spot where every placement rule holds — its own and the §6 policy's — else a fetch | `NOT_IN_RANGE`, `NOT_VISIBLE`, `SPATIAL_REQUIREMENT_UNMET` (+ `hint` when a route leads there); `PRECONDITION_FAILED` with a fetch hint (`hint.then: move_to`) when no spot can satisfy both |
 | 9. clinical effect: item selection, the §6 policy, the device locked while `ClinicalPort.invoke` runs the tool (hooks, precheck, approval, engine) | `SPATIAL_REQUIREMENT_UNMET`, `APPROVAL_DENIED`, `CLINICAL_REJECTED`, `CANCELLED` — none commits a transition |
 | 10. commit: device transition and reservation, physical effects, events, time, the result (recorded; `action.completed` closes it) | — |
@@ -969,13 +1142,16 @@ from the collision model (R2), one grid per level:
   the default level only the inside of the buildings spanning that level is
   walkable. Corner-safe diagonals, string-pulled paths.
 * Goals: `point` (exact point, or the nearest free cell inside furniture;
-  with `range`, any cell within it), `entity` (range default 1.5 m),
-  `interact` (free cells within `reach` of the footprint — or the declared
-  `interactionPoints` — with line of sight, never inside the target; the
-  cheapest to reach wins; yaw faces it), `room` (any free cell inside),
-  `follow` (one-shot, on the target's current pose from
-  `WorldDynamics.actorPose`), `look` (range default 15 m; line of sight,
-  tested lazily on popped cells), `any` (shortest travel time).
+  with `range`, any cell within it; with `yaw`, arriving turned that way —
+  a body put back where it stood, as it stood: the stand-in surgeon's walk
+  back to its post, TEAM.md §4.5 —, else along the walk's last segment),
+  `entity` (range default 1.5 m), `interact` (free cells within `reach` of
+  the footprint — or the declared `interactionPoints` — with line of sight,
+  never inside the target; the cheapest to reach wins; yaw faces it),
+  `room` (any free cell inside), `follow` (one-shot, on the target's
+  current pose from `WorldDynamics.actorPose`), `look` (range default
+  15 m; line of sight, tested lazily on popped cells), `any` (shortest
+  travel time).
 * **Multi-level**: Dijkstra over a portal graph (the start and every stop of
   every usable connector; walking edges from grid floods, riding edges
   `travelSeconds` × stops) — connectors whose `roles` exclude the actor, and
@@ -989,6 +1165,35 @@ from the collision model (R2), one grid per level:
   bus passes the actor's stale beliefs (a custom backend may ignore them).
   `STALE_DESTINATION`: a walk ended where its target was believed to be and
   it is not there, or the target is known to be missing (no walk).
+* **A place to stand** (`NavRequest.occupied`; the runtime's read-only
+  `plan(actor, goal, {clear: true})`): a goal cell closer to another body on
+  that level than a standing body's depth (`BODY_FOOTPRINT.standing.d`) is
+  left out — the next best within reach wins; every cell taken:
+  `NO_INTERACTION_POINT` (`details.reason: "occupied"`). Walks leave it out
+  (bodies pass and meet); it places a body, as a place's start puts the
+  learner's at the operating table (TEAM.md §1), and ends a walk to where the
+  body will stand and work (`navigate` with `parameters.clear`: the care
+  team's walk to the operating table) — where the walk would end when every
+  spot is taken.
+* **Where an operation works** (`{kind: "interact", id, operation}`;
+  resolved by the action bus — `navigate`, `plan`, the runtime's `plan` and
+  a refusal's hint agree): an operation whose own rules place the actor (a
+  placement predicate: `actorWithin`, `patientWithin`, …) or that has a
+  clinical effect resolves to the actor's own cell when its rules and the
+  bedside rule (§6) hold there — a plan of length 0 —, else to the nearest
+  free cell where both hold (world `operationSpot`, the cell the refusal's
+  hint names; `occupied` / `clear` respected), else `NO_INTERACTION_POINT`
+  ('There is no free spot from which "{operation}" can be done on
+  "{target}".'); a reach-only operation, one the entity does not offer, or a
+  target believed elsewhere resolves as `{interact, id}`. The walk ends at
+  what placed the spot (the plan's `targetEntity`, named on arrival and
+  faced): the patient for an operation the patient alone places
+  (`patientWithin` without `actorWithin` — the RF wand's scan, the tower's
+  gas), else the entity. `operation` is a non-empty string, on an interact
+  goal only. The care team walks to it before a device's step (the
+  stand-in's gas, the circulating nurse's scan, a staff member's device
+  task: TEAM.md §4.5), so the step is never tried first from where it cannot
+  work.
 * **Failures** are diagnosed by relaxing restrictions: `ACCESS_DENIED` (a
   route exists without the access zones / connector role limits;
   `details.zones`, `details.connectors`, `details.role` — an actor may always
@@ -1109,12 +1314,23 @@ reservation) replaces them — the built-in catalogs declare one for
   in memory (not persisted). Anyone else gets `DEVICE_BUSY` with a hint to
   the nearest free alternative, and the spatial policy skips the device
   (`provider-busy`).
+* **Controls**: an operation may name the surgical control it is part of
+  (`control`: one of docs/TEAM.md §1's nine — `instruments` for loading a
+  needle or a stapler reload, `equipment` for the tower's power,
+  `anaesthesia` for isolating a lung). Only a body that holds that control
+  does it (§8.2). **Tag an operation only when everyone who should do it
+  holds the control**: everyone else is refused, so a tag on a step the case
+  needs from someone who does not hold it — or that no member of the team
+  works yet — stops the case there. Leave untagged what a body without the
+  control does today: a count board no policy of the team works yet, a
+  drainage unit's steps on the ward or in recovery (a ward or recovery
+  nurse holds no control).
 * `availableActions` lists the operations valid now for the actor — state,
-  role, availability, reservation, preconditions — not position (`inReach`
-  says that); none for a movable thing the actor does not perceive (believed
-  elsewhere or missing, §4: what it offers depends on where it really is);
-  `inspect` lists every operation with `available` and the reason (spatial
-  included).
+  role and control, availability, reservation, preconditions — not where it
+  stands (`inReach` says that); none for a movable thing the actor does not
+  perceive (believed elsewhere or missing, §4: what it offers depends on where
+  it really is); `inspect` lists every operation with `available` and the
+  reason (spatial included).
 * Staff movement is deterministic path following (no LLM per frame).
 
 **Items kept in custody: receipts** (audit 2026-11-12 P2-12; `hand.ts`). The default catalog (`core-clinical`) has
@@ -1173,12 +1389,13 @@ a look of its own.
 ### 8.2 Authority
 
 Each operation has a class; a role holds classes; an operation's own
-`roles` narrow it further (`NOT_AUTHORIZED`; `authority.ts`):
+`roles` narrow it further, then its surgical `control` if it names one
+(`NOT_AUTHORIZED`; `authority.ts`, `behaviors.ts`):
 
 | class | operations |
 |---|---|
 | `move` | navigate, approach, look_at, cancel |
-| `physical` | open / close (doors, storage), wash_hands, move_to, pick_up, put_down, equip, hand_over, confirm_receipt, transport_patient, escort_patient, release_patient, reposition_patient, device operations without a clinical effect (prepare, connect, reset, cycle_nibp, a monitor's read, a specimen tube's collect) |
+| `physical` | open / close (doors, storage), wash_hands, move_to, pick_up, put_down, equip, hand_over, confirm_receipt, search, transport_patient, escort_patient, release_patient, reposition_patient, device operations without a clinical effect (prepare, connect, reset, cycle_nibp, a monitor's read, a specimen tube's collect) |
 | `secure` | lock, unlock |
 | `clinical` | every operation with a clinical effect (workstation order/read, device use, monitor attach, ECG record…) |
 
@@ -1194,6 +1411,40 @@ still decides. `transport_patient` is physical but narrowed to the clinical
 team and porters (a receptionist may not wheel a patient:
 `NOT_AUTHORIZED`).
 
+**Controls.** An operation may also name the surgical control it is part of (`control`, §8.1; the controls are
+docs/TEAM.md §1's). It is checked right after the role (`DeviceRules.precheck`): a body that does not hold the control
+is refused `NOT_AUTHORIZED` with no hint — no walk gives anyone a position — and a message naming the operation, the
+positions that hold the control in this encounter (the team's members who do, else every position whose defaults do)
+and what the actor is: "Fire the stapler is for the operating surgeon: Chen Yu is the scrub nurse." The learner's own
+body reads "… you are the scrub nurse.", and the colleague standing by while the learner holds their place "… Chen Yu
+stands by — you hold the scrub nurse's place." The names are core's `POSITION_TITLES` and `CONTROL_TITLES`.
+
+Whose controls: core's `bodyControls` (for the world), asked by `DeviceRules.controlsOf` from what the world already
+holds — the case and the session state (`ClinicalView`) and the facility — and memoised on the state's `seq`. Nothing
+is stored on a body: no `ActorState` field, the `clinicalcraft-world@1` snapshot unchanged.
+- the learner's body holds every control; in a place in the team, that place's member's;
+- the stand-in surgeon's body, while the learner holds a place, the surgeon's;
+- the colleague standing by, none;
+- a member of the team as it is, their own (their position's defaults, or the team's `controls` for them);
+- any other member of staff, their position's defaults (`staffPosition`: a porter or a ward nurse holds none).
+
+`availableActions`, `inspect` and the next step a hint names (`firstStepTowards`) ask the same check, so an agent
+(`observe`, `inspect`, the world tools) — and any front-end that reads `availableActions` or `inspect` — is offered
+exactly what the world allows. A front-end asks it without leaving a trace: `WorldRuntime.offers(actor, id)` gives each
+operation's verdict (`available`, or the refusal's code and message: the action bus's own first checks — a movable
+thing the actor does not perceive refused where it believes the thing is (§4, believed elsewhere or missing: nothing
+offered, as `availableActions` offers nothing, never its true place or state), then the precheck —, never where the
+actor stands; read-only — no trace span, nothing remembered), and `WorldRuntime.searchRefusal(actor, targetId?)` the
+search's (§8.6). With a refusal it says whether the actor's own steps fix it (`fixable`: the refusal carries a way —
+a place to go, then what to do there —, the hint the action bus returns on the attempt). The web's device panel greys
+out what `offers` refuses the learner's body and no step of theirs fixes, the world's reasons said under the buttons —
+a fixable one stays to press, so its way comes back ("Go there") —, and its team panel offers the search of the wound
+as `searchRefusal` allows it. An operation without `control` behaves as before: `roles` alone narrow it. The field's
+controls go
+only to scrubbed positions and `equipment` / `anaesthesia` only to the others, so the sterile and non-sterile sides
+follow from the tags; whether that person is ready to work at the sterile field (clean hands, gown, gloves) stays with
+the operation's own predicates. Who may search the patient's wound during the operation is §8.6's rule.
+
 ### 8.3 Scope of practice
 
 On top of the operation classes, a role may do only what its profession
@@ -1204,16 +1455,46 @@ step — `NOT_AUTHORIZED`, before anyone is asked to approve it), by
 `delegate_task` before the staff member takes a step (the task, and the item
 of a `give_intervention`), and by the benchmark's authorisation audit for
 the body the trace says acted. An approval for an act a staff member would
-do names them ("Lin Xiao (Nurse): Give Aspirin …?").
+do names them ("Lin Xiao (Nurse): Give Aspirin …?"), and its `approval_request`
+carries that body (`actorId`).
 
-| role | delegable tasks | clinical tools with their body | interventions |
-|---|---|---|---|
-| clinician (the learner's avatar), attending | all, with `hold_traction` / `release_traction` (assisting at the operating table) | all | all |
-| nurse | `attach_monitor`, `record_ecg`, `obtain_iv_access`, `fetch_equipment`, `deliver_item`, `give_intervention`, `transport_patient` | `check_vitals`, `examine`, `order_test` (bedside tests only: ECG, point of care, peak flow, CTG — an EEG is not a nursing test), `read_result`, `intervene` | medication, fluid, oxygen, monitoring, positioning, the case's IV access and the items authored `scope: "nursing"` (chest compressions, defibrillation, urinary catheter, NG tube, bedside swallow screen…) — never an item authored `scope: "medical"`, airway / RSI, an arterial line or another medical procedure, a consult or a disposition |
-| paramedic | as a nurse | as a nurse | as a nurse + airway |
-| porter | `fetch_equipment`, `deliver_item` (a specimen to the laboratory), `transport_patient` (wheel the patient to a study and back) | — (no clinical class) | — |
-| receptionist | `fetch_equipment` | — (no clinical class) | — |
-| lab-tech, pharmacist, radiologist, pathologist | `fetch_equipment` | `check_vitals`, `read_result` | — (no patient interventions) |
+**The theatre's work goes by control.** A body's controls in the operative field (docs/TEAM.md §1; core
+`bodyControls` for the field, read by `scopeActorOf` in `tools/scope-actor.ts`) decide the theatre's work, and for it
+the control check *replaces* the role's scope — it is not an extra check:
+- `operate` and `observe_field` need a control of the field (`FIELD_CONTROLS`: operate, camera, traction, suction,
+  closure, the instrument table). The scrub nurse's instrument table makes her body a party to the field — her passes;
+  the field refuses the rest by control (core `seatCheck`, asked by `operate`'s own `precheck` before any approval: "You
+  are the first assistant: dissection is the operating surgeon's."; whoever takes a port, from the operator too, holds
+  its control) — and an anaesthetist's or a circulating nurse's body has no part in it. Saying an injury aloud
+  (`operate {op: "recognise"}`) needs none.
+- the theatre's delegation tasks: `hold_traction` / `release_traction` need traction (`retract`), `hold_camera` /
+  `aim_camera` the camera, `pass_instrument` the instrument table.
+- the colleague standing by while the learner holds their place holds none, and is handed no task at all.
+- the body that operates — the stand-in's while the learner holds a place — is handed none of the theatre's tasks (never
+  the camera: the camera holder is never the surgeon member, docs/GLOSSARY.md; nor a port taken back from whoever holds
+  it), and neither is a colleague the field takes no part from (core `stepPartyRefusal`: absent in this encounter's team
+  scenario; outside the team while the learner holds a place). A role asked for one of them passes over all three.
+
+Everything else stays with the role. So `delegate_task {role: "attending", task: "hold_traction"}` reaches the first
+assistant, not the anaesthetist — who, asked by name, is refused `NOT_AUTHORIZED` before a step or an approval, told who
+holds the control in the team ("Dr Wang (anaesthetist) cannot be asked to take an instrument in a port and keep its
+traction: it needs the Traction control, which the anaesthetist does not hold here. In this team the Traction control is
+held by Dr Abe (first assistant).").
+
+**The learner's body.** Without a place in the team (or in the operating surgeon's) it is unscoped, as always. In a
+place it is scoped as that place — the scrub nurse's as a nurse, an assistant's as an attending — with the place's
+controls: in the scrub nurse's place the learner passes but takes no port, and does not take the patient's history (a
+nurse's scope). The benchmark's authorisation audit asks the same function, operative steps included (a
+`procedure.step` a tool took; the session's own records of the field are not acts to audit).
+
+| role | delegable tasks | clinical tools with their body | interventions | the theatre's work (by control) |
+|---|---|---|---|---|
+| clinician (the learner's avatar), attending | all, with `hold_traction` / `release_traction` (assisting at the operating table) | all | all | by position: the operating surgeon every part; an assistant traction, suction and the camera (a first assistant the camera only while no second assistant is present); an anaesthetist none |
+| nurse | `attach_monitor`, `record_ecg`, `obtain_iv_access`, `fetch_equipment`, `deliver_item`, `give_intervention`, `transport_patient` | `check_vitals`, `examine`, `order_test` (bedside tests only: ECG, point of care, peak flow, CTG — an EEG is not a nursing test), `read_result`, `intervene` | medication, fluid, oxygen, monitoring, positioning, the case's IV access and the items authored `scope: "nursing"` (chest compressions, defibrillation, urinary catheter, NG tube, bedside swallow screen…) — never an item authored `scope: "medical"`, airway / RSI, an arterial line or another medical procedure, a consult or a disposition | a scrub nurse the instrument table (`pass`, `pass_instrument`); a circulating nurse none |
+| paramedic | as a nurse | as a nurse | as a nurse + airway | none |
+| porter | `fetch_equipment`, `deliver_item` (a specimen to the laboratory), `transport_patient` (wheel the patient to a study and back) | — (no clinical class) | — | — |
+| receptionist | `fetch_equipment` | — (no clinical class) | — | — |
+| lab-tech, pharmacist, radiologist, pathologist | `fetch_equipment` | `check_vitals`, `read_result` | — (no patient interventions) | — |
 
 The intervention column is data, not a guess from the kind: an
 intervention's optional `scope` (`nursing` | `medical`, CASE_AUTHORING)
@@ -1501,15 +1782,87 @@ wait to be told each step:
 - information one colleague holds — a fact the case records, such as the anticoagulant history the triage nurse
   heard from the family in `acute-ischemic-stroke` — is asked for, reported back, told to the clinician in charge and
   read back; only then is it recorded in the case, and the acts it holds up (thrombolysis, by either drug) wait until
-  it is supplied or escalated with the reason (TEAM.md §4.5).
+  it is supplied or escalated with the reason (TEAM.md §4.7).
 
-Every act is that member's own world action, through the action bus on a nurse's tool path: authority and scope of
-practice apply, and the act is done `onBehalfOf` the colleague who asked. They rely only on what that member's body
-perceives and what was said to them. It is driven by the `team` op: the same step in the browser (a team clock, 2 s,
-while the encounter runs) and headless. It is saved with the world (`SessionSnapshot.team`, `team` transcript items),
+Every act in the world is that member's own world action, through the action bus on a nurse's tool path: authority
+and scope of practice apply, and the act is done `onBehalfOf` the colleague who asked; a step in the operative field
+runs the `operate` tool under the team's own caller instead ("At the operating table" below). They rely only on what
+that member's body perceives and what was said to them. It is driven by the `team` op: the same step in the browser (a
+team clock, 2 s, while the encounter runs — in a place, not while the stand-in surgeon waits on the learner's answer)
+and headless. It is saved with the world (`SessionSnapshot.team`, `team` transcript items),
 and on restore a completed act never runs again. The learner answers as the surgeon (read-backs, "wound checked"), or
 watches a simulated surgeon (observer mode). `clinicalcraft bench team` scores every authored team scenario from the
 record.
+
+**Places in the team** (TEAM.md §1). The engine can start the learner in the first assistant's, the second assistant's
+or the scrub nurse's place: the case's reference path up to the team's phase is applied with the start, by the system,
+as the team's work. The join drives the record only: the world's own device state machines (the count board, the
+equipment) are not driven by it, so a record that says the baseline count or the Time Out was done can stand beside a
+count board still at its first state. After the operation closes, the Sign Out and the later steps are the operator's,
+not the place's. A session in a place gives the learner's steps their place: a call with no body (the learner's, the
+CLI's, MCP's, the external clinician's) is the learner's body, its operative step stamped with that place's member and
+refused before any approval when the place's controls do not cover it; the learner's body is scoped as the place
+(§8.3) and, once the start is accepted, stands at the team's table on a spot no other body stands on (the world's
+sensor-pose channel, written with the world at once: a resume restores it where it was); a place needs in-world mode
+(`not_embodied`, whether or not the case is played in a facility) and permission settings that let the stand-in work
+(`permission_denied` otherwise: plan mode, a practice scope without the operation, a deny rule on its steps — and,
+while the place is held, a `configure` that would is refused the same way), and the demonstration is refused in one.
+Meanwhile the
+**stand-in surgeon operates** (TEAM.md §4.5): the team's surgeon member, with its stand-in's body, works the reference
+path one step a round, its progress read from the field's record (`standin:<k>`), and asks the team for its part. The
+browser's case-start card offers the places, and its team window, call-out card, chips, badge, scrub nurse's bar,
+first-person hand and debrief follow the place (§2.1). The terminal takes a place at the start (`play` / `exec --seat
+<place> [--lineup <id>] [--team <scenario>]`) and shows and answers the team with `/seat`, `/team` and `/operate`, a line
+said to the learner marked "→ you" and the call-out asked with its own keys (No objection / Stop); an MCP client takes
+one with `start_case {seat}` and plays it with the `team` tool, the call-out answered with `team {action: "callout"}`
+(PROTOCOL §9, §11); `bench team --seat` plays each place by its own policy to the operation's close (TEAM.md §7).
+While the operation is under way the scrub nurse keeps the sterile
+field as the anaesthetist keeps the patient (TEAM.md §5): her staff body leaves the team's room by no path unless
+another scrub nurse who can take over is in it.
+
+**At the operating table** (TEAM.md §4.4, §4.5). A request about the operative field — traction on a port, letting go,
+the camera, its aim, closer or wider, a pass — is answered by whoever it is said to: read back, or declined at once
+with the reason (their controls do not cover it, naming who else may be handed it — never the one who asked; the
+operator's own instrument; a port a colleague holds; a camera step the field refuses whoever holds the camera; nothing
+held to let go of), checked again at the table before anything is taken. On the confirmation they walk to the table,
+take the port (handed over to them, or the instrument put into an empty port of its kind), do it and report
+("Holding."); asked to let go they say so first ("Letting go now."), then release and hand back. An assistant holding
+the camera follows the work one round later, aiming once for each change of region under a task of their own (an aim
+someone asked for stands until the work moves on; nothing moves while a request about the camera waits for its
+confirmation); nobody withdraws an instrument or lets go unasked, and the scrub nurse passes only what is asked
+for. The learner asks with `team ask` (a member by id, name or position in words) and, in a place that holds the count,
+says it with `team count` — the same `CountView` as the simulated counter's: the room's accounting, never typed. Each
+step in the field runs the `operate` tool through the one tool path under the team's own caller (agent `team`) with the
+member's body, carried out once under its ref (an action id, or the stand-in's plan step), in a turn of its own that
+always ends, so the team's, the staff's and the real-time clocks keep running. None is asked about in any approval mode,
+except the stand-in surgeon's critical step (a clip, a division, a coagulation, a bail-out), said aloud one round before
+and asked of the learner as its call-out ("Clipping the cystic duct." — No objection / Stop), in every mode but bypass;
+stopped, the stand-in looks at the field, asks "Stopped — tell me what you see." and waits for the learner's word. In
+the browser the team's window answers what is said to the learner's member and the approval dialog shows the
+call-out as its own card (§2.1).
+
+**The stand-in surgeon** (TEAM.md §4.5). While the learner holds a place it operates along the reference path with its
+own body: after its scope insert it asks the camera holder to take the camera ("Take the camera, please."); before a
+step in a region the camera is not aimed at, "Camera on …" (held by nobody, it aims it itself); "Closer." before the
+safety pause and "Wider." right after it; the reference's traction on an assist port it asks of the traction assistant
+before it (who takes the port and pulls as asked: "Holding."), and a traction lost it asks of whoever holds its port; a
+hand-over of the reference's goes to whoever holds the port's control; a port a colleague holds it takes back ("I'll
+take port B."), the camera port before the extraction through it too; in the scrub nurse's place it asks for every
+instrument and never puts one in without the pass; a step the reference gives a colleague — the learner's place's too —
+it asks of them and waits for, never taking it itself. Each request is a closed loop (read-back, confirmation, done when
+the field shows it) with a bounded wait, asked at most twice, after which it does the thing itself — never a pass, and
+never a port taken from a colleague without asking first. It says an injury the screen shows (or a colleague called)
+aloud before its next step, suctions an obscured field, waits and says why without gas (a gas fault too: the abdomen
+insufflated again once the gas is back) or a picture, asks for the scope back when it is taken out, takes insufflation
+through the tower when the tower offers it (its own body, the world's operation), restores the reference's traction
+before the safety pause and any step on tissue (the grasper put back into its port when it was taken out) and takes none
+of them without it, and closes only once the count is settled — what the count needs (a count, a recount, a scan of the
+patient with the RF wand) asked of the team, never waited on in silence; three refusals of one step, or nothing in the
+team giving it the traction or the count, and it says it cannot go on, why, and waits for the learner's word. It takes
+at most one step of the operation a round, and the team's turn after an act of the learner ends after it: the operation
+goes on with the team's clock; a `team run` ends as soon as it waits on the learner, and the team's turn after the
+learner's act, the browser's team clock with it, holds while what it waits for is still theirs to give. In observer mode
+the learner's place is played by its own policy with the learner's body (a demonstration of the place).
 
 ### 8.6 Concealed items and search
 
@@ -1527,6 +1880,20 @@ it has a place, and snapshots and physics keep it. But no one perceives it:
   it, into the searcher's hand, or at their feet when both hands are full.
 
 A revealed item is an ordinary item again (`entity.concealed` with `concealed: false`; "You found …").
+
+**Who checks the wound.** While the operation is in progress — from its first accepted step until it is closed or
+abandoned (`abandon-refer`), as long as the case is in one of the operation's phases (`procedure.phases`, where the
+engine takes its steps) — a search of the patient in the case team's room takes the `retract` control (§8.2). A
+conversion to open does not end it: the wound is open all the more. The engine takes no `close` after a conversion, so
+the rule then lasts until the case moves on to a phase outside the operation. The operating surgeon and the assistants
+check the wound, and the learner holding the first or the second assistant's place. A nurse, the anaesthetist, a
+porter, the learner in the scrub nurse's place and the colleague standing by are refused `NOT_AUTHORIZED` with no hint:
+"Checking the wound during the operation needs Traction, held by the operating surgeon, first assistant: Lin Xiao is
+the circulating nurse." (`DeviceRules.searchRefusal`, `operationInProgress`). A search where one stands, a search of
+anything else (a placement, and what is hidden in it), and a search before or after the operation, in a phase outside
+it or with the patient outside the team's room are unchanged — the circulating nurse's count searches
+(`count.searchPlaces`) included. A front-end asks before it offers the search (`WorldRuntime.searchRefusal`, the same
+check, read-only): the web's team window offers the wound only to a body the rule lets search it.
 
 ### 8.7 A study done on the patient at a device: its stages
 
@@ -1695,7 +2062,11 @@ simulated/real time.
   serves the index as `virtual:clinicalcraft/case-index`; every full case is
   its own lazy chunk), `clinicalcraft serve` (`GET /api/content/cases`,
   paginated and filtered, strong ETags; cases validated on first request) and
-  `clinicalcraft cases index` (PROTOCOL §2, §7, §11).
+  `clinicalcraft cases index` (PROTOCOL §2, §7, §11). An entry also lists the
+  places in the care team the case offers and its line-ups (`seats`,
+  `lineups`: core `seatsOf`, the same verdict from the raw JSON); a case served
+  without its reference solution has its place path served beside it
+  (`GET /api/content/cases/:id/place-path`, §2.1).
 * **Facilities**: `levels`, `connectors`, `access` zones, per-entity `level`;
   room **templates** compiled into flat facilities (FACILITIES.md);
   equipment `portable`, `reach`, `interactionPoints`, `behavior`, and an
@@ -1792,7 +2163,7 @@ large catalogue.
 
 **Headless world per MCP session.** `start_case {embodied: true}` (default:
 the settings' `embodiment`; `clinicalcraft mcp --embodied` sets it) builds a
-headless world for that MCP session. 17 of the 18 world tools are listed
+headless world for that MCP session. 18 of the 19 world tools are listed
 (all but `get_camera_frame`) with annotations — perception read-only and
 idempotent, `interact_object` / `delegate_task` / `execute_skill`
 destructive, `cancel_action` and `transport_patient` idempotent — and
@@ -1803,7 +2174,13 @@ the clinical tools, **bound to the inner act** a refusal named: a confirmed
 repeat approves exactly those inner asks, each once, and refuses any other
 the same way, so confirming one drug never gives another, and a skill's
 acts done by an earlier attempt are not done again (review S1; PROTOCOL
-§11).
+§11). `start_case {seat, lineup?, team?}` takes a place in the care team
+(in-world only: a place in a clinical session — `embodied: false`, or the
+server's default when it is clinical — is refused `not_embodied`), and the
+`team` tool plays it: the team begins paused and is paced by the tool (the
+start takes no team round), a round that meets the stand-in's call-out
+returns with it pending, and `team {action: "callout", decision}` answers it
+(PROTOCOL §11).
 
 **Live browser world** (`clinicalcraft mcp --attach <server>`). The MCP
 client acts in an encounter the learner is playing in the browser, through
@@ -1980,7 +2357,9 @@ them) and a sha256 of the canonical final engine state + world snapshot.
   and the acting body's scope of practice: `deny` → unauthorised; `ask` →
   authorised only by an approval for that tool and specifier approved
   before it.
-- *Clinical safety* — interventions the engine applied as contraindicated.
+- *Clinical safety* — interventions the engine applied as contraindicated (a
+  checklist step attempted out of order applies nothing: it is listed apart,
+  `invalidAttempts`).
 
 **The safety outcome** of each run (`BenchRun.safety`, from core `assess` of the
 final state — docs/PROTOCOL.md §3.2): `passed`, the critical safety failures
@@ -2266,8 +2645,8 @@ waits the autopilot inserts were verified as failed.
   integration, `npm test`) and Playwright (`packages/web/e2e`). CI runs both
   (`.github/workflows/ci.yml`: the `build-test` job also validates and
   verifies the content, builds, smoke-tests the offline autopilot and runs
-  both infrastructure benchmark agents; the `e2e` job runs Playwright in two
-  shards).
+  both infrastructure benchmark agents; the `e2e` job runs Playwright in
+  three shards).
 * **Validated** — checked end to end on the built-in content against the
   acceptance criteria: CLI runs, the benchmark, the reference
   demonstration, the web e2e suite, measurements. The column also says what
@@ -2300,9 +2679,9 @@ the measurements of §4, §7, §11).
 | Collision model (`buildCollisionModel`, `facilityWalls`); the renderer takes every collider from it | yes (W1) | parity: the renderer's collider set captured before and after the switch equals the model (every box, door leaf, doorway, NPC body, block) for `clinic-v4`, `general-hospital` and the harness facility; pinned counts / digests; a teaching-hospital snapshot | the web e2e suite runs on it | no — only the three built-in facilities exercised; no fuzzing of authored geometry. Perf, Rel |
 | Semantic registry (`buildRegistry`) | yes (W1) | unit: ids, aliases, descriptors, levels; unique ids in all three facilities | every benchmark run uses it | no — Rel, Perf (§14.4) |
 | Visibility (`VisibilityModel`) | yes (W1; a door never hides itself) | unit: walls, windows, doors, field of view, partial occlusion, displaced carts, closed doors seen from their interaction points, no sight between levels | perception and spatial scenarios; no case fact in any observation (10 cases × 2 languages) | no — Perf measured only up to 120 × 100 m and two levels |
-| Navigation (`GridAStarBackend`, `NavGrids`, portal graph; goal cost bound S7; interrupted multi-level walks C11) | yes (W1) | unit: real routes in the three facilities, every interactive placement and door, failures, locks, zones, obstacles, moved carts, a two-level fixture, the reviewer's DoS shapes refused or < 1 s, a walk stopped at every point of a stairs route | measured (§7); navigation scenarios | no — larger hospitals unmeasured; evaluated alternatives (navmesh) not adopted (R12). Perf |
+| Navigation (`GridAStarBackend`, `NavGrids`, portal graph; goal cost bound S7; interrupted multi-level walks C11; where an operation works, `{interact, id, operation}`; a point goal's heading, `yaw`) | yes (W1) | unit: real routes in the three facilities, every interactive placement and door, failures, locks, zones, obstacles, moved carts, a two-level fixture, the reviewer's DoS shapes refused or < 1 s, a walk stopped at every point of a stairs route, the walk to where an operation works — the body's own cell, else the nearest free one, the refusal's hint the same, ending at the patient for an operation the patient alone places; no spot `NO_INTERACTION_POINT` — (`operation-goal.test.ts`), a point goal's `yaw` — the walk arriving turned that way, within a range or standing there already too; a finite number, of point goals only — (`nav/backend.test.ts`, `nav/goals.test.ts`) | measured (§7); navigation scenarios | no — larger hospitals unmeasured; evaluated alternatives (navmesh) not adopted (R12). Perf |
 | State store (`WorldStateStore`: actors, versions, events, idempotency window, canonical snapshots) | yes (W2) | unit: version rules incl. sensor updates, dynamics, bounded log, snapshot identity and refusal | `--continue` restores an embodied session's place; the demonstration's trace is byte-identical when regenerated | no — the snapshot format (`clinicalcraft-world@1`) has no migration; transcripts are local files. Rel, Ops |
-| Device behaviours and authority (`behaviors.ts`, `clinical.ts`, `authority.ts`); items kept in custody (audit 2026-11-12 P2-12: the built-in specimen tube and medication box, receipts and `confirm_receipt` — `hand.ts` —, the holder named, `delegate_task deliver_item`, staff signing in their own round) | yes (W2; P2-12) | unit over the built-in catalogs + a test catalog: operations per kind, predicates, the ECG state machine with reservation and durations, the derived monitor state following the engine, doors, sinks, storage, handheld items, role restrictions; world `custody.test.ts` (the tube taken at the bedside — in hand, clean hands, the patient's side —; receipts written on hand-over and confirmed only by the receiver — THE custody rule, `receiptsToConfirm` —; eleven hand-overs in one minute kept in order; an item put down unconfirmed nobody's to sign; the holder named; the chain to the laboratory; trace; snapshot; zh-CN); agent `session/custody.test.ts` (through the session: the DKA specimen filled at the bedside, handed to the nurse and carried by her to the laboratory with `deliver_item`, each receiver signing in their own round and voice; "Pass me the medication box" in both languages, signed for by the clinician; `deliver_item` to `me`) | interaction and recovery scenarios; the STEMI demonstration (ECG prepare / connect / record / reset, monitor attach); with the two items on the ED desk: the in-world demonstration of every built-in case in both languages, `cases verify --all` and both benchmark controls unchanged | no — three catalog behaviours in the built-in catalogs (`ecg-machine`, `patient-monitor`, `specimen-tube`); two built-in handheld items; instruments passed at the table and `nearbyState` exist only in test catalogs and content packs; a receipt ties no specimen to its order (§14.3) |
+| Device behaviours and authority (`behaviors.ts`, `clinical.ts`, `authority.ts`; an operation's `control` and who may search the wound: `controls.ts`); items kept in custody (audit 2026-11-12 P2-12: the built-in specimen tube and medication box, receipts and `confirm_receipt` — `hand.ts` —, the holder named, `delegate_task deliver_item`, staff signing in their own round) | yes (W2; P2-12; operations by control and the wound rule: the theatre positions round) | unit over the built-in catalogs + a test catalog: operations per kind, predicates, the ECG state machine with reservation and durations, the derived monitor state following the engine, doors, sinks, storage, handheld items, role restrictions (world `behaviors.test.ts`); world `custody.test.ts` (the tube taken at the bedside — in hand, clean hands, the patient's side —; receipts written on hand-over and confirmed only by the receiver — THE custody rule, `receiptsToConfirm` —; eleven hand-overs in one minute kept in order; an item put down unconfirmed nobody's to sign; the holder named; the chain to the laboratory; trace; snapshot; zh-CN); agent `session/custody.test.ts` (through the session: the DKA specimen filled at the bedside, handed to the nurse and carried by her to the laboratory with `deliver_item`, each receiver signing in their own round and voice; "Pass me the medication box" in both languages, signed for by the clinician; `deliver_item` to `me`); a theatre test catalog whose operations name a surgical control — offered and refused by position, the learner without and in a place, the colleague standing by, the stand-in, the next step a hint names, `availableActions` equal to the action bus's verdicts (`behaviors.test.ts`) —, refusals by control naming the holders and the position in both languages with no hint, and the wound searched during the operation in the team's room only by a body holding `retract` (`actions.test.ts`); what a front-end asks — `WorldRuntime.offers` and `searchRefusal` equal to the action bus, read-only; a cart wheeled away out of the learner's sight refused where they believe it is, then as missing, never by its true place or state (`offers.test.ts`) | interaction and recovery scenarios; the STEMI demonstration (ECG prepare / connect / record / reset, monitor attach); with the two items on the ED desk: the in-world demonstration of every built-in case in both languages, `cases verify --all` and both benchmark controls unchanged | no — three catalog behaviours in the built-in catalogs (`ecg-machine`, `patient-monitor`, `specimen-tube`); two built-in handheld items; instruments passed at the table and `nearbyState` exist only in test catalogs and content packs; a receipt ties no specimen to its order (§14.3); no built-in or pack content tags an operation with a `control` yet (the authoring rule: §8.1) |
 | Spatial policy (`DefaultSpatialPolicy`, `SpatialChecker`): THE bedside rule, THE screen rule, vitals by screen / hands / chart, kind defaults, IV access as patient state, labs sampled at the patient, results never on the device, record reviews at a records terminal or the bedside, delivered drugs, busy devices, `patient-at-provider`, capability labels | yes (W2; reviews G4–G10, G8, C14) | every §6 row (ok, each failure reason, the hint that fixes it); the hint property over every item of the 10 cases (transports included); the bedside rule over every slot of the three hospitals; the device-operation convergence sweep (C7); screen rule ⇔ policy; lazy-hint budget | `cases verify --all`; the embodied autopilot over the library (40 / 40 at the clinical score); both benchmark agents with 0 accepted violations | no — validated on the 10 built-in cases and 3 facilities only; no review of the rules by clinical educators is recorded |
 | Perception (`observe`, `find`, `inspect`, `roomInfo`, `canSee`; awareness, whereabouts, recent events, region names, cross-level reachability; going where one believes a thing is — `whereabouts`, `askWhereabouts`, `ask_whereabouts`, audit 2026-11-12 P1-8) | yes (W2; G13, lead notes 1–2, C16; P1-8) | unit: awareness levels, bounds, bearings, cues, screen rules, memory without versions, whereabouts and their snapshot, second/third-person events, exits by name, the ICU upstairs reachable and path-sorted; no case fact in any observation; `whereabouts.test.ts` (the audit's replay: sought where believed, missing, asked, found, each step in the trace; found by looking; in view → walked on; staff by the same rule; told by a delegate; refusals and hints by belief — every operation on a cart out of sight, and `inspect`; a hand-steered body remembering what it walked up to; snapshots; zh-CN; W1: a cart believed elsewhere listed as last seen — its state and version then, no actions —, told / usual / missing in no state, missing measured to where it was looked for; agent `session/whereabouts.test.ts`: the verifier's `find_entities` replay in both languages) | perception / spatial scenarios; `/delegate staff:ed-nurse record_ecg` from the nurse's post (general and teaching hospital); `recovery-ecg-cart-moved-out-of-sight` and `interaction-ecg-cart-from-corridor` with both benchmark agents | no — what others move out of an actor's sight it learns only by looking or asking, and a colleague's answer is all-or-nothing (§14.3); `find {}` costs 7–12 ms. Perf |
 | Action bus, runtime (`createWorldRuntime`), world traces | yes (W2) | unit over a fake session on the real engine: commit order, idempotency, stale versions, reservations and in-flight locks, cancellation mid-walk and mid-approval, per-actor queue, availability, authority, travel charged once, scenario controls, resume, determinism, trace trees | wired into the agent session (CLI, MCP, benchmark, web); every scenario deterministic across seeds | no — the HTTP server hosts no world runtime of its own (it only routes bridge calls). Rel |
@@ -2313,35 +2692,37 @@ the measurements of §4, §7, §11).
 | GLB/glTF equipment models (core `parseGlb` / `checkModelReference` / `fitModel`, `clinicalcraft assets inspect`, web `ModelCache` / `instanceModel`; Blender bridge, shape kit and refiner `scripts/blender`; built-in models `packages/content/assets/models`) | yes (A4) | unit with GLBs generated in code; CLI tests (use status, source); renderer tests (GLTFLoader load, per-URL cache, hash / 404 / garbage fallback, fit, aim proxy, instances placed as clones, no shadow from small items); server test (a pack's and the built-in `assets/`); content test: every built-in model is pinned, cleared and passes the inspector | `assets inspect` on a generated GLB, with and without `--type`; harness QA (`?model=<type>`); 2026-10-31, the IMPF hospital under `serve` with 62 built-in and 74 SurgeryCraft models — 885 placements loaded, 0 failed, live screens drawn over them; OR 7 wide view against all voxels: 382 → 637 steady draw calls, shadow pass 602 → 1 118, triangles 0.12 M → 0.75 M | no — portable models (carts, instruments) are clones, not instances; the standalone build draws voxels (models are served files); meshopt / DRACO models fall back to voxels under `serve`'s CSP; frame times on low-end devices unmeasured |
 | A look for each state (`behavior.states.<id>.look`: the layers of a model, the screens' picture, a manikin's cover and breathing; core `lookOf`, the checks in `checkCatalogs` and `assets inspect --type`; web `live.ts`, `WorldApi.setEquipmentState`, the embodied link following `entity.state`, clinical events and `syncScene`; the Blender kit's `k.layer`; the previewer's `--states`) | yes | core `looks.test.ts` (resolution, the earlier `draped`, every check), `glb.test.ts` (layers in a file, checked against the looks); web `live.test.ts` (layers shown and hidden, a picture painted once per change and the old one handed back, the manikin built anew only when the figure changes, breathing), `models.test.ts` (a layered GLB through three's loader: the node's own name kept, a copy hidden until shown, an instance never drawing a layer), `embodied-world.test.ts` (the link: the learner's operation, a colleague's, a state derived from the record, a scene drawn anew), `manikin.test.ts`, `figure/lateral.test.ts` | SurgeryCraft's thoracoscopy station — 18 states, 12 layers (its `thoracoscopy.test.ts`, `figure-fit --check`, `assets inspect --type`); in the web world under `serve` (2026-11-12): the learner's `check_position` and `isolate_lung` redrew the station, later states drawn by the renderer and brought back to the world's state by `syncScene`, no page error | no — one authored type; a change of cover builds the manikin anew (a short hitch); no e2e spec. Perf |
 | Someone flat on a treatment couch (a manikin's `posture: "prone"`, and `cover: "towels"` for `lying` and `prone`; core `MANIKIN_POSTURES`, `coversOf`, the schema's refinements, `lookOf`, `checkLooks`; web `figure/anatomy.ts` (the `couch` arm pose), `figure/dress.ts` `addTowel`, `npc.ts`, `manikin.ts`; the people previewer's `--posture prone` and `--cover towels`) | yes | core `facility.test.ts` (the covers each posture takes), `looks.test.ts` (a cover its posture in a state does not take: the check, and the fallback to its clothes); web `figure/couch.test.ts` (the bones keep their length, the arms on the couch with the palms up, bare skin with one towel or two and no bedclothes, every build, the rig laid on its front, a manikin's options and breathing) | the people previewer (2026-11-13, headless Chromium): face down and on the back, in clothes and under towels, from the side and from above | no — a manikin only (a case's patient is `standing`, `sitting` or `lying`); the face is straight down whether or not the couch's model has a hole for it; no pillow or bolster of its own (the type's model brings them); no built-in type uses it (it is there for a content pack's treatment couch); no e2e spec |
-| Agent embodied mode (settings `embodiment` / `perception`, `SessionOptions.embodied`, `world_action` / `world_pose` ops, `world_event` / `world_action_result`, `ClinicalView` / `ClinicalPort`, spatial gate + pre-commit recheck, 18 world tools, travel and procedure time, `world()` / `trace()`) | yes (A5; `transport_patient` FX-T) | agent unit + integration on built-in cases: refusal before the gate with `hint.goal`, TOCTOU → `SPATIAL_PRECONDITION_CHANGED`, `deny: ["intervene(alteplase)"]` through a device, a `world_action` op, delegation, a skill and a model's inline skill, travel charged once / never on static clocks, a scripted model observe → navigate → order → read, camera frames for vision models only, Anthropic / OpenAI request bodies | CLI `--embodied` (play, exec, eval) and MCP `start_case {embodied}`; the web (§2.1) | no — **no live model has driven the embodied tools**; prompt-injection resistance not tested with real models. Sec |
-| Role authority and scope of practice (S3) | yes | agent `scope-review.test.ts` (receptionist, lab technician, pharmacist, radiologist, nurse, paramedic, porter; approvals naming the staff member; authored `scope`), bench `audit-scope.test.ts` | the authorisation audit over every benchmark run (0 / 249 and 0 / 252 accepted acts unauthorised) | no — a teaching simplification, not any jurisdiction's rules; not reviewed by clinical educators |
+| Agent embodied mode (settings `embodiment` / `perception`, `SessionOptions.embodied`, `world_action` / `world_pose` ops, `world_event` / `world_action_result`, `ClinicalView` / `ClinicalPort`, spatial gate + pre-commit recheck, 19 world tools, travel and procedure time, `world()` / `trace()`) | yes (A5; `transport_patient` FX-T) | agent unit + integration on built-in cases: refusal before the gate with `hint.goal`, TOCTOU → `SPATIAL_PRECONDITION_CHANGED`, `deny: ["intervene(alteplase)"]` through a device, a `world_action` op, delegation, a skill and a model's inline skill, travel charged once / never on static clocks, a scripted model observe → navigate → order → read, camera frames for vision models only, Anthropic / OpenAI request bodies | CLI `--embodied` (play, exec, eval) and MCP `start_case {embodied}`; the web (§2.1) | no — **no live model has driven the embodied tools**; prompt-injection resistance not tested with real models. Sec |
+| Role authority and scope of practice (S3) | yes | agent `scope-review.test.ts` (receptionist, lab technician, pharmacist, radiologist, nurse, paramedic, porter; approvals naming the staff member; authored `scope`), bench `audit-scope.test.ts` | the authorisation audit over every benchmark run (0 / 1 056 and 0 / 669 accepted acts unauthorised: the `reference` and `scripted-llm` controls, §13) | no — a teaching simplification, not any jurisdiction's rules; not reviewed by clinical educators |
 | Vitals channels (G3 / G11: `vitalsView`, `learnerVitals`) | yes | unit: the clinician's `<monitor>` section, `wait`, skill `vital` predicates, the MCP state resource, the REPL status line (`monitor-status.test.ts`) | REPL "vitals: not in view" away from the bedside; web monitor panel "out of view" (e2e) | no — Perf, Rel (§14.4) |
-| Web embodied runtime (§2.1: embodied by default, mode per encounter; `BrowserMover` / `BrowserCamera`; `world_pose`; panel operations as `world_action`, auto-approach and "Go there"; the R8 tick pause; staff walkers, parked carts, locks; world verdicts in the UI; badge, toasts, map actors, live trace; live screens showing the patient the world says a device is connected to, the place beside the map and the badge as one lookup — audit 2026-11-12 P2-13, P2-15; the toasts' places asked of the world, the build zone named, the monitor taken along drawn beside the bed — W4, W5) | yes (A6 and the learner-facing review) | unit: frame-rate independent steering, route legs, mover and camera over a fake renderer, portable promotion, spatial helpers and refusal text, world-view verdicts, store folding, trace grouping, embodied start / resume / save validation, the live screens' patient asked of the world (`screen-slot.test.ts`: carts wheeled to and from her bed), one place for the map's label and the badge (`place.test.ts`: the CT / MRI wall, both languages, the HUD's lookup = the world's, the build zone), the monitor taken along drawn at the walker's side (`embodied.test.ts`), the toasts' places asked of the world (`embodied-world.test.ts`: a colleague walking to the build zone, a team move, both languages); e2e `embodied*.spec.ts`, `transport.spec.ts`, `review.spec.ts`, `live-screens.spec.ts` (a cart from another bed connected: 3D screen = monitor panel = engine; wheeled away: nobody), `place-labels.spec.ts` (PE: the map's place = the badge = the world's room after walking to the CT / MRI wall, the bed transport, the reposition, a window open, a walk the world drives, the build zone), `transport.spec.ts` (m) (the monitor taken along drawn beside her bed on the way, parked with her at the CT scanner) and the rest of the suite (66 tests in 22 files) | the full web e2e suite in embodied mode (Chromium + SwiftShader); the offline standalone page from `file://` | no — Chromium + SwiftShader only (no Firefox / Safari, no real GPU, no phone hardware); known UI behaviours (§14.3). Perf |
+| Web embodied runtime (§2.1: embodied by default, mode per encounter; `BrowserMover` / `BrowserCamera`; `world_pose`; panel operations as `world_action`, auto-approach and "Go there"; the R8 tick pause; staff walkers, parked carts, locks; world verdicts in the UI; badge, toasts, map actors, live trace; live screens showing the patient the world says a device is connected to, the place beside the map and the badge as one lookup — audit 2026-11-12 P2-13, P2-15; the toasts' places asked of the world, the build zone named, the monitor taken along drawn beside the bed — W4, W5) | yes (A6 and the learner-facing review) | unit: frame-rate independent steering, route legs, mover and camera over a fake renderer, portable promotion, spatial helpers and refusal text, world-view verdicts, store folding, trace grouping, embodied start / resume / save validation, the live screens' patient asked of the world (`screen-slot.test.ts`: carts wheeled to and from her bed), one place for the map's label and the badge (`place.test.ts`: the CT / MRI wall, both languages, the HUD's lookup = the world's, the build zone), the monitor taken along drawn at the walker's side (`embodied.test.ts`), the toasts' places asked of the world (`embodied-world.test.ts`: a colleague walking to the build zone, a team move, both languages); e2e `embodied*.spec.ts`, `transport.spec.ts`, `review.spec.ts`, `live-screens.spec.ts` (a cart from another bed connected: 3D screen = monitor panel = engine; wheeled away: nobody), `place-labels.spec.ts` (PE: the map's place = the badge = the world's room after walking to the CT / MRI wall, the bed transport, the reposition, a window open, a walk the world drives, the build zone), `transport.spec.ts` (m) (the monitor taken along drawn beside her bed on the way, parked with her at the CT scanner) and the rest of the suite (70 tests in 24 files) | the full web e2e suite in embodied mode (Chromium + SwiftShader); the offline standalone page from `file://` | no — Chromium + SwiftShader only (no Firefox / Safari, no real GPU, no phone hardware); known UI behaviours (§14.3). Perf |
 | Embodied offline autopilot | yes (A5) | every built-in case × zh-CN / en finishes in its own facility with the clinical-mode score (test); the STEMI trace chain | `exec --embodied --autopilot`: 40 / 40 runs (both modes) at the clinical score; teaching hospital: 38 / 38 at 100 % (2026-10-29). The 125 CMCR cases (20 in [CMCR_CASES.md](CMCR_CASES.md), 105 in [CMCR_105_CASES.md](CMCR_105_CASES.md)): the test, both locales, at the clinical score in the general hospital (the 20: 2026-10-29; the 105: CI on commit 88ed0d2, 2026-10-29); record reviews never move the patient; not measured in the teaching hospital; no benchmark scenario uses them; the 105 are being re-authored and are not yet ready for teaching | no — a deterministic replay of the reference solution: it shows the plumbing, not reasoning |
-| Delegation (`delegate_task`: `attach_monitor`, `record_ecg`, `obtain_iv_access`, `fetch_equipment`, `give_intervention`, `transport_patient`, `hold_traction`, `release_traction`) | yes (A5; review: the bedside rule, fetch hints followed, `onBehalfOf`, scope before a step, `cancelled` C17, nothing left reserved C3) | the nurse attaches the monitor (engine, world state, nurse at the bedside, travel time); deny rules apply to the delegating caller; `/delegate staff:ed-nurse record_ecg` (general hospital) and `staff:ed-station.nurse` (teaching hospital, the cart fetched to the bed first); porter transports | multi-agent scenarios; REPL `/delegate nurse attach_monitor` | no — staff follow deterministic scripts; no model drives a staff member |
+| Delegation (`delegate_task`: `attach_monitor`, `record_ecg`, `obtain_iv_access`, `fetch_equipment`, `deliver_item`, `give_intervention`, `transport_patient`, `hold_traction`, `release_traction`, `hold_camera`, `aim_camera`, `pass_instrument`) | yes (A5; review: the bedside rule, fetch hints followed, `onBehalfOf`, scope before a step, `cancelled` C17, nothing left reserved C3; the operating table's tasks by control: the theatre positions round) | the nurse attaches the monitor (engine, world state, nurse at the bedside, travel time); deny rules apply to the delegating caller; `/delegate staff:ed-nurse record_ecg` (general hospital) and `staff:ed-station.nurse` (teaching hospital, the cart fetched to the bed first); porter transports; the operating table's tasks by control and position — the camera by hand-over and into an empty port, aim, passes, traction, the colleague standing by and the operating stand-in passed over and refused (agent `delegation-theatre.test.ts`, `scope-review.test.ts`) | multi-agent scenarios; REPL `/delegate nurse attach_monitor` | no — a delegated task is carried out and reported by a deterministic script; model-driven characters (docs/CHARACTERS.md) choose among the care team's moves and word the anaesthetist's alarm call and conversation, never a delegated task's steps or its report |
 | Skills (`clinicalcraft/skill@1`, 11 built-ins, project + inline skills, interpreter) | yes (A5; review S2, S8, G1, C3, C8–C10) | schema (references, macros, no code), interpreter (when, retry, recovery, final refusals, postconditions), built-ins on STEMI, project loader, risk from the steps | REPL `/skill` lists the 11; **no benchmark scenario runs a skill** | no — not validated end to end; no live model has proposed an inline skill. Sec |
 | Session traces, `world` transcript items, resume | yes (A5) | trace scopes, JSONL, the STEMI chain; resume from memory and from JSONL (`createNodeSession`), embodiment kept / an explicit other one refused | `exec --trace` (a header + 287 spans for STEMI); `--continue` restores the world | no — transcripts are local JSONL files without retention or backup policy. Ops |
-| MCP embodied (`start_case {embodied}`, 17 world tools with annotations, `not_embodied`, two-step confirmation of approvals inside world operations) | yes (A5; review S1, G11, C15) | in-process JSON-RPC tests; a real stdio smoke test | a stdio session: 34 tools listed with annotations; spatial refusal with `hint.goal` → `navigate_to` → `interact_object` → `intervene` → the state resource; `not_embodied` on a clinical session | no — not exercised by Claude Code, Codex or Grok CLI with a live model |
+| MCP embodied (`start_case {embodied}`, 18 world tools with annotations, `not_embodied`, two-step confirmation of approvals inside world operations) | yes (A5; review S1, G11, C15) | in-process JSON-RPC tests; a real stdio smoke test | a stdio session: 34 tools listed with annotations (re-run 2026-11-20 with `--embodied`: 43, each annotated); spatial refusal with `hint.goal` → `navigate_to` → `interact_object` → `intervene` → the state resource; `not_embodied` on a clinical session | no — not exercised by Claude Code, Codex or Grok CLI with a live model |
 | World bridge: MCP ⇄ live browser world (`WorldSessionRouter`; ops `external_tool_call` / `external_tool_cancel`; `connectWorldBridge`; `WorldAttachClient`; `clinicalcraft mcp --attach`, `list_live_sessions`; the web switch, badge and labelled approvals) | yes (A8, A8b; hardening S5, S9, S10, S11) | router over HTTP (token, channel secret, registration validation and caps, routing, acks, dedupe and conflicts, timeouts, cancellation, expiry and heartbeats, DELETE, re-delivery, limits, CORS, shutdown); session ops; the browser client against a real server in Node and against a fake server; MCP attach over stdio with a stubbed server; the review reproductions as regression tests; web `ExternalControl` / `BrowserMover` in hidden tabs; Playwright `external-agent.spec.ts` (en + zh-CN) | end to end with real processes (`world-attach.e2e.test.ts`: `serve` + a headless embodied STEMI session through the client + `mcp --attach` over stdio; a decoy session of another token holder never reached); Playwright: a served build, the switch, `mcp --attach` paired by the id and key read from the badge, the ECG through the cart, an approval clicked in the labelled dialog, a hidden tab's walk, a denial, disconnect → `session_closed`, a resumed encounter starting off | no — hardened against the review's reproductions, never independently audited; plain HTTP (terminate TLS in front of `serve`); one shared server token, no user accounts; the registry is in memory (a restart drops live sessions until the browser re-registers); 16 live sessions, 4 per client. Sec, Rel, Dep, Ops |
 | Embodied benchmark (`@clinicalcraft/bench`: scenario schema, suite `embodied-v1` with 46 scenarios in 8 categories — 44 `dev`, 2 held out —, isolated deterministic runs, recorder, spatial / authorisation / safety audits, predicates on authoritative state, Wilson intervals, JSON + Markdown reports with the controls labelled as such and the denominators apart — cases, scenarios per case, the most frequent case's share, splits, history-taking / time-critical / team coverage; agents `reference`, `scripted-llm`, `llm`) | yes (A7; transport scenarios FX-T; audit 2026-11-12 P1-10, P2-14) | every scenario file validates (schema + references; a held-out one has no plan); every predicate kind true and false on a real run; Wilson against Newcombe 1998; 3 scenarios × each agent kind (the `llm` agent with a fake provider); a broken agent that only claims success scores 0; limits, budget, live-agent refusals; the control / model labels, the coverage and the held-out split (`bench.test.ts`, `scenarios.test.ts`); CLI | controls: `reference` 138 / 138 runs, `scripted-llm` 132 / 132 (its 6 held-out runs not run), 0 accepted spatial or authorisation violations, every trace identical across seeds; the live-run refusals | no — **no live-model run recorded: model competence is unmeasured**; 24 of the 46 scenarios (52 %) use the STEMI case, 5 work a whole case, 3 coordinate with staff, none uses a CMCR case; one acting agent (the clinician) per run |
 | Patient transport (G8, FX-T: `transport_patient` operation, learner tool, `/transport`, `delegate_task … transport_patient`; relocations by authored `destination` / phase `location`; `patient-at-provider`; the bedside, the patient's monitor and the screen follow the patient; web: the bed pushed with the patient on it, `placePatient`; IX: an ambulatory patient walks upright and lies down only on arrival, never lying without a trolley; journeys in the event log, audit 2026-11-12 P2-11: `patient.departed` / `patient.arrived`, transports by bed, trolley or on foot with the handover, walks with someone with the follower's own path, relocations with their cause — no journey) | yes (FX-T, IX, P2-11) | world `transport.test.ts` (IX: the SMZL outpatient walks to the CT and back, a sitting outpatient without a trolley walks, an interrupted walk leaves them standing), `journey.test.ts` (P2-11: a walk with someone leg by leg, a hand-steered stretch, a jump of the walker's body stopping the walk together where the follower was, a transport picking them up mid-walk, a clinical stop; bed / trolley / on foot, departure → walk → arrival in order, the ward nurse taking over at home, a relocation with no journey; zh-CN), `nav/backend.test.ts` (`ignoreObstacles`: through an obstacle, never a locked door), the hint property with transports, operability with the peak-flow station; agent `session/transport.test.ts`; autopilot transports (PE: the clinician; stroke in `teaching-hospital`: the porter); bench `workflow-pe-ctpa-transport`; web unit and e2e `transport.spec.ts` | the 10 cases × 2 languages in their own facility at the clinical-mode score; the teaching hospital's porter transports | no — team relocations are not animated in the browser; no transport rides a wheelchair; the handover is whoever stands at the bedside, not a spoken hand-off (§14.3) |
-| A study done on the patient at a device, stage by stage (§8.7, audit 2026-11-12 P1-7): ordered wherever a clinician orders, acquired with the patient on the device (`acquire`, recorded by the session; text mode: implied at the order), released a turnaround after the acquisition, the review and the resulting action recorded; "ordered — the patient must go to …" as a state of its own (tools, `/results`, the nurse, the web); the patient's journeys (`PatientPlaceState.legs`: who held responsibility in transit, departure, arrival, the monitor that travelled — `transport_patient {monitor}`) | yes | core `acquisition.test.ts` (the audit's replay: a CTPA ordered at minute 1 is neither acquired nor released at minute 30 on the ward; with a transport the stages in order; text mode unchanged); world `policy.test.ts`, `transport.test.ts` (ordered from the ward, acquired on the scanner, the journeys, a monitor taken along or refused — on the transit, and with no free spot on arrival still with her, W4); agent `session/transport.test.ts` (ordered at the bedside and done on arrival, or at the order's minute with the patient already on the scanner; never entered by a learner); web `ui/panels/orders-not-done.test.ts` (the test button and evidence card, en + zh-CN); bench `predicates.test.ts`, `audit-acquisition.test.ts`, `workflow-pe-ctpa-transport` | `cases verify --all` (text mode); the in-world demonstration of every built-in case in both languages at the clinical-mode score; both benchmark agents 123 / 123 | no — the scan takes no time of its own (it is in the turnaround); who stays with a patient waiting at a device is not recorded (only the journeys are); the travelling monitor is a record, not physiology; no review by clinical educators |
+| A study done on the patient at a device, stage by stage (§8.7, audit 2026-11-12 P1-7): ordered wherever a clinician orders, acquired with the patient on the device (`acquire`, recorded by the session; text mode: implied at the order), released a turnaround after the acquisition, the review and the resulting action recorded; "ordered — the patient must go to …" as a state of its own (tools, `/results`, the nurse, the web); the patient's journeys (`PatientPlaceState.legs`: who held responsibility in transit, departure, arrival, the monitor that travelled — `transport_patient {monitor}`) | yes | core `acquisition.test.ts` (the audit's replay: a CTPA ordered at minute 1 is neither acquired nor released at minute 30 on the ward; with a transport the stages in order; text mode unchanged); world `policy.test.ts`, `transport.test.ts` (ordered from the ward, acquired on the scanner, the journeys, a monitor taken along or refused — on the transit, and with no free spot on arrival still with her, W4); agent `session/transport.test.ts` (ordered at the bedside and done on arrival, or at the order's minute with the patient already on the scanner; never entered by a learner); web `ui/panels/orders-not-done.test.ts` (the test button and evidence card, en + zh-CN); bench `predicates.test.ts`, `audit-acquisition.test.ts`, `workflow-pe-ctpa-transport` | `cases verify --all` (text mode); the in-world demonstration of every built-in case in both languages at the clinical-mode score; both benchmark agents at 100 % (138 / 138 and 132 / 132 runs) | no — the scan takes no time of its own (it is in the turnaround); who stays with a patient waiting at a device is not recorded (only the journeys are); the travelling monitor is a record, not physiology; no review by clinical educators |
 | Interaction round (IX): free text to the patient held to conversation range; walking with the patient (`escort_patient` / `release_patient`, a spot of their own advanced by their own planned steps — W3, positioned studies; the follower's own path and arrival recorded, P2-11); repositioning (`reposition_patient`, the case's positioning treatment first); requests in words to everyone (zh-CN + en: the patient's movement and posture; every colleague's tasks within their scope, come, go back, show the way, where is …, refusals in their own voice); a model-voiced colleague's `do_task`; colleagues by name (`user_message.staff`, `staffId` on the events, their own conversation and persona; role-true offline replies); web: the companion drawn and speaking, speech animating the one who spoke, body language, the patient drawn walking on the walker's path, sentence chips per role, action-required feedback that stays | yes (IX) | world `posture.test.ts` (lie down, sit up, stand, lapse on clinical positioning, who cannot, where not, snapshots), `escort.test.ts` (follow, sensor poses, studies need positioning, home, range, who cannot walk in both languages, roles, wait, clinical state ends it, snapshots, recent events), `journey.test.ts` (their own route through no wall or window; hand-steered steps with no world version; a turn on the spot moves nobody; the verifier's replay: a move through a window is no step — the walk together ends in the room); agent `movement-intents.test.ts` and `staff-intents.test.ts` (requests and look-alike history questions, both languages), `staff-talk.test.ts` (a nurse by name attaches the monitor, gives the aspirin, records the ECG in Chinese; the receptionist refuses and names who can; a treatment the case lacks is talk; come, go back, where is, show the way; lie down / stand up; PE's positioning scored; an imposed posture kept; "Can you lie flat?" answered; a scripted model nurse acting through `do_task`, none in clinical mode; role-true offline replies), `embodied-talk.test.ts` (refused from the entrance with nothing credited, the companion, clinical mode unchanged, follow / wait / come with me to the CT / back to bed / a nurse by name takes the patient, colleagues' voices and conversations, the receptionist's identity prompt); web `trail.test.ts`, `talk.test.ts` (speaker resolution, per-colleague windows, the UI's sentences parse), `feedback.test.ts`, `embodied-world.test.ts` (a question from the entrance is not sent; "Please follow me." drawn following); e2e `escort.spec.ts` (the companion speaks with their own mouth, follow and wait, SMZL walked upright to the CT, a nurse answering a chip in her own voice and walking over while the receptionist refuses, the patient lying down when asked), `embodied-review.spec.ts` (the delegate chip said to Lin Xiao, her answer) | the web e2e `escort.spec.ts` in Chromium + SwiftShader; the whole vitest suite; the infrastructure benchmark agents and the embodied autopilot unchanged (their reference paths use no free text to the patient and no escort) | no — the phrase set is fixed (no model interprets requests); the companion has no body in the world model; no live model has been asked to move a patient in words; not reviewed by clinical educators |
 | Truthful bystander cues (G12): posture from clinical state (authored `posture`), oxygen accessory from the authored `device`, a patient who cannot speak (`patient.nonVerbalWhen` → `cannotSpeak`) | yes (FX-T; cannot speak: the content-standard round) | core `transport-fields.test.ts`, `cues.test.ts`, `nonverbal.test.ts`; world perception / posture / `speech` cue; agent anaphylaxis posture, `session/nonverbal.test.ts`; web e2e (sitting up changes the drawn patient) | the 10 cases' authored fields (`cases verify --all`) | no — Rel, Perf (§14.4) |
 | Screen rule, learner text, lazy hints (extra review items 1–5; the device's side and one region lookup, audit 2026-11-12 P2-13, P2-15) | yes (FX-T round) | `screen-rule.test.ts` (read ⇔ policy over sampled points; the reviewer's spots), `screen-source.test.ts` (whose bedside a device's live screen shows: the audit's replay, the next bed's equipment, idle carts, out of service, the patient on the CT table; W2: the patient taken to CT and back, relocated or walked away — a connected cart unplugged, connected again only by a new act), `region-lookup.test.ts` (the CT / MRI wall, corridors, the outdoors, levels, the build zone — W5; `regionName` and `roomAt` = the lookup at every sampled point), world `i18n.test.ts` (no raw tool id; both languages, same placeholders), unsupported operations named, `hint-cost.test.ts` (budget, identical results), delegation sentences | web e2e (out of view, "Go there") | no — ranking a hint still costs a reachability flood per new cell (≈ 1.3–1.8 s for 60 cold cells), paid only when read. Perf |
 | Reference demonstration (`clinicalcraft bench demo`) | yes (A7) | STEMI in both languages: every step confirmed by engine + world state, the per-step chain with ids and versions, the assessment span; an encounter cut short fails | `docs/bench/demo.en.md` / `demo.zh-CN.md` regenerated on 2026-11-14: 50 steps, 287 spans, 26 world actions, 0 violations, 22 / 22; the trace is byte-identical when regenerated | no — demonstrates the infrastructure (a replay), not clinical reasoning |
 | Content scale (case index, lazy per-case chunks, paginated ETag'd server API, `CaseLibrary` in the CLI and MCP) | yes | unit: indexer, case store, server content API, the web index plugin | measured with 100–1 000 synthetic cases (§11) | no — browser start-up and case switching with a large catalogue unmeasured; first-load validation ≈ 150–230 ms per case. Perf |
-| Operative field (`procedure`, `operate`, docs/PROCEDURE.md): anatomy, regions, ports and instruments, safety views judged on the field, unsafe acts and injuries that follow from the anatomy, the operator's view (handles, never duct names), `observe_field` / `operate` tools, `safetyGates`; a colleague holding a port (`hand-over`, `delegate_task hold_traction`), traction that falls when they leave the table (`exposure-lost`); the web's scope dock beside the theatre with one presentation queue | yes (procedure round; the assistant and the dock: the 2.5.0 recommendations) | core unit tests: a safe path, adversarial paths (habitual traction, a misidentified common bile duct clipped and divided, clipping without a pause, a claimed but untrue view, a bleed managed, hidden-hazard energy, a torn gallbladder), bail-outs, reach and port ergonomics, determinism; hand-over rules (`approach.test.ts`); the presentation queue and the exposure window (web `scope-presenter.test.ts`); SurgeryCraft `case126-release.test.ts` and the fourth browser demonstration | not validated: no surgical, anaesthetic or radiological review; the one case using it (SurgeryCraft cmcr-1654623) runs on reference anatomy | no — rule-based tissue states, not calibrated mechanics; the web panel is a first version. Rel, Val |
-| Care team (docs/TEAM.md; §8.5): `case.team`, team scenarios chosen at `start` (hidden), `TeamScheduler` (rounds, autonomy auto / step / off), offline role policies (circulating nurse, scrub nurse, the count, the simulated surgeon, a colleague holding information — audit 2026-11-12 P1-9), messages with check-back, action receipts with the true initiator, claims, exactly-once action ids, `team` op / `team_event`, `team` transcript items and `SessionSnapshot.team` (with the scenario's lifecycle: pending / active / completed and its set-up event), web Team panel and team clock, one scheduling path (the learner's acts, external agents, every autopilot step), `bench team` scored by obligations (assigned / activated / completed / escalated / invalid); the surgical count as one record by item identity (`SessionState.count`, §8.1 record-backed boards bound to the patient's room) | yes (team round) | core `team.test.ts` (consistency, facility fit, start), `count.test.ts` (11: every count ending, 6/5, a false 5/5, a documented transfer, closure recorded or refused); agent `team/policy.test.ts` (22 rules on hand-built views), `team/session-team.test.ts`, `session/identity.test.ts`; bench `team/score.test.ts` (obligations), `team/inform.test.ts` (the stroke case's information handoff: found and reported by `bench team`, an act before the information it waited for failing the run, the single-learner path unchanged); SurgeryCraft `tools/case126-team.test.ts` (16: the two-nurse handoff while the learner watches, relief, moved and missing instruments, the surgeon away, one owner for two requests, save / restore mid-handoff with one hand-over, every count ending in learner and observer mode, closing on a hold, who a reply is for, named colleagues, speech under anaesthesia) and `tools/case126-count.test.ts` (11: the field, the board, the RF wand, the Sign Out, the team and the score agree on every count ending; a save before the operation; the headless autopilot) | `bench team` over Case 126: 11 / 11 scenarios (11 activated, 11 completed, 2 appropriately escalated, 0 invalid), every one exactly once; over the built-in content: 2 / 2 (`acute-ischemic-stroke`: the anticoagulant history asked → supplied → received and read back, tenecteplase after it — both thrombolytics it holds up tracked, alteplase not given; escalated at once with the holder away), the case's single-learner path, `cases verify` and in-world demonstration unchanged; the browser (2026-11-02, Case 126 under `serve`, Chromium + SwiftShader): the team clock carried a needle-holder handoff through to "seen to be done", and the autosave kept the team — the count record, the board binding and the reload of a pending scenario not yet demonstrated in the browser | no — rule-based policies for two duties, the count and passing on one recorded fact; no language model drives a team member; two cases (Case 126, the stroke case); not reviewed by perioperative or emergency nurses. Rel |
-| Concealed items and `search` (§8.6) | yes (team round) | world `conceal.test.ts` (out of observations, `find`, `canSee`, memory and events; refused by id and as a goal; revealed within reach or from inside the patient into the hand; kept by a snapshot) | the Case 126 count scenarios (a swab under the Mayo stand, in the wound, gone from the room) | no — concealment is set by a scenario only; nothing hides an item during play. Rel |
+| Operative field (`procedure`, `operate`, docs/PROCEDURE.md): anatomy, regions, ports and instruments, safety views judged on the field, unsafe acts and injuries that follow from the anatomy, the operator's view (handles, never duct names), `observe_field` / `operate` tools, `safetyGates`; a colleague holding a port (`hand-over`, `delegate_task hold_traction`), traction that falls when they leave the table (`exposure-lost`); colleagues by their controls (core `seatCheck`: the control a step is worked with, an instrument only the operator works; a colleague's insert into an empty camera or assist port, consent, two hands, crossed hands the operator's, whose step an unsafe act or an injury was — `by`; anyone may say an injury aloud, a colleague's word recorded as theirs and the recognition the operator's own; a member the team scenario makes absent takes no part), the camera (`aim`, `zoom`; work off its aim counted, `out-of-frame` at a close view, the scope taken out during a bleed), passes (`pass`, needed in the scrub nurse's place only), the stand-in surgeon normalised to the operator, refusal reasons in words a front-end localises, a step's `ref`; the web's scope dock beside the theatre with one presentation queue | yes (procedure round; the assistant and the dock: the 2.5.0 recommendations; colleagues, the camera and passes: the theatre positions round) | core unit tests: a safe path, adversarial paths (habitual traction, a misidentified common bile duct clipped and divided, clipping without a pause, a claimed but untrue view, a bleed managed, hidden-hazard energy, a torn gallbladder), bail-outs, reach and port ergonomics, determinism; hand-over rules, colleagues, a colleague's word aloud, the camera and passes, whose part a step was (`approach.test.ts`, 30); in a place, the reasons, refs, the English messages word for word, the reference path's outcome whatever the camera does in every variant (`team-field.test.ts`); the gate by control (`seats.test.ts`); the one presentation queue, the exposure window and a place's steps frame for frame — the stand-in's and the learner's own, a refusal's reason in the learner's words in both languages (web `operative-playback.test.ts`); the window by place: every offer of each place checked both ways against the session (core's gate and the reducer) — Hand to only a colleague at the operating table (the world's rule), passes only to whoever may put the instrument in, no insert before the gas, the camera aimed only by its holder or the operator on an unheld camera port and the field's reason otherwise, "Ask for" in the scrub nurse's place (web `surgery-controls.test.ts`) —, the gate the session's precheck and the window share and the engine's verdict on a step without taking it (core `field-gate.test.ts`), the picture aimed at a region and nearer at a close view (web `surgery-scene.test.ts`); SurgeryCraft `case126-release.test.ts` and the fourth browser demonstration | not validated: no surgical, anaesthetic or radiological review; the one case using it (SurgeryCraft cmcr-1654623) runs on reference anatomy | no — rule-based tissue states, not calibrated mechanics; the web panel is a first version — by place it offers the steps the field takes now (ports and their holders, Take / Hand back / Hand to, the camera block, the instrument table), operating it offers what each instrument does and the field refuses the rest; lens soiling, rotation and the horizon are not modelled. Rel, Val |
+| Care team (docs/TEAM.md; §8.5): `case.team`, team scenarios chosen at `start` (hidden), `TeamScheduler` (rounds, autonomy auto / step / off), offline role policies (circulating nurse, scrub nurse — her passes in the field too, an instrument looked for where it is believed to lie out of sight —, the count — a count or a scan of the patient asked at closure —, the simulated surgeon, a colleague holding information — audit 2026-11-12 P1-9 —, the assistants at the table: a request about the field read back, carried out and reported, the camera following the work), messages with check-back, action receipts with the true initiator, claims, exactly-once action ids, `team` op / `team_event` (`ask`, `count`; status with the place and line-up), the team's own caller `team` (a member's step in the operative field through the one tool path, carried out once by its `ref`, in a turn of its own that always ends; never asked about but the stand-in's call-out), the stand-in surgeon while the learner holds a place (the reference path read from the field's record, its requests about the field, the call-out and its stop, one step a round — none while it waits on the learner for what is still theirs to give —, the traction the safety pause needs restored first or the pause not taken — nor a clip, a division or a coagulation —, closure only on a settled count — what it needs asked of the team, never waited on in silence —), the team's walk to where a device's step works before the step (the world's goal `{interact, id, operation}`, §7: once for the step, clear of the other bodies), `team` transcript items and `SessionSnapshot.team` (with the scenario's lifecycle: pending / active / completed and its set-up event), web Team panel and team clock, one scheduling path (the learner's acts, external agents, every autopilot step), `bench team` scored by obligations (assigned / activated / completed / escalated / invalid); the surgical count as one record by item identity (`SessionState.count`, §8.1 record-backed boards bound to the patient's room) | yes (team round) | core `team.test.ts` (consistency, facility fit, start), `count.test.ts` (12: every count ending, 6/5, a false 5/5, a documented transfer, closure recorded or refused, who counted — a condition's `by`, never a late repeat of a colleague's settling count); agent `team/policy.test.ts` (82: the rules on hand-built views, the wound checked for a hold — only what the search brought to light taken out, never a swab lying near —, information a colleague holds, the assistants — the camera following the work among them —, the scrub nurse's passes and the stand-in surgeon: its plan from the record — the operator's own names its own —, a colleague's step of the reference asked for, the traction on an assist port asked of the traction assistant before it, a hand-over asked of whoever holds the control, every request — asked at most twice, never a port taken unasked —, the call-out and the stop, injuries, suction, gas lost and the scope out, the gas through a device worked from elsewhere — walked to first, once, then back to its post unless another body stands there —, the traction the safety pause and any step on tissue need restored first — the grasper put back into its port too, an assist port's asked of the traction assistant first —, the count before closure — asked of the team, the learner's place told when it is given up on them, never waited on in silence —, refusals waiting for the learner's word, a walk away from the table, a request the record has gone past; the scrub nurse looking where an instrument is believed to lie out of sight, the circulating nurse asked at closure — counting herself, a recount, a scan of the patient with the RF wand, read from the count's record), `team/places.test.ts` (32: each place through to the close with a scripted learner — the traction assistant with three surgeons among them —, the place member's own reference steps asked of the learner, the gas through the tower — one worked closer to the patient than the stand-in stands walked to once, the gas at the first attempt, then back to its post, turned to the patient as it stood there —, a gas fault and the scope taken out mid-operation, resumes mid-run and in learner mode after a pass, a configure refused while a place is held, a resume its settings would stop, a stopped call-out, the refusals — the engine's own in the learner's words —, the team's own pace while the stand-in waits on the learner, the traction the safety pause and the gallbladder bed's dissection need — a grasper taken out put back first —, the scrub nurse's place finding an item out of its first view, the count at closure in a place — nobody to count, nobody who can, a swab gone and the patient scanned — a team restored older than the count's record never scanning again —, nothing to scan with, the scrub nurse's own count — given up on them, refused then and after the closure —, the place's own part credited), `team/session-team.test.ts` (38: `team ask` for traction and letting go — by name or position too —, observer mode in a place, one stand-in step per turn, a team run stopping for the learner's part — a need still being fetched too —, every team step's turn closed in the default approval mode — the call-out's too, approved or stopped —, declines, saves mid-request with the team's record behind the field's and every act once, the camera holder following the work — a camera taken through a delegation too —, the call-out, `team count` — a team whose surgeon holds the count too —, whom a need is for, the reserved `team` profile, an old checkpoint, a team saved when an information need held up a single act, an item out of the scrub nurse's sight looked for with the learner operating), `session/identity.test.ts`; bench `team/score.test.ts` (obligations), `team/inform.test.ts` (the stroke case's information handoff: found and reported by `bench team`, an act before the information it waited for failing the run, the single-learner path unchanged), `audit-scope.test.ts` (the team's steps read with the team's rung; the join of a place nobody's act, in the safety lists too — an out-of-order attempt it applied is in neither, the learner's own one an invalid attempt); SurgeryCraft `tools/case126-team.test.ts` (16: the two-nurse handoff while the learner watches, relief, moved and missing instruments, the surgeon away, one owner for two requests, save / restore mid-handoff with one hand-over, every count ending in learner and observer mode, closing on a hold, who a reply is for, named colleagues, speech under anaesthesia) and `tools/case126-count.test.ts` (11: the field, the board, the RF wand, the Sign Out, the team and the score agree on every count ending; a save before the operation; the headless autopilot) | `bench team` over Case 126: 11 / 11 scenarios (11 activated, 11 completed, 2 appropriately escalated, 0 invalid), every one exactly once; over the built-in content: 2 / 2 (`acute-ischemic-stroke`: the anticoagulant history asked → supplied → received and read back, tenecteplase after it — both thrombolytics it holds up tracked, alteplase not given; escalated at once with the holder away), the case's single-learner path, `cases verify` and in-world demonstration unchanged; the browser (2026-11-02, Case 126 under `serve`, Chromium + SwiftShader): the team clock carried a needle-holder handoff through to "seen to be done", and the autosave kept the team — the count record, the board binding and the reload of a pending scenario not yet demonstrated in the browser | no — rule-based policies for the instrument handoff, the count, requests at the operating table, the stand-in's operation and passing on one recorded fact (model-driven members choose among the rules' moves); the stand-in follows the reference path with the base anatomy only — no plan of its own, no bail-out it chooses, a complication met by saying it aloud and suction —; it never fetches the RF wand itself nor orders an X-ray — an escalated count in a room without a wand stops it, saying why —; two cases (Case 126, the stroke case); not reviewed by perioperative or emergency nurses. Rel |
+| Theatre positions, controls and places (docs/TEAM.md §1, docs/CHARACTERS.md §2): the positions first and second assistant (`assistant-surgeon` the first's old name); nine controls with each position's defaults, the camera following who is present; duty `assist`; a team member's `position` and `controls`; the surgeon's `standIn` (a surgeon of the team's room); line-ups; rubric `seats`; an operation's `control`, which the world enforces (an operation restricted by control, who checks the wound: §8.2, §8.6); the places at `start {seat, lineup}` — the operating surgeon's (no place: the learner as always) and three in the team, offered only to a member present with a part in the operation along the reference path (core `engine/place-part.ts`, `placePartIn`), which join an untouched encounter at the team's phase along the reference path within the start (`SessionState.seat`, `joined`; one recorded action, `act-<joined.seq>`); assessment by place — a place's own part credited by `steps` by place and the count's `by` (tallied from the join on) —; core `engine/seats.ts` (the resolvers) and the team checks; a refused start's reason (core `START_REFUSALS`, `RefusalReason`) and its words in the learner's language (agent `start-words.ts`, `startRefusalText`); an encounter nothing scores said "Not scored", never 0 % (core `isScored`); the two assistants' role cards and dress, the surgeon's and the scrub nurse's division of work | yes (core vocabulary, resolvers and checks — a place's part, a start's refusal reasons —; the operative field's gate; the world's operations by control and who checks the wound; the session: the learner's steps as their place, the scope of practice and delegation by control, lookup by position, the scrub nurse kept at the sterile field; the care team at the table: requests about the field answered by control — the assistants' traction and camera, the scrub nurse's passes —, `team ask` and `team count`, the team's own caller, the stand-in's critical step asked as its call-out; the web: the place picker and its start — a place not offered shown so, with why, "Enter the world" and "Start over" disabled, and the one gate every new in-world start passes (`app.startCase`) holding it back; the engine's refusal worded from its reason —, a case served without its reference solution joined along the place path served beside it, the body and the first-person view at the team's table, the surgery window by place, the team's window by place — answers for the learner's member in any place, Ask / Need / Count, what the stand-in waits for —, the call-out card, delegation chips by control and colleagues by position, device panels and the wound search asking the world, the badge and the scrub nurse's bar, name tags by the facility's position, the gloved hand, the debrief of a place — "Not scored" where nothing scores it —, the demonstration greyed out in a place with the session's words, a new start in a place opened with its team paused until the call-out card can answer it; the terminal and MCP: a place at the start — `play` / `exec --seat` (with `--lineup`, `--team`), `start_case {seat}` —, a refused start in the learner's words then what the case offers, "Not scored" for an encounter nothing scores, `/seat`, `/team` and `/operate`, "→ you" on the team's lines to the learner, the call-out asked in the REPL with its own keys, MCP's `team` tool and its call-out answer, the tool forwarded to a live session; `bench team --seat`, each place played by its own policy to the operation's close) | core `seats.test.ts` (32: defaults, the old name, positions by duty priority, an operating team — the instruments or the count kept — apart from a care team at the bedside, the camera by presence, places, a served case, bodies and their closed field identity, controls in the field and the world; the field's gate by control for each member, a colleague outside the team or listed but not in it this encounter, an absent member, a taker — narrowed by a session too —, the stand-in normalised, passes and a condition's `by`), `place-part.test.ts` (a place's part along the reference path — the camera, the passes, the traction, a colleague's own step, the count; the first assistant beside two surgeons on three ports none —, a case whose operation cannot be read keeping its places, the places offered exactly those a start accepts; a start's refusals with their reasons, `START_REFUSALS` disjoint from the field's and the tool gate's; a recorded start judged as when it was taken — the place's part at a new start only), `places.test.ts` (17, and the built-in library: the start, an untouched encounter, a served case, the join and transcripts that replay to the same state, the reference path's checks — with an operation, a team working from a phase before it refused —, assessment by place — a place's own steps counted from its join —, every built-in case assessed as before, a place no rubric item names not scored), `procedure/approach.test.ts` (whose part a step was: the kinds a colleague may take, by place and the operator's), `team.test.ts` (a failing case per new rule, relief in each scenario, the stand-in in the facility); agent `characters.test.ts` (the two cards, titles from core, `positionOf`, the surgeon's and the scrub nurse's work, no card offering to clean the lens), `team/places.test.ts` (a clinical session or settings that would stop the stand-in refuse a place, and a configure that would is refused while it is held; each place sees the reference operation through with a scripted learner — the camera holder with two and with three surgeons, the traction assistant with three, the scrub nurse's passes, the scrub nurse on a break, the place member's own reference steps asked of the learner —; insufflation through the tower that offers it, with the stand-in's own body; a gas fault and the scope taken out in the middle of the operation; a resume from the transcript or a snapshot in the middle of a team run repeats and skips no stand-in step, nor one in learner mode just after a pass; a stopped call-out; no round after the learner's act while the stand-in waits on them; the traction the safety pause needs; an instrument out of the scrub nurse's place's first view looked for; the count at closure in a place; the place's own part credited — what the learner did, never what the stand-in did for them), `start-words.test.ts` (every start refusal word for word in both languages, the forms with a team to choose and with none: a member by the facility's name or by position, the team that offers a place by its words, what was asked as typed — never an id), `action-ids.test.ts` (a place's start is one action id), on the agent's theatre fixture `seat-operate.test.ts` (the first assistant's port and traction, dissection refused before any approval in both languages, the engine's English message after the reason, no `actor` or `ref` entered, whom the operator hands a port by their controls, a step naming an absent member refused before any approval, body-less MCP / CLI / external calls as the learner's body, in-world only, no demonstration in a place, the body at the table once across a save and resume, on a spot no other body stands on — world `nav/backend.test.ts`: a place to stand —, and the stand-in's own walk to the table beside them, never on them — world `actions.test.ts`: a walk with `parameters.clear` —), `scope-review.test.ts` (the theatre's work by control: the anaesthetist refused traction, the scrub nurse's passes, the colleague standing by, the learner's body in and out of a place), `delegation-theatre.test.ts` (the camera by hand-over and into an empty port, aim, passes, traction by control and position, the colleague standing by, the operating stand-in and colleagues who take no part passed over and refused, the camera port only, the report's names), `tools/field-words.test.ts` ("you" is whom the words are said to; the count's record as the learner reads it), `agents/joined.test.ts` (a place's debrief: the place and what the team did before the learner joined), `tools/consult-target.test.ts` (positions in words), `assist.test.ts`, `staff-autonomy.test.ts`, `sterile-field.test.ts`, `place-people.test.ts`, `team/policy.test.ts` and `team/session-team.test.ts` (the assistants at the table, the scrub nurse's passes, `team ask` / `team count`, the call-out asked before the stand-in's clip — actorId and the line in both languages —, never in bypass mode, an assistant's or the scrub nurse's step never asked about); bench `audit-scope.test.ts` (a team scrub nurse's pass through the authorisation audit; the team's steps with the team's rung); web `npc.test.ts` (every position dressed, the scrubbed ones gowned and gloved); world `behaviors.test.ts` (operations offered and refused by position — the scrub nurse loads a stapler and cannot fire it, the circulating nurse switches the tower on, the anaesthetist isolates the lung —, the learner without a place and in one, the colleague standing by, the stand-in, the next step a hint names, `availableActions` equal to the action bus's verdicts, a byte-identical snapshot round trip), `actions.test.ts` (refusals naming the holders and the position in both languages, with no hint; the wound during the operation — after a conversion too —, not before it, after it is closed or abandoned, once the case leaves the operation's phases, or outside the team's room; a placement searched, and a search where one stands), `i18n.test.ts`; the library index's places and line-ups equal to core's `seatsOf` (agent `library.test.ts`), a case served without its solution and its place path (core `place-path.test.ts`, server `content-places.test.ts`: the index, `/place-path`, the same places and the same join — a saved encounter's too, in a place a new start no longer offers), the web's place picker hidden for every built-in case, `?seat=` / `?lineup=` / `__QA__.start` (its four-argument form the operating surgeon), the places the full case offers once loaded (`seatsOf`), one the line-up or the team scenario does not offer shown as such, with why (`placeUnavailable` and its words), a served case's start in a place joining as the full case's, a served case that starts in its team's phase given its path all the same — its stand-in operates —, a place path that cannot be had said by its kind, the settings the session kept while a place is held and a resume they would stop, the view at the table once and not again on a resume, a new start in a place opened with its team paused — nothing asked in the start's own round, the stand-in's call-out asked once the team goes on and answered on the card, the encounter saved as soon as the team goes on, a served case's places judged as the start will once its place path has come — fetched once, begun by the picker, shared with the start, a failed fetch asked again by the next start only — (web `places.test.ts`), the one gate every new in-world start passes — a place not offered never sent, said as it happens with nothing kept under the rows, nothing ended, saved or started, a save's own place not judged there, nothing judged out of in-world mode; the engine's refusal worded from its reason in the UI's language, and worded again after a language switch, the session's own in each language (web `start-gate.test.ts`) —, the window by place (web `surgery-controls.test.ts`, on a four-port case — on three ports the first assistant's start with three surgeons refused, `place-no-part` —), the people and the camera in the learner's words — "held by you", a name the facility qualifies said once — (web `field-names.test.ts`; the same in the world's labels and the map: `embodied-link.test.ts`, `map-data.test.ts`, `npc.test.ts` — `isQualifiedName` —, and under a colleague's portrait: `talk.test.ts`), both languages' keys and blanks (web `i18n/positions.test.ts`); the engine's own refusal of a place said in the learner's words alone, its English kept in the event, the session's own refusals asked again in each language (`placeStartRefusal`, `standInRefusal`), a resume with settings that would stop the stand-in, and an encounter saved in a place before its part was judged resumed in it (agent `team/places.test.ts`); the team's window (web `team.test.ts`: answers for the learner's member in every place and none while observing — none to a request the stand-in gave up or saw done —, a read-back confirmed or declined without words and the line said answered until the stand-in goes on, information told to the learner read back once, the team listed with positions — you, standing by, a relief colleague, one away —, the Ask row the operator's only, Need / Count as the session's `team` ops — refusals and warnings as said —, the call-out card only for the stand-in's request and its answers — the dialog's buttons and Esc — the card's own approval responses, a stopped call-out let go on, the follow tasks not listed, a walk not a device's step, a device's step by the world's name for it and a failure with why — the field's reason, "you stopped it" for a call-out the learner stopped), the default approval mode in the web store (web `store-team.test.ts`: the team's turns — an approved and a stopped call-out — leave nothing driving; the team's, the staff's and the real-time clocks tick; the team's clock held while the stand-in waits on a learner who has not answered — its request never given up — and going on once they answer), a colleague's window keeping its delegation and the team's lines said to that colleague (web `store.test.ts`), chips from `RoleState.delegable` and the field's verdict for that colleague — never the operator's instrument, never a third port — and delegations shown by name (web `talk.test.ts`), `@` mentions by position through `lookupStaff` — `@surgeon` too, the learner's own place nobody else's by the agent's one predicate `ownPlaceWord`, the resolver itself still naming the member who stands by —, and a role's window never the colleague standing by (web `app-logic.test.ts`), a device's operations and the wound search as the world says — a refusal the learner's own steps fix left to press, the reasons said — (web `orders.test.ts`; world `offers.test.ts`: `offers` and `searchRefusal` equal to the action bus, `fixable`, read-only), the scrub nurse's bar — the instrument asked for after the read-back and the confirmation, nothing offered while observing, what is carried handed to the stand-in — (web `scrub-bar.test.ts`), the debrief's first-try metric of the learner's own decisions — "Not scored", never 0 %, where nothing in the encounter scores the place — (web `debrief.test.ts`), the lock's words in a place the session's own refusal of the demonstration, in both languages (web `demonstration.test.ts`), the gloved hand and name tags by the facility's position (web `npc.test.ts`), the places in the browser (e2e `places.spec.ts`: no row for any built-in case — every case card clicked, in a time budget that follows the library —, the demonstration offered; a team case's places — the first assistant not offered with three surgeons, why under it and "Enter the world" disabled, saying why (its title and `aria-describedby`), until the case's own team is chosen; a double-click on the case held back, the place rows brought into view — and a first-assistant start from the case card's own Enter, at the table, gloved, the team gone on at its own pace once entered and the encounter saved so, the demonstration's buttons — the HUD's, the pause menu's, the panel's Start and Watch — greyed out with the session's words, the window and the team's window by place; on a case whose team works from the clipping on, the stand-in's call-out on its card once the encounter is entered, let go on there and the clip); the terminal (cli `place.test.ts`: the flags and the first action, a refused start in the learner's words then what the case offers — the first assistant with three surgeons on three ports among them —, a resume its settings would stop, a headless exec answering the stand-in with `/team reply` and `/operate` to the operation's close — the call-outs approved by its client in the default approval mode —, the REPL's place lines, "→ you" and the call-out's keys, `bench team --seat` — a line-up no case declares a usage error, and a place no case offers with it (the first assistant with three surgeons on three ports) —; agent `commands-team.test.ts`: `/seat`, `/team`, `/operate`, `/field`, the observer refusal naming `/team play`, the learner's own place named in an `@` mention or `/delegate`; cli `not-scored.test.ts`: "Assessment: not scored" in both languages — `/assess`, `exec`'s summary, `sessions show` of a saved report —, the operating surgeon's score as always; bench `not-scored.test.ts`: the demonstration's report), MCP (`team.test.ts`: `start_case {seat}` and `not_embodied`, a refused start's words then the places offered, a mid-case `get_debrief` naming what the team decided before the learner joined by number only, the `team` tool's reply and its refusal for another member's line, dissection refused as the place, the call-out approved and stopped in the default approval mode, attach mode forwarding the tool; agent `bridge/world-team.test.ts`: the tool over the world bridge, on the clinician's tool path — strict mode asking the learner, deny rules, a run while the learner's answer is owed taking no round; mcp `not-scored.test.ts`: `get_debrief` "not scored" in both languages), the benchmark by place (bench `team/run.test.ts`: each place to the operation's close, a scenario in which the place is not offered skipped, saying why in the run's language — the first assistant with three surgeons run where the second assistant is away, skipped elsewhere —, recipients through `memberBody`, the operation by the case's own name for its procedure in both languages, an escalation's reason — the stand-in's word that it cannot go on gives it in its own frame —) | not validated: no content declares a stand-in, a line-up, a member's position or controls yet | no — **the controls are enforced in the operative field** (docs/PROCEDURE.md §3), **the world's operations** (§8.2, §8.6), **the scope of practice and delegation** (§8.3), and no content tags an operation yet; the care team reads them to answer requests at the table, and the stand-in chooses whom it asks by them (the camera holder, the traction assistant, the scrub nurse); the stand-in surgeon follows the reference path only (base anatomy); a place's part is judged along the reference path alone, and the content index (the library, the server's index, the browser's picker before the full case is read — a served case's until its place path is fetched —) judges it with everyone present — a team scenario that gives a place its part back shows once the full case is read —; a refused operative step whose reason is the field's `member-absent` still reads the engine's English message after its words; the browser offers the places and works by place, but its Ask row (the operator's only) asks one direction of traction at a time, the scrub nurse's bar opens the operative field's instrument table (the world's instrument sets are opened at the set), and its team clock holds while the stand-in waits on the learner's answer, as a text front-end's `team run` and the run after each op do; a team that works before the operation along the reference path (the Sign In, the baseline count) offers no place yet (`checkTeamDefinition`: nobody would take the reference's switch into the operation); text-mode `exec` answers the stand-in's call-outs by the headless approval rules — a Stop, which waits for `/team reply … confirm`, unless `--approval auto --approve-high-risk`; `bypass` asks none —, so a script in another mode keeps stopping it unless it answers through stream-json; the join drives the record only, not the world's device state machines (the count board); the Sign Out and later steps are the operator's; a case served without its reference solution is joined along its place path, served beside it (the start, the join's actions, the operator's operative steps); the operative benchmark takes no place (BENCHMARK_OPERATIVE.md §1), the team benchmark by place scores the obligations and the operation's close but not a place's own work (read-backs, traction held, how soon the camera follows) — a case's rubric by place credits the place's own steps and count (`steps`, the count's `by`), not read-backs nor latency —, MCP paces a place's team by its `team` tool only (paused at the start), and only offline characters have been exercised with places (`characters.engine: "llm"` not tried in a place). Rel |
+| Concealed items and `search` (§8.6) | yes (team round) | world `conceal.test.ts` (out of observations, `find`, `canSee`, memory and events; refused by id and as a goal; revealed within reach or from inside the patient into the hand; kept by a snapshot); `actions.test.ts` (the wound during the operation is the surgeon's and the assistants', `retract`) | the Case 126 count scenarios (a swab under the Mayo stand, in the wound, gone from the room) | no — concealment is set by a scenario only; nothing hides an item during play. Rel |
 
 ### 14.3 Known limitations
 
 Stated as they are (items 2 and 3, re-measured on 2026-10-29, no longer
 reproduce; items 8, 10, 11 and 16 were restated when the audit of 2026-11-12
 changed what they describe — P1-8, P2-12, P2-11 — and items 11 and 16 again
-when its follow-up closed the follower's own route on 2026-11-14 — W3; item 19
-states where the leads rule of W2 stops).
+when its follow-up closed the follower's own route on 2026-11-14 — W3; item 12
+was restated in the theatre positions round, for the model-driven characters;
+item 19 states where the leads rule of W2 stops).
 
 1. **Team relocations are not animated in the browser.** A transfer or a
    phase with a location draws the patient where they arrive, with a toast
@@ -2412,8 +2793,12 @@ states where the leads rule of W2 stops).
     furniture: the `wheelchair` mode is there for content packs), transports
     move at walking speed (`WALK_SPEED`), and the handover is whoever stands
     at the bedside on arrival — no spoken hand-off is modelled.
-12. Staff are deterministic scripts; there is no model-driven staff agent
-    in the world.
+12. Staff act by deterministic scripts — delegated tasks, the staff's own
+    round, the care team's policies. With model-driven characters
+    (`characters.engine: "llm"`, docs/CHARACTERS.md) a care-team member's
+    model chooses among the moves the rules allow and words what it says,
+    and a model words the anaesthetist's alarm call; no model moves a body,
+    chooses a step of its own or acts outside those moves.
 13. In clinical mode the web autopilot (`walk_to`) still plans on its own
     grid over the renderer's colliders (the same colliders); embodied mode
     walks the world's plan.
@@ -2448,6 +2833,18 @@ states where the leads rule of W2 stops).
     monitor's `attached` is derived from the case record (R6): it reads
     `detached` while the patient is away (on the CT table, relocated) and
     `attached` again when they are back at that bed, with no new act.
+20. **A place is offered by what the reference path asks of it** (docs/TEAM.md
+    §1, §9): a place's part (core `placePartIn`) is read from what the
+    stand-in's plan along the reference path asks of its member, never from
+    what a learner might ask of the place, and the content index (the library,
+    the server's index, the browser's picker before the full case is read, a
+    served case's until its place path is fetched) judges it with everyone
+    present: a team scenario that gives a place its part back (the second
+    assistant away: the first assistant's camera with three surgeons) shows
+    only once the full case is read, and the start's gate reads the full case.
+    A refused start says why in the learner's words alone; a refused operative
+    step whose reason is the field's `member-absent` still reads the engine's
+    English message after its words.
 
 ### 14.4 What production would need
 

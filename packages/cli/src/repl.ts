@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { createInterface, type Interface } from "node:readline";
 import { availableDecisions, createSession as createEngineState, currentWaypoint, patientAgeText, progress, t, vitalsAt, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
-import { agentLabel, availableInPhase, PROVIDER_TEMPLATES, reviewStatusLine, sanitizeTerminal, visiblePhases, type AgentEvent, type ApprovalDecision, type ClinicalSession, type EventMsg } from "@clinicalcraft/agent";
+import { agentLabel, availableInPhase, PROVIDER_TEMPLATES, reviewStatusLine, sanitizeTerminal, visiblePhases, type AgentEvent, type ApprovalDecision, type ClinicalSession, type EventMsg, type Op } from "@clinicalcraft/agent";
 import { CaseLibrary } from "@clinicalcraft/agent/node";
 import { flagString, UsageError, type ParsedArgs } from "./argv.js";
 import { EXIT, loadCliSettings, requireProviderKey, resumeRef, sessionFlagsLayer, type CliContext } from "./context.js";
@@ -20,6 +20,7 @@ import { m } from "./i18n.js";
 import { pickCase } from "./picker.js";
 import { EventRenderer, resolvedModelLabel } from "./render.js";
 import { openSession } from "./session.js";
+import { beginEncounter, calloutOf, checkPlaceFlags, placeLines, placeStart, startPace, teamGoesOn } from "./place.js";
 
 type ApprovalRequest = Extract<EventMsg, { type: "approval_request" }>;
 
@@ -127,7 +128,11 @@ export class Repl {
   constructor(
     private readonly ctx: CliContext,
     private readonly session: ClinicalSession,
-    private readonly options: { resumed: boolean; transcripts: boolean },
+    /**
+     * `opening`: the events of the start taken before the REPL subscribed (a place's start, `--seat`): shown after the
+     * banner. `going`: the op that lets a place's team go on at its own pace once the REPL can ask its call-outs.
+     */
+    private readonly options: { resumed: boolean; transcripts: boolean; opening?: readonly AgentEvent[]; going?: Op | null },
   ) {
     this.history = new HistoryFile(ctx.env);
     this.done = new Promise<number>((resolve) => (this.finish = resolve));
@@ -145,6 +150,8 @@ export class Repl {
       place: () => session.placeLabel(),
       // Only what the learner's body can see from where it stands (review G11).
       vitals: () => session.vitalsView(),
+      // The stand-in surgeon's call-out: who says it and its line (answered with the approval keys)
+      callout: (req) => calloutOf(session, req),
     });
     const settings = session.settings;
     const offline = settings.provider === "offline";
@@ -172,8 +179,12 @@ export class Repl {
   async run(): Promise<number> {
     this.session.subscribe((e) => this.onEvent(e));
     this.banner();
+    for (const e of this.options.opening ?? []) this.renderer.handle(e);
     this.openReadline();
-    if (!this.options.resumed) {
+    // a place taken at the start: its team goes on now that the REPL asks its call-outs (the stand-in's first steps)
+    if (this.options.going) await this.send(this.options.going);
+    // the patient's opening — not for a learner who joins the team at the table in a place (the start took it)
+    if (!this.options.resumed && !this.session.state.seat) {
       await this.send({ type: "user_message", text: "", to: "patient" });
     }
     this.afterTurn();
@@ -200,6 +211,8 @@ export class Repl {
     const cfg = r.configured!;
     r.line(p.dim(m(L, "repl.config", { provider: cfg.provider, model: cfg.model || "-", approval: cfg.approvalMode, scope: cfg.practiceScope, locale: L })));
     if (this.options.resumed) r.line(p.cyan(m(L, "repl.resumed", { id: this.session.id, actions: this.session.snapshot().actions.length })));
+    // a place in the team: the place, its controls and who works where (`/seat`)
+    for (const line of placeLines(this.session)) r.line(p.cyan(sanitizeTerminal(line)));
     r.line(p.dim(m(L, "repl.hint")));
   }
 
@@ -386,9 +399,15 @@ export class Repl {
     }
   }
 
+  /** The choices of an approval: the stand-in's call-out is answered "No objection" (y) or "Stop" (n). */
+  private choicesOf(req: ApprovalRequest): string {
+    if (calloutOf(this.session, req)) return m(this.L, "repl.calloutChoices");
+    return req.allowSession ? m(this.L, "repl.approvalChoices") : m(this.L, "repl.approvalChoicesNoSession");
+  }
+
   private askApproval(req: ApprovalRequest): void {
     const p = this.ctx.out;
-    const choices = req.allowSession ? m(this.L, "repl.approvalChoices") : m(this.L, "repl.approvalChoicesNoSession");
+    const choices = this.choicesOf(req);
     // The renderer already printed "? <summary> (risk · rule · reason)"; add the choices.
     this.renderer.line(`  ${p.bold(choices)}`);
     this.awaitApprovalInput(req);
@@ -430,7 +449,7 @@ export class Repl {
     const parsed = parseApprovalAnswer(line, req.allowSession);
     if (!this.tty) this.renderer.line(this.ctx.out.dim(`? › ${line.trim()}`));
     if (!parsed) {
-      this.renderer.line(this.ctx.out.yellow(req.allowSession ? m(this.L, "repl.approvalChoices") : m(this.L, "repl.approvalChoicesNoSession")));
+      this.renderer.line(this.ctx.out.yellow(this.choicesOf(req)));
       this.awaitApprovalInput(req);
       return;
     }
@@ -467,6 +486,9 @@ export class Repl {
 export async function runPlay(ctx: CliContext, args: ParsedArgs): Promise<number> {
   if (args.positionals.length > 1) throw new UsageError(ctx.t("play.tooMany", { extra: args.positionals.slice(1).join(" ") }));
   const resume = resumeRef(args);
+  // a place in the care team (--seat, --lineup, --team): the first action is that start
+  const start = placeStart(args);
+  checkPlaceFlags(ctx, start, resume);
   const flags = await sessionFlagsLayer(ctx, args);
   await requireProviderKey(ctx, args, flags);
   let caseId = args.positionals[0];
@@ -475,8 +497,12 @@ export async function runPlay(ctx: CliContext, args: ParsedArgs): Promise<number
   const library = await CaseLibrary.open({ dirs: settings.contentDirs });
   if (!caseId && !resume) caseId = settings.defaultCase ?? (await pickCase(ctx, library));
   const facility = flagString(args, "facility");
-  const session = await openSession(ctx, { ...(caseId ? { caseId } : {}), flags, library, ...(resume ? { resume } : {}), ...(facility ? { facilityId: facility } : {}) });
+  // a place in the team: its team begins paused — it goes on once the REPL can ask the stand-in's call-out
+  const teamPace = startPace(start);
+  const session = await openSession(ctx, { ...(caseId ? { caseId } : {}), flags, library, ...(resume ? { resume } : {}), ...(facility ? { facilityId: facility } : {}), ...(teamPace ? { teamPace } : {}) });
   ctx.locale = session.settings.locale;
-  const repl = new Repl(ctx, session, { resumed: resume !== undefined, transcripts: session.settings.transcripts.enabled });
+  // refused (the session's words): a usage error; a resumed encounter in a place whose settings would stop the stand-in too
+  const opening = await beginEncounter(session, start, resume !== undefined);
+  const repl = new Repl(ctx, session, { resumed: resume !== undefined, transcripts: session.settings.transcripts.enabled, opening, going: teamGoesOn(session, start) });
   return repl.run();
 }

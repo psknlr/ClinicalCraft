@@ -29,13 +29,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
-import { assess as coreAssess, progress as caseProgress, type AssessmentReport } from "@clinicalcraft/core";
+import { assess as coreAssess, isScored, progress as caseProgress, type AssessmentReport } from "@clinicalcraft/core";
 import { DEFAULT_AUTOPILOT_TURNS, PERMISSION_RULE_IDS, safetyHeadline, traceJsonl, type AgentEvent, type ApprovalMode, type ClinicalSession, type Op, type RiskLevel, type TokenUsage } from "@clinicalcraft/agent";
 import { flagBool, flagPositiveInt, flagString, UsageError, type ParsedArgs } from "./argv.js";
 import { EXIT, requireProviderKey, resumeRef, sessionFlagsLayer, type CliContext } from "./context.js";
 import { m } from "./i18n.js";
 import { EventRenderer, sanitizeTerminal } from "./render.js";
 import { openSession } from "./session.js";
+import { beginEncounter, calloutOf, checkPlaceFlags, placeLines, placeStart, startPace, teamGoesOn } from "./place.js";
 
 /** Reason given to the agent when a headless run cannot ask the learner. */
 export const HEADLESS_DENY_REASON = "headless: approval required";
@@ -230,6 +231,58 @@ export function parseOpLine(line: string): Op {
   return value as Op;
 }
 
+/**
+ * The final `result` of a run (`--output-format json|stream-json`): what the session's record and the tracker hold now —
+ * an error when anything failed (a refused start's words among `errors`), the turn budget hit, an autopilot that left
+ * the case incomplete, else a success.
+ */
+function execResult(session: ClinicalSession, tracker: RunTracker, run: { started: number; autopilot: boolean; maxTurns: number | undefined }): ExecResult {
+  const state = session.state;
+  const prog = caseProgress(session.caseDef, state);
+  const clinicianTurns = tracker.turnsByAgent.clinician ?? 0;
+  const budget = run.maxTurns ?? DEFAULT_AUTOPILOT_TURNS;
+  const maxTurnsHit = (run.autopilot && clinicianTurns >= budget && !state.finished) || tracker.maxToolRoundsHit;
+  // An autopilot is asked to work the case: ending with objectives open (denied/blocked steps, a model that stopped) is not a success.
+  const incomplete = run.autopilot && !prog.complete && !state.finished;
+  const subtype: ResultSubtype = tracker.errors.length > 0 ? "error_during_execution" : maxTurnsHit ? "error_max_turns" : incomplete ? "error_incomplete" : "success";
+  const assessment = tracker.assessment ?? { report: coreAssess(session.caseDef, state), narrative: null, judged: [] };
+  const safety = assessment.report.safety;
+  return {
+    type: "result",
+    subtype,
+    is_error: subtype !== "success",
+    session_id: session.id,
+    case_id: session.caseDef.id,
+    result: tracker.lastMessage,
+    finished: state.finished,
+    completed: prog.complete,
+    progress: { done: prog.done, total: prog.total },
+    safety: { passed: safety.passed, critical_failures: safety.criticalFailures.length, dose_errors: safety.doseErrors.length },
+    assessment,
+    usage: tracker.usage,
+    usage_by_agent: tracker.usageByAgent,
+    num_turns: run.autopilot ? clinicianTurns : tracker.totalTurns,
+    duration_ms: Date.now() - run.started,
+    errors: tracker.errors,
+    warnings: tracker.warnings,
+    permission_denials: tracker.denials,
+  };
+}
+
+/**
+ * The lines text output prints under a finished encounter (or an autopilot's): finished, the objectives, the score and
+ * the safety outcome — or, for an encounter nothing scores (a place no rubric item names: core `isScored`), "Assessment:
+ * not scored" with the safety outcome, never 0 % (docs/GLOSSARY.md "not scored").
+ */
+export function execSummary(ctx: Pick<CliContext, "t" | "locale">, result: Pick<ExecResult, "finished" | "progress" | "assessment">): string[] {
+  const r = result.assessment.report;
+  const finished = ctx.t(result.finished ? "word.yes" : "word.no");
+  const safety = safetyHeadline(r.safety, ctx.locale);
+  const { done, total } = result.progress;
+  if (isScored(r.score)) return [ctx.t("exec.summary", { finished, done, total, score: r.score.percent, safety })];
+  return [ctx.t("exec.summaryNotScored", { finished, done, total }), ctx.t("assess.notScored", { safety: safety ? ` · ${safety}` : "" })];
+}
+
 export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number> {
   const started = Date.now();
   const format = flagString(args, "output-format") ?? "text";
@@ -239,6 +292,10 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
   const approvals: HeadlessApprovalOptions = { approveHighRisk: flagBool(args, "approve-high-risk") };
   const maxTurns = args.flags["max-turns"] !== undefined ? flagPositiveInt(args, "max-turns", 500, ctx.locale) : undefined;
   const to = flagString(args, "to");
+
+  // a place in the care team (--seat, --lineup, --team): the encounter's first action is that start
+  const start = placeStart(args);
+  checkPlaceFlags(ctx, start, resumeRef(args));
 
   let prompt = [flagString(args, "print") ?? "", ...args.positionals].filter((s) => s.length > 0).join(" ");
   if (prompt === "-" || (!prompt && inputFormat === "text" && !autopilot && !ctx.io.stdin.isTTY)) prompt = (await readAllStdin(ctx.io.stdin)).trim();
@@ -251,7 +308,9 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
   const caseId = flagString(args, "case");
   const resume = resumeRef(args);
   const facility = flagString(args, "facility");
-  const session = await openSession(ctx, { ...(caseId ? { caseId } : {}), flags, ...(resume ? { resume } : {}), ...(facility ? { facilityId: facility } : {}) });
+  // a place in the team: its team begins paused — it goes on once the call-out can be answered (below)
+  const teamPace = startPace(start);
+  const session = await openSession(ctx, { ...(caseId ? { caseId } : {}), flags, ...(resume ? { resume } : {}), ...(facility ? { facilityId: facility } : {}), ...(teamPace ? { teamPace } : {}) });
 
   const tracker = new RunTracker();
   const write = (line: string) => void ctx.io.stdout.write(`${line}\n`);
@@ -263,13 +322,31 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
           for await (const event of session.events()) write(JSON.stringify(event));
         })()
       : Promise.resolve();
-
   session.subscribe((e) => tracker.observe(e));
+  // the start the flags ask for (or, resumed in a place, the settings checked): refused, a usage error in the session's
+  // words — and, for json and stream-json, the final result the output promises (an error, the refusal in `errors`)
+  let opening: readonly AgentEvent[];
+  try {
+    opening = await beginEncounter(session, start, resume !== undefined);
+  } catch (err) {
+    await pump;
+    if (format === "json" || format === "stream-json") {
+      // the session's own error is already among the run's errors; the engine's refusal (a warning) is added
+      if (!tracker.errors.length) tracker.errors.push((err as Error).message);
+      write(JSON.stringify(execResult(session, tracker, { started, autopilot, maxTurns })));
+    }
+    throw err;
+  }
+
   const renderer =
     format === "text" && !quiet
-      ? new EventRenderer({ out: ctx.io.stderr, palette: ctx.err, caseDef: session.caseDef, locale: () => session.settings.locale, interactive: false, verbose: ctx.verbose })
+      ? new EventRenderer({ out: ctx.io.stderr, palette: ctx.err, caseDef: session.caseDef, locale: () => session.settings.locale, interactive: false, verbose: ctx.verbose, callout: (req) => calloutOf(session, req) })
       : null;
   if (renderer) session.subscribe((e) => renderer.handle(e));
+  // a place in the team: the place, its controls and who works where (`/seat`), with the progress
+  if (renderer) for (const line of placeLines(session)) renderer.line(ctx.err.cyan(sanitizeTerminal(line)));
+  // … and what the start said (the stand-in's first step), taken before the renderer subscribed
+  if (renderer) for (const e of opening) renderer.handle(e);
   // A stream-json client (stream-json in and out) answers approvals itself with
   // `approval_response` ops while its stdin is open; afterwards (and in every
   // other mode) they are answered automatically.
@@ -290,6 +367,9 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
 
   const pending: Promise<unknown>[] = [];
   try {
+    // a place taken at this start: the team goes on at its own pace now that its call-out can be answered
+    const going = teamGoesOn(session, start);
+    if (going) pending.push(session.run(going));
     if (autopilot) {
       pending.push(session.run({ type: "autopilot", ...(prompt ? { goal: prompt } : {}), ...(maxTurns !== undefined ? { maxTurns } : {}) }));
     } else if (prompt) {
@@ -326,36 +406,9 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
     tracker.errors.push((err as Error).message);
   }
 
-  const state = session.state;
-  const prog = caseProgress(session.caseDef, state);
-  const clinicianTurns = tracker.turnsByAgent.clinician ?? 0;
+  const result = execResult(session, tracker, { started, autopilot, maxTurns });
+  const { subtype } = result;
   const budget = maxTurns ?? DEFAULT_AUTOPILOT_TURNS;
-  const maxTurnsHit = (autopilot && clinicianTurns >= budget && !state.finished) || tracker.maxToolRoundsHit;
-  // An autopilot is asked to work the case: ending with objectives open (denied/blocked steps, a model that stopped) is not a success.
-  const incomplete = autopilot && !prog.complete && !state.finished;
-  const subtype: ResultSubtype = tracker.errors.length > 0 ? "error_during_execution" : maxTurnsHit ? "error_max_turns" : incomplete ? "error_incomplete" : "success";
-  const assessment = tracker.assessment ?? { report: coreAssess(session.caseDef, state), narrative: null, judged: [] };
-  const safety = assessment.report.safety;
-  const result: ExecResult = {
-    type: "result",
-    subtype,
-    is_error: subtype !== "success",
-    session_id: session.id,
-    case_id: session.caseDef.id,
-    result: tracker.lastMessage,
-    finished: state.finished,
-    completed: prog.complete,
-    progress: { done: prog.done, total: prog.total },
-    safety: { passed: safety.passed, critical_failures: safety.criticalFailures.length, dose_errors: safety.doseErrors.length },
-    assessment,
-    usage: tracker.usage,
-    usage_by_agent: tracker.usageByAgent,
-    num_turns: autopilot ? clinicianTurns : tracker.totalTurns,
-    duration_ms: Date.now() - started,
-    errors: tracker.errors,
-    warnings: tracker.warnings,
-    permission_denials: tracker.denials,
-  };
 
   await session.close();
   await pump;
@@ -382,16 +435,7 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
     const alreadyShown = renderer !== null && Boolean(ctx.io.stdout.isTTY) && Boolean(ctx.io.stderr.isTTY);
     if (result.result && !alreadyShown) ctx.print(sanitizeTerminal(result.result));
     if (autopilot || result.finished) {
-      const r = result.assessment.report;
-      ctx.print(
-        ctx.t("exec.summary", {
-          finished: ctx.t(result.finished ? "word.yes" : "word.no"),
-          done: result.progress.done,
-          total: result.progress.total,
-          score: r.score.percent,
-          safety: safetyHeadline(r.safety, ctx.locale),
-        }),
-      );
+      for (const line of execSummary(ctx, result)) ctx.print(line);
       ctx.print(ctx.t("assess.notice"));
     }
     if (subtype === "error_max_turns") ctx.printErr(ctx.err.yellow(ctx.t("exec.maxTurns", { turns: budget })));

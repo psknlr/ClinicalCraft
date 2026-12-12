@@ -13,19 +13,26 @@ import {
   type ClinicalActionType,
   type DomainEvent,
   type DoseErrorRecord,
+  type JoinRecord,
   type ReduceResult,
   type WrittenOrder,
   type RejectionCode,
+  type ReduceOptions,
   type SessionState,
+  type StartRefusal,
 } from "../schema/session.js";
 import type { Intervention } from "../schema/case.js";
+import type { Place } from "../schema/positions.js";
+import type { ProcedureOp, RefusalReason } from "../schema/procedure.js";
+import { canJoinTeam, initialPhase, joinPath, normaliseStep, passingRequired, placeMember, placePartIn, seatCheck, seatsOf, standInOf, stepPartyRefusal } from "./seats.js";
+import { partJudged } from "./place-part.js";
 import { t } from "../i18n.js";
 import { activeHolds, awaitingAcquisition, evaluate, maxDosesReached, resultFor, resultKey } from "./conditions.js";
 import { currentObjective, progress } from "./queries.js";
 import { historyVoice } from "./speech.js";
 import { advanceClock, openTimeline, settle } from "./timeline.js";
 import { supersededIn } from "./twins.js";
-import { createProcedureState, operate, procedureFor, procedureStateOf } from "./procedure/index.js";
+import { createProcedureState, operate, procedureFor, procedureStateOf, waitingPass, type ProcedureStepResult } from "./procedure/index.js";
 import { applyCount, closureOnOpenCount, countLedger, countStatus } from "./count.js";
 import { applyStudy } from "./study.js";
 import { reachPhase, recordAvailability } from "./records.js";
@@ -33,6 +40,7 @@ import { applyAnaesthesia } from "./anaesthesia.js";
 import { applyAlarm } from "./alarm.js";
 import { checkOrder, formatDose, type DoseQueryReason, type OrderCheck } from "./dose.js";
 import { BASE_VARIANT } from "../schema/procedure.js";
+import { IdSchema } from "../schema/common.js";
 import type { ReplayRejection, ReplayResult } from "./types.js";
 
 type Action<T extends ClinicalActionType> = Extract<ClinicalAction, { type: T }>;
@@ -42,7 +50,7 @@ type Outcome =
   | { kind: "accepted"; cost: number }
   /** Accepted, but nothing changed (e.g. duplicate order): the input state is returned untouched. */
   | { kind: "unchanged" }
-  | { kind: "rejected"; code: RejectionCode; message: string };
+  | { kind: "rejected"; code: RejectionCode; message: string; reason?: RefusalReason };
 
 interface Ctx {
   c: CaseDefinition;
@@ -51,6 +59,8 @@ interface Ctx {
   /** Private draft copy (mutable). */
   s: SessionState;
   events: DomainEvent[];
+  /** The action replays a record an engine accepted before (`ReduceOptions.recorded`). */
+  recorded?: boolean;
 }
 
 /** Actions allowed before `start` (V4: browsing phases, notes and flags). */
@@ -129,26 +139,128 @@ function actionCost(c: CaseDefinition, type: ClinicalActionType): number {
 }
 
 const accepted = (cost = 0): Outcome => ({ kind: "accepted", cost });
-const rejected = (code: RejectionCode, message: string): Outcome => ({ kind: "rejected", code, message });
+const rejected = (code: RejectionCode, message: string, reason?: RefusalReason): Outcome => ({ kind: "rejected", code, message, ...(reason ? { reason } : {}) });
 const has = (record: Record<string, unknown>, key: string) => Object.prototype.hasOwnProperty.call(record, key);
 
 /* ------------------------------------------------------------------ */
 /* Action handlers                                                     */
 /* ------------------------------------------------------------------ */
 
+/** A start's refusal reason (`START_REFUSALS`, docs/TEAM.md §1): what a front-end words in the learner's language. */
+function startReason(key: StartRefusal, params: Record<string, string> = {}): RefusalReason {
+  return { key, params };
+}
+
+/** A start's choice as it was asked (`asked`: at most 80 characters, as typed). */
+function asked(value: unknown): Record<string, string> {
+  return { asked: String(value).slice(0, 80) };
+}
+
 function onStart(ctx: Ctx, a: Action<"start">): Outcome {
-  if (ctx.s.started) return rejected("invalid", "session already started");
+  if (ctx.s.started) return rejected("invalid", "session already started", startReason("already-started"));
   if (a.variant != null && a.variant !== BASE_VARIANT) {
-    if (!ctx.c.procedure?.variants.some((v) => v.id === a.variant)) return rejected("unknown-id", `this case has no procedure variant "${a.variant}"`);
+    if (!ctx.c.procedure?.variants.some((v) => v.id === a.variant)) return rejected("unknown-id", `this case has no procedure variant "${a.variant}"`, startReason("unknown-variant", asked(a.variant)));
     ctx.s.variant = a.variant;
   }
   if (a.team != null) {
-    if (!ctx.c.team?.scenarios.some((x) => x.id === a.team)) return rejected("unknown-id", `this case has no team scenario "${a.team}"`);
+    if (!ctx.c.team?.scenarios.some((x) => x.id === a.team)) return rejected("unknown-id", `this case has no team scenario "${a.team}"`, ctx.c.team ? startReason("unknown-scenario", asked(a.team)) : startReason("no-team"));
     ctx.s.teamScenario = a.team;
+  }
+  if (a.lineup != null) {
+    if (!ctx.c.team) return rejected("invalid", `this case has no care team (no line-up "${a.lineup}" to choose)`, startReason("no-team"));
+    if (!(ctx.c.team.lineups ?? []).some((l) => l.id === a.lineup)) return rejected("unknown-id", `this case's team has no line-up "${a.lineup}"`, startReason("unknown-lineup", asked(a.lineup)));
+    ctx.s.lineup = a.lineup;
+  }
+  // the operating surgeon's seat is the learner as always: recorded as no place
+  if (a.seat != null && a.seat !== "surgeon") {
+    const refusal = placeRefusal(ctx.c, ctx.s, a.seat, ctx.recorded === true);
+    if (refusal) return rejected("invalid", refusal.message, refusal.reason);
+    ctx.s.seat = a.seat;
   }
   ctx.s.started = true;
   ctx.events.push({ type: "session.started" });
   return accepted();
+}
+
+/**
+ * The first choice of team that offers a place in this encounter's team scenario (`offered`: the case's own team — an
+ * empty id — first, then its line-ups in order; core `seatsOf`), or nothing when none does.
+ */
+function offeredFor(c: CaseDefinition, s: SessionState, place: Place): { offered?: string } {
+  for (const lineup of ["", ...(c.team?.lineups ?? []).map((l) => l.id)]) {
+    if (seatsOf(c, { ...(lineup ? { lineup } : {}), ...(s.teamScenario ? { teamScenario: s.teamScenario } : {}) }).includes(place)) return { offered: lineup };
+  }
+  return {};
+}
+
+/**
+ * Why a place in the team cannot be taken in this encounter (null: it can; docs/TEAM.md §1): the engine's English
+ * message, and the reason a front-end words in the learner's language (`START_REFUSALS`). `recorded`: the start replays
+ * a record (`ReduceOptions.recorded`) — the place's part, an offer rule of a new encounter, is not judged again.
+ */
+function placeRefusal(c: CaseDefinition, s: SessionState, place: Place, recorded = false): { message: string; reason: RefusalReason } | null {
+  const said = (message: string, key: StartRefusal, params: Record<string, string> = {}) => ({ message, reason: startReason(key, params) });
+  const team = c.team;
+  if (!team) return said(`this case has no care team: the learner operates (there is no ${place} place)`, "no-team");
+  if (!standInOf(c)) return said(`nobody in this case's team stands in for the surgeon (the surgeon member's "standIn"): the learner operates (there is no ${place} place)`, "place-no-stand-in", { place });
+  // the join applies the reference path from its beginning: nothing may have been done before (a phase switched to,
+  // a note, a flag)
+  if (s.seq !== 0 || s.phase !== initialPhase(c)) {
+    return said(`a place in the team is taken at the start of an untouched encounter: the team's work up to its phase follows the reference path from the beginning (${s.seq} action${s.seq === 1 ? "" : "s"} came before this start)`, "place-untouched", { place });
+  }
+  if (!canJoinTeam(c)) return said(`this case was loaded without its reference solution, which a place in the team joins along: only the operating surgeon's place is offered`, "place-no-reference", { place });
+  if ((s.variant ?? BASE_VARIANT) !== BASE_VARIANT) return said(`the ${place} place is offered with the base anatomy only: the stand-in surgeon follows the reference path`, "place-variant", { place });
+  const lineup = s.lineup ?? "";
+  const member = placeMember(c, place, s.lineup);
+  if (!member) return said(`this case's team${s.lineup ? ` with line-up "${s.lineup}"` : ""} has no ${place}: there is no such place`, "place-no-member", { place, lineup, ...offeredFor(c, s, place) });
+  const scenario = s.teamScenario ? team.scenarios.find((x) => x.id === s.teamScenario) : undefined;
+  if (scenario?.absent.includes(member.staff)) return said(`"${member.staff}" is absent in team scenario "${scenario.id}": the ${place} place is not offered`, "place-away", { place, who: member.staff });
+  // nothing along the operation's reference path asked of the place: its learner would stand by with nothing to do —
+  // judged for a new start only (a record taken in it before the rule replays as it was)
+  if (!recorded && partJudged(c) && placePartIn(c, place, s) === null) {
+    return said(`the ${place} place has no part in this case's operation ${s.lineup ? `with line-up "${s.lineup}"` : "with its own team"}: nothing along the reference path is asked of it`, "place-no-part", { place, lineup, ...offeredFor(c, s, place) });
+  }
+  return null;
+}
+
+/**
+ * A place in the team joins the encounter at the team's phase (docs/TEAM.md §1): the case's reference path after its
+ * own start (`joinPath`) is applied action by action, each by the system, while the case is in none of the team's
+ * phases. What it did is recorded (`SessionState.joined`): the assessment reports it as the team's. A refused action,
+ * or a path that ends before the team's phases, refuses the start — the case's checks report either
+ * (`checkTeamDefinition`).
+ */
+function joinTeam(c: CaseDefinition, started: SessionState): { state: SessionState; events: DomainEvent[] } | { refused: string } {
+  const phases = c.team?.phases ?? [];
+  let state = started;
+  const events: DomainEvent[] = [];
+  let actions = 0;
+  for (const a of joinPath(c)) {
+    if (phases.includes(state.phase) || state.finished) break;
+    const r = reduce(c, state, { ...a, by: "system" });
+    if (r.rejected) return { refused: `the case's reference path cannot bring the team to its phase: its "${a.type}" was refused (${r.rejected.message})` };
+    state = r.state;
+    events.push(...r.events);
+    actions += 1;
+  }
+  if (!phases.includes(state.phase)) return { refused: `the case's reference path never reaches the team's phases (${phases.join(", ")})` };
+  // what the team did before the learner joined is nobody's part to credit — neither their place's nor the stand-in's:
+  // the tally of whose steps a `steps` condition counts starts here (docs/PROCEDURE.md §6)
+  if (state.procedure?.stepsBy) {
+    const { stepsBy: _joined, ...procedure } = state.procedure;
+    state = { ...state, procedure };
+  }
+  const joined: JoinRecord = {
+    actions,
+    seq: state.seq,
+    at: state.clock,
+    asked: [...state.asked],
+    examined: [...state.examined],
+    orders: state.orders.map((o) => o.key),
+    decisions: Object.keys(state.decisions),
+    objectives: Object.keys(state.objectivesDone),
+  };
+  return { state: { ...state, joined }, events };
 }
 
 function onAsk(ctx: Ctx, a: Action<"ask">): Outcome {
@@ -159,7 +271,7 @@ function onAsk(ctx: Ctx, a: Action<"ask">): Outcome {
   const twin = supersededIn(c, item.id, s.phase);
   if (twin) return rejected("phase-locked", `history item "${item.id}" is superseded by "${twin}" in phase "${s.phase}"`);
   // The patient cannot speak (`patient.nonVerbalWhen`) and no companion can answer: nothing is learned — unless a
-  // colleague learned it earlier and the team relayed it (`via: "team"`, docs/TEAM.md §4.5).
+  // colleague learned it earlier and the team relayed it (`via: "team"`, docs/TEAM.md §4.7).
   if (a.via !== "team" && historyVoice(c, s, item.id) === "none") return rejected("cannot-answer", `the patient cannot speak now and the case has no companion to answer "${item.id}"`);
   const firstTime = !s.asked.includes(item.id);
   if (firstTime) s.asked.push(item.id);
@@ -479,23 +591,70 @@ function onNote(ctx: Ctx, a: Action<"note">): Outcome {
   return accepted();
 }
 
+/** Why the engine refuses a step: its code, its English message and the reason a front-end words. */
+export interface StepRefusal {
+  code: RejectionCode;
+  message: string;
+  reason?: RefusalReason;
+}
+
 /**
- * One step of the operation (docs/PROCEDURE.md §5): the field changes only here. Closure reads the count (docs/TEAM.md
- * §4.3): while it is not settled, closure is refused (`team.count.closure: "refuse"`) or carried out and recorded as
- * an unsafe progression — kept for the debrief whatever is pressed later.
+ * What the field answers an operative step (`onOperate` before anything is recorded): its refusal, or the step it takes
+ * (and the open count at a closure, recorded with it).
+ */
+function operateStep(c: CaseDefinition, s: SessionState, a: Action<"operate">): { refused: StepRefusal } | { step: ProcedureStepResult; open: ReturnType<typeof closureOnOpenCount> } {
+  const refuse = (code: RejectionCode, message: string, reason?: RefusalReason) => ({ refused: { code, message, ...(reason ? { reason } : {}) } });
+  const def = procedureFor(c, s);
+  if (!def) return refuse("invalid", "this case has no operation");
+  if (!def.phases.includes(s.phase)) return refuse("phase-locked", `the operation is not under way in phase "${s.phase}"`);
+  const open = a.op.op === "close" ? closureOnOpenCount(c, s) : null;
+  if (open?.policy === "refuse") return refuse("requirements-unmet", openCountMessage(open));
+  // the operation's first step: it opens with the equipment as recorded so far (a fault before it stays a fault)
+  const field = procedureStateOf(s);
+  const gate = stepPartyRefusal(c, s, a.op, a.actor) ?? seatCheck(c, { ...s, procedure: field }, a.op, a.actor);
+  if (gate) return refuse(gate.code, gate.message, gate.reason);
+  if (a.op.op === "insert" && passingRequired(c, s) && waitingPass(field, a.op.instrument, a.actor) < 0) {
+    const to = a.actor ?? "the operator";
+    return refuse("requirements-unmet", `The ${a.op.instrument} has not been passed to ${to}: in the scrub nurse's place every instrument is passed before it goes in.`, { key: "pass-first", params: { instrument: a.op.instrument, to: a.actor ?? "" } });
+  }
+  const step = operate(def, field, a.op, s.clock, a.actor, a.ref);
+  if (step.rejected) return refuse(step.rejected.code, step.rejected.message, step.rejected.reason);
+  return { step, open };
+}
+
+/**
+ * Why the engine would refuse an operative step now — the reducer's own verdict on `{type: "operate", op, actor}`,
+ * without taking it (docs/PROCEDURE.md §3): the step normalised as the record keeps it, the encounter started and not
+ * finished, the operation under way, the count at closure, the field's gates (who takes part, the controls), the
+ * passing rule and the physics. Null: it would be taken. Pure — what a front-end offers is what the engine takes (the
+ * web's surgery window by place).
+ */
+export function operateRefusal(c: CaseDefinition, s: SessionState, op: ProcedureOp, actor?: string): StepRefusal | null {
+  const a = normalised(c, s, { type: "operate", op, ...(actor !== undefined ? { actor } : {}) } as ClinicalAction) as Action<"operate">;
+  const blocked = guard(s, "operate");
+  if (blocked) return blocked;
+  const v = operateStep(c, s, a);
+  return "refused" in v ? v.refused : null;
+}
+
+/**
+ * One step of the operation (docs/PROCEDURE.md §5): the field changes only here. The step comes normalised (`reduce`:
+ * the stand-in surgeon is the operator, a `to` the operator no `to`); the gates only refuse — nobody the team scenario
+ * makes absent takes part and someone the step hands or passes to must be of the team as it is (`stepPartyRefusal`), a
+ * colleague needs the control the step is worked with (`seatCheck`), and in the scrub
+ * nurse's place every instrument is passed before it goes in (`passingRequired`) — and then the field's own physics,
+ * whose every change depends only on the state, the op and the actor (the web's playback replays it so). Closure reads
+ * the count (docs/TEAM.md §4.3): while it is not settled, closure is refused (`team.count.closure: "refuse"`) or carried
+ * out and recorded as an unsafe progression — kept for the debrief whatever is pressed later. The verdict is
+ * `operateStep`'s, which `operateRefusal` asks without taking the step.
  */
 function onOperate(ctx: Ctx, a: Action<"operate">): Outcome {
-  const def = procedureFor(ctx.c, ctx.s);
-  if (!def) return rejected("invalid", "this case has no operation");
-  if (!def.phases.includes(ctx.s.phase)) return rejected("phase-locked", `the operation is not under way in phase "${ctx.s.phase}"`);
-  const open = a.op.op === "close" ? closureOnOpenCount(ctx.c, ctx.s) : null;
-  if (open?.policy === "refuse") return rejected("requirements-unmet", openCountMessage(open));
-  // the operation's first step: it opens with the equipment as recorded so far (a fault before it stays a fault)
-  const step = operate(def, procedureStateOf(ctx.s), a.op, ctx.s.clock, a.actor);
-  if (step.rejected) return rejected(step.rejected.code, step.rejected.message);
+  const v = operateStep(ctx.c, ctx.s, a);
+  if ("refused" in v) return rejected(v.refused.code, v.refused.message, v.refused.reason);
+  const { step, open } = v;
   ctx.s.procedure = step.state;
   const n = step.state.counters.steps;
-  ctx.events.push({ type: "procedure.step", op: a.op.op, signals: step.signals, id: `op-${n}`, step: n, seq: ctx.s.seq + 1, at: ctx.s.clock, ...(a.by ? { by: a.by } : {}), ...(a.actor ? { actor: a.actor } : {}), detail: structuredClone(a.op) });
+  ctx.events.push({ type: "procedure.step", op: a.op.op, signals: step.signals, id: `op-${n}`, step: n, seq: ctx.s.seq + 1, at: ctx.s.clock, ...(a.by ? { by: a.by } : {}), ...(a.actor ? { actor: a.actor } : {}), detail: structuredClone(a.op), ...(a.ref ? { ref: a.ref } : {}) });
   if (open && ctx.s.count) {
     ctx.s.count = { ...ctx.s.count, unsafe: [...ctx.s.count.unsafe, { what: "closure", status: open.status, missing: open.missing, unexpected: open.unexpected, at: ctx.s.clock, seq: ctx.s.seq + 1 }] };
     ctx.events.push({ type: "count.unsafe", what: "closure", status: open.status, missing: open.missing, unexpected: open.unexpected });
@@ -656,16 +815,47 @@ function dispatch(ctx: Ctx, a: ClinicalAction): Outcome {
 /* reduce / replay                                                     */
 /* ------------------------------------------------------------------ */
 
-function rejection(s: SessionState, action: ClinicalActionType, code: RejectionCode, message: string, a?: ClinicalAction): ReduceResult {
+function rejection(s: SessionState, action: ClinicalActionType, code: RejectionCode, message: string, a?: ClinicalAction, reason?: RefusalReason): ReduceResult {
   // a refused operative step carries what was asked and where in the record (the scope shows it in order)
   const op = a?.type === "operate" ? { at: s.clock, after: s.seq, detail: structuredClone(a.op), ...(a.actor ? { actor: a.actor } : {}) } : {};
-  return { state: s, events: [{ type: "action.rejected", action, code, message, ...op }], rejected: { code, message } };
+  const why = reason ? { reason: structuredClone(reason) } : {};
+  return { state: s, events: [{ type: "action.rejected", action, code, message, ...op, ...why }], rejected: { code, message, ...why } };
+}
+
+/** An operative step as the field records it (`normaliseStep`: the stand-in is the operator, a `to` the operator none). */
+function normalised(c: CaseDefinition, s: SessionState, a: ClinicalAction): ClinicalAction {
+  if (a.type !== "operate") return a;
+  const { op, actor } = normaliseStep(c, s, a.op, a.actor);
+  if (op === a.op && actor === a.actor) return a;
+  const { actor: _asked, ...rest } = a;
+  return { ...rest, op, ...(actor !== undefined ? { actor } : {}) };
 }
 
 function guard(s: SessionState, type: ClinicalActionType): { code: RejectionCode; message: string } | null {
   if (s.finished) return { code: "finished", message: "the case has finished" };
   if (!s.started && !PRE_START_ALLOWED.has(type)) return { code: "not-started", message: "start the case first" };
   return null;
+}
+
+/**
+ * Why a malformed start is refused when what it chose is not even an id — a variant, a team scenario or a line-up typed
+ * as a name ("Three surgeons"): the reason of a choice the case does not have (`unknown-*`, the first such choice; a
+ * line-up or a scenario of a case with no team: `no-team`) — what a front-end words, as for any id the case lacks.
+ * Undefined for a start that parses, or is malformed otherwise. The reducer gives it to such a start's refusal; a
+ * front-end that checks an action before sending it asks it too.
+ */
+export function malformedStartReason(c: CaseDefinition, action: unknown): RefusalReason | undefined {
+  if (typeof action !== "object" || !action || (action as { type?: unknown }).type !== "start") return undefined;
+  if (ClinicalActionSchema.safeParse(action).success) return undefined;
+  const choice = action as Record<string, unknown>;
+  for (const field of ["variant", "team", "lineup"] as const) {
+    const value = choice[field];
+    if (value === undefined || IdSchema.safeParse(value).success) continue;
+    if (field === "variant") return startReason("unknown-variant", asked(value));
+    if (!c.team) return startReason("no-team");
+    return startReason(field === "team" ? "unknown-scenario" : "unknown-lineup", asked(value));
+  }
+  return undefined;
 }
 
 function describeInvalid(action: unknown, issues: { path: (string | number)[]; message: string }[]): string {
@@ -679,21 +869,22 @@ function describeInvalid(action: unknown, issues: { path: (string | number)[]; m
  * single `action.rejected` event and `rejected` set. Accepted actions return
  * a new state, the action's events and the events of everything that
  * followed from it (results ready, scenario events, alarms, phase changes,
- * objectives, timeout).
+ * objectives, timeout). `opts.recorded`: the action replays an accepted
+ * record (`ReduceOptions`).
  */
-export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): ReduceResult {
+export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction, opts: ReduceOptions = {}): ReduceResult {
   const parsed = ClinicalActionSchema.safeParse(a);
   if (!parsed.success) {
     const type = (typeof a === "object" && a && "type" in a ? String(a.type) : "invalid") as ClinicalActionType;
-    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues));
+    return rejection(s, type, "invalid", describeInvalid(a, parsed.error.issues), undefined, type === "start" ? malformedStartReason(c, a) : undefined);
   }
-  const action = parsed.data;
+  const action = normalised(c, s, parsed.data);
   const blocked = guard(s, action.type);
   if (blocked) return rejection(s, action.type, blocked.code, blocked.message, action);
 
-  const ctx: Ctx = { c, before: s, s: cloneState(s), events: [] };
+  const ctx: Ctx = { c, before: s, s: cloneState(s), events: [], ...(opts.recorded ? { recorded: true } : {}) };
   const outcome = dispatch(ctx, action);
-  if (outcome.kind === "rejected") return rejection(s, action.type, outcome.code, outcome.message, action);
+  if (outcome.kind === "rejected") return rejection(s, action.type, outcome.code, outcome.message, action, outcome.reason);
   if (outcome.kind === "unchanged") return { state: s, events: ctx.events };
 
   ctx.s.seq += 1;
@@ -703,16 +894,25 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
     settle(timeline);
     if (outcome.cost > 0) advanceClock(timeline, ctx.s.clock + outcome.cost);
   }
+  // a place in the team: the reference path up to the team's phase is the team's work, done with the start
+  if (action.type === "start" && ctx.s.seat) {
+    const joined = joinTeam(c, ctx.s);
+    if ("refused" in joined) return rejection(s, action.type, "invalid", joined.refused, action, startReason("place-join", { place: ctx.s.seat }));
+    return { state: joined.state, events: [...ctx.events, ...joined.events] };
+  }
   return { state: ctx.s, events: ctx.events };
 }
 
-/** Replay actions from a fresh session. Rejected actions are recorded and skipped. */
-export function replay(c: CaseDefinition, actions: ClinicalAction[]): ReplayResult {
+/**
+ * Replay actions from a fresh session. Rejected actions are recorded and skipped. `opts.recorded`: the actions are a
+ * record an engine accepted before (a resume: `ReduceOptions`).
+ */
+export function replay(c: CaseDefinition, actions: ClinicalAction[], opts: ReduceOptions = {}): ReplayResult {
   let state = createSession(c);
   const events: DomainEvent[] = [];
   const rejections: ReplayRejection[] = [];
   actions.forEach((action, index) => {
-    const result = reduce(c, state, action);
+    const result = reduce(c, state, action, opts);
     state = result.state;
     events.push(...result.events);
     if (result.rejected) rejections.push({ index, action, ...result.rejected });

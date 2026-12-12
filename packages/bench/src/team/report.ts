@@ -1,4 +1,5 @@
 /** The team benchmark's report (docs/TEAM.md §7): Markdown in either language; the JSON is the `TeamReport` itself. */
+import { POSITION_TITLES, t } from "@clinicalcraft/core";
 import type { HandoffParty, HeldUpAct, TeamObligation, TeamReport, TeamRunResult } from "./run.js";
 
 const TEXT = {
@@ -16,6 +17,11 @@ const TEXT = {
     none: "—",
     failures: "Why it failed",
     note: "Observer mode (the simulated surgeon); every act through the session's `team` op and the world's action bus. Detection latency is in scheduler rounds from the count falling due to the hold asked for.",
+    place: "By place: the {place}'s, played by its own policy (observer mode) while the stand-in surgeon operates{lineup}; each run also owes the operation brought to its close.",
+    lineup: " (line-up {lineup})",
+    operation: "{operation}: closed",
+    theOperation: "the operation",
+    skipped: "Not run (the place is not offered)",
     informed: "informed",
     handoffs: "Information handoffs",
     handoffNote: "Who asked the member holding it, who supplied it, who received it (read back, confirmed and recorded in the case) — each with the simulated minute — then the first act of the clinician in charge and each act the information held up (when it was given, or not). Afterwards the case's reference path goes on as the simulated clinician's.",
@@ -40,6 +46,11 @@ const TEXT = {
     none: "—",
     failures: "未通过的原因",
     note: "观察模式（模拟术者）；每个动作都经会话的 `team` 操作和世界的动作总线。发现延迟以调度轮次计：从清点到期到提出暂停。",
+    place: "按岗位：{place}岗位由其自身策略代为完成（观察模式），由主刀同事主刀{lineup}；每次运行还要求把手术做到关闭。",
+    lineup: "（团队配置 {lineup}）",
+    operation: "{operation}：已关闭",
+    theOperation: "手术",
+    skipped: "未运行（不提供该岗位）",
     informed: "已告知",
     handoffs: "信息交接",
     handoffNote: "谁去问掌握情况的成员、谁提供了信息、谁接收（复述确认并记入病例）——各附模拟时间（分钟）——随后负责医生的第一个操作，以及这条信息所阻挡的每项操作（何时给予，或未给予）。之后病例的参考解法作为模拟医生的路径继续进行。",
@@ -57,12 +68,15 @@ function expected(r: TeamRunResult, L: (typeof TEXT)[keyof typeof TEXT]): string
   if (r.expect.delivered !== undefined) parts.push(r.expect.delivered ? L.delivered : L.escalated);
   if (r.expect.informed !== undefined) parts.push(r.expect.informed ? L.informed : L.escalated);
   if (r.expect.count) parts.push(r.expect.count);
+  // by place: the operation closed, by the case's own name for it (never its procedure's id)
+  const name = r.obligations.find((o) => o.kind === "operation")?.name;
+  if (r.operation) parts.push(L.operation.replace("{operation}", name ? name[L === TEXT["zh-CN"] ? "zh-CN" : "en"] : L.theOperation));
   return parts.join(", ") || L.none;
 }
 
 const minute = (n: number) => (Math.round(n * 10) / 10).toString();
 
-/** One information handoff as a table row (docs/TEAM.md §4.5). */
+/** One information handoff as a table row (docs/TEAM.md §4.7). */
 function handoffRow(r: TeamRunResult, o: TeamObligation, L: (typeof TEXT)[keyof typeof TEXT]): string {
   const h = o.handoff;
   const body = (id: string) => id.replace(/^(staff|actor):/u, "");
@@ -80,7 +94,9 @@ function handoffRow(r: TeamRunResult, o: TeamObligation, L: (typeof TEXT)[keyof 
 export function teamMarkdown(report: TeamReport, locale: string): string {
   const L = locale.startsWith("zh") ? TEXT["zh-CN"] : TEXT.en;
   const counts = Object.entries(report.counts).reduce((text, [k, v]) => text.replace(`{${k}}`, String(v)), L.counts as string);
-  const lines = [`# ${L.title}`, "", L.summary.replace("{passed}", String(report.passed)).replace("{total}", String(report.total)), "", counts, "", L.note, "", `| ${L.cols.join(" | ")} |`, `|${L.cols.map(() => "---").join("|")}|`];
+  const lang = locale.startsWith("zh") ? "zh-CN" : "en";
+  const place = report.seat ? [L.place.replace("{place}", t(POSITION_TITLES[report.seat], lang)).replace("{lineup}", report.lineup ? L.lineup.replace("{lineup}", report.lineup) : ""), ""] : [];
+  const lines = [`# ${L.title}`, "", L.summary.replace("{passed}", String(report.passed)).replace("{total}", String(report.total)), "", counts, "", L.note, "", ...place, `| ${L.cols.join(" | ")} |`, `|${L.cols.map(() => "---").join("|")}|`];
   for (const r of report.runs) {
     const by = (s: string) => r.obligations.filter((o) => o.status === s).length;
     const owed = r.obligations.length ? `${by("met")} / ${by("escalated")} / ${by("unfinished")} / ${by("failed")}` : L.none;
@@ -90,6 +106,10 @@ export function teamMarkdown(report: TeamReport, locale: string): string {
   }
   const handoffs = report.runs.flatMap((r) => r.obligations.filter((o) => o.kind === "inform").map((o) => handoffRow(r, o, L)));
   if (handoffs.length) lines.push("", `## ${L.handoffs}`, "", L.handoffNote, "", `| ${L.handoffCols.join(" | ")} |`, `|${L.handoffCols.map(() => "---").join("|")}|`, ...handoffs);
+  if (report.skipped?.length) {
+    lines.push("", `## ${L.skipped}`, "");
+    for (const x of report.skipped) lines.push(`- ${x.caseId} · ${x.scenario}: ${x.reason}`);
+  }
   const failed = report.runs.filter((r) => !r.pass);
   if (failed.length) {
     lines.push("", `## ${L.failures}`, "");

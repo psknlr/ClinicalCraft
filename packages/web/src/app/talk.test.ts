@@ -12,9 +12,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { movementIntent, staffIntent, type AgentEvent } from "@clinicalcraft/agent";
-import { parseCase } from "@clinicalcraft/core";
 import { setLocale, tr } from "../i18n/index.js";
-import { delegateTasks } from "../ui/panels/conversation.js";
+import { observeField, parseCase, procedureFor } from "@clinicalcraft/core";
+import { delegateTasks, staffCaption, theatreLine, theatreOffer } from "../ui/panels/conversation.js";
+import { placeSession } from "../ui/panels/__fixtures__/team-play.js";
+import type { AppSession } from "./session.js";
+import { delegateLine, delegationSummary } from "./staff.js";
 import { SessionStore } from "./store.js";
 import { lineSpeaker } from "./world-bridge.js";
 
@@ -24,7 +27,11 @@ const parsed = parseCase(caseJson);
 if (!parsed.ok) throw new Error("pediatric-asthma does not parse");
 const caseDef = parsed.value;
 
-afterEach(() => setLocale("zh-CN"));
+const open: AppSession[] = [];
+afterEach(async () => {
+  setLocale("zh-CN");
+  for (const app of open.splice(0)) await app.close();
+});
 
 describe("the speaking animation follows the speaker", () => {
   const ctx = { slotId: "resus-1", staffFor: () => "ed-nurse", activeStaff: () => "triage-nurse" };
@@ -41,6 +48,22 @@ describe("the speaking animation follows the speaker", () => {
     expect(lineSpeaker({ agent: "nurse" }, { ...ctx, turnStaff: "paramedic" })).toEqual({ kind: "staff", id: "paramedic" });
     expect(lineSpeaker({ agent: "nurse" }, ctx)).toEqual({ kind: "staff", id: "ed-nurse" });
     expect(lineSpeaker({ agent: "nurse" }, { ...ctx, staffFor: () => null })).toEqual({ kind: "staff", id: "triage-nurse" });
+  });
+});
+
+describe("the caption under a colleague's portrait", () => {
+  afterEach(() => setLocale("en"));
+  it("their role and name; a name that already says who they are — in brackets, or the role in it — alone, in both languages", () => {
+    setLocale("en");
+    expect(staffCaption("nurse", "Lin Xiao")).toBe("Nurse · Lin Xiao");
+    expect(staffCaption("surgeon", "Dr Ito (surgeon)")).toBe("Dr Ito (surgeon)");
+    expect(staffCaption("surgeon", "Dr Mori (assistant surgeon)")).toBe("Dr Mori (assistant surgeon)");
+    expect(staffCaption("nurse", "Nurse Feng")).toBe("Nurse Feng");
+    expect(staffCaption("nurse", "Chen Yu (scrub)")).toBe("Chen Yu (scrub)");
+    setLocale("zh-CN");
+    expect(staffCaption("nurse", "林晓")).toBe("护士 · 林晓");
+    expect(staffCaption("surgeon", "伊藤医生（主刀）")).toBe("伊藤医生（主刀）");
+    expect(staffCaption("nurse", "林护士（洗手）")).toBe("林护士（洗手）");
   });
 });
 
@@ -90,11 +113,126 @@ describe("the movement sentences the UI offers are understood (both languages)",
   }
 });
 
-describe("the chips a colleague's window offers follow their role's scope of practice", () => {
-  it("nurses and paramedics: the bedside tasks; a porter, a receptionist, a radiologist: none", () => {
-    expect(delegateTasks("nurse")).toEqual(["attach_monitor", "record_ecg", "obtain_iv_access"]);
-    expect(delegateTasks("paramedic")).toEqual(["attach_monitor", "record_ecg", "obtain_iv_access"]);
-    expect(delegateTasks("attending")).toEqual(["attach_monitor", "record_ecg", "obtain_iv_access"]);
-    for (const role of ["porter", "receptionist", "radiologist", "lab-tech", "pharmacist"]) expect(delegateTasks(role), role).toEqual([]);
+describe("the chips a colleague's window offers follow what the session says they may be handed (RoleState.delegable)", () => {
+  /** Every colleague's state as the session knows it, by staff id. */
+  const states = (app: AppSession) => new Map(app.session.staffStates().map((r) => [r.actorId.slice("staff:".length), r]));
+  /** The field as the operator sees it, the case's instruments, and what the offers are worked out from (the window's `FieldSeat`). */
+  const fieldOf = (app: AppSession) => {
+    const s = app.session.state;
+    const def = procedureFor(app.session.caseDef, s)!;
+    return { v: observeField(def, s.procedure!), instruments: def.instruments.map((i) => i.id), seat: { c: app.session.caseDef, s, facility: app.session.facility } };
+  };
+
+  it("bedside: the tasks of their role — nurses, attendings and paramedics; a porter, a receptionist, a radiologist: none", async () => {
+    const app = await placeSession();
+    open.push(app);
+    const byRole = new Map<string, string[]>();
+    for (const r of app.session.staffStates()) if (!byRole.has(r.role)) byRole.set(r.role, delegateTasks(r));
+    expect(byRole.get("nurse")).toEqual(["attach_monitor", "record_ecg", "obtain_iv_access"]);
+    expect(byRole.get("attending")).toEqual(["attach_monitor", "record_ecg", "obtain_iv_access"]);
+    for (const role of ["porter", "receptionist", "radiologist", "lab-tech", "pharmacist"]) if (byRole.has(role)) expect(byRole.get(role), role).toEqual([]);
+    expect(byRole.has("porter")).toBe(true);
+    // no state (clinical mode): no chips
+    expect(delegateTasks(null)).toEqual([]);
+  });
+
+  it("the operating table's: by control — traction and the camera to the assistant, passes to the scrub nurse; none to the stand-in who operates or the colleague standing by", async () => {
+    const app = await placeSession();
+    open.push(app);
+    app.session.dispatch({ type: "set-phase", phase: "theatre" });
+    for (const op of [{ op: "plan-ports", plan: "three-port-left" }, { op: "insufflate", pressure: 12 }, { op: "insert", port: "A", instrument: "laparoscope" }, { op: "insert", port: "B", instrument: "grasper" }] as const) app.session.dispatch({ type: "operate", op });
+    const { v, instruments, seat } = fieldOf(app);
+    const roles = states(app);
+    // the first assistant (two surgeons: the camera too): the grasper's port, theirs to take
+    expect(theatreOffer(roles.get("doc-1"), "doc-1", seat, v, instruments)).toEqual({ hold: ["B"], release: false, camera: true, aim: v.regions.map((r) => r.id), pass: [] });
+    // the scrub nurse: the instrument table — every instrument the field lets them pass now
+    expect(theatreOffer(roles.get("nurse-2"), "nurse-2", seat, v, instruments)).toEqual({ hold: [], release: false, camera: false, aim: [], pass: instruments });
+    // once the Maryland dissector is passed and waits to go in, it is not offered again (the field: already passed)
+    expect(app.session.dispatch({ type: "operate", op: { op: "pass", instrument: "maryland" }, actor: "nurse-2" }).rejected).toBeUndefined();
+    const waiting = fieldOf(app);
+    expect(theatreOffer(states(app).get("nurse-2"), "nurse-2", waiting.seat, waiting.v, waiting.instruments)?.pass).toEqual(instruments.filter((i) => i !== "maryland"));
+    // the circulating nurse and the anaesthetist: nothing at the table
+    expect(theatreOffer(roles.get("nurse-1"), "nurse-1", seat, v, instruments)).toBeNull();
+    expect(theatreOffer(roles.get("anaes-1"), "anaes-1", seat, v, instruments)).toBeNull();
+    // before the operation, nothing at the table at all
+    expect(theatreOffer(roles.get("doc-1"), "doc-1", seat, null, instruments)).toBeNull();
+    // a chip is a delegation by name, with what it names
+    expect(theatreLine("doc-1", "hold_traction", "B")).toBe("/delegate staff:doc-1 hold_traction B");
+    expect(theatreLine("nurse-2", "pass_instrument", "maryland")).toBe("/delegate staff:nurse-2 pass_instrument maryland");
+    expect(theatreLine("doc-1", "release_traction")).toBe("/delegate staff:doc-1 release_traction");
+
+    // in the first assistant's place: the stand-in who operates and the colleague standing by are offered nothing
+    const placed = await placeSession({ seat: "first-assistant" });
+    open.push(placed);
+    await placed.session.run({ type: "team", action: "run", rounds: 40 });
+    const f = fieldOf(placed);
+    const there = states(placed);
+    expect(there.get("doc-0")!.delegable.filter((t) => ["hold_traction", "release_traction", "hold_camera", "aim_camera", "pass_instrument"].includes(t))).toEqual([]);
+    expect(theatreOffer(there.get("doc-0"), "doc-0", f.seat, f.v, f.instruments)).toBeNull();
+    expect(there.get("doc-1")).toMatchObject({ standingBy: true, delegable: [] });
+    expect(theatreOffer(there.get("doc-1"), "doc-1", f.seat, f.v, f.instruments)).toBeNull();
+    expect(delegateTasks(there.get("doc-1"))).toEqual([]);
+    // the scrub nurse still passes what is on the table
+    expect(theatreOffer(there.get("nurse-2"), "nurse-2", f.seat, f.v, f.instruments)?.pass.length).toBeGreaterThan(0);
+  });
+
+  it("a port is offered to hold only when the field lets the colleague take it: a grasper's, never the operator's own instrument, never a third port", async () => {
+    // the operator's Maryland dissector in port C (the reference access): only the grasper's port B is offered
+    const app = await placeSession();
+    open.push(app);
+    app.session.dispatch({ type: "set-phase", phase: "theatre" });
+    for (const op of [
+      { op: "plan-ports", plan: "three-port-left" },
+      { op: "insufflate", pressure: 12 },
+      { op: "insert", port: "A", instrument: "laparoscope" },
+      { op: "insert", port: "B", instrument: "grasper" },
+      { op: "insert", port: "C", instrument: "maryland" },
+    ] as const)
+      expect(app.session.dispatch({ type: "operate", op }).rejected, op.op).toBeUndefined();
+    const f = fieldOf(app);
+    expect(theatreOffer(states(app).get("doc-1"), "doc-1", f.seat, f.v, f.instruments)?.hold).toEqual(["B"]);
+
+    // four ports, a grasper in each working and assist port: three to take, until the colleague holds two of them
+    const four = await placeSession({ lineup: "three-surgeons" });
+    open.push(four);
+    four.session.dispatch({ type: "set-phase", phase: "theatre" });
+    for (const op of [
+      { op: "plan-ports", plan: "mirror-four-port" },
+      { op: "insufflate", pressure: 12 },
+      { op: "insert", port: "A", instrument: "laparoscope" },
+      { op: "insert", port: "B", instrument: "grasper" },
+      { op: "insert", port: "C", instrument: "grasper" },
+      { op: "insert", port: "D", instrument: "grasper" },
+    ] as const)
+      expect(four.session.dispatch({ type: "operate", op }).rejected, op.op).toBeUndefined();
+    const before = fieldOf(four);
+    expect(theatreOffer(states(four).get("doc-1"), "doc-1", before.seat, before.v, before.instruments)?.hold).toEqual(["B", "C", "D"]);
+    for (const port of ["B", "C"]) expect(four.session.dispatch({ type: "operate", op: { op: "hand-over", port, to: "doc-1" }, actor: "doc-1" }).rejected, port).toBeUndefined();
+    const after = fieldOf(four);
+    expect(after.v.ports.filter((p) => p.holder === "doc-1").map((p) => p.port)).toEqual(["B", "C"]);
+    expect(theatreOffer(states(four).get("doc-1"), "doc-1", after.seat, after.v, after.instruments)?.hold ?? []).toEqual([]);
+    // the second assistant, holding nothing, may still take the last one
+    expect(theatreOffer(states(four).get("doc-2"), "doc-2", after.seat, after.v, after.instruments)?.hold).toEqual(["D"]);
+  });
+
+  it("a refused delegation says why as the session words it — who holds the control — and the line reads as a sentence", () => {
+    const refusal = "Hold the traction is not a scrub nurse's work. In this team the Traction control is held by Dr Abe (first assistant).";
+    const data = { delegation: { staffId: "staff:nurse-2", role: "nurse", task: "hold_traction", status: "failed", steps: [], elapsedSeconds: 0, message: "not-authorized", refusal } };
+    expect(delegationSummary(data, () => null)!.steps).toEqual([refusal]);
+    setLocale("en");
+    const nameOf = (id: string) => (id === "doc-1" ? "Dr Abe" : id === "nurse-2" ? "Chen Yu" : id === "ed-nurse" ? "Lin Xiao" : null);
+    // what the operating table's delegation names, by name: a port by its letter, an instrument, a region — never an id
+    const targetName = (x: string) => ({ B: "B", maryland: "Maryland dissector", "hepatocystic-triangle": "Hepatocystic triangle" })[x] ?? null;
+    expect(delegateLine("/delegate staff:doc-1 hold_traction B", nameOf, targetName)).toBe("Dr Abe, please: Hold the traction · B");
+    expect(delegateLine("/delegate staff:nurse-2 pass_instrument maryland", nameOf, targetName)).toBe("Chen Yu, please: Pass an instrument · Maryland dissector");
+    expect(delegateLine("/delegate staff:doc-1 aim_camera hepatocystic-triangle", nameOf, targetName)).toBe("Dr Abe, please: Aim the camera · Hepatocystic triangle");
+    // a target that cannot be named is left out; any other task's target too (as before)
+    expect(delegateLine("/delegate staff:doc-1 hold_traction Z9", nameOf, targetName)).toBe("Dr Abe, please: Hold the traction");
+    expect(delegateLine("/delegate staff:ed-nurse fetch_equipment eq:cub2-ecg", nameOf, () => "Cubicle ECG Cart")).toBe("Lin Xiao, please: Fetch equipment");
+    // a delegation's steps in the operative field by their names, never 'operate · hand-over'
+    const steps = delegationSummary({ delegation: { staffId: "staff:doc-1", role: "attending", task: "hold_traction", status: "completed", steps: [{ operation: "operate", target: "hand-over", status: "completed" }, { operation: "operate", status: "completed" }], elapsedSeconds: 1 } }, () => null)!.steps;
+    expect(steps).toEqual(["1. Hand over: done", "2. A step in the operative field: done"]);
+    setLocale("zh-CN");
+    expect(delegationSummary({ delegation: { staffId: "staff:doc-1", role: "attending", task: "hold_traction", status: "completed", steps: [{ operation: "operate", target: "hand-over", status: "completed" }], elapsedSeconds: 1 } }, () => null)!.steps[0]).not.toMatch(/[A-Za-z]/u);
   });
 });

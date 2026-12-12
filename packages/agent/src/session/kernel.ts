@@ -21,6 +21,7 @@ import { actionIdOf } from "./action-ids.js";
 import {
   createSession as createEngineState,
   currentWaypoint,
+  POSITION_TITLES,
   progress,
   reduce,
   t,
@@ -33,11 +34,11 @@ import {
   type SessionState,
 } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
-import { BUILTIN_AGENTS, mergeAgentProfiles } from "../agents/builtin.js";
+import { BUILTIN_AGENTS, mergeAgentProfiles, TEAM_PROFILE } from "../agents/builtin.js";
 import { narrateAction } from "../agents/offline.js";
 import { npcDisplayName, type PromptContext } from "../agents/prompts.js";
 import type { AgentProfile, SlashCommand } from "../agents/types.js";
-import { BUILTIN_COMMANDS } from "../commands.js";
+import { BUILTIN_COMMANDS, RESERVED_COMMAND_NAMES } from "../commands.js";
 import { EMBODIED_COMMANDS } from "../commands-world.js";
 import { emptyHookResult, HookRunner } from "../hooks/runner.js";
 import type { HookInput, HookResult } from "../hooks/types.js";
@@ -168,9 +169,12 @@ export class SessionKernel {
       npc: { utterance: () => this.currentUtterance },
     });
     this.profiles = new Map(mergeAgentProfiles(BUILTIN_AGENTS, opts.agents).map((p) => [p.name, p]));
-    const builtinNames = new Set(BUILTIN_COMMANDS.map((c) => c.name));
+    // the care team's caller: always the built-in one (a profile of that name cannot widen what the team may do)
+    this.profiles.set(TEAM_PROFILE.name, { ...TEAM_PROFILE, tools: [...TEAM_PROFILE.tools] });
     const disabled = new Set((opts.disabledCommands ?? []).map((n) => n.toLowerCase()));
-    this.slash = [...BUILTIN_COMMANDS.filter((c) => !disabled.has(c.name)), ...(opts.commands ?? []).filter((c) => !builtinNames.has(c.name))];
+    // a project's or user's command named like a built-in one (an in-world one too) never runs: not listed either (the
+    // session says so at its start: `cmd.projectReserved`)
+    this.slash = [...BUILTIN_COMMANDS.filter((c) => !disabled.has(c.name)), ...(opts.commands ?? []).filter((c) => !RESERVED_COMMAND_NAMES.has(c.name))];
     const affect = initialAffectIntensity(this.caseDef.patient.persona.affect);
     this.patientMemory = { patient: { approached: false, affectIntensity: affect }, companion: { approached: false, affectIntensity: Math.min(affect, 1) as 0 | 1 } };
     this.ownedFlags = new Set([...this.caseDef.interventions.flatMap((i) => i.setFlags), ...(this.caseDef.physiology?.events ?? []).flatMap((e) => e.setFlags)]);
@@ -186,7 +190,7 @@ export class SessionKernel {
     this.ops = new OpDispatcher(this);
     // Embodied mode (EMBODIED R3): the session builds the world; the clinical tools are spatially gated, world tools are added.
     this.embodied = this.settings.embodiment === "embodied" ? new EmbodiedSession(embodiedHost(this), opts.embodied ?? {}) : null;
-    this.team = new SessionTeam(this, validTeamCheckpoint(opts.embodied?.team));
+    this.team = new SessionTeam(this, validTeamCheckpoint(opts.embodied?.team), opts.embodied?.teamPace ?? "auto");
     this.studies = new SessionStudies(this);
     this.staff = new StaffAutonomy(this);
     if (opts.reportWriter) this.studies.writer = opts.reportWriter;
@@ -219,7 +223,7 @@ export class SessionKernel {
 
   /** Names of the agents a learner can talk to in this case. */
   availableAgents(): string[] {
-    return [...this.profiles.keys()].filter((name) => name !== "companion" || this.caseDef.patient.persona.companion !== undefined);
+    return [...this.profiles.keys()].filter((name) => name !== TEAM_PROFILE.name && (name !== "companion" || this.caseDef.patient.persona.companion !== undefined));
   }
 
   /** Tools available to an agent under the current scope and deny rules. */
@@ -290,6 +294,24 @@ export class SessionKernel {
     this.emit(id, { type: "agent_message", turnId, ...line });
     this.emit(id, { type: "turn_complete", turnId, agent, lastMessage: line.text || null, durationMs: Math.max(0, this.now() - started) });
     if (!this.openTurns.has(String(agent))) this.emit(id, { type: "turn_phase", turnId, agent, phase: "idle" });
+  }
+
+  /**
+   * Work done outside any model turn in a turn of its own (the care team's step in the operative field, agent `team`):
+   * turn_started (synthetic) → whatever `run` emits under that turn id (tool calls, an approval's phases) → turn_complete
+   * → turn_phase idle (skipped while another turn of the agent is still running), whatever happens — so a front-end
+   * that follows each agent's phase sees it end after every call (`agentDriving`, the team's and the staff's clocks).
+   */
+  async inTurn<T>(id: string, agent: AgentRole, run: (turnId: string) => Promise<T>): Promise<T> {
+    const turnId = this.newId();
+    const started = this.now();
+    this.emit(id, { type: "turn_started", turnId, agent, synthetic: true });
+    try {
+      return await run(turnId);
+    } finally {
+      this.emit(id, { type: "turn_complete", turnId, agent, lastMessage: null, durationMs: Math.max(0, this.now() - started) });
+      if (!this.openTurns.has(String(agent))) this.emit(id, { type: "turn_phase", turnId, agent, phase: "idle" });
+    }
   }
 
   /** `session_configured`: the session as it is now configured. */
@@ -395,7 +417,10 @@ export class SessionKernel {
       for (const reaction of reactToDomainEvent(this.caseDef, event, this.locale)) this.react(id, reaction);
     }
     // in-world: the items opened onto the field are recorded at the start, before a scenario moves anything (the count)
-    if (accepted && action.type === "start") this.embodied?.count.ensureBaseline("system");
+    if (accepted && action.type === "start") {
+      this.embodied?.count.ensureBaseline("system");
+      this.joinAtTable(id);
+    }
     // in-world: ordered with the patient already on its device, the study is done now
     if (accepted && action.type === "order" && action.modality) this.embodied?.acquirePending();
     if (accepted) {
@@ -435,6 +460,19 @@ export class SessionKernel {
       this.conversations.append(line.agent, [{ role: "assistant", content: [{ type: "text", text: line.text }] }]);
       this.conversations.addDialogue({ who: line.agent, speaker, text: line.text });
     }
+  }
+
+  /**
+   * In-world, a place in the team just taken (docs/TEAM.md §1): the start joined the team at its phase in the record, and
+   * the learner's body joins it at the operating table in the team's room (`EmbodiedSession.placeAtTable`) — once: a
+   * resume replays the start through the engine and restores the body from the saved world.
+   */
+  private joinAtTable(id: string): void {
+    const room = this.caseDef.team?.room;
+    const seat = this.state.seat;
+    if (!this.embodied || !room || !seat || !this.embodied.placeAtTable(room)) return;
+    const L = this.locale;
+    this.emit(id, { type: "notification", level: "info", title: rt(L, "assist.title"), body: rt(L, "place.atTable", { place: t(POSITION_TITLES[seat], L) }) });
   }
 
   /** Start the encounter (a `start` action by the system) unless it has started or finished. */

@@ -14,6 +14,7 @@ import type { HoldRecord, InterventionRecord, OrderRecord, SessionState } from "
 import { vitalValue } from "./signal.js";
 import { historyCredited } from "./twins.js";
 import { evaluateProcedure } from "./procedure/predicates.js";
+import { placeRefs } from "./seats.js";
 import { evaluateCount } from "./count.js";
 import { evaluateStudy } from "./study.js";
 import { procedureFor } from "./procedure/variant.js";
@@ -197,8 +198,8 @@ export function evaluate(c: CaseDefinition, s: SessionState, cond: Condition): b
     return at != null && inRange(Math.round((s.clock - at) * 1e6) / 1e6, cond.elapsedSince);
   }
   if ("hints" in cond) return inRange(s.hints, cond.hints);
-  if ("procedure" in cond) return evaluateProcedure(procedureFor(c, s), s.procedure, cond.procedure, s.variant);
-  if ("count" in cond) return evaluateCount(s, cond.count);
+  if ("procedure" in cond) return evaluateProcedure(procedureFor(c, s), s.procedure, cond.procedure, s.variant, (place) => placeRefs(c, s, place));
+  if ("count" in cond) return evaluateCount(s, cond.count, (place) => placeRefs(c, s, place));
   if ("study" in cond) return evaluateStudy(s, cond.study, cond.status);
   if ("datum" in cond) {
     const st = datumStatus(c, s, cond.datum);

@@ -3,17 +3,23 @@
  * (`dosesGiven`), not a count of the UI's own (audit 2026-11-16): a checklist step attempted out of order gave
  * nothing, so its row still offers the attempt in order — which the engine accepts —, and a resumed encounter, whose
  * store has folded no event of the doses given before the reload, still shows them and offers no dose past
- * `maxDoses`. Vitest has no DOM: a minimal document stands in for the browser's (as in orders-not-done.test.ts).
+ * `maxDoses` — in a place in the care team too, where what the team gave before the learner joined is given
+ * (docs/TEAM.md §1). Vitest has no DOM: a minimal document stands in for the browser's (as in orders-not-done.test.ts).
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AgentEvent, EventMsg } from "@clinicalcraft/agent";
 import { createSession, currentWaypoint, parseCase, progress, reduce, vitalsAt, type CaseDefinition, type ClinicalAction, type SessionState } from "@clinicalcraft/core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { theatreCase, theatreCatalog, theatreFacility } from "../../../../world/src/__fixtures__/theatre.js";
+import { catalogs } from "../../../../world/src/__fixtures__/world.js";
 import type { App, Game } from "../../app/context.js";
+import { startAppSession, type AppSession } from "../../app/session.js";
+import { defaultSettings } from "../../app/settings.js";
 import { SessionStore } from "../../app/store.js";
 import { setLocale } from "../../i18n/index.js";
+import { placeSession } from "./__fixtures__/team-play.js";
 import { treatRow } from "./treat-row.js";
 
 /* ---------------- a minimal document ---------------- */
@@ -151,5 +157,76 @@ describe("web: a Treat row counts the doses the engine counts (maxDoses)", () =>
     }
     // nothing given: offered
     expect(row(played.s, new SessionStore(c), "atorvastatin").button.disabled).toBe(false);
+  });
+});
+
+/* ---------------- a place in the care team (docs/TEAM.md §1), across a reload ---------------- */
+
+describe("web: a Treat row in a place in the care team counts the doses the engine counts, across a reload", () => {
+  const T = (en: string) => ({ en, "zh-CN": en });
+  /**
+   * The theatre case (the world's theatre fixture) with a dose on its reference path before the team's phase — given by
+   * the team when a place's start joins it there (`SessionState.joined`) — and the Sign Out, out of order until the
+   * operation is closed.
+   */
+  function placeCase(): CaseDefinition {
+    const reference = theatreCase().solution;
+    return theatreCase({
+      interventions: [
+        { id: "prophylaxis", name: T("Antibiotic prophylaxis"), kind: "medication", risk: "low", maxDoses: 1 },
+        { id: "sign-out", name: T("WHO Sign Out"), kind: "consult", risk: "none", checklist: true, maxDoses: 1, contraindicatedWhen: { not: { procedure: { closed: true } } } },
+      ],
+      solution: [reference[0]!, { type: "intervene", interventionId: "prophylaxis" }, ...reference.slice(1)],
+    });
+  }
+
+  /** The row of `id` as the Treat tab draws it for the web's own session `a` (clinical rows: every capability at hand). */
+  function placeRow(pc: CaseDefinition, a: AppSession, id: string) {
+    const app = { act: () => "sub-1", playerPos: () => ({ x: 0, z: 0 }) } as unknown as App;
+    const game = { caseDef: pc, session: a, stations: { nearestProvider: () => null } } as unknown as Game;
+    const item = pc.interventions.find((x) => x.id === id)!;
+    const el = treatRow(app, game, item, new Set(item.requires), false) as unknown as FakeElement;
+    return { el, button: el.all((e) => e.tagName === "button")[0]! };
+  }
+
+  it("what the team gave before the learner joined is given — no dose past maxDoses offered —, an attempt out of order in the place is none; the same after a reload", async () => {
+    setLocale("en");
+    const pc = placeCase();
+    const app = await placeSession({ seat: "first-assistant" }, "en", pc);
+    const opened: AppSession[] = [app];
+    try {
+      // the join gave the prophylaxis (the team's, before the learner joined)
+      expect(app.session.state.joined).toBeDefined();
+      expect(app.session.state.interventions.map((r) => r.interventionId)).toEqual(["prophylaxis"]);
+      // the learner, in their place, tries the Sign Out before the close: recorded invalid, nothing given
+      await app.session.run({ type: "clinical_action", action: { type: "intervene", interventionId: "sign-out" } });
+      expect(app.session.state.interventions.at(-1)).toMatchObject({ interventionId: "sign-out", invalid: true });
+      const check = (a: AppSession) => {
+        const given = placeRow(pc, a, "prophylaxis");
+        expect(given.button.disabled).toBe(true);
+        expect(given.button.textContent).toBe("Maximum doses reached");
+        expect(given.el.textContent).toContain("Given 1×");
+        const attempted = placeRow(pc, a, "sign-out");
+        expect(attempted.button.disabled).toBe(false);
+        expect(attempted.button.textContent).toBe("Give");
+        expect(attempted.el.textContent).not.toContain("Given");
+      };
+      check(app);
+
+      // saved and reloaded: the session replays the start in the place (the join gives the prophylaxis again, by the
+      // system) and the attempt; the new store has folded no event of either — only the engine's state
+      const again = await startAppSession({ caseDef: pc, facility: theatreFacility(), catalogs: [...catalogs(), theatreCatalog()], stored: defaultSettings(), choice: { provider: "offline", model: null, mode: "offline", fellBack: false }, locale: "en", served: false, resume: app.snapshot() });
+      opened.push(again);
+      expect(again.session.state.seat).toBe("first-assistant");
+      expect(again.session.state.interventions.map((r) => [r.interventionId, r.invalid ?? false])).toEqual([["prophylaxis", false], ["sign-out", true]]);
+      check(again);
+      // once its snapshot has come, the store counts as the engine does too: the team's dose, never the attempt
+      await vi.waitFor(() => expect(again.store.snapshot).not.toBeNull());
+      expect(again.store.interventions.get("prophylaxis")?.count).toBe(1);
+      expect(again.store.interventions.has("sign-out")).toBe(false);
+      check(again);
+    } finally {
+      for (const a of opened) await a.close();
+    }
   });
 });

@@ -194,6 +194,29 @@ export function createWorldRuntime(options: WorldRuntimeOptions): WorldRuntime {
       traceRead("inspect", actorId, resolved ? [resolved] : [], () => (out = resolved ? perception.inspect(actorId, resolved) : null));
       return out;
     },
+    offers(actorId, id) {
+      const actor = store.actor(actorId);
+      const resolved = actions.resolve(id);
+      if (!actor || !resolved) return [];
+      // the walk to where the actor believes the thing is — the action bus's hint on a refusal there (planned once)
+      let wayThere: boolean | undefined;
+      const believedReachable = () => (wayThere ??= !!actions.planAs(actor, { kind: "interact", id: resolved }).plan?.ok);
+      return rules.spec(resolved).operations.map((op) => {
+        // the action bus's first check: a movable thing the actor does not perceive and believes elsewhere — or knows to
+        // be missing — is refused where the actor believes it is, never by its true place or state (audit P1-8, W1)
+        const unseen = perception.unperceived(actor, resolved, op);
+        if (unseen) return { op: op.id, available: false, code: "NOT_IN_RANGE" as const, reason: unseen.message, ...(unseen.belief.place && believedReachable() ? { fixable: true as const } : {}) };
+        const fail = rules.precheck(resolved, op, actor);
+        // a refusal with a way to fix it (the action bus's hint on the attempt): the actor's own steps fix it
+        return fail ? { op: op.id, available: false, code: fail.code, reason: fail.message, ...(fail.goal ? { fixable: true as const } : {}) } : { op: op.id, available: true };
+      });
+    },
+    searchRefusal(actorId, targetId) {
+      const actor = store.actor(actorId);
+      if (!actor) return null;
+      const resolved = targetId === undefined ? undefined : actions.resolve(targetId);
+      return actions.searchRefusal(actor, resolved ?? undefined);
+    },
     roomInfo: (actorId, roomId) => perception.roomInfo(actorId, roomId),
     regionName: (at, locale) => locator.regionName(at, locale),
     whereabouts(actorId, id) {
@@ -228,14 +251,16 @@ export function createWorldRuntime(options: WorldRuntimeOptions): WorldRuntime {
     },
     receiptsToConfirm: (actorId) => receiptsToConfirm(store, actorId),
 
-    plan(actorId: ActorId, goal: NavGoal): NavPlan {
+    plan(actorId: ActorId, goal: NavGoal, opts?: { clear?: boolean }): NavPlan {
       const a = store.actor(actorId);
       if (!a) return { ok: false, goal, code: "TARGET_NOT_FOUND", message: `unknown actor "${actorId}"` };
       // the cost bound of every planning request (EMBODIED §7): a malformed or oversized goal is refused unplanned
       const problem = goalProblem(goal);
       if (problem) return { ok: false, goal, code: "TARGET_NOT_FOUND", message: worldMessage("INVALID_REQUEST", locale, { reason: problem }), details: { reason: "invalid-goal", problem } };
+      // a place to stand: never where another body stands
+      const occupied = opts?.clear ? store.actors().filter((x) => x.id !== actorId).map((x) => ({ level: x.pose.level, x: x.pose.x, z: x.pose.z })) : undefined;
       // as the actor's navigation would plan it: to where it believes things are (audit P1-8)
-      const { plan, beliefs } = actions.planAs(a, goal);
+      const { plan, beliefs } = actions.planAs(a, goal, occupied ? { occupied } : {});
       if (plan) return plan;
       const missing = [...beliefs].find(([, b]) => b.kind === "missing")?.[0] ?? "—";
       return { ok: false, goal, code: "STALE_DESTINATION", message: worldMessage("nav.unknown", locale, { target: locator.name(missing), where: (() => { const m = store.missed(actorId, missing); return m ? locator.regionName(m) : "—"; })() }), details: { reason: "missing", entity: missing } };

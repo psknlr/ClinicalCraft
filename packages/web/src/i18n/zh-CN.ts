@@ -6,6 +6,7 @@
  * are trusted markup (our own <kbd>/<br>), never case or model text.
  */
 import { SURGERY_ZH } from "./surgery.js";
+import { POSITIONS_ZH } from "./positions.js";
 import { TEAM_ZH } from "./team.js";
 
 const zh = {
@@ -563,6 +564,7 @@ const zh = {
   "debrief.formative": "形成性反馈 · 不是经过验证的临床能力评分",
   "debrief.assessment": "评估报告",
   "debrief.objectives": "任务目标",
+  "debrief.byTeam": "你加入前由团队完成（不计入你的成绩）",
   "debrief.history": "病史采集",
   "debrief.exam": "体格检查",
   "debrief.coverage": "必问/必查覆盖 {done}/{total}",
@@ -586,6 +588,10 @@ const zh = {
   "debrief.critical": "关键项",
   "debrief.notScored": "未计分",
   "debrief.notScoredHint": "本次接诊中没有出现该项评分的情形，因此不计入得分。",
+  "debrief.otherPlace": "不计入你担任的岗位",
+  "debrief.otherPlaceHint": "该项属于其他岗位。",
+  "debrief.notScoredPlace": "本次接诊中没有计入你担任岗位的评分项。",
+  "debrief.notScoredNone": "本次接诊中没有计分项。",
   "debrief.met": "达成",
   "debrief.unmet": "未达成",
   "debrief.judgedMet": "考官判定 · 达成",
@@ -945,6 +951,17 @@ const zh = {
   "emb.task.deliver_item": "把物品送交给某人",
   "emb.task.give_intervention": "执行处置",
   "emb.task.transport_patient": "用推床把患者送过去",
+  "emb.task.hold_traction": "维持牵引",
+  "emb.task.release_traction": "松开牵引",
+  "emb.task.hold_camera": "扶镜",
+  "emb.task.aim_camera": "镜头对准",
+  "emb.task.pass_instrument": "递器械",
+  "emb.chip.hold_traction": "握持 {port} 孔",
+  "emb.chip.release_traction": "松开",
+  "emb.chip.hold_camera": "扶镜",
+  "emb.chip.aim_camera": "镜头对准……",
+  "emb.chip.pass_instrument": "递……",
+  "emb.badgeSeat": "{place} · {seat}",
   "emb.toast.patientMoved": "患者已被送到{place}",
   "emb.toast.patientFollows": "{patient}跟着你走",
   "emb.toast.patientStopped": "{patient}不再跟着你走了",
@@ -1017,6 +1034,10 @@ const zh = {
   "conv.delegateStatus.failed": "未完成",
   "conv.delegateStatus.cancelled": "已取消",
   "conv.delegateTitle": "委派结果",
+  "conv.theatre": "手术台旁",
+  "conv.theatreHint": "点名请对方做：对方走到手术台旁亲手完成（以其分工权限为准），结果显示在这里。",
+  "conv.addressAmbiguous": "有几位同事都对得上：{names}。请指明一位。",
+  "conv.addressSelf": "{place}是你自己在团队中的岗位：请指明一位同事。",
   "auto.trace": "实时轨迹",
   "auto.traceLead": "观察 → 导航 → 操作 → 临床动作 → 核验，逐步记录（失败与提示一并显示）。",
   "auto.traceEmpty": "尚无轨迹：开始后，智能体的每一步都会显示在这里。",
@@ -1081,6 +1102,7 @@ const zh = {
   "trace.name.finish_case": "结束病例",
   "trace.name.consult": "请会诊",
   "trace.name.delegate_task": "委派任务",
+  "trace.name.operate": "术野中的一步操作",
   "trace.name.execute_skill": "执行技能",
   "trace.name.list_options": "查看可选项",
   "trace.name.case_status": "查看进度",
@@ -1212,6 +1234,9 @@ const zh = {
   /* ---------------- laparoscopic surgery (i18n/surgery.ts) ---------------- */
   ...SURGERY_ZH,
   ...TEAM_ZH,
+
+  /* ---------------- places in the care team (i18n/positions.ts) ---------------- */
+  ...POSITIONS_ZH,
 } as const;
 
 export default zh;

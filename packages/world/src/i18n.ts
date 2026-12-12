@@ -190,6 +190,14 @@ export const WORLD_MESSAGES: Record<string, Pair> = {
   "pre.handsClean": { "zh-CN": "请先在洗手池做手卫生。", en: "Clean your hands at a sink first." },
   "pre.holding": { "zh-CN": "需要先拿着「{item}」。", en: 'You need to hold "{item}".' },
   "pre.role": { "zh-CN": "只有{roles}可以「{operation}」。", en: 'Only {roles} may "{operation}".' },
+  // a surgical control (EMBODIED §8.2) and the wound (§8.6): who holds it, and what the actor is — the learner as "you",
+  // the colleague standing by while the learner holds their place as standing by
+  "pre.control": { "zh-CN": "{operation}由{holders}负责：{who}是{position}。", en: "{operation} is for the {holders}: {who} is the {position}." },
+  "pre.control.self": { "zh-CN": "{operation}由{holders}负责：你是{position}。", en: "{operation} is for the {holders}: you are the {position}." },
+  "pre.control.standingBy": { "zh-CN": "{operation}由{holders}负责：{who}在旁待命，由你担任{position}的岗位。", en: "{operation} is for the {holders}: {who} stands by — you hold the {position}'s place." },
+  "pre.woundScrubbed": { "zh-CN": "手术进行中检查术野需要「{control}」分工权限，由{holders}持有：{who}是{position}。", en: "Checking the wound during the operation needs {control}, held by the {holders}: {who} is the {position}." },
+  "pre.woundScrubbed.self": { "zh-CN": "手术进行中检查术野需要「{control}」分工权限，由{holders}持有：你是{position}。", en: "Checking the wound during the operation needs {control}, held by the {holders}: you are the {position}." },
+  "pre.woundScrubbed.standingBy": { "zh-CN": "手术进行中检查术野需要「{control}」分工权限，由{holders}持有：{who}在旁待命，由你担任{position}的岗位。", en: "Checking the wound during the operation needs {control}, held by the {holders}: {who} stands by — you hold the {position}'s place." },
   "pre.notAtBedside": { "zh-CN": "「{target}」不在患者床旁——请先把它推到患者身边。", en: '"{target}" is not at the patient\'s bedside — wheel it to the patient first.' },
   "pre.notAtBedsideFixed": { "zh-CN": "「{target}」不在患者床旁，且无法移动。", en: '"{target}" is not at the patient\'s bedside and cannot be moved.' },
   "pre.notOperableCart": { "zh-CN": "「{target}」离{patient}太远，没法在患者身边操作——请先把它推到患者身边。", en: '"{target}" is too far from {patient} to be used at their side — wheel it to the patient first.' },
@@ -359,6 +367,8 @@ export const WHEREABOUTS: Record<string, Pair> = {
   "nav.absent.told": { "zh-CN": "{target}不在{where}（{who}说在那里）。请在周围找找，或问问别的同事。", en: "{target} is not in {where}, where {who} said it was. Look around, or ask another colleague." },
   "nav.absent.usual": { "zh-CN": "{target}不在{where}（通常放在那里）。请在周围找找，或问问同事。", en: "{target} is not in {where}, where it is usually kept. Look around, or ask a colleague." },
   "nav.unknown": { "zh-CN": "你不知道{target}现在在哪里：你去{where}找过，不在那里。请在周围找找，或问问同事。", en: "You do not know where {target} is now: it was not in {where} when you looked. Look around, or ask a colleague." },
+  // a walk to an operation (an `interact` goal with its `operation`, EMBODIED §7): no free spot it can be done from
+  "nav.noOperationSpot": { "zh-CN": "没有可站立、能对「{target}」执行「{operation}」的位置。", en: 'There is no free spot from which "{operation}" can be done on "{target}".' },
   "pre.believedElsewhere": { "zh-CN": "「{target}」不在你身边：你以为它在{where}。", en: '"{target}" is not within your reach here: you believe it is in {where}.' },
   "nav.inView": { "zh-CN": "{target}不在你以为的{where}；你在那里看到了它，就走了过去。", en: "{target} was not in {where}, where you expected it; you saw it from there and went to it." },
   "ask.knows": { "zh-CN": "{who}：{target}在{where}。", en: "{who}: {target} is in {where}." },

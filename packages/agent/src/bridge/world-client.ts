@@ -43,8 +43,11 @@
  * queued before the learner switched to bypass), and only an op carrying
  * `allowBypass` — set here when the front-end opted in — is exempt.
  */
-import { t, type CaseDefinition } from "@clinicalcraft/core";
+import { t, type CaseDefinition, type FacilityDefinition, type SessionState } from "@clinicalcraft/core";
 import type { AgentEvent, AgentRole, EventMsg, Op } from "../protocol.js";
+import type { TeamCheckpoint } from "../session/team/types.js";
+import { TEAM_TOOL, teamToolCall, teamToolResult } from "../team-tool.js";
+import { isHiddenByDeny } from "../tools/index.js";
 import { parseSSE } from "../providers/sse.js";
 import { rt } from "../session/i18n.js";
 import type { ResolvedSettings } from "../settings/schema.js";
@@ -85,13 +88,28 @@ export interface BridgeSession {
   readonly caseDef: Pick<CaseDefinition, "id" | "title">;
   readonly facility: { readonly id: string } | null;
   readonly locale: string;
-  readonly settings: Pick<ResolvedSettings, "approvalMode">;
+  /** The approval mode; the deny rules (`permissions.deny`: a bare `team` withholds the care team's tool). */
+  readonly settings: Pick<ResolvedSettings, "approvalMode"> & { readonly permissions?: Pick<ResolvedSettings["permissions"], "deny"> };
   readonly embodiment: "clinical" | "embodied";
   readonly isClosed?: boolean;
   run(op: Op): Promise<AgentEvent[]>;
   submit(op: Op): string;
   subscribe(listener: (event: AgentEvent) => void): () => void;
   toolsFor(agent: AgentRole): readonly { name: string }[];
+  /** The encounter's state (a `team` call's words read it). Optional: without it and `team()` no `team` tool is offered. */
+  readonly state?: SessionState;
+  /** The care team's record (`ClinicalSession.team`): optional, as `state`. */
+  team?(): TeamCheckpoint | null;
+}
+
+/**
+ * What a `team` call reads in a session (`ClinicalSession`): the full case and facility, the state, the team's record —
+ * an in-world session of a case with a care team. Null: the session offers no `team` tool.
+ */
+function teamSessionOf(s: BridgeSession): { caseDef: CaseDefinition; facility: FacilityDefinition | null; state: () => SessionState; team: () => TeamCheckpoint | null } | null {
+  const team = s.team;
+  if (s.embodiment !== "embodied" || typeof team !== "function" || !s.state || !(s.caseDef as Partial<CaseDefinition>).team) return null;
+  return { caseDef: s.caseDef as CaseDefinition, facility: s.facility as FacilityDefinition | null, state: () => s.state!, team: () => team.call(s) };
 }
 
 /** How the bridge authenticates to `clinicalcraft serve`. */
@@ -507,8 +525,31 @@ class WorldBridgeClient implements WorldBridge {
 
   private capabilities(): string[] {
     const own = new Set(this.session.toolsFor("clinician").map((tool) => tool.name));
+    // the care team's `team` (never a tool of the clinician's model): an in-world session of a case with a care team,
+    // unless a bare deny rule names it (`--disallowed-tools team`)
+    own.delete(TEAM_TOOL.name);
+    if (teamSessionOf(this.session) && !isHiddenByDeny(TEAM_TOOL.name, this.session.settings.permissions?.deny)) own.add(TEAM_TOOL.name);
     const only = this.options.tools ? new Set(this.options.tools) : null;
     return BRIDGE_TOOLS.filter((name) => own.has(name) && (!only || only.has(name)));
+  }
+
+  /**
+   * A `team` call answered here, without running anything (docs/PROTOCOL.md §13): `status` only reads the team's record
+   * (worded by the agent's `teamToolResult`); `callout` is the learner's own to answer in the browser, while the round it
+   * stopped waits; a malformed call is refused. Null: an act of the learner's part in the team — it runs as an
+   * `external_tool_call` on the clinician's tool path like any other call (deny rules, plan and strict mode asking the
+   * learner, the call's deadline and cancellation; agent `teamTool`).
+   */
+  private teamLocal(args: Record<string, unknown>): BridgeToolResult | null {
+    const L = this.session.locale;
+    const host = teamSessionOf(this.session);
+    if (!host) return { ok: false, status: "denied", output: rt(L, "bridge.toolNotAllowed", { tool: TEAM_TOOL.name }) };
+    const call = teamToolCall(args, host.team(), L);
+    if ("error" in call) return { ok: false, status: "error", output: call.error };
+    if (call.action === "callout") return { ok: false, status: "denied", output: rt(L, "teamText.calloutLive") };
+    if (call.action !== "status") return null;
+    const out = teamToolResult({ caseDef: host.caseDef, facility: host.facility, state: host.state(), locale: L }, host.team(), []);
+    return { ok: out.ok, status: out.ok ? "ok" : "error", output: out.text, data: out.data };
   }
 
   private async register(): Promise<void> {
@@ -710,6 +751,8 @@ class WorldBridgeClient implements WorldBridge {
     this.activity({ phase: "started", correlationId, tool, args });
     void this.http("POST", `${WORLD_SESSIONS_PATH}/${encodeURIComponent(reg.id)}/results`, { reg, body: { correlationId, kind: "ack" } }).catch(() => undefined);
     let result = this.refusal(tool);
+    // the care team's `team`: its status read here, a call-out left to the learner; its acts run below as any call
+    if (!result && tool === TEAM_TOOL.name) result = this.teamLocal(args);
     if (!result) {
       // The learner's answers to the call's approval requests carry the id of their own response.
       const related: AgentEvent[] = [];

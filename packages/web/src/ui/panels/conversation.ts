@@ -6,9 +6,16 @@
  * grounding indicator and — for the patient — Examine / Treat / Notes tabs.
  * Embodied mode: every colleague is asked in words — "Please put the patient
  * on the monitor", "Please come to the bedside", "You can go back now" —
- * offered as chips for what their role may do (`scopeOf`): they acknowledge,
- * do it with their own body and report in their own voice (the session's
- * `staff-requests.ts`), or say it is not their job and who can. A colleague is
+ * offered as chips for what the session says they may be handed now
+ * (`RoleState.delegable`: by role; the operating table's work by control): they
+ * acknowledge, do it with their own body and report in their own voice (the
+ * session's `staff-requests.ts`), or say it is not their job and who can; the
+ * operating table's work (Hold port …, Let go, Hold the camera, Camera on …,
+ * Pass the …) is asked of them by name as a delegation, a refusal shown as the
+ * session words it (who holds the control). A colleague named in an `@`
+ * mention — by name, or by the position they hold in the team ("@一助",
+ * "@扶镜手", "@first assistant") — is resolved as the session resolves it
+ * (`address.ts`) and answers in their own window. A colleague is
  * always a named staff member (`app/staff.ts`: the one the world would send
  * to this patient when the window was opened for a role, e.g. `@nurse`), and
  * the learner's words go to that person (`user_message.staff`): they answer
@@ -20,19 +27,26 @@
  * session understands the same way when typed —, and a nurse, paramedic,
  * porter or attending can be asked to take the patient to a study or back.
  */
-import { availableInPhase, RESOLVE_THRESHOLD, resolveHits, scopeOf, type Resolution } from "@clinicalcraft/agent";
+import { availableInPhase, RESOLVE_THRESHOLD, resolveHits, THEATRE_TASK_CONTROL, type Resolution, type RoleState } from "@clinicalcraft/agent";
 import {
   dosesGiven,
   historyAvailable,
+  instrumentControl,
   matchExam,
   matchInterventions,
   matchSpecificity,
+  observeField,
+  procedureFor,
   type CaseDefinition,
   type ExamFinding,
+  type FieldView,
   type HistoryItem,
+  type InstrumentId,
+  type ProcedureOp,
   type Intervention,
   type SessionState,
 } from "@clinicalcraft/core";
+import { atOperatingTable, operationTitle } from "@clinicalcraft/world";
 import type { App } from "../../app/context.js";
 import { statusLabel } from "../../app/llm.js";
 import { trTask } from "../../app/embodied-link.js";
@@ -41,12 +55,14 @@ import { delegateLine, delegationSummary, staffById, staffForAgent, type StaffRe
 import type { ChatItem } from "../../app/store.js";
 import { awayFromBed, studyDestinations } from "../../app/destinations.js";
 import { ageText, sexText } from "../../app/world-bridge.js";
+import { isQualifiedName } from "../../world/strings.js";
 import { ct, getLocale, tr, trList, trMaybe } from "../../i18n/index.js";
 import { clear, h, mount } from "../dom.js";
 import type { PanelView } from "../panel.js";
 import { portrait, STAFF_COLOURS } from "../portrait.js";
-import { parseAddress } from "../address.js";
+import { parseAddress, staffAddress } from "../address.js";
 import { capList } from "./common.js";
+import { label, stepVerdictOf, type FieldSeat } from "./surgery-controls.js";
 import { bedsideTests } from "./tests-tab.js";
 import { searchOrder, treatRow } from "./treat-row.js";
 import { distanceNotice, offered, onlyDistance, refusalNote } from "./verdicts.js";
@@ -91,13 +107,71 @@ function roleLabel(agent: string): string {
   return trMaybe(`role.${agent}`, agent);
 }
 
-/** Bedside tasks offered as chips to a colleague whose role may do them (embodied mode; `scopeOf(role).tasks`). */
-export const DELEGATE_TASKS = ["attach_monitor", "record_ecg", "obtain_iv_access"] as const;
+/**
+ * The caption under a member of staff's portrait: their role and name ("Nurse · Lin Xiao" / "护士 · 林晓"); the name
+ * alone when it already says who they are — the facility's own words in brackets ("Dr Ito (surgeon)", "伊藤医生（主刀）":
+ * `isQualifiedName`) or the role in it ("Nurse Feng (triage)") —, never a role before it.
+ */
+export function staffCaption(role: string, name: string): string {
+  const word = roleLabel(role);
+  return isQualifiedName(name) || name.toLowerCase().includes(word.toLowerCase()) ? name : `${word} · ${name}`;
+}
 
-/** The bedside tasks a role may be asked to do (the session's scope of practice). */
-export function delegateTasks(role: string): (typeof DELEGATE_TASKS)[number][] {
-  const tasks = scopeOf(role).tasks;
+/** Bedside tasks offered as chips — said to the colleague in words — when the session says they may be handed them. */
+export const DELEGATE_TASKS = ["attach_monitor", "record_ecg", "obtain_iv_access"] as const;
+export type DelegateTask = (typeof DELEGATE_TASKS)[number];
+
+/**
+ * The bedside tasks a colleague may be asked to do now: those of their delegation tasks the session says they may be
+ * handed (`RoleState.delegable` — by role; nothing for the colleague standing by). None without their state.
+ */
+export function delegateTasks(state: Pick<RoleState, "delegable"> | null | undefined): DelegateTask[] {
+  const tasks = state?.delegable ?? [];
   return DELEGATE_TASKS.filter((t) => tasks.includes(t));
+}
+
+/** The operating table's work offered as chips, asked of the colleague by name (`/delegate staff:<id> <task> [target]`). */
+export interface TheatreOffer {
+  /** Hold port …: each port of an instrument worked with traction (core `instrumentControl`) the field lets them take now (their own hand-over of it: the control, the two-port limit, consent). */
+  hold: string[];
+  /** Let go: they hold a port. */
+  release: boolean;
+  /** Hold the camera: the camera port is not theirs already. */
+  camera: boolean;
+  /** Camera on …: the field's regions. */
+  aim: string[];
+  /** Pass the …: each instrument the field lets them pass now. */
+  pass: string[];
+}
+
+/**
+ * The operating table's chips for a colleague, from what the session says they may be handed now
+ * (`RoleState.delegable`: the operating table's tasks by control — the stand-in who operates and the colleague standing
+ * by have none) and what the field takes from them now (`stepVerdictOf` with their body: core `fieldGate` and the
+ * engine's own verdict — a port is offered to hold when its instrument is worked with traction (core
+ * `instrumentControl`: the grasper; never an operating instrument: docs/PROCEDURE.md §3) and their own hand-over of it
+ * is taken: the control, at most two ports, consent —, an instrument to pass only when their pass of it is), its
+ * regions to aim at. Null before the operation, or when none of it is theirs. The session decides the rest: a refusal
+ * says why and who holds the control.
+ */
+export function theatreOffer(state: Pick<RoleState, "delegable"> | null | undefined, staffId: string, f: FieldSeat | null, v: Pick<FieldView, "ports" | "regions" | "camera"> | null, instruments: readonly string[]): TheatreOffer | null {
+  const tasks = state?.delegable ?? [];
+  if (!v || !f) return null;
+  const body = `staff:${staffId}`;
+  const takes = (op: ProcedureOp) => stepVerdictOf(f, op, body) === null;
+  const offer: TheatreOffer = {
+    hold: tasks.includes("hold_traction") ? v.ports.filter((p) => p.instrument && p.holder !== staffId && instrumentControl(p.instrument) === THEATRE_TASK_CONTROL.hold_traction && takes({ op: "hand-over", port: p.port, to: staffId })).map((p) => p.port) : [],
+    release: tasks.includes("release_traction") && v.ports.some((p) => p.holder === staffId),
+    camera: tasks.includes("hold_camera") && v.camera?.holder !== staffId,
+    aim: tasks.includes("aim_camera") ? v.regions.map((r) => r.id) : [],
+    pass: tasks.includes("pass_instrument") ? instruments.filter((i) => takes({ op: "pass", instrument: i as InstrumentId })) : [],
+  };
+  return offer.hold.length || offer.release || offer.camera || offer.aim.length || offer.pass.length ? offer : null;
+}
+
+/** The line a theatre chip sends: a delegation by name, with what it needs (a port, a region, an instrument). */
+export function theatreLine(staffId: string, task: string, target?: string): string {
+  return `/delegate staff:${staffId} ${task}${target ? ` ${target}` : ""}`;
 }
 
 export function conversationPanel(app: App, args: ConversationArgs): () => PanelView {
@@ -109,8 +183,9 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
     const isPatient = args.agent === "patient" || args.agent === "companion";
     const companion = c.patient.persona.companion;
     const agents = new Set<string>(isPatient ? ["patient", "companion"] : [args.agent]);
-    // the colleague by name: the staff member aimed at, else the one this agent stands for here (`@nurse`)
-    const staffCtx = { facility: game.facility, slotId: game.slotId, world: game.session.world() };
+    // the colleague by name: the staff member aimed at, else the one this agent stands for here (`@nurse`: as the session
+    // picks them — never the colleague standing by while the learner holds their place)
+    const staffCtx = { facility: game.facility, slotId: game.slotId, world: game.session.world(), view: { caseDef: c, state: store.snapshot?.state ?? game.session.session.state, facility: game.facility } };
     const staff: StaffRef | null = isPatient ? null : args.staffId ? (staffById(args.staffId, staffCtx) ?? { staffId: args.staffId, role: args.staffRole ?? "", name: args.name ?? args.staffId }) : staffForAgent(args.agent, staffCtx);
     const staffRole = staff?.role || args.staffRole || args.agent;
     const staffName = staff?.name ?? roleLabel(staffRole);
@@ -147,7 +222,31 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         app.submit({ type: "user_message", text: raw }, isPatient ? "patient" : args.agent);
         return;
       }
-      const addressed = parseAddress(raw, game.session.session.availableAgents());
+      const available = game.session.session.availableAgents();
+      const addressed = parseAddress(raw, available);
+      // a colleague named in an `@` mention — by name or by the position they hold in this encounter ("@一助", "@扶镜手",
+      // "@first assistant"): the session's own parse and resolver; they answer in their own window
+      const named = addressed.to ? null : staffAddress(raw, { facility: game.facility, caseDef: c, state: store.snapshot?.state ?? game.session.session.state }, available);
+      if (named?.kind === "ambiguous") {
+        const names = named.staffIds.map((id) => staffById(id, staffCtx)?.name ?? id).join(getLocale().startsWith("zh") ? "、" : ", ");
+        app.toast(tr("conv.addressAmbiguous", { names }), "", "warning");
+        input.value = raw;
+        return;
+      }
+      // the learner's own place named ("@一助" as the first assistant): nobody else holds it — said, nothing sent
+      if (named?.kind === "self") {
+        app.toast(tr("conv.addressSelf", { place: tr(`place.${named.place}`) }), "", "warning");
+        input.value = raw;
+        return;
+      }
+      if (named?.kind === "one") {
+        if (named.text) app.say(named.text, named.agent, named.staffId);
+        if (!staff || named.staffId !== staff.staffId) {
+          const who = staffById(named.staffId, staffCtx);
+          app.open("conversation", { agent: named.agent, staffId: named.staffId, staffRole: named.role, ...(who ? { name: who.name } : {}), focusInput: true });
+        }
+        return;
+      }
       const to = addressed.to ?? (isPatient ? "patient" : args.agent);
       if (!addressed.text && !addressed.to) return;
       if (addressed.to && !addressed.text) {
@@ -200,6 +299,44 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
       grounded.append(chips);
     };
 
+    /** The colleague's state as the session knows it now (embodied: `staffStates`), or null. */
+    const roleStateOf = (staffId: string): RoleState | null => game.session.session.staffStates().find((r) => r.actorId === `staff:${staffId}`) ?? null;
+
+    /** The operating table's chips for this colleague (`theatreOffer`), each a delegation by name; null: none. */
+    const theatreSection = (staffId: string, role: RoleState | null): HTMLElement[] | null => {
+      const state = store.snapshot?.state ?? game.session.session.state;
+      const def = procedureFor(c, state);
+      const v: FieldView | null = def && state.procedure ? observeField(def, state.procedure) : null;
+      const world = game.session.world();
+      const seat = { c, s: state, facility: game.facility, ...(world ? { atTable: (body: string) => atOperatingTable(world, body) } : {}) };
+      const offer = theatreOffer(role, staffId, seat, v, def?.instruments.map((i) => i.id) ?? []);
+      if (!offer || !v) return null;
+      // a command for the session (never words to say): its line and its outcome stay in this colleague's window
+      const send = (task: string, target?: string) => app.submit({ type: "user_message", text: theatreLine(staffId, task, target) }, args.agent, staffId);
+      const chip = (task: string, text: string, target?: string) => h("button", { type: "button", dataset: { task, ...(target ? { target } : {}) }, onclick: () => send(task, target) }, text);
+      const picker = (task: string, text: string, options: { value: string; label: string }[]) => {
+        const sel = h("select", { "aria-label": text, dataset: { task } }, options.map((o) => h("option", { value: o.value }, o.label)));
+        return h("span", { class: "theatre-pick" }, sel, h("button", { type: "button", dataset: { task }, onclick: () => send(task, sel.value) }, text));
+      };
+      const regionName = (id: string) => {
+        const r = v.regions.find((x) => x.id === id) ?? def?.regions.find((x) => x.id === id);
+        return r ? ct(r.name) : id;
+      };
+      return [
+        h("div", { class: "eyebrow delegate-head" }, tr("conv.theatre")),
+        h("p", { class: "small muted" }, tr("conv.theatreHint")),
+        h(
+          "div",
+          { class: "chips theatre-chips", id: "theatre-chips" },
+          offer.hold.map((port) => chip("hold_traction", tr("emb.chip.hold_traction", { port }), port)),
+          offer.release ? chip("release_traction", tr("emb.chip.release_traction")) : null,
+          offer.camera ? chip("hold_camera", tr("emb.chip.hold_camera")) : null,
+          offer.aim.length ? picker("aim_camera", tr("emb.chip.aim_camera"), offer.aim.map((id) => ({ value: id, label: regionName(id) }))) : null,
+          offer.pass.length ? picker("pass_instrument", tr("emb.chip.pass_instrument"), offer.pass.map((i) => ({ value: i, label: label("instrument", i) }))) : null,
+        ),
+      ];
+    };
+
     const renderSuggestions = (): void => {
       clear(suggestions);
       if (!isPatient) {
@@ -214,8 +351,10 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
             prompts.map((p) => h("button", { type: "button", onclick: () => app.say(p, args.agent, staff?.staffId ?? null) }, p)),
           ),
         );
-        // embodied: ask this colleague for a bedside task their role may do — in words: they answer and act themselves
-        const tasks = game.embodied && staff ? delegateTasks(staff.role) : [];
+        // embodied: what the session says this colleague may be handed now (their role; the operating table's by control)
+        const role = game.embodied && staff ? roleStateOf(staff.staffId) : null;
+        // a bedside task their role may do — in words: they answer and act themselves
+        const tasks = delegateTasks(role);
         if (staff && tasks.length) {
           suggestions.append(
             h("div", { class: "eyebrow delegate-head" }, tr("conv.delegate")),
@@ -227,9 +366,12 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
             ),
           );
         }
+        // embodied: the operating table's work, asked of them by name — as their controls allow, the session says
+        const theatre = staff ? theatreSection(staff.staffId, role) : null;
+        if (theatre) suggestions.append(...theatre);
         // embodied: ask this colleague to take the patient to a study or back to bed — in words, as typed
         const world = game.embodied ? game.session.world() : null;
-        if (world && staff && scopeOf(staff.role).tasks.includes("transport_patient")) {
+        if (world && staff && (role?.delegable ?? []).includes("transport_patient")) {
           const take = (text: string, dest: string) => h("button", { type: "button", dataset: { take: dest }, onclick: () => app.say(text, args.agent, staff.staffId) }, text);
           suggestions.append(
             h("div", { class: "eyebrow delegate-head" }, tr("conv.moveTake")),
@@ -317,7 +459,22 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         const e = staffCtx.world?.entity(id);
         return e ? ct(e.name) : null;
       };
-      for (const m of items) log.append(chatBubble(m, c, nameOf, entityName));
+      // a thing's operation by the name the world gives it (a delegation's step: never the catalog operation's id)
+      const operationOf = (id: string, op: string): string | null => {
+        const e = staffCtx.world?.entity(id);
+        return e ? operationTitle(e, op, getLocale()) : null;
+      };
+      // what an operating table's delegation names, by name (a port by its letter, a region, an instrument)
+      const targetName = (x: string): string | null => {
+        const s0 = store.snapshot?.state ?? game.session.session.state;
+        const def = procedureFor(c, s0);
+        if (s0.procedure?.ports.some((p) => p.site === x)) return x;
+        const region = def?.regions.find((r) => r.id === x);
+        if (region) return ct(region.name);
+        if (def?.instruments.some((i) => i.id === x)) return label("instrument", x);
+        return entityName(x);
+      };
+      for (const m of items) log.append(chatBubble(m, c, nameOf, entityName, targetName, operationOf));
       const busy = store.busyAmong(agents);
       typing.hidden = !busy;
       if (busy) {
@@ -337,10 +494,8 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
           ? `${ct(companion.name)} · ${roleLabel("companion")}`
           : tr("conv.portraitCaption", { sex: sexText(c), age: ageText(c) })
         : staff
-          ? // "Nurse · Lin Xiao"; a name that already says the role ("Nurse Feng (triage)") alone
-            staffName.toLowerCase().includes(roleLabel(staffRole).toLowerCase())
-            ? staffName
-            : `${roleLabel(staffRole)} · ${staffName}`
+          ? // "Nurse · Lin Xiao"; a name that already says who they are ("Dr Mori (assistant surgeon)") alone
+            staffCaption(staffRole, staffName)
           : roleLabel(staffRole);
       const look = isPatient ? (args.agent === "companion" && companion?.appearance ? { ...c.patient.appearance, ...companion.appearance } : c.patient.appearance) : { ...(STAFF_COLOURS[staffRole] ?? { shirt: "#6d9fba" }), hair: "#3b3027" };
       const tags = isPatient ? c.patient.tags.map((x) => h("span", { class: "tag" }, ct(x))) : [];
@@ -353,9 +508,12 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         badge,
         grounded,
       );
+      // in the scrub nurse's place no history is taken and no one consulted: said before the session refuses it
+      const seat = (store.snapshot?.state ?? game.session.session.state).seat;
       const main = h(
         "div",
         { class: "convo-main" },
+        isPatient && seat === "scrub-nurse" ? h("p", { class: "notice", id: "conv-scrub-note", role: "note" }, tr("scrub.notYours")) : null,
         log,
         form,
         h("p", { class: "small muted address-hint" }, tr("conv.addressHint")),
@@ -614,7 +772,9 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         lastState = state;
         if (tab === "talk") {
           renderLog();
-          if (stateChanged || placeChanged) renderSuggestions();
+          // (never under a choice being made in one of its lists: the operating table's pickers)
+          const choosing = document.activeElement instanceof HTMLSelectElement && suggestions.contains(document.activeElement);
+          if ((stateChanged || placeChanged) && !choosing) renderSuggestions();
           renderBadge();
         } else if (stateChanged) {
           const scroll = tabBody.parentElement?.scrollTop ?? 0;
@@ -629,9 +789,9 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
   };
 }
 
-function chatBubble(m: ChatItem, c: CaseDefinition, nameOf: (staffId: string) => string | null = () => null, entityName: (id: string) => string | null = () => null): HTMLElement {
+function chatBubble(m: ChatItem, c: CaseDefinition, nameOf: (staffId: string) => string | null = () => null, entityName: (id: string) => string | null = () => null, targetName: (target: string) => string | null = () => null, operationOf: (id: string, op: string) => string | null = () => null): HTMLElement {
   // a delegation's outcome in words (the session's text names operations and entities by id)
-  const delegation = m.role === "system" && m.speaker === "/delegate" ? delegationSummary(m.data, entityName) : null;
+  const delegation = m.role === "system" && m.speaker === "/delegate" ? delegationSummary(m.data, entityName, operationOf) : null;
   if (delegation) {
     return h(
       "div",
@@ -645,7 +805,7 @@ function chatBubble(m: ChatItem, c: CaseDefinition, nameOf: (staffId: string) =>
   }
   const learner = m.role === "learner";
   // the learner's delegation (the delegate chips) as a sentence, the command itself in the tooltip
-  const delegated = learner && m.tone === "command" ? delegateLine(m.text, nameOf) : null;
+  const delegated = learner && m.tone === "command" ? delegateLine(m.text, nameOf, targetName) : null;
   if (delegated) {
     return h(
       "div",

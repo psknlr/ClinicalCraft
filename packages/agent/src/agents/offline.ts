@@ -12,25 +12,31 @@
  *   clinician         → replays `case.solution` one tool call per step, narrated
  */
 import {
+  canonicalPosition,
   ClinicalActionSchema,
   caseData,
   createSession as createEngineState,
   datumStatus,
   currentObjective,
+  isScored,
   matchOrders,
   orderStatus,
   reduce,
   resultKey,
+  staffPosition,
   t,
   vitalsAt,
   type AssessmentReport,
   type CaseDefinition,
   type ClinicalAction,
+  type FacilityDefinition,
   type ReduceResult,
   type SessionState,
+  type StaffPosition,
   type VitalsSnapshot,
 } from "@clinicalcraft/core";
 import { runPatientTurn, type PatientTurnInput, type PatientTurnResult } from "../session/patient-pipeline.js";
+import { joinedLines, ownObjectives } from "./joined.js";
 import { isZh, joinList, joinSentences, rt, type RuntimeKey } from "../session/i18n.js";
 import { sentence } from "../session/i18n-checklist.js";
 import { obtainedResultsText } from "../tools/npc.js";
@@ -218,13 +224,22 @@ export function attendingOffline(ctx: OfflineContext, _dispatch: (action: Clinic
   return { text: asksForHint(utterance) ? `${nudge} ${rt(L, "attending.offline.hintChannel")}` : nudge, hinted: false };
 }
 
-/** A colleague's specialty, from the case team's duties or their title. */
-export function specialtyOf(c: CaseDefinition, staffId: string, name: string): "anaesthesia" | "surgery" | "radiology" | "pathology" | "other" {
+/** The positions of the operating team's surgeons: the operating surgeon and the assistants. */
+const SURGICAL: ReadonlySet<StaffPosition> = new Set<StaffPosition>(["surgeon", "first-assistant", "second-assistant"]);
+
+/**
+ * A colleague's specialty: the anaesthetist by the case team's duties or their title; a surgeon of the operating team —
+ * the operating surgeon, a first or second assistant — by their position (core `staffPosition`: the team's, else the
+ * facility's), never by a word in their name; a radiologist or pathologist by title.
+ */
+export function specialtyOf(c: CaseDefinition, staffId: string, name: string, facility?: FacilityDefinition | null): "anaesthesia" | "surgery" | "radiology" | "pathology" | "other" {
   if (c.team?.members.some((m) => m.staff === staffId && m.duties.includes("anaesthesia")) || c.team?.cover.some((m) => m.staff === staffId && m.duties.includes("anaesthesia"))) return "anaesthesia";
   if (/anaesth|anesth|麻醉/iu.test(name)) return "anaesthesia";
+  const position = staffPosition(c, facility, staffId);
+  if (position === "anaesthetist") return "anaesthesia";
+  if (position && SURGICAL.has(canonicalPosition(position))) return "surgery";
   if (/radiolog|放射|影像/iu.test(name)) return "radiology";
   if (/patholog|病理/iu.test(name)) return "pathology";
-  if (/surg|外科|术者|助手/iu.test(name)) return "surgery";
   return "other";
 }
 
@@ -234,11 +249,11 @@ export function specialtyOf(c: CaseDefinition, staffId: string, name: string): "
  * (induced or not), the vitals as monitored, and each safety datum as the record knows it (an unknown stays unknown);
  * another specialist says that offline they can speak only to what the record holds.
  */
-export function specialistOffline(ctx: OfflineContext, voice: { staffId: string; name: string }, _facility?: unknown): string {
+export function specialistOffline(ctx: OfflineContext, voice: { staffId: string; name: string }, facility?: FacilityDefinition | null): string {
   const c = ctx.caseDef;
   const L = ctx.locale;
   const s = ctx.state();
-  const specialty = specialtyOf(c, voice.staffId, voice.name);
+  const specialty = specialtyOf(c, voice.staffId, voice.name, facility);
   if (specialty !== "anaesthesia") return rt(L, "specialist.offline.other", { name: voice.name });
   const induction = c.interventions.filter((i) => i.kind === "airway").map((i) => s.interventions.find((r) => r.interventionId === i.id && !r.invalid)).find(Boolean);
   const parts = [rt(L, induction ? "specialist.anaesthesia.induced" : "specialist.anaesthesia.notInduced")];
@@ -260,7 +275,11 @@ export function specialistOffline(ctx: OfflineContext, voice: { staffId: string;
 /* Examiner                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Deterministic examiner: no transcript judging (judged items stay null) + a narrative of the report. */
+/**
+ * Deterministic examiner: no transcript judging (judged items stay null) + a narrative of the report. In a place in the
+ * team the objectives counted are the learner's (not those the team had done before they joined), and the narrative
+ * ends with the place and what the team had done (`joinedLines`).
+ */
 export function examinerOffline(c: CaseDefinition, report: AssessmentReport, locale: string): { items: { id: string; met: boolean; evidence: string }[]; narrative: string } {
   const L = locale;
   const missing = report.history.missingRequired.map((id) => {
@@ -272,15 +291,18 @@ export function examinerOffline(c: CaseDefinition, report: AssessmentReport, loc
     return e ? t(e.maneuver, L) : id;
   });
   const judged = report.rubric.filter((r) => r.met === null).length;
+  // a place in the team: the learner's own objectives (not those the team had done before they joined)
+  const objectives = ownObjectives(report);
   // the safety outcome beside the score, never folded into it (PROTOCOL §3.2)
   const safety = safetyHeadline(report.safety, L);
   const narrative = rt(L, "examiner.offline.narrative", {
-    percent: report.score.percent,
-    earned: report.score.earned,
-    possible: report.score.possible,
+    // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
+    score: isScored(report.score)
+      ? rt(L, "examiner.offline.score", { percent: report.score.percent, earned: report.score.earned, possible: report.score.possible })
+      : rt(L, report.seat ? "examiner.offline.notScoredPlace" : "examiner.offline.notScored"),
     safety: safety ? `${safety}${isZh(L) ? "。" : ". "}` : "",
-    done: report.objectives.filter((o) => o.done).length,
-    total: report.objectives.length,
+    done: objectives.done,
+    total: objectives.total,
     hAsked: report.history.requiredAsked,
     hRequired: report.history.required,
     eDone: report.exam.requiredPerformed,
@@ -290,7 +312,7 @@ export function examinerOffline(c: CaseDefinition, report: AssessmentReport, loc
       (missingExam.length > 0 ? rt(L, "examiner.offline.missingExam", { list: joinList(L, missingExam) }) : ""),
     judged: judged > 0 ? rt(L, "examiner.offline.judged", { count: judged }) : "",
   });
-  return { items: [], narrative: narrative.trim() };
+  return { items: [], narrative: [narrative.trim(), ...joinedLines(c, report, L)].join(isZh(L) ? "" : " ") };
 }
 
 /* ------------------------------------------------------------------ */

@@ -55,8 +55,20 @@ export interface ToolContext {
    * clinician's calls act with `actor:clinician`. Spatial gates measure from this body (docs/EMBODIED.md §6).
    */
   readonly actorId?: string;
+  /**
+   * Embodied mode: the body this call's words are said to — whom the operative field's tools call "you" (docs/PROCEDURE.md
+   * §7). Absent: the acting body (`actorId`; a call with no body is the learner's). A delegated step sets the learner's:
+   * its outcome is reported to whoever delegated it.
+   */
+  readonly addressee?: string;
   /** The model turn this call belongs to (set by `executeToolCall`; nested tool calls reuse it). */
   readonly turnId?: string;
+  /**
+   * Informational: which step of a care-team member's plan an `operate` call is (`standin:3`), recorded with an accepted
+   * step (`ProcedureState.refs`, docs/TEAM.md). Set only by the team's host — never from a model's or the learner's
+   * input (the learner path refuses an `operate` that carries one).
+   */
+  readonly stepRef?: string;
   /** Embodied mode: the world action whose clinical effect this call carries out (its spans are recorded by the world). */
   readonly worldActionId?: string;
   /**

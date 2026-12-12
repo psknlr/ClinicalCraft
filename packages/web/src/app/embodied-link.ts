@@ -18,6 +18,7 @@
 import { actionIntent } from "@clinicalcraft/agent";
 import { t, type CaseDefinition, type ClinicalAction, type FacilityDefinition } from "@clinicalcraft/core";
 import { placeAt } from "../world/region.js";
+import { isQualifiedName } from "../world/strings.js";
 import type { Op } from "@clinicalcraft/agent";
 import { PRIMARY_ACTOR, type ActionHint, type ActorId, type ClinicalIntent, type NavGoal, type NavPlan, type PatientPlace, type WorldActionRequest, type WorldActionResult, type WorldEvent, type WorldRuntime } from "@clinicalcraft/world";
 import type { BodyMove, PatientSpot, WorldApi } from "../contracts.js";
@@ -118,6 +119,20 @@ export class EmbodiedLink {
     this.lastPose = key;
     // out of band: applied at once, never queued, never transcribed (not logged into the store either)
     this.o.app.session.submit({ type: "world_pose", actorId: PRIMARY_ACTOR, pose: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, level: p.level } });
+  }
+
+  /**
+   * The world put the learner's body somewhere itself — a place in the care team taken: the body joins the team at the
+   * operating table through the world's pose (docs/TEAM.md §1) — and the first-person view follows it there. Called
+   * once, right after that start (a resume restores the body and the view from the save); never while the world's
+   * Mover drives the avatar. False: nothing to follow (no world, no renderer, no pose).
+   */
+  followWorldPose(): boolean {
+    const api = this.o.renderer();
+    const pose = this.world?.actor(PRIMARY_ACTOR)?.pose;
+    if (this.disposed || !api || !pose || this.o.mover.isMoving(PRIMARY_ACTOR)) return false;
+    api.teleport(pose.x, pose.z, pose.yaw, pose.level);
+    return true;
   }
 
   /** The player toggled a door with E: the world's door state follows the scene. */
@@ -370,7 +385,12 @@ export class EmbodiedLink {
   /* Real time (EMBODIED R8)                                           */
   /* ---------------------------------------------------------------- */
 
-  /** An agent drives a body now (autopilot / clinician turn, a body-moving world tool, a Mover walk): ticks pause. */
+  /**
+   * An agent drives a body now (autopilot / clinician turn, a body-moving world tool, a Mover walk): ticks pause. The
+   * care team's own calls (agent `team`: a member's step in the operative field, the stand-in's call-out) never count —
+   * each is a turn of its own that closes, and `operate` moves no body: the team's, the staff's and the real-time clocks
+   * run on (docs/TEAM.md §4.5).
+   */
   agentDriving(): boolean {
     const store = this.o.app.store;
     if (this.o.mover.isMoving() || store.autopilotRunning || store.phaseOf("clinician") !== null) return true;
@@ -555,11 +575,11 @@ export class EmbodiedLink {
     }
   }
 
-  /** A delegated task ended: who did (or could not do) what. */
+  /** A delegated task ended: who did (or could not do) what — refused before it started, the session's reason as it is. */
   private delegated(d: Delegation | null): void {
     if (!d?.staffId) return;
     const done = d.status === "completed";
-    this.o.toast(tr(done ? "emb.toast.delegatedDone" : "emb.toast.delegatedFailed", { who: this.staffName(d.staffId), task: trTask(d.task) }), "", done ? "success" : "warning", `delegate-${d.staffId}`);
+    this.o.toast(tr(done ? "emb.toast.delegatedDone" : "emb.toast.delegatedFailed", { who: this.staffName(d.staffId), task: trTask(d.task) }), done ? "" : (d.refusal ?? ""), done ? "success" : "warning", `delegate-${d.staffId}`);
   }
 
   /** A staff member as the HUD names them: role and name ("Nurse Lin Xiao" / "护士林晓"). */
@@ -659,6 +679,8 @@ export interface Delegation {
   staffId: string | null;
   task: string;
   status: string;
+  /** Why it could not start, as the session words it (the scope of practice; the operating table's: who holds the control). */
+  refusal?: string;
 }
 
 /**
@@ -669,16 +691,20 @@ export function delegationOf(data: unknown): Delegation | null {
   const pick = (v: unknown): Delegation | null => {
     const d = v && typeof v === "object" ? (v as { delegation?: unknown }).delegation : undefined;
     if (!d || typeof d !== "object") return null;
-    const { staffId, task, status } = d as Record<string, unknown>;
-    return typeof task === "string" && typeof status === "string" ? { staffId: typeof staffId === "string" ? staffId : null, task, status } : null;
+    const { staffId, task, status, refusal } = d as Record<string, unknown>;
+    if (typeof task !== "string" || typeof status !== "string") return null;
+    return { staffId: typeof staffId === "string" ? staffId : null, task, status, ...(typeof refusal === "string" && refusal.trim() ? { refusal: refusal.trim() } : {}) };
   };
   return pick(data) ?? pick(data && typeof data === "object" ? (data as { data?: unknown }).data : undefined);
 }
 
-/** A staff member's role and name ("Nurse Lin Xiao" / "护士林晓"); the name alone when it already says the role. */
+/**
+ * A staff member's role and name ("Nurse Lin Xiao" / "护士林晓"); the name alone when it already says the role, or says
+ * who they are in brackets ("Dr Ito (surgeon)", "伊藤医生（主刀）": `isQualifiedName`) — never a title before it.
+ */
 export function staffLabel(role: string, name: string): string {
   const label = trMaybe(`role.${role}`, "");
-  if (!label || name.toLowerCase().includes(label.toLowerCase())) return name;
+  if (!label || isQualifiedName(name) || name.toLowerCase().includes(label.toLowerCase())) return name;
   return tr("emb.staff", { role: label, name });
 }
 

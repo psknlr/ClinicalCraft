@@ -3,7 +3,8 @@ import { AnaesthesiaOpSchema, type AnaesthesiaOp, type AnaesthesiaResponsibility
 import { AlarmResponseOpSchema, type AlarmEpisode, type AlarmResponseOp } from "./alarm.js";
 import { CapabilitySchema, CountStageSchema, IdSchema, OrderedDoseSchema, type CountStage, type CountStatus, type DoseSpec, type OrderedDose, type Vitals, type VitalKey } from "./common.js";
 import { StudyOpSchema, type StudyOp, type StudyRecord } from "./study.js";
-import { ProcedureOpSchema, type ProcedureOp, type ProcedureOpType, type ProcedureSignal, type ProcedureState } from "./procedure.js";
+import { ProcedureOpSchema, type ProcedureOp, type ProcedureOpType, type ProcedureSignal, type ProcedureState, type RefusalReason } from "./procedure.js";
+import { SeatSchema, type Place } from "./positions.js";
 
 /**
  * Session — the deterministic, event-sourced state of one learner working
@@ -69,6 +70,46 @@ export const WrittenOrderSchema = z
   .strict();
 export type WrittenOrder = z.infer<typeof WrittenOrderSchema>;
 
+/**
+ * Why a `start` was refused, for a front-end to say in the learner's own language with the people's names and the
+ * places' and line-ups' own words (`RefusalReason.key`; docs/TEAM.md §1, docs/PROTOCOL.md) — the engine's English
+ * `message` stays as it is. Disjoint from the operative field's keys (`FIELD_REFUSALS`):
+ * - `already-started` {}: the encounter has begun — a place, a line-up, a team scenario or a variant is chosen at its
+ *   start;
+ * - `unknown-variant`, `unknown-scenario`, `unknown-lineup` {asked}: no anatomical variant, team scenario or line-up by
+ *   that name (`asked`: the value as it was typed, at most 80 characters);
+ * - `no-team` {}: a line-up or a team scenario asked of a case with no care team;
+ * - `place-no-stand-in` {place}: nobody in the team stands in for the surgeon — the case offers no place in the team;
+ * - `place-untouched` {place}: a place is taken at the start of a new encounter, before anything else is done;
+ * - `place-no-reference` {place}: the case was loaded without the reference steps a place joins along;
+ * - `place-variant` {place}: a place is offered with the case's own anatomy only;
+ * - `place-no-member` {place, lineup, offered?}: the team, with that line-up (`lineup`: its id, empty for the case's own
+ *   team), has no member in that position; `offered`: the first choice — the case's own team (empty) first, then its
+ *   line-ups in order — whose team offers the place in this encounter, absent when none does;
+ * - `place-away` {place, who}: the place's member (`who`, a staff id) is away in the encounter's team scenario (the
+ *   operative field's `member-absent` stays the field's own);
+ * - `place-no-part` {place, lineup, offered?}: with that line-up nothing along the operation's reference path is asked
+ *   of the place (`lineup` and `offered` as for `place-no-member`);
+ * - `place-join` {place}: the case's reference path cannot bring the team to where the place joins.
+ */
+export const START_REFUSALS = [
+  "already-started",
+  "unknown-variant",
+  "unknown-scenario",
+  "unknown-lineup",
+  "no-team",
+  "place-no-stand-in",
+  "place-untouched",
+  "place-no-reference",
+  "place-variant",
+  "place-no-member",
+  "place-away",
+  "place-no-part",
+  "place-join",
+] as const;
+/** The key of a start's refusal reason (`START_REFUSALS`). */
+export type StartRefusal = (typeof START_REFUSALS)[number];
+
 export const ClinicalActionSchema = z.discriminatedUnion("type", [
   /** `variant`: the procedure's anatomical variant for this session (docs/PROCEDURE.md §9; hidden from the operator). */
   z.object({
@@ -76,12 +117,21 @@ export const ClinicalActionSchema = z.discriminatedUnion("type", [
     variant: IdSchema.optional(),
     /** `team`: the team scenario for this session (docs/TEAM.md; hidden from the team's policies). */
     team: IdSchema.optional(),
+    /**
+     * `seat`: the learner's place in the case's care team (docs/TEAM.md §1). `surgeon` (the default) is the operating
+     * surgeon, the learner as always (recorded as no place); another place joins the team at its phase, the team's
+     * stand-in surgeon (`standIn`) being the operator — the case's reference path up to that phase is applied with the
+     * start, as the team's work.
+     */
+    seat: SeatSchema.optional(),
+    /** `lineup`: one of the team's line-ups (`team.lineups`): the assistants added for this encounter. */
+    lineup: IdSchema.optional(),
     ...base,
   }).strict(),
   /**
    * Learner asked a history question (button, free text, or attributed by the patient agent) — or, `via: "team"`, the
    * item's recorded answer reached the clinician in charge through the care team: a colleague who held it reported it
-   * and the clinician read it back (docs/TEAM.md §4.5; the session records it, never a learner).
+   * and the clinician read it back (docs/TEAM.md §4.7; the session records it, never a learner).
    */
   z.object({ type: z.literal("ask"), itemId: IdSchema, via: z.enum(["button", "free-text", "agent", "team"]).optional(), ...base }).strict(),
   z.object({ type: z.literal("examine"), findingId: IdSchema, ...base }).strict(),
@@ -131,8 +181,16 @@ export const ClinicalActionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("operate"),
     op: ProcedureOpSchema,
-    /** A colleague who does this step (a staff id: the assistant holding a port); absent: the operator. */
+    /**
+     * A colleague who does this step (a staff id: the assistant holding a port, the camera holder, the scrub nurse
+     * passing); absent: the operator. The stand-in surgeon, while the learner holds a place, is the operator.
+     */
     actor: z.string().min(1).max(80).optional(),
+    /**
+     * Informational: which step of a team member's plan this is (`standin:3`). The field's rules never read it; an
+     * accepted step records it (`ProcedureState.refs`), so a member's progress is read from the record (docs/TEAM.md).
+     */
+    ref: z.string().max(80).regex(/^[a-z0-9:._-]+$/, "a step reference is lower-case letters, digits and . _ : -").optional(),
     ...base,
   }).strict(),
   /**
@@ -271,6 +329,25 @@ export interface HoldRecord {
   released?: { by: string; reassessment: string; at: number; seq: number };
 }
 
+/**
+ * What the care team had done when the learner joined it in a place (`start {seat}`, docs/TEAM.md §1): the case's
+ * reference path after its own `start`, applied by the system with the learner's start until the case was in one of the
+ * team's phases. None of it is the learner's: the assessment reports it as the team's.
+ */
+export interface JoinRecord {
+  /** Reference actions applied, each with a sequence number of its own after the start's first (`SessionState.seq`). */
+  actions: number;
+  /** The record when the learner joined: the last sequence number (the start's own id is `act-<seq>`) and the minute. */
+  seq: number;
+  at: number;
+  /** History items asked, findings examined, order keys (`id@phase`), decisions answered and objectives done by then. */
+  asked: string[];
+  examined: string[];
+  orders: string[];
+  decisions: string[];
+  objectives: string[];
+}
+
 /** One entry of the count's record: the op as given, when, and — for a `count` — what it found missing or unexpected. */
 export type CountEntry = CountOp & {
   at: number;
@@ -356,6 +433,18 @@ export interface SessionState {
   variant?: string;
   /** The team scenario chosen at `start` (docs/TEAM.md). Hidden state. */
   teamScenario?: string;
+  /**
+   * The learner's place in the care team chosen at `start` (docs/TEAM.md §1): a first or second assistant or the scrub
+   * nurse. Absent: the operating surgeon (`start {seat: "surgeon"}` is recorded as no place).
+   */
+  seat?: Place;
+  /** The team's line-up chosen at `start` (`team.lineups`). Absent: the base team. */
+  lineup?: string;
+  /**
+   * In a place (`seat`): what the team had done when the learner joined — the case's reference path up to the team's
+   * phase, applied with the start (docs/TEAM.md §1). The assessment reports it as the team's, never the learner's.
+   */
+  joined?: JoinRecord;
   /** Holds placed on interventions, in order (absent until the first; sessions saved before have none). */
   holds?: HoldRecord[];
   /** Orders not given because their dose conflicted with the preset, in order (absent until the first). */
@@ -374,7 +463,12 @@ export interface SessionState {
    * opens (`ProcedureState.supply`). Absent: everything supplied.
    */
   equipment?: { image: boolean; gas: boolean; source?: string };
-  /** Monotonic count of accepted actions (for transcripts / ordering). */
+  /**
+   * Monotonic count of accepted actions (for transcripts / ordering). A start in a place in the team (docs/TEAM.md §1)
+   * is one recorded action that counts one number for itself and one for each reference action it joins after
+   * (`joined.actions`, applied by the system), so the records those actions leave keep their order; the start is the
+   * last of its numbers (`joined.seq`) and the numbers before it are no action's own (an action id is `act-<seq>`).
+   */
   seq: number;
 }
 
@@ -418,10 +512,11 @@ export type DomainEvent =
   /** A step of the operation was carried out; `signals` are what the operator sees or feels (never the hidden anatomy). */
   /**
    * A committed operative step (`id` `op-<step>`: stable across replays; `step` its number in the operation, `seq`
-   * the session's action sequence, `at` the clock, `by` who acted, `detail` the op as committed) — what a
-   * presentation queue animates in order, once.
+   * the session's action sequence, `at` the clock, `by` who acted, `actor` the colleague who did it — absent: the
+   * operator, the stand-in surgeon included —, `detail` the op as committed, a `to` naming the operator left out;
+   * `ref` the action's own) — what a presentation queue animates in order, once, replaying `detail` with `actor`.
    */
-  | { type: "procedure.step"; op: ProcedureOpType; signals: ProcedureSignal[]; id?: string; step?: number; seq?: number; at?: number; by?: Actor; actor?: string; detail?: ProcedureOp }
+  | { type: "procedure.step"; op: ProcedureOpType; signals: ProcedureSignal[]; id?: string; step?: number; seq?: number; at?: number; by?: Actor; actor?: string; detail?: ProcedureOp; ref?: string }
   | { type: "hold.placed"; interventionId: string; placedBy: string; reason: string }
   | { type: "hold.released"; interventionId: string; releasedBy: string; reassessment: string }
   /** An entry of the count's record; `status` after it; a count's `missing` / `unexpected` items. */
@@ -451,8 +546,10 @@ export type DomainEvent =
   /**
    * A refused operative step also carries `at` (the clock), `after` (the action sequence it came after: the record's
    * order), `detail` (the step as asked) and `actor`: the scope shows it with its reason, the field unchanged.
+   * `reason`: what a front-end says in the learner's language (docs/PROCEDURE.md §3, `FIELD_REFUSALS`), where the
+   * refusal has one — `message` stays the engine's English.
    */
-  | { type: "action.rejected"; action: ClinicalActionType; code: RejectionCode; message: string; at?: number; after?: number; detail?: ProcedureOp; actor?: string };
+  | { type: "action.rejected"; action: ClinicalActionType; code: RejectionCode; message: string; at?: number; after?: number; detail?: ProcedureOp; actor?: string; reason?: RefusalReason };
 
 export type RejectionCode =
   | "not-started"
@@ -482,6 +579,16 @@ export type RejectionCode =
 export interface ReduceResult {
   state: SessionState;
   events: DomainEvent[];
-  /** Present when the action was rejected (state unchanged except where noted). */
-  rejected?: { code: RejectionCode; message: string };
+  /** Present when the action was rejected (state unchanged except where noted); `reason` as on `action.rejected`. */
+  rejected?: { code: RejectionCode; message: string; reason?: RefusalReason };
+}
+
+/**
+ * How `reduce` and `replay` apply an action. `recorded`: it replays a record an engine accepted before — a resumed
+ * encounter's, an accepted action looked up again —, so the offer rule of a new encounter's start that is not the
+ * record's to answer again is not judged: a place with no part in the operation (`place-no-part`, docs/TEAM.md §1) —
+ * a saved encounter in such a place, taken before the rule, goes on in it. Every other rule holds as for a new action.
+ */
+export interface ReduceOptions {
+  recorded?: boolean;
 }

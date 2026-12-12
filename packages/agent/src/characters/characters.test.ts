@@ -5,7 +5,7 @@
  * rules stand in for anything else; a staff line worded by a model is checked the same way.
  */
 import { describe, expect, it } from "vitest";
-import { StaffPositionSchema, type CaseDefinition, type FacilityDefinition, type TeamDuty } from "@clinicalcraft/core";
+import { POSITION_TITLES, staffPosition, StaffPositionSchema, type CaseDefinition, type FacilityDefinition, type TeamDuty } from "@clinicalcraft/core";
 import { ScriptedProvider, textScript } from "../providers/scripted.js";
 import type { ChatRequest } from "../providers/types.js";
 import type { ColleagueView, MemberView } from "../session/team/policy.js";
@@ -56,7 +56,7 @@ const readback: Proposal = { kind: "say", to: CIRC, message: { thread: "thread-1
 
 const decision = (o: Record<string, unknown>) => textScript(JSON.stringify(o));
 
-function harness(scripts: ((request: ChatRequest) => ReturnType<typeof textScript>)[] | null, o: { locale?: string; timeoutMs?: number; delayMs?: number } = {}) {
+function harness(scripts: ((request: ChatRequest) => ReturnType<typeof textScript>)[] | null, o: { locale?: string; timeoutMs?: number; delayMs?: number; position?: MindHost["position"] } = {}) {
   const provider = scripts ? new ScriptedProvider(scripts, { delayMs: o.delayMs ?? 0 }) : null;
   const warnings: string[] = [];
   const records: Record<string, unknown>[] = [];
@@ -64,7 +64,7 @@ function harness(scripts: ((request: ChatRequest) => ReturnType<typeof textScrip
     locale: o.locale ?? "en",
     timeoutMs: o.timeoutMs ?? 2000,
     model: () => (provider ? { provider, agent: "nurse", request: {} } : null),
-    position: (m) => (m.duties.includes("circulate") ? "circulating-nurse" : "scrub-nurse"),
+    position: o.position ?? ((m) => (m.duties.includes("circulate") ? "circulating-nurse" : "scrub-nurse")),
     name: (id) => NAMES[id] ?? id,
     staffNames: () => ["Nurse Aisyah", "Nurse Lim", "Dr Tanaka (anaesthesia)"],
     warn: (m) => void warnings.push(m),
@@ -107,6 +107,44 @@ describe("role cards", () => {
     expect(positionOf(c, facility, "nobody")).toBeNull();
   });
 
+  it("the first and the second assistant have cards of their own; the assistant surgeon, the first assistant's old name, keeps its card", () => {
+    // every card's title is the position's name (core POSITION_TITLES): one source for cards, refusals and labels
+    for (const p of StaffPositionSchema.options) expect(ROLE_CARDS[p].title, p).toBe(POSITION_TITLES[p]);
+    expect(ROLE_CARDS["first-assistant"].title).toEqual({ en: "first assistant", "zh-CN": "第一助手" });
+    expect(ROLE_CARDS["second-assistant"].title).toEqual({ en: "second assistant", "zh-CN": "第二助手" });
+    const first = roleSection(ROLE_CARDS["first-assistant"], "Dr Sato");
+    expect(first).toMatch(/^<role>\nYou are Dr Sato, the first assistant\. Keeps the operating surgeon's exposure: traction and counter-traction, suction, help with haemostasis; the camera when this team gives it to you\./u);
+    expect(first).toMatch(/- take a port another colleague holds/u);
+    expect(first).toMatch(/You escalate what you cannot resolve to: operating surgeon\./u);
+    const second = roleSection(ROLE_CARDS["second-assistant"], "Dr Ito");
+    expect(second).toMatch(/^<role>\nYou are Dr Ito, the second assistant\. Keeps the view: the working point centred and the camera steady/u);
+    expect(second).toMatch(/- withdraw the scope on your own, above all in bleeding — turn the view away instead/u);
+    expect(second).toMatch(/You escalate what you cannot resolve to: first assistant, then operating surgeon\./u);
+    expect(second).toMatch(/- aim the camera; go closer or wider/u);
+    // the camera has an aim and a zoom, nothing else (docs/TEAM.md §4.4): no card offers or asks to clean the lens
+    for (const p of StaffPositionSchema.options) expect(roleSection(ROLE_CARDS[p], "Dr X"), p).not.toMatch(/clean(s|ing)? the lens|lens clean/iu);
+    const mori = roleSection(ROLE_CARDS["assistant-surgeon"], "Dr Mori (assistant surgeon)");
+    expect(mori).toMatch(/^<role>\nYou are Dr Mori \(assistant surgeon\), the assistant surgeon\. Keeps the operating surgeon's exposure steady and hands back cleanly\./u);
+    expect(mori).toMatch(/- dissect, clip, divide or coagulate on your own initiative/u);
+  });
+
+  it("a staff member's position is core's: the team's own position first, duties by priority, never by their order", () => {
+    expect(positionOf).toBe(staffPosition);
+    const facility = { staff: [{ id: "or.assistant", role: "attending", position: "assistant-surgeon" }, { id: "or.scrub", role: "nurse" }] } as unknown as FacilityDefinition;
+    const c = {
+      team: {
+        members: [{ staff: "or.scrub", duties: ["count", "instruments"] }, { staff: "or.second", duties: ["assist"], position: "second-assistant" }, { staff: "or.first", duties: ["assist"] }],
+        lineups: [{ members: [{ staff: "or.third", duties: ["assist"], position: "second-assistant" }] }],
+        scenarios: [],
+      },
+    } as unknown as CaseDefinition;
+    expect(positionOf(c, facility, "or.scrub")).toBe("scrub-nurse");
+    expect(positionOf(c, facility, "or.second")).toBe("second-assistant");
+    expect(positionOf(c, facility, "or.first")).toBe("first-assistant");
+    expect(positionOf(c, facility, "or.third")).toBe("second-assistant");
+    expect(positionOf(c, facility, "or.assistant")).toBe("assistant-surgeon");
+  });
+
   it("the role section is the job description: distinct duties and limits, then the shared protocol", () => {
     const scrub = roleSection(ROLE_CARDS["scrub-nurse"], "Nurse Lim");
     const anaes = roleSection(ROLE_CARDS.anaesthetist, "Dr Tanaka");
@@ -116,6 +154,19 @@ describe("role cards", () => {
     expect(anaes).toMatch(/not the learner's preceptor/u);
     for (const line of SHARED_PROTOCOL) expect(scrub).toContain(line);
     expect(scrub).not.toBe(anaes);
+  });
+
+  it("the theatre's division of work: the scrub nurse passes into the inserting hand and loads; the surgeon asks each colleague for their part", () => {
+    const scrub = roleSection(ROLE_CARDS["scrub-nurse"], "Nurse Lim");
+    expect(scrub).toMatch(/You may:\n- hand over sterile instruments\n- pass each instrument into the hand of the one who will insert it\n- load clips and stapler reloads\n- count and set items aside\n/u);
+    // what the pack pins of the card stays
+    expect(scrub).toMatch(/^<role>\nYou are Nurse Lim, the scrub nurse\. Keeps the sterile field and its instruments/u);
+    expect(scrub).toMatch(/- leave the sterile field unrelieved/u);
+    const surgeon = roleSection(ROLE_CARDS.surgeon, "Dr Ito");
+    expect(surgeon).toMatch(/You may:\n- operate\n- ask the scrub nurse for instruments, the first assistant for traction and the camera holder for the view\n/u);
+    expect(surgeon).not.toMatch(/the assistant for traction/u);
+    // the call-out before a critical step stays the surgeon's protocol
+    expect(surgeon).toMatch(/- say aloud before a critical step \(clip, divide\) and wait for objections/u);
   });
 });
 
@@ -169,6 +220,91 @@ describe("a model-driven team member", () => {
     const slow = harness([() => decision({ option: "wait", line: "", why: "" })], { timeoutMs: 30, delayMs: 40 });
     expect(await slow.mind.decide(me, view(me), request, new AbortController().signal)).toEqual(request);
     expect(slow.warnings[0]).toMatch(/no decision within 30 ms/u);
+  });
+
+  it("at the operating table a step in the field is offered as the policy's move: an assistant's and the stand-in surgeon's — chosen as it is, never one of the model's own, and waited on at most once", async () => {
+    const FIRST = "staff:or.first";
+    const STANDIN = "staff:or.standin";
+    const traction: Proposal = { kind: "operate", task: "task-5", op: { op: "retract", port: "B", structure: "gallbladder-infundibulum", direction: ["patient-left", "caudal"], force: "firm" } };
+    const clip: Proposal = { kind: "operate", task: "task-9", op: { op: "clip", port: "C", handle: "T2", count: 3 }, ref: "standin:22" };
+    const cases = [
+      [FIRST, ["assist"], traction, "first-assistant", /take a step in the operative field: retract \(port B, structure gallbladder-infundibulum, direction patient-left and caudal, force firm\)/u],
+      [STANDIN, ["surgeon"], clip, "surgeon", /take a step in the operative field: clip \(port C, handle T2, count 3\)/u],
+    ] as const;
+    for (const [who, duties, rules, position, described] of cases) {
+      const reqs: ChatRequest[] = [];
+      const { mind, records } = harness(
+        [
+          (r) => (reqs.push(r), decision({ option: "wait", line: "", why: "the field is still moving" })),
+          (r) => (reqs.push(r), decision({ option: "act", line: "Clipping it now, three clips.", why: "now" })),
+        ],
+        { position: () => position },
+      );
+      const m = member(who, [...duties]);
+      // waited once on the step
+      expect(await mind.decide(m, view(m), rules, new AbortController().signal), who).toBeNull();
+      // then the step itself — exactly the policy's, whatever the model said with it
+      expect(await mind.decide(m, view(m), rules, new AbortController().signal), who).toEqual(rules);
+      expect(offered(reqs[0]!), who).toEqual(["act", "wait", "notice"]);
+      expect(offered(reqs[1]!), who).not.toContain("wait");
+      expect(JSON.stringify(reqs[0]!.messages), who).toMatch(described);
+      expect(records.map((x) => x.option), who).toEqual(["wait", "act"]);
+    }
+  });
+
+  it("the stand-in surgeon is never offered to escalate its own operation — stopped by the learner or waiting on the equipment, its plan task is no task to raise", async () => {
+    const STANDIN = "staff:or.standin";
+    const me = member(STANDIN, ["surgeon"]);
+    const plan = (extra: Partial<TeamTask>): TeamTask => task({ id: "task-9", kind: "operate", need: "operate", item: "", for: STANDIN, owner: STANDIN, initiator: STANDIN, thread: "thread-9", status: "waiting", cursor: 22, ...extra });
+    const look: Proposal = { kind: "observe", task: "task-9" };
+    for (const waiting of [plan({ step: "denied:22" }), plan({ reason: "no-gas" }), plan({ step: "stopped:22" })]) {
+      const reqs: ChatRequest[] = [];
+      const { mind } = harness([(r) => (reqs.push(r), decision({ option: "act", line: "", why: "look first" }))], { position: () => "surgeon" });
+      expect(await mind.decide(me, view(me, { tasks: [waiting] }), look, new AbortController().signal)).toEqual(look);
+      expect(offered(reqs[0]!)).not.toContain("escalate");
+    }
+    // a model that answers escalate all the same is refused: the rules decide, and the operation stays its own
+    const { mind, warnings } = harness([() => decision({ option: "escalate", line: "I have stopped and cannot go on.", why: "stuck" })], { position: () => "surgeon" });
+    expect(await mind.decide(me, view(me, { tasks: [plan({ step: "denied:22" })] }), look, new AbortController().signal)).toEqual(look);
+    expect(warnings[0]).toMatch(/option "escalate" was not offered/u);
+    // a task of its own for itself is none to raise either; one for a colleague is
+    const own = task({ id: "task-3", owner: STANDIN, for: STANDIN, status: "waiting" });
+    const reqs: ChatRequest[] = [];
+    const h = harness([(r) => (reqs.push(r), decision({ option: "wait", line: "", why: "-" })), (r) => (reqs.push(r), decision({ option: "wait", line: "", why: "-" }))], { position: () => "surgeon" });
+    await h.mind.decide(me, view(me, { tasks: [own] }), look, new AbortController().signal);
+    await h.mind.decide(me, view(me, { tasks: [task({ id: "task-4", owner: STANDIN, for: CIRC, status: "waiting" })] }), { kind: "observe", task: "task-4" }, new AbortController().signal);
+    expect(offered(reqs[0]!)).not.toContain("escalate");
+    expect(offered(reqs[1]!)).toContain("escalate");
+  });
+
+  it("waits at most once on a move proposed afresh each round — the stand-in's request on a thread of its own, its operation begun with a task made each time", async () => {
+    const STANDIN = "staff:or.standin";
+    const FIRST = "staff:or.first";
+    const me = member(STANDIN, ["surgeon"]);
+    /** The stand-in's camera request as its policy proposes it in round `n`: a new thread each time it is proposed. */
+    const asking = (n: number): Proposal => ({
+      kind: "say",
+      to: FIRST,
+      message: { thread: `thread-${30 + n}`, kind: "request", text: { en: "Dr Abe, take the camera, please.", "zh-CN": "阿部医生，请扶镜。" }, about: { field: { op: "camera", port: "A" } }, evidence: [] },
+      patch: [{ id: "task-9", set: { request: { key: "camera:2", to: FIRST, field: { op: "camera", port: "A" }, thread: `thread-${30 + n}`, times: 1, since: n } } }],
+    });
+    /** Its first move: the walk to the table, with its plan task made — a new task id each time it is proposed. */
+    const begin = (n: number): Proposal => {
+      const made = task({ id: `task-${40 + n}`, kind: "operate", need: "operate", item: "", for: STANDIN, owner: STANDIN, initiator: STANDIN, thread: `thread-${40 + n}`, status: "accepted" });
+      return { kind: "act", task: made.id, operation: "navigate", goal: { kind: "interact", id: "patient:or-7" }, patch: [{ create: made }] };
+    };
+    for (const move of [asking, begin]) {
+      const reqs: ChatRequest[] = [];
+      const wait = (r: ChatRequest) => (reqs.push(r), decision({ option: "wait", line: "", why: "not yet" }));
+      const { mind } = harness([wait, wait, wait], { position: () => "surgeon" });
+      const colleagues = [colleague(FIRST, ["assist"])];
+      expect(await mind.decide(me, view(me, { colleagues }), move(1), new AbortController().signal)).toBeNull();
+      // the same move again, under new ids: no second wait
+      expect(offered(reqs[0]!)).toContain("wait");
+      const second = await mind.decide(me, view(me, { colleagues }), move(2), new AbortController().signal);
+      expect(offered(reqs[1]!)).not.toContain("wait");
+      expect(second).toEqual(move(2));
+    }
   });
 
   it("tells a colleague in the room what it sees (no obligation); escalates its own task stuck waiting", async () => {

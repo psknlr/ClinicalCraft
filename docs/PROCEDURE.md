@@ -59,7 +59,7 @@ It states consequences, never a verdict: there is no single right plan.
 
 | instrument | can |
 |---|---|
-| laparoscope | show the field (in any port its diameter passes) |
+| laparoscope | show the field (in any port its diameter passes); from the camera port: `aim`, `zoom` |
 | grasper | retract |
 | maryland | retract, dissect, isolate, coagulate (energy) |
 | hook | dissect (energy), isolate, coagulate |
@@ -72,24 +72,41 @@ It states consequences, never a verdict: there is no single right plan.
 
 An instrument wider than its port does not pass.
 
+**The camera.** The picture comes from the camera port — a port of role `camera` with the laparoscope in it.
+`aim {port, at?}` points it at a region (`at`, a region id) or back at the whole field (no `at`); `zoom {port, level}`
+brings it `close` to where it is aimed or back to `wide` (a close view needs an aim: `aim-first`; aiming back at the
+whole field is the wide view again). Both take no time, work only from the camera port with the laparoscope in it and
+the field in view (`camera-port`, or the field's own reason), and are the camera holder's steps — whoever holds the
+camera port — or the operator's while nobody holds it (§3). The view is `ProcedureState.camera` (`{at, zoom}`): absent
+until the first `aim` or `zoom` — the whole field, as every reference solution has it — and gone when the laparoscope
+leaves the camera port (withdrawn, exchanged, a conversion, the close). Wide shows everything; what the camera's aim
+changes is said in §5 (work off the aim, out of frame). Rotation, the horizon, fogging and soiling are not modelled.
+
+**Passing.** `pass {instrument, to?}` puts an instrument from the table (`instruments`) into the hand of the one who
+will insert it (`to`, a staff id; absent, or `surgeon`: the operator) — a colleague's step, the scrub nurse's
+(`instruments` control, §3). It waits in `ProcedureState.passed` (`{instrument, to?, by}`) until that one inserts that
+instrument: their `insert` takes the first pass waiting for them. A second pass of the same instrument to the same hand
+while one waits is refused (`pass-waiting`), and so is a pass by the operator (`colleague-only`) or to oneself. A pass
+is needed only in the scrub nurse's place (§3); everywhere else an insert takes a waiting pass and needs none.
+
 ## 3. Operations (`operate`)
 
-`{ type: "operate", op }` is accepted only while the session is in one of `procedure.phases`. It
+`{ type: "operate", op, actor?, ref? }` is accepted only while the session is in one of `procedure.phases`. It
 applies one step:
 
 ```
-plan-ports · insufflate · desufflate · insert · withdraw · retract · release · hand-over · dissect ·
-isolate · identify · safety-pause · clip · divide · coagulate · suction · irrigate · image · inspect ·
-recognise · bag · extract · bailout · close
+plan-ports · insufflate · desufflate · insert · withdraw · retract · release · hand-over · aim · zoom ·
+pass · dissect · isolate · identify · safety-pause · clip · divide · coagulate · suction · irrigate ·
+image · inspect · recognise · bag · extract · bailout · close
 ```
 
 **Who does a step.** The operator does every step, unless the `operate` action names an `actor` — a
 colleague's staff id. `hand-over {port, to?}` passes the instrument in a port, with the traction it
-holds, to a colleague (`to`), or takes it back (no `to`); it is done by the one who holds it or the one
-who takes it. While a colleague holds a port (`PortState.holder`), only they work it — `retract`,
-`release`, `withdraw`, `suction`, `irrigate` — and they do nothing else; the operator's step on that
-port is refused ("… holds the grasper in port B: ask them to hand it back first"). Withdrawn before
-the hand-over, there is nothing to hand over: the traction has already fallen. A step that lets
+holds, to a colleague (`to`), or takes it back (no `to`, or `to: "surgeon"`); it is done by the one who holds it or
+the one who takes it. While a colleague holds a port (`PortState.holder`), only they work it — `retract`,
+`release`, `withdraw`, `suction`, `irrigate`, and the camera's `aim` and `zoom` on the camera port — and the
+operator's step on that port is refused ("… holds the grasper in port B: ask them to hand it back first"). Withdrawn
+before the hand-over, there is nothing to hand over: the traction has already fallen. A step that lets
 traction go (release, withdraw, an exchange, a new retraction, conversion) and drops a region being
 dissected below half exposure carries the signal `exposure-lost`. In-world, a colleague takes a port
 with their own body (`delegate_task hold_traction`, EMBODIED §8): they walk to the table first, and
@@ -101,6 +118,80 @@ coagulate) it checks the field: a traction the reference run set up — and neve
 longer held (a colleague left the table with it) is re-grasped first, once, and said ("The traction on
 gallbladder-infundibulum has gone: re-grasping before the next step."); the re-grasp is not a reference
 step, so the walkthrough goes on from where it was (`lostTraction`, `session/autopilot.ts`).
+
+**Colleagues and their controls.** The field answers in two layers, both pure core. The **physics**
+(`operate(def, state, op, at, actor?, ref?)`, `engine/procedure/reduce.ts`) decides what a step does, and every
+change it makes depends only on the state, the op and the actor — the web's playback replays the record's steps so,
+frame for frame. Its rules for colleagues hold for anyone named as `actor`:
+
+- A colleague does `hand-over`, `retract`, `release`, `withdraw`, `suction`, `irrigate`, `aim`, `zoom`, `pass`,
+  `recognise` and a restricted `insert` (`COLLEAGUE_OPS`); every other step is the operator's ("Only the operator does
+  "dissect": … assists (…)", the parentheses listing `COLLEAGUE_OPS` in that order; reason `operator-only`).
+- A colleague puts an instrument in only into an **empty port nobody holds**: the laparoscope into a camera port, a
+  grasper or the suction into an assist port (`port-occupied`, `port-role`); they hold it then. So a camera holder puts
+  the scope back after taking it out, and an assistant puts their own grasper into an assist port (four-port
+  cholecystectomy).
+- **Consent**: a colleague takes a port from the operator, or from a colleague who hands it over themselves — never
+  from another colleague's hands ("… holds the grasper in port "B": they hand it over first.", `take-from-colleague`).
+  The operator may always take a port back (`hand-over` without `to`).
+- **Two hands**: a colleague holds at most two ports, the camera port counting as one (`hands-full`).
+- **Crossed hands** (`counters.crossings`) count the operator's own steps only.
+- An unsafe act or an injury that follows from a colleague's step is theirs (`by`, §5).
+
+The **gate** (the reducer, `engine/seats.ts`) is asked first, and only refuses:
+
+1. **Normalised**: an actor who is the operator — the stand-in surgeon while the learner holds a place (docs/TEAM.md
+   §1), or the token `surgeon` — is no actor, and a `hand-over` or `pass` `to` them has no `to` (back to the operator).
+   The record's `procedure.step` (and an `action.rejected`) carries the step so: the stand-in's steps are the
+   operator's, as every reference step is.
+2. **Whom a step names** (`stepPartyRefusal`): nobody the encounter's team scenario makes absent does a step or is
+   handed or passed anything, with a place or without (`invalid`, `member-absent`: away, they take no part). A pass's
+   `to`, and a hand-over's while the learner holds a place, must be someone of the team as it is (`effectiveTeam`: base
+   members, the chosen line-up, the scenario's relief, less the absent; `unknown-member`, `unknown-id`). Without a
+   place a colleague outside the team still takes a port handed to them.
+3. **Controls** (`seatCheck`): a colleague's step needs the control it is worked with (`fieldControlFor`): `aim` and
+   `zoom` the `camera`; `retract` and `release` `retract`; `suction` and `irrigate` `suction`; `pass` `instruments`;
+   putting in, taking out or handing on an instrument its own control (`instrumentControl`: the laparoscope `camera`,
+   a grasper `retract`, the suction `suction`) — every other instrument (the dissectors, the hook, the clip applier,
+   the scissors, the bag…) is nobody's but the operator's. A hand-over to a colleague also needs the one who takes it to
+   hold that control. Saying an injury aloud (`recognise`) needs none: anyone in the room may (§5). A step no colleague
+   does is left to the physics, which says so itself; a port with nothing in it too ("nothing to hand over"). Refused
+   `invalid`, reason `needs-control`. Whose controls: `fieldControls` (docs/TEAM.md §1) — the operator every one, a
+   member of the team as it is their own, a colleague outside the team traction and suction (`LEGACY_COLLEAGUE`: no
+   camera), and only those their own position or controls allow when the case team lists them but they are not in it
+   this encounter (a line-up not chosen, a scenario's relief or absent member, the cover: a scrub nurse or an
+   anaesthetist none, a second assistant traction and suction) — never more than they hold when present. A session may
+   narrow a colleague's set by their facility position (`seatCheck`'s `controlsOf`, asked for the actor and for the one
+   who takes a port alike).
+4. **Passes**: in the scrub nurse's place (`passingRequired`) every insert — the operator's too — needs a pass of
+   that instrument to the one who inserts it (`requirements-unmet`, `pass-first`). Nowhere else is a pass needed: a
+   reference solution, `cases verify`, the benchmarks and the demonstration need none.
+
+A refusal carries a **reason** where this layer or the colleague rules give one — `reason: {key, params}` on the
+reducer's result and on the `action.rejected` event (`FIELD_REFUSALS`: `operator-only`, `port-held`, `not-handed`,
+`take-from-colleague`, `hands-full`, `needs-control`, `unknown-member`, `member-absent`, `holds-already`,
+`not-a-party`, `port-occupied`, `port-role`, `camera-port`, `aim-first`, `unknown-port`, `no-instrument`,
+`instrument-cannot`, `field-closed`, `no-picture`, `unknown-region`, `colleague-only`, `not-on-table`, `pass-self`,
+`pass-waiting`, `pass-first`; params are staff ids, ports, instruments, regions and ops) — which a front-end says in the
+learner's language with names; the English `message` stays the engine's. Every refusal of the camera's steps and of a
+pass carries one; the older steps' own refusals (an unknown port for a dissection, an instrument that cannot reach…)
+say the English only. A refused `start` carries a reason of its own, from a disjoint list (`START_REFUSALS`:
+`place-no-member`, `place-away`, `place-no-part`…; docs/TEAM.md §1, docs/PROTOCOL.md §3.1) — a place's member away is
+`place-away` at the start and `member-absent` only in the field —, and a start's words stand alone, while a field
+refusal's words are followed by the engine's English message. An `operate` action's `ref` (a short lower-case token) is
+informational: no rule reads it, and an accepted step records it in `ProcedureState.refs` (so a team member's progress
+is read from the record; docs/TEAM.md).
+
+**Whose step a session's `operate` is.** Without a place the learner is the operator, as always: an `operate` with no
+`actor` is the learner's step as the operator. Holding a place in the team (docs/TEAM.md §1, §4.4), the learner's
+step — from the browser, the terminal's `/operate`, an MCP client or the external clinician, none of which names a
+body — is their place's member's (`actor` = that member: their controls, never the operator's), and the stand-in
+surgeon operates (its steps normalised to the operator's, above). Place or none, an `operate` the learner sends naming
+an `actor` or carrying a `ref` is refused before it reaches the engine (`permission_denied`): only the care team's own
+caller sets them ([TEAM.md §4.5](TEAM.md#45-the-stand-in-surgeon-the-teams-caller-and-the-call-out)). Only a raw
+action with no actor — the reference path replayed, a quality check, the system's own — is the operator in a place.
+The positions, and the cards each colleague speaks from, are
+[CHARACTERS.md §2](CHARACTERS.md#2-positions-and-role-cards).
 
 **Equipment.** The picture and the pneumoperitoneum depend on the equipment (`ProcedureState.supply`,
 `PROCEDURE_SUPPLY`): the image needs a working camera and light source (`endoscopic-camera`, `light-source`), the
@@ -211,6 +302,18 @@ The following are also recorded as unsafe:
 - `excessive-traction`.
 - `insufflation-over-max`.
 - `dissection-beyond-safe-plane`: dissection carried on past dense fibrosis's safe limit (§3).
+- `out-of-frame`: an operator's tissue step (dissect, isolate, clip, divide, coagulate) in a region the camera is not
+  aimed at while it is close (§2) — working where the picture is not.
+- `scope-withdrawn-in-bleeding`: a colleague took the laparoscope out while a bleed was not controlled — the camera
+  holder turns the view away instead. The operator's own withdrawal is not recorded so.
+
+**Whose step it was.** An unsafe act or an injury that follows from a colleague's step carries `by` (their staff id:
+the first assistant's excessive traction, and the perforation it causes); the operator's carry none — the stand-in
+surgeon's are the operator's. **Work off the camera's aim**: an operator's tissue step in a region other than the one
+the camera is aimed at (`camera.at`; a structure's region is its `in`) is carried out as ever, counted
+(`counters.offView`) and signalled (`off-view`); at a close view it is also `out-of-frame`. With no aim — the whole
+field, every reference solution — nothing is counted. `ProcedureState.working` is the region of the operator's last
+tissue step.
 
 Injuries follow from the anatomy:
 
@@ -232,9 +335,14 @@ Major bleeding cannot be controlled laparoscopically in this model: it needs `ba
 `identify … as "uncertain"` records that the operator sees a structure and cannot name it: it stays
 unidentified for an irreversible step (`irreversible-on-unidentified`).
 
-`recognise` names an injury aloud: it marks matching injuries recognised, and counts a false alarm
-otherwise. `image` (cholangiography through a free, clipped, undivided cystic duct, or ultrasound)
-makes duct injuries visible and shows the ducts by name.
+`recognise` names an injury aloud. The operator's marks matching injuries recognised (`recognised`: what the
+`{injury, recognised}` conditions, the safety gates and `continued-after-injury` read), and counts a false alarm
+otherwise (`counters.falseAlarms`). Anyone else in the room may say it too — no control is needed —, and it credits
+nobody else: a colleague's word is recorded with who said it — `recognisedBy` on an injury nobody had said aloud yet,
+or a false alarm of theirs in `colleagueFalseAlarms` (`{injury, by, at}`) — and the injury stays unrecognised until the
+operator says it (going on to an irreversible step before that is still `continued-after-injury`). `image`
+(cholangiography through a free, clipped, undivided cystic duct, or ultrasound) makes duct injuries visible and shows
+the ducts by name.
 
 Bail-outs work as follows:
 
@@ -251,8 +359,9 @@ subtotal technique (`subtotal-fenestrating` ↔ `subtotal-reconstituting`) needs
 `bailout {strategy, revise: true}`: the earlier technique moves to `superseded` and stays in the record.
 
 Every accepted step is one `procedure.step` event with a stable identity: `id` (`op-<n>`), `step` (`n`,
-the field's own step count), `seq` (the session's action sequence), `at` (the clock), `by` (the actor)
-and `detail` (the operation as accepted). A front-end presents the steps in that order, one by one —
+the field's own step count), `seq` (the session's action sequence), `at` (the clock), `by` (the actor),
+`actor` (the colleague who did it, as normalised in §3; absent: the operator), `detail` (the operation as accepted)
+and the action's `ref`. A front-end presents the steps in that order, one by one —
 each accepted clip on its own, even when a demonstration runs fast — and a rejected step changes
 nothing and is shown with its reason.
 
@@ -263,14 +372,33 @@ rubric items, objectives, phases, scenario events and safety gates:
 
 ```
 { "view": id } · { "criterion": id } · { "documented": id, "valid"?: bool } ·
-{ "injury": kind|"any", "recognised"?: bool } · { "unsafe": code|"any" } ·
+{ "injury": kind|"any", "recognised"?: bool, "by"?: place|"operator" } · { "unsafe": code|"any", "by"?: place|"operator" } ·
 { "clipped": id, "minCount"? } · { "divided": id } · { "isolated": id } ·
 { "identified": id, "as"?: id } · { "specimen": state } · { "bailout": strategy|"any" } ·
 { "imaged": "ioc"|"lap-us" } · { "plan": id } · { "insufflated": bool, "pressure"?: range } ·
 { "bleeding": severity|"any", "controlled"?: bool } · { "spillage": "bile"|"stones", "cleared"?: bool } ·
-{ "counter": "steps"|"exchanges"|"clashes"|"crossings", gte?, lte? } · { "inspected": bool } · { "closed": bool } ·
+{ "counter": "steps"|"exchanges"|"clashes"|"crossings"|"colleague"|"offView", gte?, lte? } ·
+{ "steps": kind|[kinds]|"any", "by"?: place|"operator", gte?, lte? } · { "inspected": bool } · { "closed": bool } ·
 { "dissectedExposed": region, "atLeast": 0–1 } · { "variant": id|"reference" }
 ```
+
+`by` narrows an unsafe act or an injury to whose step it was: `operator` (the operator's own — the learner's, or the
+stand-in surgeon's while the learner holds a place) or a place in the team (`first-assistant`, `second-assistant`,
+`scrub-nurse`), resolved through the team as it is in the session (`effectiveTeam`; the relief of a team scenario
+stands in their place, and the learner's own steps are their place's). `counter` reads 0 for a counter a field never
+counted: `colleague` (the steps colleagues did themselves) and `offView` (the operator's tissue steps off the camera's
+aim, §5).
+
+`steps` counts the accepted steps of the kinds a colleague may take — `hand-over`, `retract`, `release`, `withdraw`,
+`suction`, `irrigate`, `aim`, `zoom`, `pass`, `recognise`, `insert` (core `COLLEAGUE_STEPS`; several kinds: their sum;
+`"any"`: all of them, never a dissection, a clip or a division) — by whose step each was: a place in the team (its
+members as the team is in the session, as for `unsafe`) or the operator; with no `by`, everyone's. The field tallies
+them as they are accepted (`ProcedureState.stepsBy`: the operator's and each colleague's by staff id), so a field
+recorded before the tally counts none; a place's start begins the tally when it has joined the team — the steps its
+join applied are the team's before the learner joined, tallied for nobody. It credits a place's own part — the camera's
+aim and zoom, a traction held, the scrub nurse's passes — apart from what the stand-in surgeon did: in the camera
+holder's place, `{ "steps": ["aim", "zoom"], "by": "operator", "lte": 0 }` holds only while the stand-in never worked
+the camera itself (a request given up, nobody holding it). Like `counter`, it reads 0 before the first step.
 
 `variant` reads the session's anatomical variant (§9). It is hidden truth, like the anatomy. It lets
 rubric items be `scoredWhen` a variant is in force and lets gates depend on it. Structure ids in
@@ -290,7 +418,9 @@ cannot reach the field, so a condition cannot be faked.
 `T2`…), numbered in the order they came into view. Each has what it looks like (`appearsAs`), whether
 it is free all round, its clips, whether it is divided, what the operator named it, and what
 imaging showed. The view also has organs by name, each region's dissection and exposure as coarse
-bins, the retractions and the findings.
+bins, the retractions and the findings; the **camera** (`{port, at, zoom, holder?}`: the camera port the picture
+comes from, where it is aimed — null for the whole field —, how close, and the colleague holding it), where the
+operator last worked (`working`), and the instruments **passed** and waiting to go in (`{instrument, to?, by}`).
 
 It never contains a safety-view verdict, an injury the field does not show, an unsafe-act record, a
 score or the session's variant. `names` lists the ids a duct or vessel can be given with `identify`.
@@ -317,14 +447,73 @@ In in-world mode it also opens from equipment with the `surgery` capability (the
 picture and controls come from `observeField` (and `portReport` while choosing a plan), and every
 control submits `operate` through the app's action path.
 
+**The window by place** (`packages/web/src/ui/panels/surgery-controls.ts`). Operating, the window offers what each
+instrument does, as always, and the field refuses the rest with its reason. Holding a place in the team, it offers what
+that place may do, and every offer is a step the field takes now — asked of core, never a rule of the web's own: the
+field's gates (core `fieldGate`: the one composition of `COLLEAGUE_OPS`, `stepPartyRefusal` and `seatCheck` with each
+body's controls that the session's precheck asks too) and then the engine's own verdict on the step without taking it
+(core `operateRefusal`: the reducer's checks — the passing rule and the physics: who holds a port, consent, two hands,
+what is in a port, the gas); the instrument vocabulary (`INSTRUMENT_OPS`); who holds each port
+(`FieldView.ports[].holder`); and, from the world, who stands at the operating table (`atOperatingTable`, the spatial
+policy's `operate` rule: a port held by a body that is not is let go at once). `portsForPlace` gives each port's holder
+("you" — the learner's place's member, core `memberBody` —, the stand-in surgeon, or a colleague by name and position)
+and its offers: **Take** (a port the operator holds, into the place, when its instrument's control is the place's; a
+colleague hands theirs over themselves), **Hand back**, **Hand to …** (members of the team as it is at the operating
+table whose controls cover the port and whose hands are free; operating, the operator's own ports — "Take back" a
+colleague's), an insert into an empty port (a colleague's only the laparoscope into a camera port, a grasper or the
+suction into an assist port, by control — and none before the pneumoperitoneum) and its withdrawal; a colleague has two
+hands (`COLLEAGUE_PORTS`), so a place holding two ports is offered no third, nor is anyone handed one. In the scrub nurse's
+place, where every instrument is passed first, an insert the engine refuses for want of a pass (`pass-first`) and would
+take once one waits becomes **Ask for the …** — the team's ask (`team ask {field: {op: "pass"}}`) of the member who
+passes. `controlsForPlace` gives the actions through a port the learner holds: traction, suction and irrigation by
+control, never the operator's own steps (their targets are chosen after; the field refuses what it cannot take, with
+its reason). **The camera block** (`cameraOffer`) replaces the laparoscope's port actions: where the camera looks, how
+close and who holds it; aim at a region of the case, the whole field, follow the work (`working`), closer / wider (a
+close view needs an aim) — offered while the field takes the learner's aim: to the camera holder, or to the operator
+while nobody holds the camera port, with a picture; otherwise the field's reason why not, in the learner's words. The
+picture looks at the aimed region's centre, nearer at a close view (`surgery-scene.ts`), and without an aim it is the
+picture as it always was. **The instrument table** (`tableOffer`): what is on it, what was passed and waits to go in,
+and — for the place holding the instrument table — passing an instrument to the operator or to a member who may put it
+in (a grasper or the suction to whoever holds traction or suction, the laparoscope to the camera holder; an operating
+instrument to the operator only: a pass nobody could use would wait for ever). The operator's own steps (the port plan,
+the pneumoperitoneum, identification, the safety pause, bail-outs and closing) stay in view, read-only; saying an injury
+aloud (`recognise`) is anyone's. The window's own refusal line is the session's words, and the playback's refusal frame
+says the field's reason in the learner's words (the web's `surgery.reason.<key>` with the people named by the agent's
+`reasonText` — "you" for the learner), else the engine's message.
+
+**Who looks and who works** (docs/TEAM.md §1). Both tools work as the acting body's member (core `refOfBody`): a call
+with no body — the learner's, a slash command's, MCP's, the external clinician's — is the learner's body: the operator,
+or while the learner holds a place in the team that place's member; a colleague's body is their staff id. `operate`
+takes the actor from there, never from its input, and never a plan step `ref` (the care team's host sets it). A step
+outside the body's controls is refused before the approval gate (`NOT_AUTHORIZED`: core `fieldGate` — `seatCheck` with
+each body's own controls; "You are the first assistant: dissection is the operating surgeon's." / "你是第一助手：分离由主刀完成。"),
+so nobody is asked to approve what the body may not do — the operator's own steps are never narrowed, but whoever takes
+a port, from the operator too, holds its control (a hand-over to the porter or to a physician is refused: "Li Qiang does
+not hold the Traction control that this needs."). A step naming someone the field takes no part from (core
+`stepPartyRefusal`: a member this encounter's team scenario makes absent; a pass — and, while the learner holds a place,
+a hand-over — to someone outside the team) is refused before the gate too, worded as the field's own rejection. A
+refusal of the field says its reason in the caller's language — `op.reason.<key>` with the people's names — and then
+the engine's English `message` word for word (a refusal that carries no reason keeps the generic lead-in). "You" in
+these words is whom they are said to: the acting body, unless the caller names another (`ToolContext.addressee`: a
+delegated step reports to the learner who delegated it); the learner, said to a colleague, is named by their place
+("the first assistant (the learner)"; the operating surgeon while they operate). `observe_field` names a port's holder
+(the learner "held by you"), and for a body that is not the operator adds its place and controls ("Your place: first assistant
+(id doc-1); your controls: Camera, Traction, Suction." — the id is what a hand-over's `to` takes: `{op: "hand-over",
+port: "B", to: "doc-1"}` takes port B, `{op: "hand-over", port: "B"}` hands it back), where the camera looks, how close
+and who holds it ("Camera (port A): aimed at Hepatocystic triangle (hepatocystic-triangle), close up — held by you."),
+and the instruments passed and waiting to go in ("hook for Dr Ito (passed by you)"). `operate` takes the camera's
+`aim {port, at?}` and `zoom {port, level}`, the scrub nurse's `pass {instrument, to?}` and a hand-over's `to`.
+
 **The scope dock** (`packages/web/src/ui/scope-dock.ts`) keeps the laparoscopic picture beside the theatre
 from the moment a port plan is chosen, whatever window is open (it steps aside only while the surgery window
 shows the same picture full size): the world canvas is the theatre — people, equipment, hand-overs —, the dock
 is what the operator sees. **One operative playback** (`operative-playback.ts`, `App.playback`) feeds both the
 dock and the surgery window: neither works out the latest state on its own. It owns the queue of the record's
 operative events in order — each accepted step replayed from its recorded `detail` through the pure engine (the
-clips of a fast demonstration one by one), each refused step a frame of its own with the engine's reason and the
-field unchanged (the refusal event carries the step asked, `at` and `after`) — the frame on screen and its time
+clips of a fast demonstration one by one; a step with its recorded actor — the stand-in's normalised to the operator,
+the learner's in a place as their place's member, said "you"), each refused step a frame of its own with its reason
+and the field unchanged (the refusal event carries the step asked, `at` and `after`; the reason in the learner's
+words when the field gives one, the engine's message word for word on the frame) — the frame on screen and its time
 (a step with a signal, and a refusal, stay longer; a frame keeps its time when the next step arrives late). Opening
 the surgery window while step 38 is on screen goes on from step 38. The last frame is the session's own field, and a
 first look (a reload) shows the field as it is without replaying the operation. The picture keeps the dissection
@@ -346,9 +535,10 @@ instructor mode may show more, as long as it is never what a benchmark agent rec
 
 ## 8. Assessment and safety gates
 
-`assess` adds `procedure` (unsafe acts, injuries with whether each was recognised, safety pauses
-with claims against the field, and counters) for the debrief. A case's `safetyGates` are conditions
-no score compensates:
+`assess` adds `procedure` (unsafe acts, injuries with whether the operator recognised each — with `by` for a
+colleague's step and `recognisedBy` for a colleague who said it first —, safety pauses with claims against the field,
+the counters, and a colleague's false alarms, `colleagueFalseAlarms`) for the debrief. A case's `safetyGates` are
+conditions no score compensates:
 
 - `safety-critical` gates set the verdict and cap the reported percentage (default 40). The uncapped
   figure stays in `score.uncapped`.

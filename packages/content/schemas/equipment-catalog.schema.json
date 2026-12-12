@@ -565,6 +565,20 @@
                       ]
                     },
                     "minItems": 1
+                  },
+                  "control": {
+                    "type": "string",
+                    "enum": [
+                      "operate",
+                      "camera",
+                      "retract",
+                      "suction",
+                      "close",
+                      "instruments",
+                      "count",
+                      "equipment",
+                      "anaesthesia"
+                    ]
                   }
                 },
                 "required": [
@@ -1495,6 +1509,22 @@
                     },
                     "recognised": {
                       "type": "boolean"
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -1519,12 +1549,30 @@
                             "excessive-traction",
                             "continued-after-injury",
                             "insufflation-over-max",
-                            "dissection-beyond-safe-plane"
+                            "dissection-beyond-safe-plane",
+                            "out-of-frame",
+                            "scope-withdrawn-in-bleeding"
                           ]
                         },
                         {
                           "type": "string",
                           "const": "any"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
                         }
                       ]
                     }
@@ -1735,7 +1783,9 @@
                         "steps",
                         "exchanges",
                         "clashes",
-                        "crossings"
+                        "crossings",
+                        "colleague",
+                        "offView"
                       ]
                     },
                     "gte": {
@@ -1747,6 +1797,81 @@
                   },
                   "required": [
                     "counter"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "steps": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "hand-over",
+                            "retract",
+                            "release",
+                            "withdraw",
+                            "suction",
+                            "irrigate",
+                            "aim",
+                            "zoom",
+                            "pass",
+                            "recognise",
+                            "insert"
+                          ]
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hand-over",
+                              "retract",
+                              "release",
+                              "withdraw",
+                              "suction",
+                              "irrigate",
+                              "aim",
+                              "zoom",
+                              "pass",
+                              "recognise",
+                              "insert"
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        {
+                          "type": "string",
+                          "const": "any"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
+                        }
+                      ]
+                    },
+                    "gte": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "steps"
                   ],
                   "additionalProperties": false
                 },
@@ -1873,6 +1998,14 @@
                 },
                 "unsafe": {
                   "type": "boolean"
+                },
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "first-assistant",
+                    "second-assistant",
+                    "scrub-nurse"
+                  ]
                 }
               },
               "additionalProperties": false

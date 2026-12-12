@@ -227,8 +227,129 @@
     床旁任务（`scopeOf`：“请给患者上监护。”……）、角色可转运患者时的“请把患者送到‹…›”，
     以及“请到床旁来。” / “您可以回岗位了。”——与会话理解的手打句子相同（§8.4）；他们
     用自己的声音回答，学员的那句话显示为“学员 → ‹其姓名›”。
+* **团队中的岗位**（docs/TEAM.md §1）：对于提供岗位的病例，病例开始卡片——仅在
+  实景模式下——显示团队配置（“团队配置：病例原有团队 / 三名医生（编写）”）和
+  “你担任的岗位”：主刀医生（团队各岗位的事也可由你做；默认，不记录岗位），或该
+  配置提供的岗位（第一助手、第二助手、洗手护士——完整病例载入且能判断各岗位的分工
+  后（服务器提供的病例须其岗位路径已到，卡片一显示其岗位即开始获取），按选定的团队
+  配置与团队情境（`?team=`）取 core 的 `seatsOf`：在场且在手术中有分工的成员；在此
+  之前取索引条目的 `seats` 与 `lineups`，按全员在场判断，去掉团队情境中成员缺席的
+  岗位）；所有内置病例都不显示这两行（没有一个提供岗位：唯一有
+  团队的内置病例 `acute-ischemic-stroke` 没有主刀同事）。已存档
+  的接诊在其下方以只读方式说明它自己的岗位。选择也可以来自页面地址（`?seat=`、
+  `?lineup=`，与 `?team=` 并列）或 `__QA__.start(case, facility, resume, team, seat,
+  lineup)`（使用调用自身的岗位与团队配置：内容包示范所用的四个参数的写法即主刀医生
+  与病例原有团队，无论页面选了什么）。该团队配置或团队情境不提供的岗位，在选择器中
+  显示为已选但不提供，并在其下说明原因（`app/places.ts` `placeUnavailable`：
+  “提供该岗位的团队配置：病例原有团队。” / "Offered with: the case's own team."、
+  “本次接诊的团队情境下不提供。” / "Not offered in this encounter's team scenario."、
+  “本病例不提供该岗位。” / "This case does not offer it."），也不会以它新开始接诊：
+  “进入世界”与“开始新的探索”不可用，并说明原因（按钮的提示文字，其
+  `aria-describedby` 即该行说明；存档的“继续探索”保留其自己的岗位），每次实景模式下
+  新开始都要经过的唯一关口——`app.startCase`：这两个按钮、双击病例、`?seat=`、
+  `__QA__.start`——依据完整病例（获取其岗位路径后）将其拦下：什么也不发送，当前
+  接诊和该病例的存档都不受影响，提示条说明此事，岗位各行滚动到视野内，选择器下方
+  那一行按当前选择说明原因。不在实景模式时这里不作判断：由会话拒绝该岗位
+  （`not_embodied`）。start 的选择只读取一次，执行期间选择器锁定。以岗位开始的
+  start 在进入接诊之前执行：被拒绝——临床模式的接诊（`not_embodied`）、会阻止主刀同事
+  操作的设置、引擎自身的原因（据原因措辞，agent `startRefusalText`：团队情境中缺席的
+  成员，说出其姓名）——则不进入接诊，原本会被替换的存档予以保留，卡片显示这段话，
+  在显示时以当时的界面语言措辞（会话自己的原话按每种语言取得：
+  `ClinicalSession.placeStartRefusal`、`standInRefusal(settings?, locale?)`）。被接受后，
+  学员的身体位于团队的手术台旁（世界的位姿，`place.atTable`），第一人称视角随之移动
+  一次——恢复存档时身体与视角从存档
+  恢复，绝不再次移动。以岗位进行的存档，只有在设置允许主刀同事操作时才能继续（向
+  会话询问：`ClinicalSession.standInRefusal`）；否则不进入接诊，卡片说明原因。其记录中
+  的 start 作为记录重放（core `ReduceOptions.recorded`）：岗位在手术中的分工只在新开始时
+  判断。担任岗位
+  期间，会话拒绝的审批模式或操作范围更改（`place.configRefused`）会在设置中撤回，
+  设置显示会话实际使用的值，之后不再重复请求。`clinicalcraft serve` 发送的病例不带
+  参考解：以岗位开始（或恢复以岗位进行的存档）时，网页在病例旁另行获取该病例的岗位
+  路径（`GET /api/content/cases/:id/place-path`，core `placePath`：start、加入团队时
+  执行的动作、术者的手术步骤——参考解的其余部分一概不发）并作为病例的参考解放入——
+  凡有主刀同事的此类病例都如此，从团队阶段开始的病例也一样（立即加入，主刀同事仍按
+  该路径中的手术步骤操作）——，因此提供的岗位相同，core 的 start 加入团队的方式与
+  完整病例完全一样，主刀同事按同样的计划操作。无法获取路径时（较旧的服务器、出错、
+  未及时响应），按其类别以界面语言说明，并保留在选择器下方；下一次开始会再次获取
+  （选择器不会）。以岗位新开始的接诊先暂停
+  团队（`teamPace: "step"`：start 不执行团队回合），待进入接诊、审批对话框能够显示主刀
+  同事的关键步骤前告知卡片后，团队才继续（`app/places.ts` 的 `startPace`、`teamGoesOn`）。
+  示范接诊在岗位上被拒绝，显示会话的原话；其按钮——HUD 的**示范接诊**、暂停菜单中的
+  按钮、面板中的“开始”——也变灰，并附同样的原话（`ui/demonstration.ts`）。
+* **按岗位的手术窗口**（docs/PROCEDURE.md §7）：担任岗位时，窗口提供该岗位能做的
+  事——术野此刻会接受的步骤，询问 core（`ui/panels/surgery-controls.ts`：
+  `portsForPlace`、`controlsForPlace`、`cameraOffer`、`tableOffer`，依据术野的关卡
+  core `fieldGate`——即会话自身的预检——以及引擎在不执行该步骤时给出的判定 core
+  `operateRefusal`）和世界（谁站在手术台旁：`atOperatingTable`），从不使用网页自己的
+  规则：每个孔由谁握持（“你”、主刀同事或同事的姓名与岗位）、按分工权限、交接同意与
+  两只手提供的接过 / 交还 / 交给（交给手术台旁的同事）、置入（建立气腹之前不提供）
+  ——在洗手护士岗位上若没有等待置入的已递器械，则为“请递……”（团队请求）——、经该
+  岗位所握孔的操作、镜头区（对准病例的某个区域、全视野、跟随操作、推近 / 拉远——
+  扶镜手的，或在无人握持观察孔时术者的；否则说明术野给出的原因）以及器械台（已递出、
+  等待置入的器械；持有器械台的岗位可递器械，每件器械递给术者或能置入它的成员）。术者
+  自己的步骤（布孔方案、气腹、辨认、安全暂停、补救策略、关闭）保持可见、只读；说出
+  损伤人人都可以。腹腔镜画面与手术窗口称学员为“你”（core `memberBody`），工作人员
+  按姓名与岗位称呼——机构的名字已在括号里说明时只说一次——，被拒绝步骤的画面用学员
+  的语言说明原因。
+* **按岗位的手术团队面板**（docs/TEAM.md §1、§4.5；`ui/panels/team.ts`，由 `team-view.ts`
+  算出）：担任岗位时，面板说明岗位与团队配置（“你：第一助手 · 团队配置：三名医生（编写）”），列出本次接诊中
+  实际工作的团队——每名成员及其岗位（“主刀医生：伊藤医生”“第一助手：你 · 阿部医生在旁待命”、顶班同事、
+  不在场者；学员主刀时为“主刀医生：你”；床旁的急诊医护团队中按团队对负责医生的称呼：“医生：你”）——，
+  在对话中称学员的成员为“第一助手（你）”，并把主刀同事在等学员
+  做的事放在最前面（agent 的 `learnerAwaited`：`team run` 在此停下），附带可选的回答——学员回答后，在主刀
+  同事接着进行之前会说明已回答（“你已回答——术者接着进行”）；我来担任 / 观察这一行保留原有的 id
+  （`#team-learner`、`#team-observer`），显示为“我来担任这个岗位” / “观察”。凡是说给学员所在成员的话，
+  在任何岗位上、只要学员亲自担任（观察时没有）都提供回答；主刀同事的话只在其请求仍然有效时提供（主刀同事已放弃
+  或已在术野中看到完成的请求不再需要回答）：请求——复述确认，或做不到（拒绝）；同事复述学员自己提出的请求——
+  确认 / 先不用（不附文字的确认或拒绝：“对，开始吧。” / “先不用。”）；主刀同事确认学员的复述——在手术窗口中
+  完成，然后报告（“拉住了。”“镜头我扶好了。”“递好了。”……）；学员喊停后主刀同事的停下，或其无法继续的说明——
+  继续（不附文字的确认）；上报——收到；告知学员的信息——复述确认（TEAM.md §4.7：此后才记入病例）。
+  请求一行属于术者（不担任岗位时：向谁；牵引、松开、接镜头、镜头对准、
+  推近、拉远或递器械；可选项取自术者看到的术野）——担任岗位时由主刀同事提出请求、学员回答——；需要一行（团队
+  能找到并送来的东西：医院中的手持器材，团队情境中列出的需求排在前面——给术者或给学员的岗位）以及在负责清点的
+  岗位上的清点（从不需要输入）发送 `team` 操作，会话的拒绝或警告按会话的原话显示。“做了什么”列出最近的动作
+  记录（术野中的一步、查看术野、经设备完成的一步；走动就是走动；未能完成的一步显示为“未能：……”并附原因，依次
+  为：学员对关键步骤前告知的叫停——“你叫停了”——、术野给出的原因（学员的语言）、世界的代码所对应的说明——
+  TEAM.md §3——）；成员自己跟随操作调整镜头不作为请求列出。
+  检查术野按世界允许学员身体的方式提供（`WorldRuntime.searchRefusal`；否则在其下说明原因）。面板分三部分
+  绘制，团队的工作不会关掉正在其中某个列表里做的选择：所说的话与在等的事、以及记录立即重绘，控件在选择完成后
+  重绘。
+* **主刀同事的关键步骤前告知**：带有主刀同事 `callout` 告知语、为其身体（`actorId`）提出的
+  `approval_request`，在审批对话框中显示为单独的卡片——“伊藤医生：正在夹闭胆囊管。”——其“无异议”
+  与“停”（以及 Esc）发送的就是卡片自己的审批回复（`calloutAnswer`）；其他请求一如既往。被喊停后，提示说明学员
+  叫停了谁以及在哪里回答（“你叫停了伊藤医生”——在团队面板中回答），没有其他窗口打开时团队面板随即打开，主刀
+  同事查看术野，并在其中问“停下了——告诉我你看到了什么。”，面板提供“继续”。主刀同事等学员回答时（请求、
+  停下、清点），HUD 的“团队”按钮会说明（“团队 · 在等你”）。
+* **按岗位称呼同事**：同事的对话窗口提供会话认为此刻可以交给对方的事（`RoleState.delegable`）：按
+  角色的床旁任务以口头请求提出；按分工权限的手术台旁工作——握持某孔（以牵引使用的器械所在、术野此刻允许其
+  接过的孔：core 对其身体的判定——绝不是术者自己的器械，至多两个孔）、松开、扶镜、镜头对准……、递……（术野
+  允许其递出的器械）——点名作为委派提出（`/delegate staff:<id> <task> [target]`，显示为说出其孔位、部位或器械
+  名称的句子；正在主刀的主刀同事与在旁待命的同事没有这些选项）；这一句及其结果只留在该同事的窗口中，委派在
+  术野中的步骤以名称显示（“交接器械”）。委派被拒绝时，同事的窗口与提示中都按会话的原话显示，包括谁持有该分工
+  权限。`@` 提及的同事——按姓名，或按其在本次接诊团队中的岗位（`@一助`、`@二助`、`@扶镜手`、`@术者` /
+  `@主刀`、`@surgeon`、`@first assistant`、`@camera holder`）——由会话自己的解析与查找（`parseMention`、
+  `lookupStaff`）确定，并在其本人的窗口中回答；学员自己担任的岗位不指任何其他人——会如实说明、不发送（在旁待命
+  的同事仍可按姓名称呼）——，按角色打开的窗口（`@nurse`）是会话会选择的那位同事，绝不是在旁待命的同事。团队替
+  学员所在成员说的话（复述、“对，开始吧。”）显示在团队面板中，只有说给某位同事时才显示在其窗口中——绝不显示在每个窗口里。在
+  洗手护士岗位上，患者的对话窗口会说明这里不问病史。
+* **担任岗位时的 HUD 与手**：模式徽标显示岗位（“实景 · 7号手术间 · 第一助手”），岗位在自己的一部分中、
+  从不被截短（截短的是房间名）；在洗手护士岗位上，腹腔镜画面上方叠放一个工具条（`ui/scrub-bar.ts`），说明
+  主刀同事要什么——其仍然有效的请求，无论是否已复述并确认，术野此刻接受时附带递器械按钮——、已递出并等待
+  置入的器械，以及轮到学员报清点时的清点（`team count`），并可把学员拿着的东西交给术者（对主刀同事身体的
+  世界 `hand_over`）、打开“我手里的”以及术野的器械台（手术窗口；世界中的器械包有自己的设备面板，在器械包处
+  打开）；观察时只显示、不提供操作。它不是窗口——接诊时间照常走——，有窗口打开时隐藏，并可用自己的“收起”
+  折叠。在无菌区的岗位上（第一、第二助手、洗手护士），第一人称的手戴手套、穿无菌衣袖、不带听诊器
+  （`WorldApi.setPlayerWear`；FACILITIES.md “Staff in the 3D world”）。担任岗位时的复盘说明岗位以及
+  学员加入前由团队完成的部分，不计入学员的成绩（agent 的 `joinedLines`；团队完成的目标会注明；“首次即正确”
+  只统计学员自己的决策），其“手术”部分属于团队：主刀医生的安全暂停与计数，而非学员的判断。
+* **设备面板询问世界**：世界对学员身体的判定拒绝、且学员自己的步骤无法解决的设备操作会变灰
+  （`WorldRuntime.offers`：学员认为看不见的设备在哪里——从不透露其真实位置或状态——、角色与分工权限、状态、
+  前置条件——从不考虑学员站在哪里，走几步即可解决），世界给出的原因在按钮下方说明（分工权限的原因在前）；学员自己
+  的步骤能解决的拒绝（`fixable`：推车不在床旁、要先洗手、要先打开附近的设备、要走到认为设备所在的别处）仍可点按，
+  世界的办法随之给出（“前往”）。
 * **R8**：当智能体驱动身体时（Mover 行走、示范接诊、临床医生回合、正在执行的
-  会移动身体的世界工具、外部智能体的调用），实时计时暂停。
+  会移动身体的世界工具、外部智能体的调用），实时计时暂停。手术团队自己的调用（智能体 `team`）
+  从不如此：每次调用都在自己的回合中进行并结束，获准或被喊停的关键步骤前告知也一样（§8.5）。
 * **画出谁、谁在说话**：病例中的陪同者站在患者身边（`WorldPatient.companion`；在床头
   一侧，否则另一侧，否则床尾——取第一个没有碰撞体的位置），随患者移动；世界模型中
   没有他们的身体（没有碰撞体：渲染器的碰撞体就是世界模型的，R2），与患者共用瞄准
@@ -251,8 +372,9 @@
   提示和“前往”在 390 px 宽度下都能放下）。
 * **QA**（带 `?qa` 时的 `window.__QA__`）：`embodiment`、`worldModel`、
   `worldSnapshot()`、`observe(actor)`、`traceSpans(n)`、`worldAction(req)`、
-  `cameraFrame(w)`、`moving`、`feedback`、`agentDriving`、`external`；渲染器在
-  `world.debug` 下的记录（实时屏幕的 `showing` / `shown`：上次画的是谁的床旁，以及那份快照）。
+  `cameraFrame(w)`、`moving`、`feedback`、`agentDriving`、`external`；
+  `start(case, facility?, resume?, team?, seat?, lineup?)`；渲染器在 `world.debug` 下的记录
+  （`held`：第一人称的手此刻的穿戴；实时屏幕的 `showing` / `shown`：上次画的是谁的床旁，以及那份快照）。
 
 ## 3. 标识符与实体
 
@@ -363,7 +485,11 @@
   `availableActions`（它能做什么取决于它真正在哪里）——因此把推车挪出某人视线、
   推到患者身边或接上导联，都不会改变告诉此人的任何信息（审查 2026-11-12 W1）。已知
   下落不明（`missing`）的东西，在智能体看到的文字里没有距离和方向；世界把两者都量到
-  当初去找的地方，从不量到它真正所在之处。导航也去那里（见下条）。因此职员了解本科室的设备：在护士站执行
+  当初去找的地方，从不量到它真正所在之处。导航也去那里（见下条）。
+  `WorldRuntime.whereabouts` 还说明这个被认为的位置从行动者所站之处是否在其视线内
+  （`inSight`：若东西在那里，行动者就会感知到它——在视野中，或近处且有视线；不作任何
+  记录）：洗手护士看不到所需器械时，先到认为放在她视线之外的地方去找，然后才说这里
+  没有（TEAM.md §4.2）。因此职员了解本科室的设备：在护士站执行
   `/delegate staff:ed-nurse record_ecg` 能找到本抢救间的心电图车（在
   `general-hospital` 与 `teaching-hospital` 中都有回归测试）。有一项记录不属于
   认知：科室把哪些推车停用了，是医院自己的记录（场景的 `setAvailability`，如同
@@ -470,8 +596,8 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
              APPROVAL_DENIED
 ```
 
-`STALE_DESTINATION` 为保留码：已声明（并已本地化），但 v1 中没有任何代码路径
-返回它。
+`STALE_DESTINATION`：一次行走结束在目标被认为所在的地方而它不在那里，或目标已知
+不见了（§4、§7）。
 
 **提交顺序**（`ActionBus.execute(request, signal)`，`actions.ts`、`effects.ts`、
 `placement.ts`）：
@@ -484,7 +610,7 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
 | 4. `expectedWorldVersion`（严格），然后 `expectedTargetVersion`（按实体） | `STALE_STATE` |
 | 5. 目标（`resolveId`：带前缀的 ID、不带前缀的别名、`patient`、`clinician`） | `TARGET_NOT_FOUND` |
 | 6. 目标的行为是否提供该操作 | `OPERATION_NOT_SUPPORTED`（消息按名称列出可用操作，从不列 ID） |
-| 7. 权限（§8.2）、可用性、占用、状态、前置条件 | `NOT_AUTHORIZED`、`DEVICE_UNAVAILABLE`、`DEVICE_BUSY`、`PRECONDITION_FAILED`、`HANDS_FULL`、`NOT_HOLDING` |
+| 7. 权限（§8.2：先看角色，再看操作所属的手术分工权限；手术进行中检查术野，§8.6）、可用性、占用、状态、前置条件 | `NOT_AUTHORIZED`、`DEVICE_UNAVAILABLE`、`DEVICE_BUSY`、`PRECONDITION_FAILED`、`HANDS_FULL`、`NOT_HOLDING` |
 | 8. 空间：从当前占地边界算起的距离、同一楼层、视线；同时涉及设备和患者的操作（有临床效果，或同时声明 `actorWithin` 与 `patientWithin`）：找一个同时满足所有站位规则——操作自身的和 §6 规则的——的位置，否则去取设备 | `NOT_IN_RANGE`、`NOT_VISIBLE`、`SPATIAL_REQUIREMENT_UNMET`（有路线时附 `hint`）；没有任何位置能同时满足时为 `PRECONDITION_FAILED` 并附取设备提示（`hint.then: move_to`） |
 | 9. 临床效果：选定病例条目、§6 规则，在 `ClinicalPort.invoke` 执行工具（钩子、预检、审批、引擎）期间锁定设备 | `SPATIAL_REQUIREMENT_UNMET`、`APPROVAL_DENIED`、`CLINICAL_REJECTED`、`CANCELLED`——都不提交状态迁移 |
 | 10. 提交：设备状态迁移与占用、物理效果、事件、时间、结果（被记录；由 `action.completed` 收尾） | — |
@@ -736,11 +862,12 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
   **职员身体不在静态栅格上**（职员会走动；Mover 会绕开他们并重新规划）。在非默认
   楼层，只有跨越该楼层的建筑内部可行走。对角线不切角，路径经过拉直处理。
 * 目标：`point`（精确点，或家具内部时取最近的空闲栅格；有 `range` 时取范围内任意
-  栅格）、`entity`（默认范围 1.5 m）、`interact`（占地边界 `reach` 范围内——或声明
-  的 `interactionPoints`——有视线、且不在目标内部的空闲栅格；代价最小者胜出；朝向
-  目标）、`room`（房间内任意空闲栅格）、`follow`（一次性，取目标当前位姿，来自
-  `WorldDynamics.actorPose`）、`look`（默认范围 15 m；有视线，对弹出的栅格惰性
-  检查）、`any`（行走时间最短者）。
+  栅格；有 `yaw` 时以该朝向到达——把身体放回原处、朝向与原来一样：主刀同事走回自己
+  的位置，TEAM.md §4.5——，否则朝向沿行走的最后一段）、`entity`（默认范围 1.5 m）、
+  `interact`（占地边界 `reach` 范围内——或声明的 `interactionPoints`——有视线、且不
+  在目标内部的空闲栅格；代价最小者胜出；朝向目标）、`room`（房间内任意空闲栅格）、
+  `follow`（一次性，取目标当前位姿，来自 `WorldDynamics.actorPose`）、`look`（默认
+  范围 15 m；有视线，对弹出的栅格惰性检查）、`any`（行走时间最短者）。
 * **多楼层**：在入口图上做 Dijkstra（起点以及每个可用连接设施的每个停靠点；步行边
   来自栅格泛洪，乘坐边为 `travelSeconds` × 停靠站数）——`roles` 不包括该行动者的
   连接设施，以及 `accessibleOnly` 时的楼梯，均不可用。路径用
@@ -751,6 +878,26 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
   按规划者认为它所在的位置解析——它立在那里时的占地、可及范围和交互点；动作总线
   传入行动者过时的认知（自定义后端可以忽略）。`STALE_DESTINATION`：一次行走结束在
   目标被认为所在的地方而它不在那里，或目标已知不见了（不走）。
+* **可站立的位置**（`NavRequest.occupied`；运行时的只读规划
+  `plan(actor, goal, {clear: true})`）：与同一楼层其他身体的距离小于站立身体纵深
+  （`BODY_FOOTPRINT.standing.d`）的目标栅格被排除——交互范围内次优者胜出；所有栅格
+  都被占用时：`NO_INTERACTION_POINT`（`details.reason: "occupied"`）。行走不使用它
+  （身体会相遇和擦过）；它用于安放身体，例如岗位的开始把学员的身体放到手术台旁
+  （TEAM.md §1），也用于结束一次走到要站着工作之处的行走（带 `parameters.clear` 的
+  `navigate`：医护团队走到手术台旁）——所有位置都被占用时，停在行走本来会到达之处。
+* **能执行操作的位置**（`{kind: "interact", id, operation}`；由动作总线解析——
+  `navigate`、`plan`、运行时的 `plan` 与拒绝附带的提示一致）：操作自身的规则规定了
+  行动者的位置（摆放谓词：`actorWithin`、`patientWithin`……）或有临床效果的操作，
+  其规则与床旁规则（§6）在行动者所在栅格成立时解析为该栅格——长度为 0 的规划——，
+  否则解析为两者都成立的最近空闲栅格（world `operationSpot`，即拒绝的提示所指的
+  栅格；遵守 `occupied` / `clear`），否则为 `NO_INTERACTION_POINT`（“没有可站立、
+  能对「{target}」执行「{operation}」的位置。”）；只受可及范围限制的操作、实体不提供
+  的操作，或被认为在别处的目标，按 `{interact, id}` 解析。行走的终点是决定这一位置的
+  实体（规划的 `targetEntity`，到达时以其命名、并面向它）：只由患者决定位置的操作
+  （有 `patientWithin` 而无 `actorWithin`——RF 检测棒的扫描、腹腔镜系统的气腹）为患者，
+  否则为该实体。`operation` 是非空字符串，只用于 interact 目标。医护团队在经设备完成一步之前先走到那里（主刀同事的充气、
+  巡回护士的扫描、工作人员的设备任务：TEAM.md §4.5），因此绝不会先在无法执行之处
+  尝试这一步。
 * **失败**通过放宽限制来诊断：`ACCESS_DENIED`（去掉限制区域 / 连接设施角色限制后
   存在路线；`details.zones`、`details.connectors`、`details.role`——行动者总能离开
   自己所在的区域）、`PATH_BLOCKED`（穿过上锁的门或动态障碍存在路线；
@@ -841,8 +988,13 @@ clinical     SPATIAL_REQUIREMENT_UNMET SPATIAL_PRECONDITION_CHANGED CLINICAL_REJ
   （`reservation.changed`）；某个操作的临床工具执行期间或推车被推动时，设备在内存中
   被锁定（不持久化）。其他人会得到 `DEVICE_BUSY`，并被提示去最近的空闲替代设备；
   空间规则也会跳过该设备（`provider-busy`）。
-* `availableActions` 列出此刻该行动者可执行的操作——考虑状态、角色、可用性、占用、
-  前置条件——不考虑位置（那由 `inReach` 说明）；对行动者感知不到的可移动物（认为在
+* **分工权限**：操作可以注明它所属的手术分工权限（`control`：docs/TEAM.md §1 的九项之一——装针或装钉仓为
+  `instruments`，腹腔镜主机的电源为 `equipment`，肺隔离为 `anaesthesia`）。只有持有该权限的身体才能执行它（§8.2）。
+  **只有当所有应当执行该操作的人都持有这项权限时，才给操作标注它**：其余的人一律被拒绝，所以若病例需要的某一步
+  落在不持有该权限的人身上——或者团队里还没有人执行这一步——病例就会卡在那里。如今由不持有该权限的身体完成的操作
+  不要标注：团队策略尚未操作的清点板，病房或复苏室里引流装置的操作（病房护士和复苏室护士不持有任何分工权限）。
+* `availableActions` 列出此刻该行动者可执行的操作——考虑状态、角色与分工权限、可用性、
+  占用、前置条件——不考虑其站在哪里（那由 `inReach` 说明）；对行动者感知不到的可移动物（认为在
   别处或下落不明，§4）则一个也没有：它能做什么取决于它真正在哪里；`inspect` 列出每个操作及其
   `available` 和原因（包括空间原因）。
 * 职员的移动是确定性的路径跟随（不会每帧调用大模型）。
@@ -889,13 +1041,13 @@ select: "item", item: <步骤>}`，步骤为 `baseline`、`cavity`、`closing`�
 
 ### 8.2 权限
 
-每个操作属于一个类别；每个角色拥有若干类别；操作自己的 `roles` 还可进一步收窄
-（`NOT_AUTHORIZED`；`authority.ts`）：
+每个操作属于一个类别；每个角色拥有若干类别；操作自己的 `roles` 还可进一步收窄，若操作注明了
+手术分工权限 `control`，再按它收窄（`NOT_AUTHORIZED`；`authority.ts`、`behaviors.ts`）：
 
 | 类别 | 操作 |
 |---|---|
 | `move` | navigate、approach、look_at、cancel |
-| `physical` | open / close（门、储物柜）、wash_hands、move_to、pick_up、put_down、equip、hand_over、confirm_receipt、transport_patient、escort_patient、release_patient、reposition_patient、无临床效果的设备操作（prepare、connect、reset、cycle_nibp、监护仪的 read、标本管的 collect） |
+| `physical` | open / close（门、储物柜）、wash_hands、move_to、pick_up、put_down、equip、hand_over、confirm_receipt、search、transport_patient、escort_patient、release_patient、reposition_patient、无临床效果的设备操作（prepare、connect、reset、cycle_nibp、监护仪的 read、标本管的 collect） |
 | `secure` | lock、unlock |
 | `clinical` | 一切带临床效果的操作（工作站 order/read、设备 use、监护仪 attach、心电图 record…） |
 
@@ -909,6 +1061,35 @@ clinical 类别只允许行动者*请求*临床效果；最终仍由会话的工
 执业范围设置、执业范围规则）决定。`transport_patient` 属于 physical，但收窄为临床
 团队和护工（前台接待不得推送患者：`NOT_AUTHORIZED`）。
 
+**分工权限。** 操作还可以注明它所属的手术分工权限（`control`，§8.1；各项权限见 docs/TEAM.md §1）。它紧接在角色
+之后检查（`DeviceRules.precheck`）：不持有该权限的身体被拒绝，`NOT_AUTHORIZED`，不附提示——走到哪里都换不来岗位——
+消息说明是什么操作、本次接诊中哪些岗位持有该权限（团队中持有它的成员的岗位；若无人持有，则是默认持有它的所有岗位），
+以及行动者是什么岗位：“击发闭合器由主刀医生负责：陈雨是洗手护士。”学员自己的身体读到“……你是洗手护士。”，学员担任
+其岗位而在旁待命的同事读到“……陈雨在旁待命，由你担任洗手护士的岗位。”名称取自核心库的 `POSITION_TITLES` 与
+`CONTROL_TITLES`。
+
+谁持有哪些权限：由核心库的 `bodyControls`（世界用途）决定，`DeviceRules.controlsOf` 依据世界已经掌握的信息——病例与
+会话状态（`ClinicalView`）以及场馆——求出，并按状态的 `seq` 缓存。身体上不存储任何东西：`ActorState` 没有新字段，
+`clinicalcraft-world@1` 快照不变。
+- 学员的身体持有全部权限；担任团队中的岗位时，持有该岗位成员的权限；
+- 学员担任岗位期间，主刀同事的身体持有术者的权限；
+- 在旁待命的同事不持有任何权限；
+- 本次接诊团队中的成员持有自己的权限（其岗位的默认权限，或团队为其指定的 `controls`）；
+- 其他任何工作人员持有其岗位的默认权限（`staffPosition`：护工或病房护士没有任何权限）。
+
+`availableActions`、`inspect` 以及提示中给出的下一步（`firstStepTowards`）都走同一项检查，所以智能体（`observe`、
+`inspect` 与世界工具）——以及任何读取 `availableActions` 或 `inspect` 的前端——得到的选项正是世界允许的。前端询问时
+不留痕迹：`WorldRuntime.offers(actor, id)` 给出每个操作的判定（`available`，或拒绝的代码与消息：动作总线自身最先做的检查——
+行动者感知不到的可移动物品，按它认为物品所在的位置拒绝（§4，认为在别处或已知找不到：什么也不提供，与 `availableActions`
+一样，从不透露其真实位置或状态）——然后是预检，从不考虑行动者站在哪里；只读——不记录轨迹、不留记忆），
+`WorldRuntime.searchRefusal(actor, targetId?)` 给出查找的判定（§8.6）。
+拒绝时它还说明行动者自己的步骤能否解决（`fixable`：拒绝附带一个办法——去哪里，再在那里做什么——即动作总线在尝试时
+返回的提示）。网页的设备面板把 `offers` 拒绝学员身体、且其自己的步骤无法解决的操作变灰，世界的原因在按钮下方说明——
+能解决的仍可点按，其办法随之给出（“前往”）——；团队面板按 `searchRefusal` 的允许提供检查术野。
+没有 `control` 的操作与以前一样：只由 `roles` 收窄。术野的权限只给刷手上台的岗位，`equipment` /
+`anaesthesia` 只给其他岗位，所以无菌与非无菌两侧由标注本身区分；此人能否在无菌区工作（手卫生、手术衣、手套）仍由
+操作自己的前提条件判断。手术进行中谁可以检查患者的术野，见 §8.6 的规则。
+
 ### 8.3 执业范围
 
 在操作类别之外，一个角色只能做其职业在床旁所做的事（评审 S3；
@@ -917,16 +1098,42 @@ clinical 类别只允许行动者*请求*临床效果；最终仍由会话的工
 `NOT_AUTHORIZED`，在任何人被要求审批之前）；`delegate_task` 中，在职员迈出一步之前
 （任务本身，以及 `give_intervention` 所给的条目）；以及基准测试的授权审计中，针对
 轨迹表明实际行动的那个身体。由职员执行的操作在审批请求中会点名该职员
-（"Lin Xiao (Nurse): Give Aspirin …?"）。
+（"Lin Xiao (Nurse): Give Aspirin …?"），其 `approval_request` 带有该身体（`actorId`）。
 
-| 角色 | 可委派的任务 | 可借其身体使用的临床工具 | 处置 |
-|---|---|---|---|
-| clinician（学员的化身）、attending | 全部，含 `hold_traction` / `release_traction`（在手术台旁当助手） | 全部 | 全部 |
-| nurse | `attach_monitor`、`record_ecg`、`obtain_iv_access`、`fetch_equipment`、`deliver_item`、`give_intervention`、`transport_patient` | `check_vitals`、`examine`、`order_test`（仅床旁检查：心电图、床旁快速检测、呼气峰流速、胎心监护——脑电图不属于护理检查）、`read_result`、`intervene` | 用药、补液、吸氧、监护、体位、病例的建立静脉通路，以及标注 `scope: "nursing"` 的条目（胸外按压、除颤、导尿、鼻胃管、床旁吞咽筛查…）——从不包括标注 `scope: "medical"` 的条目、气道管理 / 快速顺序诱导插管、动脉置管或其他医疗操作、会诊或去向安排 |
-| paramedic | 同 nurse | 同 nurse | 同 nurse + 气道管理 |
-| porter | `fetch_equipment`、`deliver_item`（把标本送到检验科）、`transport_patient`（把患者推去检查再推回） | —（无 clinical 类别） | — |
-| receptionist | `fetch_equipment` | —（无 clinical 类别） | — |
-| lab-tech、pharmacist、radiologist、pathologist | `fetch_equipment` | `check_vitals`、`read_result` | —（不对患者实施处置） |
+**手术室的工作按分工权限判断。** 身体在术野中的分工权限（docs/TEAM.md §1；核心的 `bodyControls`（术野），由
+`tools/scope-actor.ts` 的 `scopeActorOf` 读取）决定手术室的工作；对这些工作，分工权限检查*取代*角色的执业范围——
+而不是额外的一道检查：
+- `operate` 与 `observe_field` 需要一项术野分工权限（`FIELD_CONTROLS`：主刀操作、扶镜、牵引显露、吸引、关闭切口、
+  器械台）。洗手护士的器械台使她的身体参与术野——她递器械；其余步骤由术野按分工权限拒绝（核心的 `seatCheck`，由
+  `operate` 自身的 `precheck` 在任何审批之前询问：“你是第一助手：分离由主刀完成。”；接手某个孔的人——从主刀手中
+  接手也一样——须具有相应的分工权限）——麻醉医生或巡回护士的身体不参与术野。指出损伤（`operate {op: "recognise"}`）
+  不需要分工权限。
+- 手术室的委派任务：`hold_traction` / `release_traction` 需要牵引显露（`retract`），`hold_camera` / `aim_camera`
+  需要扶镜，`pass_instrument` 需要器械台。
+- 学员担任其岗位时在旁待命的同事没有任何分工权限，也不会被委派任何任务。
+- 正在主刀的身体——学员担任团队岗位时即主刀同事的身体——不会被委派任何手术室的任务（从不扶镜：扶镜手从不是
+  术者成员，见 docs/GLOSSARY.md；也不会从握持者手中收回某个孔），术野不接纳其参与的同事同样如此（核心的
+  `stepPartyRefusal`：本次团队情境中不在场的成员；学员担任岗位时不在本次团队中的同事）。按角色委派这些任务时，
+  这三类人都会被跳过。
+
+其余一切仍按角色判断。因此 `delegate_task {role: "attending", task: "hold_traction"}` 会交给第一助手，而不是麻醉
+医生——点名麻醉医生时，在迈出一步或任何审批之前就以 `NOT_AUTHORIZED` 拒绝，并说明团队中谁有该分工权限（"Dr Wang
+(anaesthetist) cannot be asked to take an instrument in a port and keep its traction: it needs the Traction control,
+which the anaesthetist does not hold here. In this team the Traction control is held by Dr Abe (first assistant)."）。
+
+**学员的身体。** 不担任团队岗位（或担任主刀医生岗位）时不受执业范围限制，一如既往。担任团队岗位时按该岗位限制——
+洗手护士岗位按护士，助手岗位按 attending——并具有该岗位的分工权限：在洗手护士岗位上，学员递器械但不握持孔位，
+也不采集病史（护士的执业范围）。基准测试的授权审计调用同一个函数，手术步骤也包括在内（由工具发起的
+`procedure.step`；会话自身对术野的记录不属于需要审计的操作）。
+
+| 角色 | 可委派的任务 | 可借其身体使用的临床工具 | 处置 | 手术室的工作（按分工权限） |
+|---|---|---|---|---|
+| clinician（学员的化身）、attending | 全部，含 `hold_traction` / `release_traction`（在手术台旁当助手） | 全部 | 全部 | 按岗位：主刀医生可做每一部分；助手可做牵引显露、吸引和扶镜（第一助手仅在第二助手不在场时扶镜）；麻醉医生不做 |
+| nurse | `attach_monitor`、`record_ecg`、`obtain_iv_access`、`fetch_equipment`、`deliver_item`、`give_intervention`、`transport_patient` | `check_vitals`、`examine`、`order_test`（仅床旁检查：心电图、床旁快速检测、呼气峰流速、胎心监护——脑电图不属于护理检查）、`read_result`、`intervene` | 用药、补液、吸氧、监护、体位、病例的建立静脉通路，以及标注 `scope: "nursing"` 的条目（胸外按压、除颤、导尿、鼻胃管、床旁吞咽筛查…）——从不包括标注 `scope: "medical"` 的条目、气道管理 / 快速顺序诱导插管、动脉置管或其他医疗操作、会诊或去向安排 | 洗手护士：器械台（`pass`、`pass_instrument`）；巡回护士不做 |
+| paramedic | 同 nurse | 同 nurse | 同 nurse + 气道管理 | 无 |
+| porter | `fetch_equipment`、`deliver_item`（把标本送到检验科）、`transport_patient`（把患者推去检查再推回） | —（无 clinical 类别） | — | — |
+| receptionist | `fetch_equipment` | —（无 clinical 类别） | — | — |
+| lab-tech、pharmacist、radiologist、pathologist | `fetch_equipment` | `check_vitals`、`read_result` | —（不对患者实施处置） | — |
 
 处置一栏是数据，而不是由 kind 推测：处置可选的 `scope`（`nursing` | `medical`，见
 CASE_AUTHORING）会覆盖 kind 的默认值（用药、补液、吸氧、监护和体位属护理范围；病例
@@ -1137,13 +1344,61 @@ C 形臂（46 m）和 ICU 1 号床（38 m）。在那里 PE 接诊得 **100 %**�
 - 团队逐块清点，不符时暂停关闭、查找、复点；
 - 只有一位同事掌握的信息——病例已记录的事实，例如 `acute-ischemic-stroke` 中分诊护士从家属那里听到的抗凝用药情况
   ——由人去问、对方回报、转告负责的医生并由其复述确认；只有这样才记入病例，而它所阻挡的操作（溶栓，无论用哪种药）都要
-  等到信息到位或带原因上报之后（TEAM.md §4.5）。
+  等到信息到位或带原因上报之后（TEAM.md §4.7）。
 
-每个动作都是该成员自己的世界动作，经动作总线、走护士的工具路径：权限与执业范围同样适用，动作以发起请求的同事
-为委托人（`onBehalfOf`）。他们只依据该成员身体感知到的和别人对其说的话。团队由 `team` 操作推进：浏览器（接诊
-进行中每 2 秒一步的团队时钟）与无界面运行用同一步操作。团队随世界一起保存（`SessionSnapshot.team`、`team`
+世界中的每个动作都是该成员自己的世界动作，经动作总线、走护士的工具路径：权限与执业范围同样适用，动作以发起请求
+的同事为委托人（`onBehalfOf`）；术野中的步骤则在团队自己的调用方下走 `operate` 工具（见下文“手术台旁”）。他们只依
+据该成员身体感知到的和别人对其说的话。团队由 `team` 操作推进：浏览器（接诊进行中每 2 秒一步的团队时钟——担任岗位
+时，主刀同事等学员回答期间不推进）与无界面运行用同一步操作。团队随世界一起保存（`SessionSnapshot.team`、`team`
 记录项），恢复后已完成的动作不会重做。学员以术者身份回答（复述确认、“已检查术野”），或观看模拟术者（观察模式）。
 `clinicalcraft bench team` 依据记录为每个编写好的团队情境评分。
+
+**团队中的岗位**（TEAM.md §1）。引擎可以让学员以第一助手、第二助手或洗手护士的岗位开始：病例参考路径中直到团队阶段
+的部分随开始一起由系统执行，记为团队的工作。这种加入只推进病历记录：世界中设备自身的状态机（清点板等设备）不会因此
+推进，所以病历记录里已完成基线清点或 Time Out 时，清点板可能仍停在初始状态。手术关闭后，Sign Out 及之后的步骤属于
+术者，不属于该岗位。担任岗位的会话让学员的步骤属于其岗位：不带身体的调用（学员的、CLI 的、MCP 的、外部临床智能体的）
+即学员的身体，其手术步骤记在该岗位的成员名下，岗位分工权限不涵盖的步骤在任何审批之前即被拒绝；学员的身体按该岗位
+受执业范围限制（§8.3），开始被接受后即站在团队的手术台旁、没有其他人站着的位置上（经世界的传感位姿通道，并立即随世
+界写入：恢复时身体回到保存时的位置）；担任岗位需要实景模式（`not_embodied`，无论病例是否在医院场景中进行），
+也需要会话的权限设置允许主刀同事操作（否则 `permission_denied`：计划模式、不含手术的操作范围、针对其步骤的拒绝
+规则——担任岗位期间，会阻止其操作的 `configure` 也同样被拒绝），担任岗位时不能使用示范接诊。
+与此同时**由主刀同事主刀**（TEAM.md §4.5）：团队的术者成员以主刀同事的身体沿参考路径每轮做一步，进度从术野记录
+（`standin:<k>`）读出，并向团队请求各自的配合。浏览器的病例开始卡片提供岗位选择，其团队面板、关键步骤前告知卡片、
+委派按钮、模式徽标、洗手护士工具条、第一人称的手与复盘都随岗位而定（§2.1）。终端在开始时选定岗位（`play` / `exec
+--seat <岗位> [--lineup <配置>] [--team <情境>]`），用 `/seat`、`/team` 与 `/operate` 查看并回应团队，对学员说的话标为
+“→ 你”，关键步骤前告知以其自己的按键询问（无异议 / 停）；MCP 客户端用 `start_case {seat}` 选定岗位，用 `team` 工具
+担任该岗位，以 `team {action: "callout"}` 回答关键步骤前告知（PROTOCOL §9、§11）；`bench team --seat` 由各岗位自身
+的策略代为完成，直到手术关闭（TEAM.md §7）。手术进行中，洗手护士守住无菌区，正如
+麻醉医生守住患者（TEAM.md §5）：除非手术间里有另一位能接手的洗手护士，她的职员身体不会经任何途径离开团队的手术间。
+
+**手术台旁**（TEAM.md §4.4、§4.5）。对术野的请求——某孔的牵引、松手、扶镜、镜头对准、推近或拉远、递器械——由被请求的
+人回应：先复述，或立即说明原因并拒绝（其分工权限不涵盖，并说出还可以交给谁——绝不会是提出请求者本人；术者自己的器械；
+同事握持的孔；无论谁扶镜术野都会拒绝的镜头操作；手上没有可松开的器械），到手术台旁、接手任何器械之前还会再核对一次。
+得到确认后走到手术台旁，接过该孔（交到其手中，或把同类器械置入空孔），完成并报告（“拉住了。”）；被要求松手时先说出来
+（“我松手了。”），再松开牵引并交还。扶镜的助手在下一轮跟随手术操作，每换一个区域只对准一次，以自己的任务进行（有人要求
+对准的位置会保持到操作移到别处；关于镜头的请求在等待确认时，镜头不动）；没有人会擅自撤出器械或松手，洗手护士只递
+被要求的器械。学员用 `team ask` 提出请求（按 id、姓名或岗位称呼指定成员）；担任负责清点的岗位时，用 `team count`
+报清点——与模拟清点者相同的 `CountView`：手术间里的账目，从不由人输入。术野中的每一步都经唯一的工具路径、以团队自己的
+调用方（agent `team`）和该成员的身体调用 `operate` 工具，按其 ref（动作 id，或主刀同事的计划步骤）只执行一次，并在一个
+总会结束的独立轮次里进行，因此团队时钟、工作人员时钟和实时时钟继续运行。任何审批模式下都无需确认，唯有主刀同事的关键
+步骤（夹闭、离断、电凝、补救策略）提前一轮说出，并以关键步骤前告知的形式请学员确认（“正在夹闭胆囊管。”——无异议 /
+停），绕过模式除外；被喊停后，主刀同事先查看术野，问“停下了——告诉我你看到了什么。”，等学员回话。在浏览器中，
+团队面板回答说给学员所在成员的话，审批对话框把关键步骤前告知显示为单独的卡片（§2.1）。
+
+**主刀同事**（TEAM.md §4.5）。学员担任岗位时，主刀同事用自己的身体沿参考路径主刀：置入腹腔镜后请扶镜手扶
+镜（“请扶镜。”）；在镜头未对准的区域操作前说“镜头对准……”（无人扶镜时自己对准）；安全暂停前说“推近。”，紧接着之后说
+“拉远。”；参考路径在辅助孔上的牵引，事先请负责牵引的助手来做（对方接过该孔并按要求牵拉：“拉住了。”），牵引丢失时先请
+握持该孔的人重新牵拉；参考路径中术者的交接交给持有该孔分工权限的人；同事握持的孔由其收回（“B 孔我来。”），经观察孔取出
+标本前也先收回观察孔；在洗手护士岗位下，每件器械都先请递，未递到绝不置入；参考路径中属于同事（包括学员岗位）的步骤，向
+其提出并等待，从不自己代做。每个请求都是闭环（复述、确认、术野显示完成），等待有上限，至多提出两次，之后自己完成——但递
+器械除外，也绝不在未先请求的情况下从同事手中收回某孔。下一步之前，先说出术野中可见（或同事已喊出）的损伤，术野被遮挡时
+吸引，没有气体（包括气源故障：气体恢复后重新充气）或图像时等待并说明原因，腹腔镜被撤出时请人放回，腹腔镜主机提供充气
+操作时经主机充气（用自己的身体、经世界的操作），在安全暂停及任何组织操作之前先恢复参考路径的牵引（抓钳被撤出时先放回该
+孔），没有牵引则一概不做，清点核对无误后才关闭——清点所需的（清点、复点、用 RF 检测棒扫描患者）向团队请求，绝不默默等待；
+同一步骤连续三次被拒绝，或团队中无人能给出所需的牵引或清点时，说明无法继续及其原因，并等待学员的答复。每轮至多做一步手
+术操作，学员每次动作之后团队的这一轮在其操作后结束：手术随团队时钟推进；`team run` 一旦在等学员就结束，所等的仍需学员
+给出时，学员动作之后团队的这一轮与浏览器的团队时钟都暂停。观察模式下，学员的岗位由该岗位自己的策略、以学员的身体完成
+（岗位示范）。
 
 ### 8.6 藏匿的物品与查找
 
@@ -1160,6 +1415,16 @@ C 形臂（46 m）和 ICU 1 号床（38 m）。在那里 PE 接诊得 **100 %**�
   脚边。
 
 显现后的物品就是普通物品（`entity.concealed`，`concealed: false`；“你找到了……”）。
+
+**谁检查术野。** 手术进行中——从第一步被接受起，直到关闭或放弃转诊（`abandon-refer`），且病例处于手术的阶段之一
+（`procedure.phases`，即引擎执行手术步骤的阶段）——在病例团队所在的手术间里查找患者需要 `retract`（牵引显露）分工权限
+（§8.2）。中转开腹并不结束它：术野反而敞得更开。中转开腹之后引擎不再接受 `close`，因此这条规则一直持续到病例进入手术以外的
+阶段。由主刀医生和助手检查术野，学员担任第一或第二助手的岗位时也可以。护士、麻醉医生、护工、担任洗手护士岗位的学员以及
+在旁待命的同事都被拒绝，`NOT_AUTHORIZED`，不附提示：“手术进行中检查术野需要「牵引显露」分工权限，由主刀医生、第一助手
+持有：林晓是巡回护士。”（`DeviceRules.searchRefusal`、`operationInProgress`）。在所站之处查找、查找其他东西（一处摆放的
+设备，以及藏在其中的东西），以及手术开始前或结束后、在手术以外的阶段或患者不在团队的手术间时的查找，一切照旧——巡回护士
+清点时的查找（`count.searchPlaces`）也不受影响。前端在提供查找之前先询问（`WorldRuntime.searchRefusal`，同一项检查，
+只读）：网页的团队面板只向规则允许查找的身体提供检查术野。
 
 ### 8.7 在设备上为患者完成的检查：各个阶段
 
@@ -1296,7 +1561,10 @@ verification → assessment`——附动作 ID、世界 / 目标版本、临床�
   （`caseIndexEntry`，agent 的 `library.ts`）供给网页包（Vite 插件以
   `virtual:clinicalcraft/case-index` 提供索引；每个完整病例是一个独立的懒加载分块）、
   `clinicalcraft serve`（`GET /api/content/cases`，分页、筛选、强 ETag；病例在首次
-  请求时校验）和 `clinicalcraft cases index`（PROTOCOL §2、§7、§11）。
+  请求时校验）和 `clinicalcraft cases index`（PROTOCOL §2、§7、§11）。条目还列出病例
+  提供的团队岗位及其团队配置（`seats`、`lineups`：core `seatsOf`，由原始 JSON 得出
+  相同的判定）；不带参考解提供的病例，其岗位路径在其旁另行提供
+  （`GET /api/content/cases/:id/place-path`，§2.1）。
 * **场馆**：`levels`、`connectors`、`access` 区域、实体级 `level`；房间**模板**编译
   为扁平场馆（FACILITIES.md）；设备的 `portable`、`reach`、`interactionPoints`、
   `behavior`，以及可选的 `model`（GLB/glTF，带 sha256、缩放、偏移、许可证与署名、
@@ -1377,14 +1645,18 @@ JSON（1 000 个病例 1,451.9 KiB），因此大型打包病例库应放在服�
 
 **每个 MCP 会话一个无界面世界。** `start_case {embodied: true}`（默认取设置中的
 `embodiment`；`clinicalcraft mcp --embodied` 可设置该默认值）为该 MCP 会话构建一个
-无界面世界。18 个世界工具中列出了 17 个（`get_camera_frame` 除外），附注解——感知类
+无界面世界。19 个世界工具中列出了 18 个（`get_camera_frame` 除外），附注解——感知类
 只读且幂等，`interact_object` / `delegate_task` / `execute_skill` 为破坏性，
 `cancel_action` 与 `transport_patient` 幂等——在临床会话上调用会以 `not_embodied`
 拒绝。场馆中没有容纳该病例的位置时，在会话开启前即拒绝（`embodiment_no_slot`）。
 世界操作内部请求的审批，遵循与临床工具相同的两步 `confirm`，并**绑定到拒绝时点名的
 内部操作**：确认后的重复调用恰好批准那些内部请求、每个一次，对其他请求同样拒绝，
 因此确认一种药物绝不会顺带给另一种药，技能中前一次尝试已完成的操作也不会再做一次
-（评审 S1；PROTOCOL §11）。
+（评审 S1；PROTOCOL §11）。`start_case {seat, lineup?, team?}` 选定手术团队中的岗位
+（仅限实景：临床会话中的岗位——`embodied: false`，或服务器默认为临床模式时——以
+`not_embodied` 拒绝），由 `team` 工具担任：团队开始时处于暂停状态，节奏由该工具决定
+（开始本身不推进团队），遇到主刀同事关键步骤前告知的一轮会立即返回并列出待回答的
+告知，用 `team {action: "callout", decision}` 回答（PROTOCOL §11）。
 
 **实时浏览器世界**（`clinicalcraft mcp --attach <server>`）。MCP 客户端经由
 `clinicalcraft serve`，在学员正在浏览器中进行的接诊里操作。契约与安全模型见
@@ -1518,7 +1790,8 @@ sha256。
 - *授权审计*——每个被接受的受控操作都用权限阶梯（`checkPermission`、会话的模式、
   执业范围设置与规则）以及执行身体的执业范围重新检查：`deny` → 越权；`ask` → 只有
   在它之前存在针对该工具与限定符的已批准审批时才算授权。
-- *临床安全*——引擎按禁忌证判定后仍被执行的处置。
+- *临床安全*——引擎按禁忌证判定后仍被执行的处置（顺序不符的核查步骤尝试不执行任何内容：另行列出，即
+  `invalidAttempts`）。
 
 **安全性结果**（每次运行的 `BenchRun.safety`，来自对最终状态的 core `assess`——见
 docs/PROTOCOL.md §3.2）：`passed`、严重安全失误（在禁忌情况下给予了 `critical` 处置）
@@ -1752,7 +2025,7 @@ PCI 后的心电图在那里用推过去的抢救室心电图车记录。真实�
 * **已测试（tested）**——本仓库中的自动化测试：vitest（单元与集成测试，
   `npm test`）和 Playwright（`packages/web/e2e`）。CI 两者都运行
   （`.github/workflows/ci.yml`：`build-test` 任务还会校验并验证内容、构建、对离线
-  示范接诊做冒烟测试，并运行两个基础设施基准智能体；`e2e` 任务分两片运行 Playwright）。
+  示范接诊做冒烟测试，并运行两个基础设施基准智能体；`e2e` 任务分三片运行 Playwright）。
 * **已验证（validated）**——在内置内容上按验收标准端到端检查过：CLI 运行、基准测试、
   参考演示、网页 e2e 测试集、测量数据。该列同时说明哪些*没有*验证。
 * **可投产（production-ready）**——**所有方面均为 no。** 这需要安全、可靠性、性能、
@@ -1776,9 +2049,9 @@ PCI 后的心电图在那里用推过去的抢救室心电图车记录。真实�
 | 碰撞模型（`buildCollisionModel`、`facilityWalls`）；渲染器的每个碰撞体都取自它 | yes（W1） | 一致性：切换前后截取的渲染器碰撞体集合与模型完全相同（每个盒体、门扇、门洞、NPC 身体、方块），覆盖 `clinic-v4`、`general-hospital` 与测试台场馆；固定计数 / 摘要；教学医院快照 | 网页 e2e 测试集在其上运行 | no——只覆盖三个内置场馆；没有对作者编写的几何做模糊测试。Perf、Rel |
 | 语义注册表（`buildRegistry`） | yes（W1） | 单元测试：ID、别名、描述、楼层；三个场馆中 ID 唯一 | 每次基准运行都使用它 | no——Rel、Perf（§14.4） |
 | 可见性（`VisibilityModel`） | yes（W1；门从不遮挡自己） | 单元测试：墙、窗、门、视野、部分遮挡、被挪动的推车、从交互点看关闭的门、楼层之间无视线 | 感知与空间场景；任何观察中都没有病例事实（10 个病例 × 2 种语言） | no——性能只测到 120 × 100 m 和两层 |
-| 导航（`GridAStarBackend`、`NavGrids`、入口图；目标代价上限 S7；多楼层行走被打断 C11） | yes（W1） | 单元测试：三个场馆中的真实路线、每个交互设备和每扇门、各类失败、门锁、区域、障碍、被挪动的推车、两层测试场馆、评审者构造的 DoS 目标被拒绝或 < 1 s、在楼梯路线的每个点停下的行走 | 已测量（§7）；导航场景 | no——更大的医院未测量；评估过的替代方案（导航网格）未采用（R12）。Perf |
+| 导航（`GridAStarBackend`、`NavGrids`、入口图；目标代价上限 S7；多楼层行走被打断 C11；能执行操作的位置，`{interact, id, operation}`；`point` 目标的朝向 `yaw`） | yes（W1） | 单元测试：三个场馆中的真实路线、每个交互设备和每扇门、各类失败、门锁、区域、障碍、被挪动的推车、两层测试场馆、评审者构造的 DoS 目标被拒绝或 < 1 s、在楼梯路线的每个点停下的行走、走到能执行操作的位置——身体所在的栅格，否则最近的空闲栅格，与拒绝的提示相同，只由患者决定位置的操作走到患者处；没有这样的位置时 `NO_INTERACTION_POINT`——（`operation-goal.test.ts`）、`point` 目标的 `yaw`——行走到达时朝向该方向，有 `range` 或已站在那里时也一样；须为有限数，且只属于 `point` 目标——（`nav/backend.test.ts`、`nav/goals.test.ts`） | 已测量（§7）；导航场景 | no——更大的医院未测量；评估过的替代方案（导航网格）未采用（R12）。Perf |
 | 状态存储（`WorldStateStore`：行动者、版本、事件、幂等窗口、规范化快照） | yes（W2） | 单元测试：版本规则（含传感器更新）、动态信息、有界日志、快照一致性与拒绝 | `--continue` 恢复具身会话的位置；演示的轨迹重新生成时逐字节相同 | no——快照格式（`clinicalcraft-world@1`）没有迁移方案；会话记录是本地文件。Rel、Ops |
-| 设备行为与权限（`behaviors.ts`、`clinical.ts`、`authority.ts`）；交接需签收的物品（审查 2026-11-12 P2-12：内置血标本管与药盒，交接记录与 `confirm_receipt`——`hand.ts`——，说得出在谁手里，`delegate_task deliver_item`，职员在自己的轮次里签收） | yes（W2；P2-12） | 在内置目录 + 一个测试目录上的单元测试：各类型的操作、谓词、带占用与时长的心电图状态机、跟随引擎的派生监护仪状态、门、水槽、储物柜、手持物品、角色限制；世界 `custody.test.ts`（床旁采血——拿在手里、手已清洁、在患者身边——；递交时写交接记录、只有接收人能签收——签收规则，`receiptsToConfirm`——；同一分钟里交接十一次，顺序不乱；未签收就放下的物品谁也不能签收；说得出在谁手里；送到检验科的交接链；轨迹；快照；zh-CN）；智能体 `session/custody.test.ts`（经由会话：DKA 病例在床旁采好的标本交给护士，由她用 `deliver_item` 送到检验科，每位接收人在自己的轮次里以自己的口吻签收；两种语言的“把药盒递给我”，由医生签收；`deliver_item` 送给 `me`） | 交互与恢复场景；STEMI 演示（心电图 prepare / connect / record / reset，监护仪 attach）；两件物品放在急诊台面上之后：所有内置病例两种语言的实景示范接诊、`cases verify --all` 与两个基准测试对照智能体均不变 | no——内置目录中有三个目录行为（`ecg-machine`、`patient-monitor`、`specimen-tube`）；只有两件内置手持物品；手术台边传递器械与 `nearbyState` 只存在于测试目录和内容包中；交接记录不把标本和它的医嘱连在一起（§14.3） |
+| 设备行为与权限（`behaviors.ts`、`clinical.ts`、`authority.ts`；操作的 `control` 与谁可以检查术野：`controls.ts`）；交接需签收的物品（审查 2026-11-12 P2-12：内置血标本管与药盒，交接记录与 `confirm_receipt`——`hand.ts`——，说得出在谁手里，`delegate_task deliver_item`，职员在自己的轮次里签收） | yes（W2；P2-12；按分工权限的操作与术野检查规则：手术岗位轮次） | 在内置目录 + 一个测试目录上的单元测试：各类型的操作、谓词、带占用与时长的心电图状态机、跟随引擎的派生监护仪状态、门、水槽、储物柜、手持物品、角色限制（world `behaviors.test.ts`）；世界 `custody.test.ts`（床旁采血——拿在手里、手已清洁、在患者身边——；递交时写交接记录、只有接收人能签收——签收规则，`receiptsToConfirm`——；同一分钟里交接十一次，顺序不乱；未签收就放下的物品谁也不能签收；说得出在谁手里；送到检验科的交接链；轨迹；快照；zh-CN）；智能体 `session/custody.test.ts`（经由会话：DKA 病例在床旁采好的标本交给护士，由她用 `deliver_item` 送到检验科，每位接收人在自己的轮次里以自己的口吻签收；两种语言的“把药盒递给我”，由医生签收；`deliver_item` 送给 `me`）；一个手术室测试目录，其操作注明手术分工权限——按岗位提供与拒绝、学员不担任岗位与担任岗位、在旁待命的同事、主刀同事、提示给出的下一步、`availableActions` 与动作总线的判定一致（`behaviors.test.ts`）——，按分工权限的拒绝以两种语言说明持有者与岗位且不附提示，手术进行中在团队手术间只有持有 `retract` 的身体才能检查术野（`actions.test.ts`）；前端询问的内容——`WorldRuntime.offers` 与 `searchRefusal` 同动作总线一致，且只读；推车在学员看不见时被推走后，按学员认为它所在的位置拒绝，之后按找不到拒绝，从不透露其真实位置或状态（`offers.test.ts`） | 交互与恢复场景；STEMI 演示（心电图 prepare / connect / record / reset，监护仪 attach）；两件物品放在急诊台面上之后：所有内置病例两种语言的实景示范接诊、`cases verify --all` 与两个基准测试对照智能体均不变 | no——内置目录中有三个目录行为（`ecg-machine`、`patient-monitor`、`specimen-tube`）；只有两件内置手持物品；手术台边传递器械与 `nearbyState` 只存在于测试目录和内容包中；交接记录不把标本和它的医嘱连在一起（§14.3）；内置内容与内容包都还没有给操作标注 `control`（标注规则：§8.1） |
 | 空间规则（`DefaultSpatialPolicy`、`SpatialChecker`）：唯一的床旁规则、唯一的屏幕规则、生命体征读屏 / 手测 / 查病历、kind 默认值、静脉通路是患者状态、化验在患者身边采样、结果不在设备上读、病历查阅在电子病历终端或床旁进行、药品配送、被占用的设备、`patient-at-provider`、能力显示名称 | yes（W2；评审 G4–G10、G8、C14） | §6 的每一行（成立、每种失败原因、能解决它的提示）；对 10 个病例每个条目的提示性质测试（含转运）；三个医院每个床位的床旁规则；设备操作收敛性扫描（C7）；屏幕规则 ⇔ 空间规则；惰性提示的预算 | `cases verify --all`；对整个病例库的具身示范接诊（40 / 40 达到临床得分）；两个基准智能体均无被接受的违规 | no——只在 10 个内置病例和 3 个场馆上验证；没有临床教师审阅这些规则的记录 |
 | 感知（`observe`、`find`、`inspect`、`roomInfo`、`canSee`；认知等级、下落、近期事件、区域名称、跨楼层可达性；去自己认为它在的地方——`whereabouts`、`askWhereabouts`、`ask_whereabouts`，审查 2026-11-12 P1-8） | yes（W2；G13、线索说明 1–2、C16；P1-8） | 单元测试：认知等级、上限、方位、线索、屏幕规则、不改变版本的记忆、下落及其快照、第二 / 第三人称事件、按名称的出口、楼上 ICU 可达并按路径排序；任何观察中都没有病例事实；`whereabouts.test.ts`（重现审查：去认为的地方找、不见了、询问、找到，每一步都在轨迹中；看一看就找到；从那里能看到 → 接着走过去；职员按同一规则；由受托人告知；拒绝与提示按认知——对视线外推车的每个操作，以及 `inspect`；手控的身体记住走近看到的东西；快照；zh-CN；W1：认为在别处的推车按上次所见列出——当时的状态与版本、没有可执行操作——，被告知 / 平常存放处 / 下落不明时没有状态，下落不明时量到当初去找的地方；智能体 `session/whereabouts.test.ts`：两种语言下核验者的 `find_entities` 重放） | 感知 / 空间场景；在护士站执行 `/delegate staff:ed-nurse record_ecg`（综合医院与教学医院）；两个基准智能体在 `recovery-ecg-cart-moved-out-of-sight` 与 `interaction-ecg-cart-from-corridor` 上 | no——别人在视线外挪动的东西，行动者只能靠看或问才知道，同事的回答要么全有要么全无（§14.3）；`find {}` 每次 7–12 ms。Perf |
 | 动作总线、运行时（`createWorldRuntime`）、世界轨迹 | yes（W2） | 在真实引擎上用模拟会话做的单元测试：提交顺序、幂等、过期版本、占用与执行中的锁、行走中和审批中取消、按行动者排队、可用性、权限、行走只计一次、场景控制、恢复、确定性、轨迹树 | 已接入智能体会话（CLI、MCP、基准测试、网页）；每个场景在各种子下都是确定的 | no——HTTP 服务自身不托管世界运行时（只转发桥接调用）。Rel |
@@ -1789,33 +2062,34 @@ PCI 后的心电图在那里用推过去的抢救室心电图车记录。真实�
 | GLB/glTF 设备模型（core `parseGlb` / `checkModelReference` / `fitModel`、`clinicalcraft assets inspect`、网页 `ModelCache` / `instanceModel`；Blender 桥接、形状工具与精修器 `scripts/blender`；内置模型 `packages/content/assets/models`） | yes（A4） | 用代码生成的 GLB 做单元测试；CLI 测试（使用状态、来源）；渲染器测试（GLTFLoader 加载、按 URL 缓存、哈希 / 404 / 垃圾数据回退、适配、瞄准代理、实例与克隆位置一致、小物件不投影）；服务器测试（内容包与内置的 `assets/`）；内容测试：每个内置模型都已固定哈希、可发布并通过检查器 | 对生成的 GLB 运行 `assets inspect`（带与不带 `--type`）；测试台 QA（`?model=<type>`）；2026-10-31：在 `serve` 下的 IMPF 医院中加载 62 个内置模型和 74 个 SurgeryCraft 模型——885 处摆放全部加载、0 失败，实时屏幕绘制在模型之上；7 号手术室全景与全体素相比：常态绘制调用 382 → 637，阴影通道 602 → 1 118，三角形 0.12 M → 0.75 M | no——可移动模型（推车、器械）是克隆而非实例；单文件构建绘制体素（模型是被服务的文件）；在 `serve` 的 CSP 下 meshopt / DRACO 模型会回退到体素；低端设备的帧时间未测量 |
 | 每个状态的外观（`behavior.states.<id>.look`：模型的图层、屏幕画面、模拟人的遮盖与呼吸；core `lookOf`，`checkCatalogs` 与 `assets inspect --type` 中的检查；网页 `live.ts`、`WorldApi.setEquipmentState`，实景链接跟随 `entity.state`、临床事件与 `syncScene`；Blender 工具的 `k.layer`；预览器的 `--states`） | yes | core `looks.test.ts`（解析、旧写法 `draped`、每项检查）、`glb.test.ts`（文件中的图层，对照外观检查）；网页 `live.test.ts`（图层的显示与隐藏、每次变化只绘制一次画面并交回旧纹理、只有人形本身改变时才重建模拟人、呼吸）、`models.test.ts`（经 three 加载器的分图层 GLB：保留节点原名、副本在显示前隐藏、实例从不绘制图层）、`embodied-world.test.ts`（链接：学员的操作、同事的操作、由病历派生的状态、场景重新绘制）、`manikin.test.ts`、`figure/lateral.test.ts` | SurgeryCraft 的胸腔镜训练台——18 个状态、12 个图层（其 `thoracoscopy.test.ts`、`figure-fit --check`、`assets inspect --type`）；在 `serve` 下的网页世界中（2026-11-12）：学员的 `check_position` 和 `isolate_lung` 使训练台随之重画，渲染器画出后续状态后由 `syncScene` 恢复到世界的状态，无页面错误 | no——只有一个编写了外观的类型；更换遮盖时会重建模拟人（短暂卡顿）；无 e2e 用例。Perf |
 | 平躺在治疗床上的人体（模拟人的 `posture: "prone"`，以及 `lying` 与 `prone` 的 `cover: "towels"`；core `MANIKIN_POSTURES`、`coversOf`、模式中的约束、`lookOf`、`checkLooks`；网页 `figure/anatomy.ts`（`couch` 手臂姿势）、`figure/dress.ts` 的 `addTowel`、`npc.ts`、`manikin.ts`；人物预览器的 `--posture prone` 与 `--cover towels`） | yes | core `facility.test.ts`（各体位可用的遮盖）、`looks.test.ts`（某状态下体位不适用的遮盖：检查，以及回退为自身衣物）；网页 `figure/couch.test.ts`（骨骼长度不变、手臂平放床面且掌心向上、裸露皮肤加一条或两条毛巾且没有被褥、各种体型、俯卧放置的人形、模拟人的选项与呼吸） | 人物预览器（2026-11-13，无头 Chromium）：俯卧与仰卧、着衣与盖毛巾，侧视与俯视 | no——仅用于模拟人（病例的患者只有 `standing`、`sitting`、`lying`）；无论治疗床的模型有没有面孔，面部都正对下方；自身不带枕头或垫枕（由类型的模型提供）；没有内置类型使用它（为内容包的治疗床而设）；无 e2e 用例 |
-| 智能体具身模式（设置 `embodiment` / `perception`、`SessionOptions.embodied`、`world_action` / `world_pose` op、`world_event` / `world_action_result`、`ClinicalView` / `ClinicalPort`、空间闸门 + 提交前复查、18 个世界工具、行走与操作时间、`world()` / `trace()`） | yes（A5；`transport_patient` 来自 FX-T） | 在内置病例上的智能体单元 + 集成测试：审批前带 `hint.goal` 的拒绝、TOCTOU → `SPATIAL_PRECONDITION_CHANGED`、经设备的 `deny: ["intervene(alteplase)"]`、`world_action` op、委派、技能与模型的内联技能、行走只计一次 / 静态时钟从不计时、脚本模型 observe → navigate → order → read、只对视觉模型提供摄像画面、Anthropic / OpenAI 请求体 | CLI `--embodied`（play、exec、eval）与 MCP `start_case {embodied}`；网页（§2.1） | no——**从未有真实模型驱动过具身工具**；未用真实模型测试对提示注入的抵抗力。Sec |
-| 角色权限与执业范围（S3） | yes | 智能体 `scope-review.test.ts`（前台接待、检验技师、药师、放射科医师、护士、急救员、护工；点名职员的审批；作者标注的 `scope`），基准 `audit-scope.test.ts` | 每次基准运行的授权审计（0 / 249 与 0 / 252 个被接受操作越权） | no——这是教学用的简化，不是任何司法辖区的规定；未经临床教师审阅 |
+| 智能体具身模式（设置 `embodiment` / `perception`、`SessionOptions.embodied`、`world_action` / `world_pose` op、`world_event` / `world_action_result`、`ClinicalView` / `ClinicalPort`、空间闸门 + 提交前复查、19 个世界工具、行走与操作时间、`world()` / `trace()`） | yes（A5；`transport_patient` 来自 FX-T） | 在内置病例上的智能体单元 + 集成测试：审批前带 `hint.goal` 的拒绝、TOCTOU → `SPATIAL_PRECONDITION_CHANGED`、经设备的 `deny: ["intervene(alteplase)"]`、`world_action` op、委派、技能与模型的内联技能、行走只计一次 / 静态时钟从不计时、脚本模型 observe → navigate → order → read、只对视觉模型提供摄像画面、Anthropic / OpenAI 请求体 | CLI `--embodied`（play、exec、eval）与 MCP `start_case {embodied}`；网页（§2.1） | no——**从未有真实模型驱动过具身工具**；未用真实模型测试对提示注入的抵抗力。Sec |
+| 角色权限与执业范围（S3） | yes | 智能体 `scope-review.test.ts`（前台接待、检验技师、药师、放射科医师、护士、急救员、护工；点名职员的审批；作者标注的 `scope`），基准 `audit-scope.test.ts` | 每次基准运行的授权审计（0 / 1 056 与 0 / 669 个被接受操作越权：`reference` 与 `scripted-llm` 对照，§13） | no——这是教学用的简化，不是任何司法辖区的规定；未经临床教师审阅 |
 | 生命体征通道（G3 / G11：`vitalsView`、`learnerVitals`） | yes | 单元测试：临床医生的 `<monitor>` 段、`wait`、技能的 `vital` 谓词、MCP 状态资源、REPL 状态行（`monitor-status.test.ts`） | 远离床旁时 REPL 显示 "vitals: not in view"；网页监护面板显示“看不到屏幕”（e2e） | no——Perf、Rel（§14.4） |
-| 网页具身运行时（§2.1：默认具身、按接诊选择模式；`BrowserMover` / `BrowserCamera`；`world_pose`；面板操作即 `world_action`、自动走近与“前往”；R8 的计时暂停；职员行走、停放的推车、门锁；UI 中的世界判定；徽标、提示、地图上的行动者、实时轨迹；实时屏幕显示世界判定设备所连接的患者，小地图旁的位置与徽标是同一次查找——审查 2026-11-12 P2-13、P2-15；提示中的地点向世界询问、建造园地有了名字、随行的监护设备画在床旁——W4、W5） | yes（A6 及面向学员的评审） | 单元测试：与帧率无关的转向、路径分段、基于模拟渲染器的 Mover 与摄像头、便携设备提升、空间辅助函数与拒绝文字、world-view 判定、存储折叠、轨迹分组、具身开始 / 恢复 / 存档校验、实时屏幕显示谁由世界回答（`screen-slot.test.ts`：推车推到她床边又推走）、地图旁标签与徽标同一处（`place.test.ts`：CT / 磁共振室之间的墙、两种语言、HUD 的查找即世界的查找、建造园地）、随行的监护设备画在推床人身侧（`embodied.test.ts`）、提示中的地点向世界询问（`embodied-world.test.ts`：同事走向建造园地、团队转移，两种语言）；e2e `embodied*.spec.ts`、`transport.spec.ts`、`review.spec.ts`、`live-screens.spec.ts`（从别的床位推来并连好的推车：三维屏幕 = 监护面板 = 引擎；推走后：无人）、`place-labels.spec.ts`（PE：走到 CT / 磁共振室之间的墙边、推床转运、重新站位、窗口打开时、世界驱动的行走之后、在建造园地里，地图旁的位置 = 徽标 = 世界的房间）、`transport.spec.ts` (m)（随行的监护设备途中画在她床旁，到 CT 扫描仪后与她停在一起）及测试集其余部分（22 个文件中的 66 个测试） | 具身模式下的完整网页 e2e 测试集（Chromium + SwiftShader）；从 `file://` 打开的离线单文件页面 | no——只用 Chromium + SwiftShader（没有 Firefox / Safari、没有真实 GPU、没有手机硬件）；已知的 UI 行为（§14.3）。Perf |
+| 网页具身运行时（§2.1：默认具身、按接诊选择模式；`BrowserMover` / `BrowserCamera`；`world_pose`；面板操作即 `world_action`、自动走近与“前往”；R8 的计时暂停；职员行走、停放的推车、门锁；UI 中的世界判定；徽标、提示、地图上的行动者、实时轨迹；实时屏幕显示世界判定设备所连接的患者，小地图旁的位置与徽标是同一次查找——审查 2026-11-12 P2-13、P2-15；提示中的地点向世界询问、建造园地有了名字、随行的监护设备画在床旁——W4、W5） | yes（A6 及面向学员的评审） | 单元测试：与帧率无关的转向、路径分段、基于模拟渲染器的 Mover 与摄像头、便携设备提升、空间辅助函数与拒绝文字、world-view 判定、存储折叠、轨迹分组、具身开始 / 恢复 / 存档校验、实时屏幕显示谁由世界回答（`screen-slot.test.ts`：推车推到她床边又推走）、地图旁标签与徽标同一处（`place.test.ts`：CT / 磁共振室之间的墙、两种语言、HUD 的查找即世界的查找、建造园地）、随行的监护设备画在推床人身侧（`embodied.test.ts`）、提示中的地点向世界询问（`embodied-world.test.ts`：同事走向建造园地、团队转移，两种语言）；e2e `embodied*.spec.ts`、`transport.spec.ts`、`review.spec.ts`、`live-screens.spec.ts`（从别的床位推来并连好的推车：三维屏幕 = 监护面板 = 引擎；推走后：无人）、`place-labels.spec.ts`（PE：走到 CT / 磁共振室之间的墙边、推床转运、重新站位、窗口打开时、世界驱动的行走之后、在建造园地里，地图旁的位置 = 徽标 = 世界的房间）、`transport.spec.ts` (m)（随行的监护设备途中画在她床旁，到 CT 扫描仪后与她停在一起）及测试集其余部分（24 个文件中的 70 个测试） | 具身模式下的完整网页 e2e 测试集（Chromium + SwiftShader）；从 `file://` 打开的离线单文件页面 | no——只用 Chromium + SwiftShader（没有 Firefox / Safari、没有真实 GPU、没有手机硬件）；已知的 UI 行为（§14.3）。Perf |
 | 具身离线示范接诊 | yes（A5） | 每个内置病例 × zh-CN / en 都在自己的场馆中以临床模式得分完成（测试）；STEMI 轨迹链 | `exec --embodied --autopilot`：40 / 40 次运行（两种模式）达到临床得分；教学医院：38 / 38 次为 100 %（2026-10-29）。中华病例说 125 例（原选 20 例见 [CMCR_CASES.md](../CMCR_CASES.md)，新增 105 例见 [CMCR_105_CASES.md](../CMCR_105_CASES.md)）：该测试在综合医院、两种语言下均达到临床得分（20 例：2026-10-29；105 例：提交 88ed0d2 的 CI，2026-10-29）；调阅病历从不移动患者；未在教学医院测量；没有基准场景使用这些病例；新增 105 例正在重写，尚不可用于教学 | no——是参考解法的确定性重放：展示的是管道，不是推理 |
-| 委派（`delegate_task`：`attach_monitor`、`record_ecg`、`obtain_iv_access`、`fetch_equipment`、`give_intervention`、`transport_patient`、`hold_traction`、`release_traction`） | yes（A5；评审：床旁规则、跟随取设备提示、`onBehalfOf`、迈步前检查执业范围、`cancelled` C17、不留下任何占用 C3） | 护士连接监护仪（引擎、世界状态、护士在床旁、行走时间）；拒绝规则作用于委派者；`/delegate staff:ed-nurse record_ecg`（综合医院）与 `staff:ed-station.nurse`（教学医院，先把推车推到床边）；护工转运 | 多智能体场景；REPL `/delegate nurse attach_monitor` | no——职员按确定性脚本行动；没有模型驱动职员 |
+| 委派（`delegate_task`：`attach_monitor`、`record_ecg`、`obtain_iv_access`、`fetch_equipment`、`deliver_item`、`give_intervention`、`transport_patient`、`hold_traction`、`release_traction`、`hold_camera`、`aim_camera`、`pass_instrument`） | yes（A5；评审：床旁规则、跟随取设备提示、`onBehalfOf`、迈步前检查执业范围、`cancelled` C17、不留下任何占用 C3；手术台旁的任务按分工权限：手术岗位轮次） | 护士连接监护仪（引擎、世界状态、护士在床旁、行走时间）；拒绝规则作用于委派者；`/delegate staff:ed-nurse record_ecg`（综合医院）与 `staff:ed-station.nurse`（教学医院，先把推车推到床边）；护工转运；手术台旁的任务按分工权限与岗位——经交接或放入空孔接过镜头、对准、递器械、牵引，跳过并拒绝在旁待命的同事与正在主刀的主刀同事（agent `delegation-theatre.test.ts`、`scope-review.test.ts`） | 多智能体场景；REPL `/delegate nurse attach_monitor` | no——委派的任务由确定性脚本执行并报告；大模型驱动的角色（docs/CHARACTERS.md）在医护团队的行动中选择，并措辞麻醉医生的报警应答与对话，但从不选择委派任务的步骤或其报告 |
 | 技能（`clinicalcraft/skill@1`、11 个内置技能、项目与内联技能、解释器） | yes（A5；评审 S2、S8、G1、C3、C8–C10） | schema（引用、宏、无代码）、解释器（when、重试、恢复、最终拒绝、后置条件）、STEMI 上的内置技能、项目加载器、按步骤评估风险 | REPL `/skill` 列出 11 个；**没有任何基准场景运行技能** | no——未端到端验证；没有真实模型提出过内联技能。Sec |
 | 会话轨迹、`world` 会话记录条目、恢复 | yes（A5） | 轨迹作用域、JSONL、STEMI 链；从内存和 JSONL 恢复（`createNodeSession`），保留具身模式 / 显式指定其他模式时拒绝 | `exec --trace`（STEMI：首行 + 287 个跨度）；`--continue` 恢复世界 | no——会话记录是本地 JSONL 文件，没有保留或备份策略。Ops |
-| MCP 具身（`start_case {embodied}`、17 个带注解的世界工具、`not_embodied`、世界操作内部审批的两步确认） | yes（A5；评审 S1、G11、C15） | 进程内 JSON-RPC 测试；真实 stdio 冒烟测试 | 一次 stdio 会话：列出 34 个带注解的工具；带 `hint.goal` 的空间拒绝 → `navigate_to` → `interact_object` → `intervene` → 状态资源；临床会话上返回 `not_embodied` | no——未由 Claude Code、Codex 或 Grok CLI 配合真实模型运行过 |
+| MCP 具身（`start_case {embodied}`、18 个带注解的世界工具、`not_embodied`、世界操作内部审批的两步确认） | yes（A5；评审 S1、G11、C15） | 进程内 JSON-RPC 测试；真实 stdio 冒烟测试 | 一次 stdio 会话：列出 34 个带注解的工具（2026-11-20 以 `--embodied` 重跑：43 个，均带注解）；带 `hint.goal` 的空间拒绝 → `navigate_to` → `interact_object` → `intervene` → 状态资源；临床会话上返回 `not_embodied` | no——未由 Claude Code、Codex 或 Grok CLI 配合真实模型运行过 |
 | 世界桥接：MCP ⇄ 实时浏览器世界（`WorldSessionRouter`；op `external_tool_call` / `external_tool_cancel`；`connectWorldBridge`；`WorldAttachClient`；`clinicalcraft mcp --attach`、`list_live_sessions`；网页开关、徽标与标注的审批） | yes（A8、A8b；加固 S5、S9、S10、S11） | 经 HTTP 的路由器测试（令牌、通道密钥、注册校验与上限、路由、确认、去重与冲突、超时、取消、过期与心跳、DELETE、重投递、各类限制、CORS、关闭）；会话 op；浏览器客户端在 Node 中对真实服务器以及对模拟服务器的测试；用桩服务器经 stdio 测试 MCP 连接模式；评审中的复现用例作为回归测试；网页 `ExternalControl` / `BrowserMover` 在隐藏标签页中的测试；Playwright `external-agent.spec.ts`（en + zh-CN） | 用真实进程端到端（`world-attach.e2e.test.ts`：`serve` + 经客户端的无界面具身 STEMI 会话 + 经 stdio 的 `mcp --attach`；另一令牌持有者注册的诱饵会话从未被触达）；Playwright：构建后的页面、开关、凭徽标中读到的 ID 与密钥配对的 `mcp --attach`、经推车完成心电图、在标注的对话框中点击审批、隐藏标签页中的行走、一次拒绝、断开 → `session_closed`、恢复的接诊从关闭状态开始 | no——针对评审复现用例做了加固，但从未独立审计；明文 HTTP（应在 `serve` 前终结 TLS）；一个共享的服务器令牌，没有用户账户；注册表在内存中（服务器重启会丢失实时会话，直到浏览器重新注册）；最多 16 个实时会话、每个客户端 4 个。Sec、Rel、Dep、Ops |
 | 具身基准测试（`@clinicalcraft/bench`：场景 schema、含 8 个类别 46 个场景的 `embodied-v1`——44 个 `dev`、2 个留出——、隔离的确定性运行、记录器、空间 / 授权 / 安全审计、基于权威状态的谓词、Wilson 区间、JSON + Markdown 报告，对照如实标注、分母分开列出——病例数、每个病例的场景数、场景最多病例的占比、划分、病史采集 / 时间紧迫 / 团队协作覆盖；智能体 `reference`、`scripted-llm`、`llm`） | yes（A7；转运场景来自 FX-T；2026-11-12 审查 P1-10、P2-14） | 每个场景文件都能通过校验（schema + 引用；留出场景没有计划）；每种谓词在真实运行中都测过真与假；对照 Newcombe 1998 验证 Wilson；3 个场景 × 每种智能体（`llm` 智能体配模拟提供方）；只声称成功的出错智能体得 0 分；限制、预算、真实智能体的拒绝；对照 / 模型标注、覆盖范围与留出划分（`bench.test.ts`、`scenarios.test.ts`）；CLI | 对照：`reference` 138 / 138 次运行，`scripted-llm` 132 / 132（其 6 次留出运行未运行），0 个被接受的空间或授权违规，每个轨迹在各种子下都相同；真实运行的拒绝 | no——**没有记录过真实模型运行：模型能力尚未测量**；46 个场景中 24 个（52 %）使用 STEMI 病例，5 个完整解一个病例，3 个与工作人员协作，没有一个使用中华病例说病例；每次运行只有一个行动的智能体（临床医生） |
 | 患者转运（G8、FX-T：`transport_patient` 世界操作、学员工具、`/transport`、`delegate_task … transport_patient`；按标注的 `destination` / 阶段 `location` 转移；`patient-at-provider`；床旁、患者的监护仪和屏幕都随患者移动；网页：推着躺有患者的床、`placePatient`；IX：能走动的患者直立行走、到达后才躺下，没有推床时从不躺着移动；事件日志中的行程，审查 2026-11-12 P2-11：`patient.departed` / `patient.arrived`，推病床、推平车或步行的转运及其交接，跟人一起走时跟随者自己的路径，带原因的转移——没有行程） | yes（FX-T、IX、P2-11） | 世界 `transport.test.ts`（IX：SMZL 门诊患者步行往返 CT，没有推床的坐位门诊患者步行，中途停下的步行让患者站着）、`journey.test.ts`（P2-11：跟人一起走逐程记录、手控的一段、带路人身体一下跳开时一起走在跟随者所在之处结束、一起走途中被转运接走、因病情停下；推病床 / 推平车 / 步行，出发 → 行走 → 到达的顺序，回到病房时由病房护士接手，没有行程的转移；zh-CN）、`nav/backend.test.ts`（`ignoreObstacles`：可穿过障碍，从不穿过上锁的门）、含转运的提示性质测试、峰流速测定站的可操作性；智能体 `session/transport.test.ts`；示范接诊转运（PE：临床医生；`teaching-hospital` 中的卒中：护工）；基准 `workflow-pe-ctpa-transport`；网页单元测试与 e2e `transport.spec.ts` | 10 个病例 × 2 种语言在各自场馆中达到临床模式得分；教学医院的护工转运 | no——团队转移在浏览器中不播放动画；没有用轮椅的转运；交接是到达时站在床旁的人，不是口头交班（§14.3） |
-| 在设备上为患者完成的检查，逐个阶段（§8.7，2026-11-12 审计 P1-7）：临床医生能开单的地方都可开单，患者在设备上时采集（`acquire`，由会话记录；文字模式：开单即隐含采集），采集后经周转时间发出报告，阅读与随后的处置都有记录；“已开单——患者需要去……”作为独立状态显示（工具、`/results`、护士、网页）；患者的行程（`PatientPlaceState.legs`：途中由谁负责、出发、到达、随行的监护设备——`transport_patient {monitor}`） | yes | core `acquisition.test.ts`（审计的复现：第 1 分钟开出的 CTPA，患者留在病房，到第 30 分钟既未采集也未发出；有转运时各阶段依次发生；文字模式不变）；世界 `policy.test.ts`、`transport.test.ts`（从病房开单、在扫描仪上采集、行程、带上或无法带上监护设备——在行程中由 transit 指明，到达时没有空位也仍留在她身边，W4）；智能体 `session/transport.test.ts`（床旁开单、到达即完成，或患者已在扫描仪上时按开单那一分钟；学员从不手工录入）；网页 `ui/panels/orders-not-done.test.ts`（检查按钮与资料卡片，en + zh-CN）；基准 `predicates.test.ts`、`audit-acquisition.test.ts`、`workflow-pe-ctpa-transport` | `cases verify --all`（文字模式）；所有内置病例的具身示范接诊在两种语言下达到临床模式得分；两个基准智能体 123 / 123 | no——扫描本身不单独耗时（含在周转时间里）；患者在设备处等待时由谁陪同没有记录（只记录行程）；随行监护只是记录，不影响生理；没有临床教师审阅 |
+| 在设备上为患者完成的检查，逐个阶段（§8.7，2026-11-12 审计 P1-7）：临床医生能开单的地方都可开单，患者在设备上时采集（`acquire`，由会话记录；文字模式：开单即隐含采集），采集后经周转时间发出报告，阅读与随后的处置都有记录；“已开单——患者需要去……”作为独立状态显示（工具、`/results`、护士、网页）；患者的行程（`PatientPlaceState.legs`：途中由谁负责、出发、到达、随行的监护设备——`transport_patient {monitor}`） | yes | core `acquisition.test.ts`（审计的复现：第 1 分钟开出的 CTPA，患者留在病房，到第 30 分钟既未采集也未发出；有转运时各阶段依次发生；文字模式不变）；世界 `policy.test.ts`、`transport.test.ts`（从病房开单、在扫描仪上采集、行程、带上或无法带上监护设备——在行程中由 transit 指明，到达时没有空位也仍留在她身边，W4）；智能体 `session/transport.test.ts`（床旁开单、到达即完成，或患者已在扫描仪上时按开单那一分钟；学员从不手工录入）；网页 `ui/panels/orders-not-done.test.ts`（检查按钮与资料卡片，en + zh-CN）；基准 `predicates.test.ts`、`audit-acquisition.test.ts`、`workflow-pe-ctpa-transport` | `cases verify --all`（文字模式）；所有内置病例的具身示范接诊在两种语言下达到临床模式得分；两个基准智能体均为 100 %（138 / 138 与 132 / 132 次运行） | no——扫描本身不单独耗时（含在周转时间里）；患者在设备处等待时由谁陪同没有记录（只记录行程）；随行监护只是记录，不影响生理；没有临床教师审阅 |
 | 交互轮次（IX）：对患者说的自由文本受交谈距离约束；带患者走动（`escort_patient` / `release_patient`、自己的位置由自己规划的步子推进——W3、检查须就位；记录跟随者自己的路径与到达处，P2-11）；改变体位（`reposition_patient`，优先使用病例的体位处置）；对每个人的话语请求（zh-CN + en：患者的移动与体位；每位同事执业范围内的任务、过来、回岗、带路、某处在哪里，用自己的声音拒绝）；由模型扮演的同事的 `do_task`；点名与同事交谈（`user_message.staff`、事件上的 `staffId`、各自的对话与身份；符合角色的离线回答）；网页：画出并会说话的陪同者、说话动画属于真正说话的人、肢体语言、患者沿带路人的路线行走、按角色提供的句子按钮、要求行动的反馈保持显示 | yes（IX） | 世界 `posture.test.ts`（躺下、坐起、站起、临床体位处置使其失效、谁不能、哪里不能、快照）、`escort.test.ts`（跟随、传感器位姿、检查须就位、回床位、距离、两种语言下不能走动的原因、角色、等候、临床状态结束跟随、快照、最近事件）、`journey.test.ts`（自己的路线不穿墙也不穿窗；手控的步子不改变世界版本；原地转身不移动任何人；核验者的重放：穿窗的移动不算一步——一起走在房间里结束）；智能体 `movement-intents.test.ts` 与 `staff-intents.test.ts`（请求与形似的病史问题，两种语言）、`staff-talk.test.ts`（点名护士上监护、给阿司匹林、用中文做心电图；导诊拒绝并说明谁可以；病例没有的处置是交谈；过来、回岗、某处在哪里、带路；躺下 / 站起；PE 的体位处置计分；保持规定的体位；“Can you lie flat?”得到回答；脚本模型扮演的护士通过 `do_task` 行动，临床模式下没有该工具；符合角色的离线回答）、`embodied-talk.test.ts`（在入口处被拒且不计分、陪同者、临床模式不变、跟随 / 等候 / 跟我去 CT / 回病床 / 点名护士送患者、同事各自的声音与对话、前台人员的身份提示）；网页 `trail.test.ts`、`talk.test.ts`（说话人解析、按同事分开的窗口、界面句子可被解析）、`feedback.test.ts`、`embodied-world.test.ts`（在入口处的问题不会发出；“请跟我来。”后画出跟随）；e2e `escort.spec.ts`（陪同者用自己的嘴说话、跟随与等候、SMZL 直立步行到 CT、护士用自己的声音回应按钮请求并走过来而导诊拒绝、患者被请求时躺下）、`embodied-review.spec.ts`（对林晓说出的委派按钮、她的回答） | 网页 e2e `escort.spec.ts`（Chromium + SwiftShader）；完整 vitest 套件；基础设施基准智能体与具身示范接诊不受影响（其参考路径不对患者说自由文本、不让患者跟随） | no——短语集合固定（没有模型解释请求）；陪同者在世界模型中没有身体；没有让真实大模型用话语移动患者；未经临床教师评审 |
 | 真实的旁观者线索（G12）：体位来自临床状态（标注的 `posture`），吸氧附件来自标注的 `device`，无法说话的患者（`patient.nonVerbalWhen` → `cannotSpeak`） | yes（FX-T；无法说话：内容标准轮次） | core `transport-fields.test.ts`、`cues.test.ts`、`nonverbal.test.ts`；世界感知 / 体位 / `speech` 线索；智能体严重过敏反应体位、`session/nonverbal.test.ts`；网页 e2e（坐起会改变画出的患者） | 10 个病例中标注的字段（`cases verify --all`） | no——Rel、Perf（§14.4） |
 | 屏幕规则、学员文字、惰性提示（额外评审项 1–5；设备一侧与唯一的区域查找，审查 2026-11-12 P2-13、P2-15） | yes（FX-T 轮） | `screen-rule.test.ts`（读屏 ⇔ 空间规则，抽样点；评审者选的位置）、`screen-source.test.ts`（设备的实时屏幕显示谁的床旁：重现审查、隔壁床位的设备、闲置的推车、停用、患者在 CT 检查床上；W2：患者被送去 CT 再送回、被转移或跟人走开——连好的推车断开，只有新的动作才能重新连接）、`region-lookup.test.ts`（CT / 磁共振室之间的墙、走廊、室外、楼层、建造园地——W5；每个抽样点上 `regionName` 与 `roomAt` 都等于这次查找）、世界 `i18n.test.ts`（无原始工具 ID；两种语言、占位符一致）、按名称列出不支持的操作、`hint-cost.test.ts`（预算、结果一致）、委派语句 | 网页 e2e（看不到屏幕、“前往”） | no——对提示排序仍要为每个新栅格做一次可达性泛洪（60 个冷栅格约 1.3–1.8 s），只在读取时付出。Perf |
 | 参考演示（`clinicalcraft bench demo`） | yes（A7） | 两种语言的 STEMI：每一步都由引擎 + 世界状态确认，带 ID 与版本的逐步链条，评估跨度；中途中断的接诊判为失败 | 2026-11-14 重新生成的 `docs/bench/demo.en.md` / `demo.zh-CN.md`：50 步、287 个跨度、26 个世界动作、0 违规、22 / 22；重新生成时轨迹逐字节相同 | no——演示的是基础设施（一次重放），不是临床推理 |
 | 内容规模（病例索引、按病例懒加载的分块、分页带 ETag 的服务器 API、CLI 与 MCP 中的 `CaseLibrary`） | yes | 单元测试：索引器、病例存储、服务器内容 API、网页索引插件 | 用 100–1 000 个合成病例测量（§11） | no——大型病例目录下浏览器的启动与切换病例未测量；首次加载校验每个病例约 150–230 ms。Perf |
-| 术野模型（`procedure`、`operate`，见 docs/PROCEDURE.md）：解剖、区域、穿刺孔与器械、按术野判定的安全视野、由解剖导致的不安全操作与损伤、操作者视角（结构编号，从不显示胆管名称）、`observe_field` / `operate` 工具、`safetyGates`；同事握持某个孔的器械（`hand-over`、`delegate_task hold_traction`），离开手术台时牵引随之松开（`exposure-lost`）；网页中与手术室并列的腹腔镜画面，单一展示队列 | yes（术野轮次；助手与腹腔镜画面：2.5.0 建议） | core 单元测试：安全路径；对抗路径（习惯性牵拉、把胆总管误认为胆囊管并夹闭离断、未暂停即夹闭、声称但未真实建立的视野、出血处理、隐藏结构旁使用能量、胆囊撕破）；补救策略；可及性与布孔人体工学；确定性；交接规则（`approach.test.ts`）；展示队列与显露窗口（网页 `scope-presenter.test.ts`）；SurgeryCraft `case126-release.test.ts` 与第四个浏览器演示 | 未验证：没有外科、麻醉或影像专家审核；唯一使用它的病例（SurgeryCraft cmcr-1654623）基于参考解剖 | no — 组织为规则状态，并非标定的力学模型；网页面板为第一版。Rel, Val |
-| 医护团队（docs/TEAM.md；§8.5）：`case.team`，在 `start` 时选定且隐藏的团队情境，`TeamScheduler`（轮次，自主程度 auto / step / off），离线角色策略（巡回护士、洗手护士、清点、模拟术者、掌握信息的同事——2026-11-12 审查 P1-9），带复述确认的消息，记录真实发起人的动作回执，占用，恰好一次的动作 id，`team` 操作 / `team_event`，`team` 记录项与 `SessionSnapshot.team`（含团队情境的生命周期：pending / active / completed 及其设置事件），网页团队面板与团队时钟，统一的调度路径（学员的动作、外部智能体、示范接诊的每一步），按职责计分的 `bench team`（分配 / 激活 / 完成 / 上报 / 无效）；手术清点作为按物品身份记录的唯一病历记录（`SessionState.count`，§8.1 绑定到患者所在房间的记录看板） | yes（团队轮次） | core `team.test.ts`（一致性、与场馆相符、开始时选择）、`count.test.ts`（11 项：每种清点结局、6/5、假 5/5、有记录的转移、关闭被记录或被拒绝）；agent `team/policy.test.ts`（在手工构造的视图上验证 22 条规则）、`team/session-team.test.ts`、`session/identity.test.ts`；bench `team/score.test.ts`（职责）、`team/inform.test.ts`（卒中病例的信息交接：被 `bench team` 找到并报告、在所等信息之前给药判为失败、单人学习路径不变）；SurgeryCraft `tools/case126-team.test.ts`（16 项：学员观看时两名护士传递器械、顶班、器械被挪动或缺失、术者不在台旁、两个请求争一把持针器只有一个占用者、传递中途保存 / 恢复只递交一次、学员与观察模式下每种清点结局、清点未解决时关闭、回复对象、点名同事、麻醉中不能说话）与 `tools/case126-count.test.ts`（11 项：术野、清点板、RF 检测棒、Sign Out、团队与评分在每种清点结局上一致；术前存档；无界面示范接诊） | `bench team` 在病例 126 上：11 / 11 个情境（激活 11、完成 11、恰当上报 2、无效 0），全部恰好一次；在内置内容上：2 / 2（`acute-ischemic-stroke`：抗凝用药情况经询问 → 回报 → 接收并复述确认，之后才给替奈普酶——它所阻挡的两种溶栓药分别记录，阿替普酶未给予；掌握者不在时立即上报），该病例的单人接诊路径、`cases verify` 与实景示范接诊不变；浏览器（2026-11-02，`serve` 下的病例 126，Chromium + SwiftShader）：团队时钟把一次持针器传递推进到“已亲眼核实”，自动存档保留了团队——清点记录、看板绑定与待初始化情境的重新加载尚未在浏览器中演示 | no — 规则策略，只覆盖两种职责、清点和转达一条已记录的事实；没有语言模型驱动团队成员；两个病例（病例 126、卒中病例）；未经围术期或急诊护理人员审核。Rel |
-| 藏匿物品与 `search`（§8.6） | yes（团队轮次） | world `conceal.test.ts`（不出现在观察、`find`、`canSee`、记忆与事件中；按 id 或作为目标都被拒绝；在伸手可及处显现，或从患者身上取出到手中；快照保留） | 病例 126 的清点情境（纱布在 Mayo 托盘下、在术野里、已离开手术间） | no — 只有情境能藏匿物品；接诊过程中没有东西会把物品藏起来。Rel |
+| 术野模型（`procedure`、`operate`，见 docs/PROCEDURE.md）：解剖、区域、穿刺孔与器械、按术野判定的安全视野、由解剖导致的不安全操作与损伤、操作者视角（结构编号，从不显示胆管名称）、`observe_field` / `operate` 工具、`safetyGates`；同事握持某个孔的器械（`hand-over`、`delegate_task hold_traction`），离开手术台时牵引随之松开（`exposure-lost`）；按分工权限的同事（core `seatCheck`：每一步所需的分工权限、只有术者操作的器械；同事把器械置入空的观察孔或辅助孔、交接须经同意、同事最多握持两个孔、双手交叉只计术者、不安全操作与损伤记录由谁的步骤造成——`by`；任何人都可说出损伤，同事说出的记为其本人，识别只算术者本人说出的；团队情境中缺席的成员不参与）、镜头（`aim`、`zoom`；在镜头对准区域之外操作的计数、推近时的 `out-of-frame`、出血时撤出腹腔镜）、递器械（`pass`，只在洗手护士岗位上每件器械都须先递）、主刀同事的步骤记为术者的、前端可本地化的拒绝原因、步骤的 `ref`；网页中与手术室并列的腹腔镜画面，单一展示队列 | yes（术野轮次；助手与腹腔镜画面：2.5.0 建议；同事、镜头与递器械：手术岗位轮次） | core 单元测试：安全路径；对抗路径（习惯性牵拉、把胆总管误认为胆囊管并夹闭离断、未暂停即夹闭、声称但未真实建立的视野、出血处理、隐藏结构旁使用能量、胆囊撕破）；补救策略；可及性与布孔人体工学；确定性；交接规则、同事、同事说出的损伤、镜头与递器械、一步属于谁（`approach.test.ts`，30 项）；岗位中的拒绝原因、ref、逐字不变的英文消息、在每种解剖变异中无论镜头如何操作参考路径的临床结局都相同（`team-field.test.ts`）；按分工权限的把关（`seats.test.ts`）；单一展示队列、显露窗口与岗位中的步骤逐帧重放——主刀同事的与学员自己的，被拒绝步骤的原因以学员的语言、两种语言显示（网页 `operative-playback.test.ts`）；按岗位的手术窗口：每个岗位提供的每项操作都与会话的处理双向核对（core 的把关与 reducer）——只交给手术台旁的同事（世界的规则）、器械只递给能置入它的人、建立气腹之前不提供置入、镜头只由扶镜手或在无人握持观察孔时由术者调整（否则说明术野给出的原因）、洗手护士岗位上的“请递……”（网页 `surgery-controls.test.ts`）——，会话预检与窗口共用的把关、引擎在不执行步骤时的判定（core `field-gate.test.ts`），画面对准某个区域、推近时更近（网页 `surgery-scene.test.ts`）；SurgeryCraft `case126-release.test.ts` 与第四个浏览器演示 | 未验证：没有外科、麻醉或影像专家审核；唯一使用它的病例（SurgeryCraft cmcr-1654623）基于参考解剖 | no — 组织为规则状态，并非标定的力学模型；网页面板为第一版——按岗位只提供术野此刻会接受的步骤（各孔及其握持者、接过 / 交还 / 交给、镜头区、器械台），作为术者时提供每件器械能做的事，其余由术野拒绝；镜头污染、旋转与水平线未建模。Rel, Val |
+| 医护团队（docs/TEAM.md；§8.5）：`case.team`，在 `start` 时选定且隐藏的团队情境，`TeamScheduler`（轮次，自主程度 auto / step / off），离线角色策略（巡回护士、洗手护士——也包括她在术野中的递器械，以及到认为放在视线之外的地方寻找器械——、清点——关闭前被请求时清点或扫描患者——、模拟术者、掌握信息的同事——2026-11-12 审查 P1-9——、手术台旁的助手：对术野的请求先复述、再执行并报告，扶镜跟随手术操作），带复述确认的消息，记录真实发起人的动作回执，占用，恰好一次的动作 id，`team` 操作 / `team_event`（`ask`、`count`；状态中含岗位与团队配置），团队自己的调用方 `team`（成员在术野中的每一步都经唯一的工具路径，按其 `ref` 只执行一次，在总会结束的独立轮次中进行；除主刀同事的关键步骤前告知外无需确认），学员担任岗位时的主刀同事（按术野记录读出的参考路径、对术野的请求、关键步骤前告知与被喊停、每轮一步——等待学员尚未给出的回应时团队不走轮次——、先恢复安全暂停所需的牵引，否则不做暂停——也不夹闭、离断或电凝——、清点核对无误后才关闭——所需的向团队请求，绝不默默等待——），经设备完成一步之前团队先走到能执行该步之处（世界的目标 `{interact, id, operation}`，§7：每一步只走一次，避开其他身体），`team` 记录项与 `SessionSnapshot.team`（含团队情境的生命周期：pending / active / completed 及其设置事件），网页团队面板与团队时钟，统一的调度路径（学员的动作、外部智能体、示范接诊的每一步），按职责计分的 `bench team`（分配 / 激活 / 完成 / 上报 / 无效）；手术清点作为按物品身份记录的唯一病历记录（`SessionState.count`，§8.1 绑定到患者所在房间的记录看板） | yes（团队轮次） | core `team.test.ts`（一致性、与场馆相符、开始时选择）、`count.test.ts`（12 项：每种清点结局、6/5、假 5/5、有记录的转移、关闭被记录或被拒绝、由谁清点——条件中的 `by`，绝不计入同事清点核对无误之后迟到的重复）；agent `team/policy.test.ts`（82 项：在手工构造的视图上验证各条规则，包括暂停关闭时检查术野——只取出查找时找到的物品，绝不拿走旁边放着的纱布——、掌握信息的同事、助手——其中有扶镜跟随手术操作——、洗手护士的递器械与主刀同事：按记录读出的计划——参考路径中以术者自己的名称写的步骤即其本人的步骤——、向同事提出参考路径中属于其的步骤、辅助孔上的牵引事先请负责牵引的助手来做、术者的交接交给持有分工权限的人、每种请求——至多提出两次，绝不未经请求就收回某孔——、关键步骤前告知与被喊停、损伤、吸引、气体中断与腹腔镜被撤出、经在别处操作的设备充气——先走过去，只走一次，之后回到自己的位置，除非那里已有他人站着——、先恢复安全暂停及任何组织操作所需的牵引——抓钳也放回其孔，辅助孔上的先请负责牵引的助手——、关闭前的清点——向团队请求，不再请学员岗位清点时告诉学员，绝不默默等待——、被拒绝后等待学员答复、走到后仍不在台旁、记录已越过的请求；洗手护士到认为放在视线之外的地方寻找器械、关闭前被请求的巡回护士——自己清点、复点、用 RF 检测棒扫描患者，扫描是否已做以清点记录为准）、`team/places.test.ts`（32 项：由脚本化学员完成每个岗位直到关闭——其中有三名外科医生时负责牵引的助手——、参考路径中属于学员岗位的步骤向学员提出、经主机充气——主机要在比主刀同事所站之处更靠近患者的位置操作时，走过去一次，第一次尝试即充气，之后回到自己的位置，像离开时一样面向患者——、手术中途气源故障与腹腔镜被撤出、团队运行中途恢复以及学员模式下递器械之后恢复、担任岗位期间被拒绝的设置更改、设置会阻止继续的恢复、被喊停的关键步骤、各种拒绝——引擎自身的拒绝以学员的语言说出——、主刀同事等待学员时团队自身的节奏、安全暂停及胆囊床解剖所需的牵引——被撤出的抓钳先放回——、洗手护士岗位找到最初视野之外的器械、岗位中的关闭前清点——无人清点、无人能清点、纱布不见后扫描患者（恢复的团队早于清点记录时也绝不再次扫描）、无可用于扫描的设备、洗手护士自己的清点（不再请其清点，此时及关闭之后均被拒绝）——、岗位自身工作的计分）、`team/session-team.test.ts`（38 项：`team ask` 请求牵引与松手——也可按姓名或岗位称呼——、岗位中的观察模式、每轮至多一步主刀操作、团队运行在轮到学员时停下（即使仍在取物）、默认审批模式下每个团队步骤的轮次都结束——关键步骤前告知无论获准还是被喊停也一样——、拒绝、团队记录落后于术野记录时请求中途保存后每个动作只执行一次、扶镜手跟随手术操作（经委派接过的镜头也一样）、关键步骤前告知、`team count`——主刀同事也负责清点的团队——、需求是给谁的、保留的 `team` 配置名、旧的团队存档、信息需求只阻挡一个动作时保存的团队、学员主刀时洗手护士寻找视线之外的物品）、`session/identity.test.ts`；bench `team/score.test.ts`（职责）、`team/inform.test.ts`（卒中病例的信息交接：被 `bench team` 找到并报告、在所等信息之前给药判为失败、单人学习路径不变）、`audit-scope.test.ts`（团队步骤按团队的审批规则审计；岗位的加入不算任何人的动作，安全记录中也是如此——加入时顺序不符的尝试两份清单都不列入，学员自己的则记为顺序不符的尝试）；SurgeryCraft `tools/case126-team.test.ts`（16 项：学员观看时两名护士传递器械、顶班、器械被挪动或缺失、术者不在台旁、两个请求争一把持针器只有一个占用者、传递中途保存 / 恢复只递交一次、学员与观察模式下每种清点结局、清点未解决时关闭、回复对象、点名同事、麻醉中不能说话）与 `tools/case126-count.test.ts`（11 项：术野、清点板、RF 检测棒、Sign Out、团队与评分在每种清点结局上一致；术前存档；无界面示范接诊） | `bench team` 在病例 126 上：11 / 11 个情境（激活 11、完成 11、恰当上报 2、无效 0），全部恰好一次；在内置内容上：2 / 2（`acute-ischemic-stroke`：抗凝用药情况经询问 → 回报 → 接收并复述确认，之后才给替奈普酶——它所阻挡的两种溶栓药分别记录，阿替普酶未给予；掌握者不在时立即上报），该病例的单人接诊路径、`cases verify` 与实景示范接诊不变；浏览器（2026-11-02，`serve` 下的病例 126，Chromium + SwiftShader）：团队时钟把一次持针器传递推进到“已亲眼核实”，自动存档保留了团队——清点记录、看板绑定与待初始化情境的重新加载尚未在浏览器中演示 | no — 规则策略，覆盖器械传递、清点、手术台旁的请求、主刀同事的手术与转达一条已记录的事实（大模型驱动的成员在规则允许的动作中选择）；主刀同事只沿参考路径、仅限基础解剖操作——不自行改变计划、不自行选择补救策略，遇到并发症只会说出并吸引——；它不会自己去取 RF 检测棒，也不会安排 X 线检查——在没有检测棒的手术间中，清点上报后仍未解决时它会停下并说明原因——；两个病例（病例 126、卒中病例）；未经围术期或急诊护理人员审核。Rel |
+| 手术岗位、分工权限与学员岗位（docs/TEAM.md §1、docs/CHARACTERS.md §2）：岗位第一助手与第二助手（`assistant-surgeon` 为第一助手的旧称）；九项分工权限及各岗位的默认权限，扶镜随在场人员而定；职责 `assist`；团队成员的 `position` 与 `controls`；术者的 `standIn`（团队所在手术间的外科医生）；团队配置；评分细则的 `seats`；操作的 `control`，由世界执行（按分工权限限制的操作、谁检查术野：§8.2、§8.6）；在 `start {seat, lineup}` 选定的岗位——主刀医生（不记为岗位：学员一如既往）与团队中的三个岗位，只提供给在场且沿参考路径在手术中有分工的成员（core `engine/place-part.ts`、`placePartIn`），后者在尚未有任何动作的接诊开始时即沿参考路径加入至团队的阶段（`SessionState.seat`、`joined`；记为一个动作，`act-<joined.seq>`）；按岗位评估——岗位自身的工作按岗位的 `steps` 与清点的 `by` 计分（自加入起计数）——；core `engine/seats.ts`（解析函数）与团队检查；被拒绝的开始的原因（core `START_REFUSALS`、`RefusalReason`）及其以学员语言的措辞（agent `start-words.ts`、`startRefusalText`）；没有任何计分项的接诊显示“未计分”，绝不显示 0 %（core `isScored`）；两名助手的岗位职责卡与着装，主刀医生与洗手护士的分工 | yes（core 词汇、解析与检查——岗位的分工、开始被拒绝的原因——；术野的把关；世界中按分工权限限制的操作与谁检查术野；会话：学员的步骤属于其岗位、按分工权限判断的执业范围与委派、按岗位称呼查找同事、手术中洗手护士守住无菌区；手术台旁的团队：按分工权限回应对术野的请求——助手的牵引与扶镜、洗手护士的递器械——、`team ask` 与 `team count`、团队自己的调用方、主刀同事的关键步骤以关键步骤前告知请学员确认；网页：岗位选择及其 start——不提供的岗位如实显示并说明原因，“进入世界”与“开始新的探索”不可用，每次实景模式下新开始都要经过的唯一关口（`app.startCase`）将其拦下；引擎的拒绝据其原因措辞——、不带参考解提供的病例沿其旁另行提供的岗位路径加入、身体与第一人称视角到团队的手术台旁、按岗位的手术窗口、按岗位的手术团队面板——在任何岗位上回答说给学员所在成员的话、请求 / 需要 / 清点、主刀同事在等学员做的事——、关键步骤前告知卡片、按分工权限的委派按钮与按岗位称呼同事、询问世界的设备面板与术野检查、模式徽标与洗手护士工具条、按机构岗位的姓名牌、戴手套的手、担任岗位时的复盘——没有计分项时显示“未计分”——、担任岗位时示范接诊按钮变灰并附会话的原话、以岗位新开始的接诊先暂停团队，直到关键步骤前告知卡片能够回答；终端与 MCP：在开始时选定岗位——`play` / `exec --seat`（以及 `--lineup`、`--team`）、`start_case {seat}`——，被拒绝的开始以学员的语言说明，再列出病例提供的岗位，没有计分项的接诊显示“未计分”，`/seat`、`/team` 与 `/operate`，团队对学员说的话标为“→ 你”，REPL 以其自己的按键询问关键步骤前告知，MCP 的 `team` 工具及其对告知的回答，该工具转发到实时会话；`bench team --seat`，由各岗位自身的策略代为完成，直到手术关闭） | core `seats.test.ts`（32 项：默认权限、旧称、按职责优先级定岗位、手术团队（管理器械或清点）与床旁医护团队之分、按在场人员定扶镜、岗位、不带参考路径提供的病例、身体及其封闭的术野身份、术野与世界中的权限；按分工权限对每名成员、团队外或在册但本次不在团队中的同事、缺席的成员与接手者（会话也可收窄）的术野把关，主刀同事视为术者，递器械与条件中的 `by`）、`place-part.test.ts`（沿参考路径的岗位分工——镜头、递器械、牵引、同事自己的步骤、清点；三孔时两名外科医生旁的第一助手没有分工——、无法读取手术的病例保留其岗位、提供的岗位恰是开始所接受的岗位；开始的拒绝附其原因，`START_REFUSALS` 与术野及工具把关的原因互不重叠；记录中的开始按当时的规则判断——岗位的分工只在新开始时判断）、`places.test.ts`（17 项及内置病例库：开始、尚未有动作的接诊、不带参考路径提供的病例、加入及记录重放得到同一状态、参考路径的检查——有手术时，从手术之前的阶段就开始工作的团队被拒绝——、按岗位评估——岗位自身的步骤自加入起计数——、每个内置病例的评估与以前相同、评分细则没有任何条目提及的岗位不计分）、`procedure/approach.test.ts`（一步属于谁：同事可做的各类步骤，按岗位与术者计数）、`team.test.ts`（每条新规则一个失败用例、每个情境中的顶班同事、主刀同事在场馆中的岗位）；agent `characters.test.ts`（两张职责卡、标题取自 core、`positionOf`、主刀医生与洗手护士的分工、没有一张职责卡提出清洁镜头）、`team/places.test.ts`（临床模式会话或会阻止主刀同事的设置会拒绝岗位，担任岗位期间会阻止其操作的设置更改也被拒绝；由脚本化学员完成每个岗位的参考手术——两名与三名外科医生时的扶镜手、三名外科医生时负责牵引的助手、洗手护士递器械、洗手护士休息时、参考路径中属于学员岗位的步骤向学员提出——；主机提供充气操作时主刀同事用自己的身体经主机充气；手术中途气源故障与腹腔镜被撤出；团队运行中途从记录或快照恢复，主刀同事的步骤不重复不遗漏，学员模式下递器械之后恢复也一样；被喊停的关键步骤；主刀同事等待学员时学员动作之后团队不走轮次；安全暂停所需的牵引；洗手护士岗位寻找最初视野之外的器械；岗位中的关闭前清点；岗位自身工作的计分——学员做了什么，绝不是主刀同事替其做了什么）、`start-words.test.ts`（两种语言逐字核对的每种开始拒绝——有可选团队与没有可选团队的两种写法都在内：成员按机构给的名字或按岗位称呼、提供该岗位的团队按其措辞、所请求的按学员输入的原样——绝不出现 id）、`action-ids.test.ts`（岗位的开始只有一个动作 id），以及基于 agent 手术室测试夹具的 `seat-operate.test.ts`（第一助手接过孔位并牵引、分离在任何审批之前即被拒绝（两种语言）、原因之后保留引擎的英文消息、学员不能填写 `actor` 或 `ref`、主刀交出孔位时按接手者的分工权限判断、点名不在场成员的步骤在任何审批之前即被拒绝、不带身体的 MCP / CLI / 外部调用即学员的身体、仅限实景模式、担任岗位时没有示范接诊、身体只在开始时被放到手术台旁一次（保存与恢复之后也一样），且站在没有其他人站着的位置上——world `nav/backend.test.ts`：可站立的位置——，主刀同事自己走到手术台旁时站在其身旁、绝不站在其身上——world `actions.test.ts`：带 `parameters.clear` 的行走——）、`scope-review.test.ts`（手术室的工作按分工权限判断：麻醉医生被拒绝牵引、洗手护士递器械、在旁待命的同事、学员担任与不担任岗位时的身体）、`delegation-theatre.test.ts`（经交接或放入空孔接过镜头、对准、递器械、按分工权限与岗位分派牵引、跳过并拒绝在旁待命的同事、正在主刀的主刀同事与不参与术野的同事、镜头任务只用观察孔、报告中的称呼）、`tools/field-words.test.ts`（“你”指话语所对的人；学员读到的清点记录）、`agents/joined.test.ts`（担任岗位时的复盘：岗位与学员加入前由团队完成的部分）、`tools/consult-target.test.ts`（按岗位称呼查找）、`assist.test.ts`、`staff-autonomy.test.ts`、`sterile-field.test.ts`、`place-people.test.ts`、`team/policy.test.ts` 与 `team/session-team.test.ts`（手术台旁的助手、洗手护士的递器械、`team ask` / `team count`、主刀同事夹闭前的关键步骤前告知——actorId 与两种语言的告知——、绕过模式下不询问、助手或洗手护士的步骤从不询问）；bench `audit-scope.test.ts`（团队洗手护士的递器械经过授权审计；团队步骤按团队的审批规则审计）；web `npc.test.ts`（每个岗位都有着装，刷手岗位穿无菌衣、戴手套）；world `behaviors.test.ts`（按岗位提供与拒绝操作——洗手护士装钉仓而不能击发、巡回护士开启主机、麻醉医生做肺隔离——，学员不担任岗位与担任岗位、在旁待命的同事、主刀同事、提示给出的下一步、`availableActions` 与动作总线的判定一致、快照往返逐字节相同）、`actions.test.ts`（两种语言的拒绝都说明持有者与岗位，不附提示；手术进行中——中转开腹之后也一样——检查术野，手术开始前、关闭或放弃之后、病例离开手术的阶段之后、患者不在团队手术间时则不受限；查找摆放的设备，以及在所站之处查找）、`i18n.test.ts`；病例库索引中的岗位与团队配置同 core `seatsOf` 一致（agent `library.test.ts`）、不带参考解提供的病例及其岗位路径（core `place-path.test.ts`、server `content-places.test.ts`：索引、`/place-path`、相同的岗位、相同的加入——新开始已不提供的岗位中保存的接诊也一样）、网页的岗位选择在每个内置病例中都不显示、`?seat=` / `?lineup=` / `__QA__.start`（四个参数的写法即主刀医生）、完整病例载入后提供的岗位（`seatsOf`），该团队配置或团队情境不提供的岗位如实显示并说明原因（`placeUnavailable` 及其措辞）、服务器提供的病例以岗位开始时与完整病例一样加入、从团队阶段开始的服务器病例同样获取岗位路径——其主刀同事会操作——、无法获取岗位路径时按类别说明、担任岗位时会话保留的设置以及会阻止继续的恢复、视角到手术台旁一次且恢复存档时不再移动、以岗位新开始的接诊先暂停团队——开始本身的回合不询问任何事，团队继续后主刀同事的关键步骤前告知才提出并在卡片上回答，团队一继续即保存接诊、服务器提供的病例在其岗位路径到达后按开始时的判断提供岗位——只获取一次，由选择器开始，与开始共用，获取失败只由下一次开始重新获取——（网页 `places.test.ts`）、每次实景模式下新开始都要经过的唯一关口——不提供的岗位从不发送，当时以提示条说明、岗位各行下方不留任何内容，不结束、不保存、不开始任何接诊，存档自己的岗位不在此判断，不在实景模式时不作判断；引擎的拒绝以界面语言据其原因措辞，切换语言后重新措辞，会话自己的原话按每种语言取得（网页 `start-gate.test.ts`）——、按岗位的手术窗口（网页 `surgery-controls.test.ts`，在四孔病例上——三孔时三名外科医生下第一助手的开始被拒绝，`place-no-part`——）、以学员的语言称呼人员和镜头——“由你握持”，机构名字已说明的只说一次——（网页 `field-names.test.ts`；世界中的标签与地图也一样：`embodied-link.test.ts`、`map-data.test.ts`、`npc.test.ts`——`isQualifiedName`——，同事头像下的说明也一样：`talk.test.ts`）、两种语言的键与占位符（网页 `i18n/positions.test.ts`）；引擎拒绝岗位时只以学员的语言说明、英文留在事件中，会话自己的拒绝可按每种语言再次取得（`placeStartRefusal`、`standInRefusal`），以会阻止主刀同事的设置恢复存档，以及在判断岗位分工之前以该岗位保存的接诊仍以其岗位恢复（agent `team/places.test.ts`）；手术团队面板（网页 `team.test.ts`：在每个岗位上回答说给学员所在成员的话、观察时不提供——主刀同事已放弃或已看到完成的请求不再提供——，不附文字地确认或拒绝复述、回答后在主刀同事接着进行前说明已回答，告知学员的信息复述一次，列出团队成员及其岗位——你、在旁待命、顶班同事、不在场者——，请求一行只属于术者，需要 / 清点即会话的 `team` 操作——拒绝与警告按原话显示——，关键步骤前告知卡片只用于主刀同事的请求，其回答——对话框的按钮与 Esc——就是卡片自己的审批回复，被喊停后继续，跟随操作的任务不列出，走动不算经设备完成的一步，经设备完成的一步按世界对它的称呼显示，失败时说明原因——术野的原因，学员喊停的告知为“你叫停了”），网页存储在默认审批模式下（网页 `store-team.test.ts`：团队的回合——获准与被喊停的关键步骤前告知——不留下任何驱动，团队、工作人员与实时时钟照常走；主刀同事等待尚未回答的学员时团队时钟暂停——其请求从不放弃——，学员回答后继续），同事窗口保留在其中发出的委派以及团队对该同事说的话（网页 `store.test.ts`），委派按钮来自 `RoleState.delegable` 与术野对该同事的判定——绝不是术者的器械、绝不是第三个孔——、委派按名称显示（网页 `talk.test.ts`），按岗位的 `@` 提及经 `lookupStaff` 解析——包括 `@surgeon`，学员自己的岗位按智能体唯一的判定 `ownPlaceWord` 不指他人，解析函数本身仍指向在旁待命的那名成员——、按角色打开的窗口绝不是在旁待命的同事（网页 `app-logic.test.ts`），设备操作与术野检查按世界的判定——学员自己能解决的拒绝仍可点按、原因会说明——（网页 `orders.test.ts`；world `offers.test.ts`：`offers` 与 `searchRefusal` 同动作总线一致、`fixable`、只读），洗手护士工具条——复述并确认后仍显示所要的器械、观察时不提供操作、把手里的东西交给主刀同事——（网页 `scrub-bar.test.ts`），复盘的“首次即正确”只统计学员自己的决策——本次接诊中没有计入该岗位的评分项时显示“未计分”，绝不显示 0 %——（网页 `debrief.test.ts`），担任岗位时锁定示范接诊所用的话即会话自己拒绝示范接诊的原话，两种语言（网页 `demonstration.test.ts`），戴手套的手与按机构岗位的姓名牌（网页 `npc.test.ts`），浏览器中的岗位（e2e `places.spec.ts`：内置病例都不显示岗位行——逐一点击每张病例卡片，时间预算随病例库增长——、示范接诊可用；有团队的病例的岗位——三名外科医生时不提供第一助手，其下说明原因，选回病例原有团队之前“进入世界”不可用并说明原因（提示文字与 `aria-describedby`），双击病例也被拦下，岗位各行滚动到视野内——、从病例卡片自己的“进入”以第一助手开始时站在手术台旁、戴手套、进入后团队按自己的节奏继续并照此保存接诊、示范接诊的按钮——HUD 的、暂停菜单的、面板的“开始”与“观看”——变灰并附会话的原话、手术窗口与团队面板按岗位；在团队从夹闭开始工作的病例中，进入接诊后主刀同事的关键步骤前告知出现在其卡片上，在卡片上同意并完成夹闭）；终端（cli `place.test.ts`：各标志与第一个动作、被拒绝的开始以学员的语言说明，再列出病例提供的岗位——其中有三孔时三名外科医生下的第一助手——、会阻止继续的设置下的恢复、无界面 exec 以 `/team reply` 与 `/operate` 回应主刀同事直到手术关闭——默认审批模式下由其客户端批准关键步骤前告知——、REPL 的岗位信息、“→ 你”与告知的按键、`bench team --seat`——没有病例声明的团队配置属于用法错误，与该配置一起没有病例提供的岗位（三孔时三名外科医生下的第一助手）也是——；agent `commands-team.test.ts`：`/seat`、`/team`、`/operate`、`/field`，观察时的拒绝点名 `/team play`，在 `@` 提及或 `/delegate` 中说出学员自己的岗位；cli `not-scored.test.ts`：两种语言的“评估：未计分”——`/assess`、`exec` 的总结、`sessions show` 已保存的报告——，主刀医生的得分一如既往；bench `not-scored.test.ts`：示范接诊的报告），MCP（`team.test.ts`：`start_case {seat}` 与 `not_embodied`，被拒绝的开始的措辞，再列出提供的岗位，病例中途的 `get_debrief` 只按编号说出学员加入前团队已作答的决策，`team` 工具的回答及对他人消息的拒绝，以该岗位分离被拒绝，默认审批模式下关键步骤前告知被批准与被喊停，attach 模式转发该工具；agent `bridge/world-team.test.ts`：经世界桥接的该工具，走临床医师的工具路径——严格模式先问学员、拒绝规则、学员欠答时的 run 不推进团队；mcp `not-scored.test.ts`：两种语言的 `get_debrief`“未计分”），按岗位的基准测试（bench `team/run.test.ts`：每个岗位直到手术关闭，不提供该岗位的情境被跳过，以运行的语言说明原因——三名外科医生下的第一助手在第二助手不在时运行，其他情境跳过——，接收者经 `memberBody` 解析，手术以病例自己对该手术的名称显示，两种语言，上报给出其原因——主刀同事说明无法继续时以自己的口吻给出——） | 未验证：尚无内容声明主刀同事、团队配置、成员岗位或分工权限 | no — **分工权限在术野中**（docs/PROCEDURE.md §3）、**世界操作中**（§8.2、§8.6）**以及执业范围与委派中**（§8.3）**执行**，尚无内容给操作标注分工权限；手术团队在回应手术台旁的请求时读取它，主刀同事也按它决定向谁请求（扶镜手、负责牵引的助手、洗手护士）；主刀同事只沿参考路径操作（仅限基础解剖）；岗位的分工只沿参考路径判断，内容索引（病例库、服务器的索引、读到完整病例之前浏览器的岗位选择——服务器提供的病例在获取其岗位路径之前——）按全员在场判断——使岗位重新有分工的团队情境，要读到完整病例后才显示——；被拒绝的手术步骤若原因是术野的 `member-absent`，其措辞之后仍附引擎的英文消息；浏览器提供岗位选择并按岗位工作，但请求一行（只属于术者）的牵引每次只给一个方向，洗手护士工具条打开的是术野的器械台（世界中的器械包在器械包处打开），主刀同事等学员回答期间其团队时钟暂停，与文本前端的 `team run` 以及每个操作之后的团队运行相同；沿参考路径在手术之前就开始工作的团队（麻醉前核查、基线清点）尚不能提供岗位（`checkTeamDefinition`：无人会执行参考路径中进入手术阶段的切换）；文本模式的 `exec` 按无界面的审批规则回应主刀同事的关键步骤前告知——除非 `--approval auto --approve-high-risk`，否则就是喊停，须等 `/team reply … confirm`；`bypass` 不询问——，因此在其他模式下，脚本若不经 stream-json 回答，就会在每次告知时喊停主刀同事；加入只推进病历记录，不推进世界中设备的状态机（清点板）；Sign Out 及之后的步骤属于术者；不带参考路径提供的病例沿其旁另行提供的岗位路径加入（start、加入时执行的动作、术者的手术步骤）；手术基准测试不选岗位（BENCHMARK_OPERATIVE.md §1），按岗位的团队基准测试评估各项义务与手术是否关闭，但不评估岗位自身的工作（复述、牵引是否保持、镜头跟随多快）——病例的按岗位评分细则可按岗位自身的步骤与清点计分（`steps`、清点的 `by`），但不计复述与反应快慢——，MCP 中岗位的团队节奏只由其 `team` 工具决定（开始时暂停），担任岗位时只试过离线角色（未在岗位中试过 `characters.engine: "llm"`）。Rel |
+| 藏匿物品与 `search`（§8.6） | yes（团队轮次） | world `conceal.test.ts`（不出现在观察、`find`、`canSee`、记忆与事件中；按 id 或作为目标都被拒绝；在伸手可及处显现，或从患者身上取出到手中；快照保留）；`actions.test.ts`（手术进行中检查术野属于主刀医生和助手，`retract`） | 病例 126 的清点情境（纱布在 Mayo 托盘下、在术野里、已离开手术间） | no — 只有情境能藏匿物品；接诊过程中没有东西会把物品藏起来。Rel |
 
 ### 14.3 已知局限
 
 如实陈述（第 2、3 项于 2026-10-29 重测后已不再出现；第 8、10、11、16 项在 2026-11-12 的审查改变了其所述内容后
-重新表述——P1-8、P2-12、P2-11——第 11、16 项在 2026-11-14 其后续工作补上跟随者自己的路线后再次重新表述——W3；第 19 项说明
-W2 的导联规则止于何处）。
+重新表述——P1-8、P2-12、P2-11——第 11、16 项在 2026-11-14 其后续工作补上跟随者自己的路线后再次重新表述——W3；第 12 项在手术岗位轮次中
+为大模型驱动的角色重新表述；第 19 项说明 W2 的导联规则止于何处）。
 
 1. **团队转移在浏览器中不播放动画。** 转科或带地点的阶段会把患者直接画在到达处，并有
    提示说明地点；由行走者执行的转运（`transport_patient`）会播放动画。
@@ -1858,7 +2132,10 @@ W2 的导联规则止于何处）。
     带路人实际怎么走的。没有用轮椅的转运（`TROLLEY_TYPES` 是病床和平车；内置
     轮椅是固定家具：`wheelchair` 方式留给内容包），转运按步行速度（`WALK_SPEED`）移动，
     交接是到达时站在床旁的人——没有模拟口头交班。
-12. 职员是确定性脚本；世界中没有由模型驱动的职员智能体。
+12. 职员按确定性脚本行动——委派的任务、职员自己的轮次、医护团队的策略。启用大模型驱动的
+    角色（`characters.engine: "llm"`，见 docs/CHARACTERS.md）时，团队成员的模型在规则允许的
+    行动中选择并措辞其所说的话，麻醉医生的报警应答也由模型措辞；模型从不移动身体，从不自选
+    步骤，也从不在这些行动之外行事。
 13. 临床模式下，网页示范接诊（`walk_to`）仍在渲染器碰撞体（同一组碰撞体）上用自己的
     栅格规划；具身模式走世界的规划。
 14. **陪同者在世界模型中没有身体**（IX）：他们画在患者身边并会说话，但感知不列出他们，
@@ -1879,6 +2156,13 @@ W2 的导联规则止于何处）。
     被带离时断开，需要新的 `connect`（§6）；但床旁患者监护仪的 `attached` 由病例记录推导
     （R6）：患者不在时（在 CT 检查床上、被转移）显示 `detached`，回到那张床时又显示
     `attached`，无需新的动作。
+20. **岗位按参考路径对它的要求提供**（docs/TEAM.md §1、§9）：岗位的分工（core
+    `placePartIn`）读自主刀同事沿参考路径的计划向该成员要求的事，绝不读自学员可能向该
+    岗位提出的要求；内容索引（病例库、服务器的索引、读到完整病例之前浏览器的岗位选择，
+    服务器提供的病例在获取其岗位路径之前）按全员在场判断：使岗位重新有分工的团队情境（第二助手不在：三名外科医生时第一助手
+    扶镜）要读到完整病例后才显示，开始的关口读取完整病例。被拒绝的开始只以学员的语言
+    说明原因；被拒绝的手术步骤若原因是术野的 `member-absent`，其措辞之后仍附引擎的
+    英文消息。
 
 ### 14.4 投产所需
 

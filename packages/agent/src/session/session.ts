@@ -13,8 +13,10 @@
  * op dispatch, the learner's tool path, agent turns, the tool path and approval
  * gate, agent models, conversations, external calls, the embodied wiring, resume.
  */
-import { nextEvent, vitalsAt, type PendingEvent, type CaseDefinition, type ClinicalAction, type EquipmentCatalog, type FacilityDefinition, type ReduceResult, type SessionState } from "@clinicalcraft/core";
+import { nextEvent, POSITION_TITLES, t, vitalsAt, type PendingEvent, type CaseDefinition, type ClinicalAction, type EquipmentCatalog, type FacilityDefinition, type Place, type ReduceResult, type SessionState } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type EpisodeTrace, type WorldActionResult, type WorldRuntime } from "@clinicalcraft/world";
+import { TEAM_PROFILE } from "../agents/builtin.js";
+import { RESERVED_COMMAND_NAMES } from "../commands.js";
 import type { AgentProfile, SlashCommand } from "../agents/types.js";
 import type { RoleState } from "./staff-autonomy.js";
 import type { HookRunner } from "../hooks/runner.js";
@@ -24,9 +26,10 @@ import type { ChatMessage } from "../providers/types.js";
 import type { HookEventName, ResolvedSettings } from "../settings/schema.js";
 import { learnerVitals } from "../tools/format.js";
 import type { ToolDefinition, VitalsView } from "../tools/types.js";
-import { rt } from "./i18n.js";
+import { joinList, rt } from "./i18n.js";
 import { SessionKernel } from "./kernel.js";
 import { provenanceNow, restoreRuntime, restoreSession, sessionSnapshot } from "./resume.js";
+import { placeStartRefusal as placeStartWords, standInRefusal as settingsRefusal } from "./team/places.js";
 import { emptyTrace } from "./trace.js";
 import type { ClinicalSessionApi, RecordProvenance, ReplayIssue, SessionOptions, SessionSnapshot } from "./types.js";
 import type { TeamCheckpoint } from "./team/types.js";
@@ -145,6 +148,34 @@ export class ClinicalSession implements ClinicalSessionApi {
     return this.k.registry.get(name);
   }
 
+  /**
+   * Why the session's permission settings — its own, or `settings` — would stop the stand-in surgeon now, in the
+   * session's words (`locale`: by default its language; docs/TEAM.md §1); null while the learner holds no place in the
+   * team, once the encounter has finished or the operation is closed, or when the settings let the stand-in work. A
+   * front-end resuming a saved encounter in a place asks before it goes on — as a start in a place is refused
+   * (`place.standInRefused`) and a `configure` is (`place.configRefused`): the stand-in never meets a refusal by a rule
+   * in the middle of the operation.
+   */
+  standInRefusal(settings?: ResolvedSettings, locale?: string): string | null {
+    const k = this.k;
+    const seat = k.state.seat;
+    if (!seat || k.state.finished || k.state.procedure?.closed) return null;
+    const L = locale ?? k.locale;
+    const why = settingsRefusal(k, k.currentSubmission || k.id, seat, settings ?? k.settings, L);
+    return why ? rt(L, "action.denied", { reason: rt(L, "place.resumeRefused", { place: t(POSITION_TITLES[seat], L), reason: why }) }) : null;
+  }
+
+  /**
+   * Why the session would refuse a start in `seat` now before the engine judges it (docs/TEAM.md §1) — a clinical
+   * session (`not_embodied`), settings that would stop the stand-in surgeon (`permission_denied`) —, in the words the
+   * start's own refusal gives, in `locale` (by default the session's language); null when neither would. For a
+   * front-end that shows a refused start again in another language.
+   */
+  placeStartRefusal(seat: Place, locale?: string): string | null {
+    const k = this.k;
+    return placeStartWords(k, k.currentSubmission || k.id, seat, locale ?? k.locale)?.message ?? null;
+  }
+
   /** Where the learner's body is (embodied mode; the REPL status line), or null. */
   placeLabel(): string | null {
     return this.k.embodied?.roomName(PRIMARY_ACTOR, this.locale) ?? null;
@@ -190,6 +221,11 @@ export class ClinicalSession implements ClinicalSessionApi {
     const hook = await k.runHook({ hook_event_name: "SessionStart", source: resume ? "resume" : "startup" });
     for (const w of hook.warnings) k.emit("", { type: "warning", message: w });
     for (const issue of k.opts.skillIssues ?? []) k.emit("", { type: "warning", message: rt(this.locale, "embodied.skillIssue", { issue }) });
+    // a user or project profile named like the care team's own caller: never used — said, so it is not lost silently
+    if ((k.opts.agents ?? []).some((p) => p.name === TEAM_PROFILE.name)) k.emit("", { type: "warning", message: rt(this.locale, "team.profileReserved") });
+    // a project's or user's command named like a built-in one (`/team`, `/seat`, `/operate`…): never run — said, likewise
+    const reserved = (k.opts.commands ?? []).filter((c) => RESERVED_COMMAND_NAMES.has(c.name)).map((c) => `/${c.name}`);
+    if (reserved.length) k.emit("", { type: "warning", message: rt(this.locale, "cmd.projectReserved", { commands: joinList(this.locale, [...new Set(reserved)]) }) });
     const untrusted = k.opts.skillsUntrusted;
     if (untrusted && k.embodied) k.emit("", { type: "warning", message: rt(this.locale, "embodied.skillsUntrusted", { files: untrusted.files, dir: untrusted.dir }) });
     k.sessionContext.push(...hook.additionalContext);

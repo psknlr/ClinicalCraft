@@ -5,11 +5,12 @@
  * this object; the world only talks to it through `WorldCallbacks`.
  */
 import { encounterClockRuns } from "./clocks.js";
-import type { Op } from "@clinicalcraft/agent";
-import { historyVoice, procedureFor, procedureStateOf, t, type ClinicalAction } from "@clinicalcraft/core";
+import { startRefusalText, type AgentEvent, type Op } from "@clinicalcraft/agent";
+import { historyVoice, POSITION_TITLES, procedureFor, procedureStateOf, t, type CaseDefinition, type ClinicalAction, type Place } from "@clinicalcraft/core";
 import type { BlockInfo, InteractionTarget, SoundKind, WorldCallbacks, WorldSave } from "../contracts.js";
 import { ct, getLocale, initLocale, onLocaleChange, setLocale as setUiLocale, tr, type UiLocale } from "../i18n/index.js";
 import { ApprovalDialog } from "../ui/approval.js";
+import { ScrubBar } from "../ui/scrub-bar.js";
 import { placeAt } from "../world/region.js";
 import { throttleFrame } from "../ui/dom.js";
 import { Hud } from "../ui/hud.js";
@@ -36,12 +37,13 @@ import { imagePanel, reportPanel, type ImageArgs, type ReportArgs } from "../ui/
 import { Toaster, type ToastLevel } from "../ui/toast.js";
 import { ActionFeedback } from "../ui/feedback.js";
 import { playSound } from "./audio.js";
-import { fetchServerCase, loadContent, loadServerContent, type ContentIndex } from "./content.js";
+import { fetchPlacePath, fetchServerCase, loadContent, loadServerContent, PlacePathError, placePaths, type ContentIndex } from "./content.js";
 import type { App, Game, PanelName } from "./context.js";
 import { detectServer, fetchJson, runtimeChoice, STANDALONE, type RuntimeChoice, type ServerInfo } from "./llm.js";
 import { BLOCK_TYPES, download, MAX_IMPORT_BYTES, SaveStore, type BlockType, type Inventory } from "./persistence.js";
+import { heldWear, pendingStart, placeOf, placeUnavailable, savedPlace, startAction, startChoiceFromSearch, startPace, unavailableWords, withStartArgs, type PlaceRefusal, type StartAction, type StartChoice } from "./places.js";
 import { buildLearningRecord } from "./record.js";
-import { startAppSession } from "./session.js";
+import { letTeamGoOn, startAppSession } from "./session.js";
 import { BrowserCamera, BrowserMover } from "./embodied.js";
 import { EmbodiedLink } from "./embodied-link.js";
 import { ExternalControl, externalOffered } from "./external.js";
@@ -97,12 +99,22 @@ export class ClinicalCraftApp implements App {
   readonly feedback: ActionFeedback;
   /** External control of the running encounter (`clinicalcraft mcp --attach`): per encounter, never persisted. */
   readonly scope: ScopeDock;
+  /** The scrub nurse's bar beside the dock (only in that place; non-modal: the encounter's time runs on). */
+  readonly scrub: ScrubBar;
   readonly playback = new OperativePlayback();
   readonly external: ExternalControl;
   private _slot = 0;
   private lastTalk: ConversationArgs = { agent: "patient" };
   private aim: InteractionTarget | null = null;
   private starting = false;
+  /**
+   * The place paths of the cases `clinicalcraft serve` sends without their solution (docs/TEAM.md §1): fetched once the
+   * intro's picker shows such a case (`placeCase`) or a start in a place asks; the selected case's rows are drawn again
+   * when its path comes (not while a start runs: it draws the intro itself when it ends).
+   */
+  private readonly placePaths = placePaths(fetchPlacePath, (id) => {
+    if (!this.game && !this.starting && id === this.selection?.caseId) this.intro.updateCaseStatus();
+  });
   private storeOff: (() => void)[] = [];
   private suppressNotice: string | null = null;
   private lastSave = 0;
@@ -114,6 +126,7 @@ export class ClinicalCraftApp implements App {
     this.hud.update();
     this.panels.update();
     this.scope.update();
+    this.scrub.update();
   });
 
   /** Does the encounter's time run now (`encounterClockRuns`: the case clock, the staff's round and the team's)? */
@@ -150,6 +163,8 @@ export class ClinicalCraftApp implements App {
     // the laparoscopic picture beside the theatre, above any window (below an approval)
     this.scope = new ScopeDock(this);
     dom.approval.before(this.scope.el);
+    this.scrub = new ScrubBar(this);
+    dom.approval.before(this.scrub.el);
     this.intro = new Intro(dom.intro, this);
     this.mover = new BrowserMover({
       renderer: () => this.world.api,
@@ -457,11 +472,11 @@ export class ClinicalCraftApp implements App {
     this.panels.close();
   }
 
-  submit(op: Op, view?: string): string | null {
+  submit(op: Op, view?: string, staff?: string): string | null {
     if (!this.game) return null;
     // embodied: the world judges what an op asks for from where the avatar stands — tell it first
     if (op.type !== "world_pose") this.game.embodied?.syncPose();
-    return this.game.session.submit(op, view);
+    return this.game.session.submit(op, view, staff);
   }
 
   act(action: ClinicalAction, rationale?: string): string | null {
@@ -593,9 +608,10 @@ export class ClinicalCraftApp implements App {
     }
     if (game) {
       game.link.refresh();
-      game.session.reconfigure(this.prefs.value, this.choice(), locale);
+      this.reconfigure(game, locale);
       // a rebuilt scene starts from the facility data: draw the world's physical state again
       game.embodied?.syncScene();
+      this.dressPlayer();
     }
     this.feedback.render();
     this.panels.rebuild();
@@ -605,9 +621,27 @@ export class ClinicalCraftApp implements App {
 
   applySettings(): void {
     const game = this.game;
-    if (game) game.session.reconfigure(this.prefs.value, this.choice(), getLocale());
+    if (game) this.reconfigure(game, getLocale());
     this.intro.render();
     this.hud.update();
+  }
+
+  /**
+   * The settings reach the running session (`configure`). While the learner holds a place in the team the session may
+   * keep its approval mode and practice scope (a change that would stop the stand-in surgeon: `place.configRefused`,
+   * said as a toast): then the preferences take back the values it runs with, so the settings show what it does and the
+   * refused value is not asked again on the next change or language switch.
+   */
+  private reconfigure(game: Game, locale: string): void {
+    void game.session.reconfigure(this.prefs.value, this.choice(), locale).then((kept) => {
+      if (!kept || this.game !== game) return;
+      this.prefs.update((s) => {
+        s.agent.approvalMode = kept.approvalMode;
+        s.agent.practiceScope = kept.practiceScope;
+      });
+      this.panels.update();
+      this.hud.update();
+    });
   }
 
   async backToLibrary(): Promise<void> {
@@ -743,10 +777,76 @@ export class ClinicalCraftApp implements App {
   /* ---------------------------------------------------------------- */
 
   /**
-   * The team scenario a facilitator chose for the next new encounter (`?team=<scenario id>`, or `__QA__.start`'s
-   * `team`): set at `start` when the case has it (docs/TEAM.md §6), otherwise the encounter starts without one.
+   * The start's choices for the next new encounter (docs/EMBODIED.md §2.1): a team scenario a facilitator chose
+   * (`?team=<scenario id>`, set at `start` when the case has it — docs/TEAM.md §6), a place in the care team and a
+   * line-up (`?seat=`, `?lineup=`, the intro's picker, or `__QA__.start`'s). In in-world mode a place is sent only when
+   * the case offers it with the line-up and team scenario chosen (`startCase`, `placeUnavailable`): the session says
+   * whether it can be taken now. Out of in-world mode it is sent, offered or not, and the session refuses any place
+   * (`not_embodied`).
    */
-  private teamScenario: string | null = new URLSearchParams(location.search).get("team");
+  startChoice: StartChoice = startChoiceFromSearch(location.search);
+
+  /**
+   * The last start in a place that did not happen (shown under the intro's picker — out of in-world mode, with no
+   * picker, alone in its place rows — until the next start, worded when shown): refused by the session, a saved
+   * encounter in a place its settings would stop (`resume`), or a place path that could not be had. In in-world mode a
+   * place the case does not offer with the team chosen is never one: the picker says why as the choice stands
+   * (`#place-unavailable`), and the start it holds back only says so as it happens (a toast); out of in-world mode such
+   * a place is sent and the session's refusal of it (`not_embodied`) is one.
+   */
+  placeRefusal: PlaceRefusal | null = null;
+
+  /**
+   * The full case as the intro's place picker reads it (docs/TEAM.md §1; null: not loaded yet) — one served without its
+   * solution with its place path once that has come, so the picker judges each place's part in the operation as the
+   * start will (before, the card's places: `placesOffered`): the fetch begins the first time the picker shows the case.
+   */
+  placeCase(caseId: string): CaseDefinition | null {
+    const def = this.content.peekCase(caseId);
+    if (!def) return null;
+    this.placePaths.prefetch(def);
+    return this.placePaths.peek(def);
+  }
+
+  /**
+   * The intro's picker chose a place in the team or a line-up (null, "" or the operating surgeon's: no place; null or "":
+   * the case's own team).
+   */
+  chooseStart(choice: { seat?: string | null; lineup?: string | null }): void {
+    if (choice.seat !== undefined) this.startChoice.seat = placeOf(choice.seat);
+    if (choice.lineup !== undefined) this.startChoice.lineup = choice.lineup || null;
+  }
+
+  /**
+   * A start in a place in the team, before the encounter is entered (docs/TEAM.md §1): run to its end, so a refusal —
+   * in-world mode, a setting that would stop the stand-in surgeon, the engine's own — is known and shown, and the
+   * notices it gave (joining the team at the table) can follow the welcome. The engine's refusal is worded from its
+   * reason in the UI language (agent `startRefusalText`: people by name, places and line-ups by their words); any other
+   * as the session words it. Its team began paused (`startPace`), so the start takes no team round: nothing waits on an
+   * answer the learner cannot give yet.
+   */
+  private async startInPlace(game: Game, start: StartAction, seat: Place): Promise<{ ok: true; notices: { title: string; body: string }[] } | { ok: false; words: () => string }> {
+    const session = game.session.session;
+    const events: AgentEvent[] = await session.run({ type: "clinical_action", action: start });
+    const said = events.map((e) => e.msg);
+    if (session.state.seat === seat) return { ok: true, notices: said.flatMap((m) => (m.type === "notification" ? [{ title: m.title, body: m.body }] : [])) };
+    const refused = said.find((m) => m.type === "clinical_event" && m.event.type === "action.rejected" && m.event.action === "start");
+    const reason = refused?.type === "clinical_event" && refused.event.type === "action.rejected" ? refused.event.reason : undefined;
+    const engine = (locale: UiLocale) => startRefusalText({ caseDef: game.caseDef, facility: game.facility, locale }, reason);
+    if (engine(getLocale()) !== null) return { ok: false, words: () => engine(getLocale()) ?? "" };
+    // refused before the engine — a clinical encounter, settings that would stop the stand-in —: the session's words,
+    // asked of it in each language while it is open; anything else as it said it
+    const told = said.flatMap((m) => (m.type === "error" || m.type === "warning" ? [m.message] : [])).join("\n");
+    const own: Record<UiLocale, string | null> = { "zh-CN": session.placeStartRefusal(seat, "zh-CN"), en: session.placeStartRefusal(seat, "en") };
+    return { ok: false, words: () => own[getLocale()] ?? told };
+  }
+
+  /** Why a case's place path could not be had (`PlacePathError`), in the UI language now. */
+  private placePathWords(err: unknown): string {
+    if (!(err instanceof PlacePathError)) return tr("intro.place.path.network");
+    if (err.kind === "http") return err.status === 404 ? tr("intro.place.path.notFound") : tr("intro.place.path.http", { status: err.status ?? 0 });
+    return tr(`intro.place.path.${err.kind}`);
+  }
 
   async startCase(caseId: string, facilityId: string, resume: boolean): Promise<void> {
     if (this.starting) return;
@@ -759,11 +859,56 @@ export class ClinicalCraftApp implements App {
         else this.toast(tr("library.loadFailed"), loaded.issues.join("\n") || caseId, "critical");
         return;
       }
-      const caseDef = loaded.def;
+      this.placeRefusal = null;
+      const card = this.content.cards.find((x) => x.id === caseId);
+      // the start's choices, read once — what the picker shows when the start begins is what is sent (it is locked
+      // meanwhile, and nothing below reads the choices again)
+      const wanted = startAction(loaded.def, this.startChoice, card);
+      // a place in the care team joins the team along the case's reference path, and the stand-in surgeon works from its
+      // operative steps: a case served without it (`clinicalcraft serve`) gets its place path fetched beside it — for a
+      // new start in a place, or a saved encounter in one
+      const prior = resume ? this.saves.caseSave(caseId) : null;
+      const seat = prior ? savedPlace(prior.snapshot.actions).seat : (wanted.seat ?? null);
+      // a new start is in-world as the switch stands (a saved encounter keeps its own mode: one in a place is in-world)
+      const inWorld = !!prior || this.preferredEmbodiment() === "embodied";
+      let caseDef: CaseDefinition = loaded.def;
+      if (seat && inWorld) {
+        try {
+          // said on the enter button while it is fetched — or while the fetch the picker began is under way (a bundled
+          // case carries its solution: nothing to fetch)
+          if (this.placePaths.waiting(loaded.def)) this.intro.startNote(tr("intro.place.loading"));
+          caseDef = await this.placePaths.ready(loaded.def);
+        } catch (err) {
+          // the cause as it came goes to the console; the card words it in the UI language as it is when shown
+          console.error(err);
+          const why = () => this.placePathWords(err);
+          this.placeRefusal = { caseId, seat, words: () => tr("intro.place.pathFailedWhy", { why: why() }), ...(prior ? { resume: true } : {}) };
+          this.toast(tr("intro.place.pathFailed"), why(), "critical", "place-refused");
+          this.intro.render();
+          return;
+        }
+      }
+      // the one gate every new in-world start passes (Enter, Start new, a double-click, `?seat=`, `__QA__.start`): a place
+      // the case does not offer with the line-up and team scenario chosen — read from the full case, its place path
+      // fetched — is never sent; nothing of the current encounter or the case's save is touched. The picker says why as
+      // the choice stands (`#place-unavailable`), and the toast says so now. Out of in-world mode the session says why a
+      // place cannot be taken (`not_embodied`), whatever the team chosen.
+      if (!prior && wanted.seat && inWorld) {
+        const offers = card ?? { seats: [], lineups: [] };
+        const why = placeUnavailable(offers, { seat: wanted.seat, lineup: wanted.lineup ?? null }, wanted.team ?? null, caseDef);
+        if (why) {
+          this.toast(tr("intro.place.refused", { place: t(POSITION_TITLES[wanted.seat], getLocale()) }), unavailableWords(why, offers), "warning", "place-refused");
+          this.intro.render();
+          this.intro.revealPlaceRows();
+          return;
+        }
+      }
       if (this.game) await this.endGame(true);
       const save = resume ? this.saves.caseSave(caseId) : null;
       const facility = this.content.facilities.get(save?.facilityId ?? facilityId) ?? this.content.facilities.get(facilityId);
       if (!facility) return;
+      // a new attempt replaces the case's save — put back if the session refuses its place at the start
+      const replaced = resume ? null : { session: this.saves.data.sessions[caseId], world: this.saves.data.worlds[facility.id] };
       if (!resume) {
         delete this.saves.data.sessions[caseId];
         const ws = this.saves.data.worlds[facility.id];
@@ -780,6 +925,9 @@ export class ClinicalCraftApp implements App {
       const catalogs = this.content.catalogsFor(facility);
       const locale = getLocale();
       this.selection = { caseId, facilityId: facility.id };
+      // a new start in a place opens with its team paused: nothing the stand-in surgeon asks (its call-out) comes before
+      // the call-out card can answer it — the team goes on once the encounter is entered (`letTeamGoOn`, below)
+      const teamPace = startPace(save ? null : wanted);
       const session = await startAppSession({
         caseDef,
         facility,
@@ -792,7 +940,7 @@ export class ClinicalCraftApp implements App {
         onTranscriptStopped: () => this.toast(tr("toast.transcriptStopped"), tr("toast.transcriptStoppedBody"), "warning", "transcript-stopped"),
         // "In-world mode" (a save keeps the mode it was recorded in)
         embodiment: this.preferredEmbodiment(),
-        embodied: { mover: this.mover, camera: this.camera },
+        embodied: { mover: this.mover, camera: this.camera, ...(teamPace ? { teamPace } : {}) },
       });
       const slot = slotFor(caseDef, facility);
       const saved: WorldSave | null = this.saves.data.worlds[facility.id] ?? null;
@@ -821,7 +969,7 @@ export class ClinicalCraftApp implements App {
         locale: () => getLocale(),
         playing: () => this.isPlaying(),
         activeStaff: () => this.game?.activeStaff ?? null,
-        staffFor: (agent) => staffForAgent(agent, { facility, slotId: slot?.id ?? null, world: session.world() })?.staffId ?? null,
+        staffFor: (agent) => staffForAgent(agent, { facility, slotId: slot?.id ?? null, world: session.world(), view: { caseDef, state: session.session.state, facility } })?.staffId ?? null,
         agentDriving: () => this.game?.embodied?.agentDriving() ?? false,
         embodied: () => this.game?.embodied ?? null,
         // one pause policy for the encounter's time, the staff's round and the care team's: the team works on while the
@@ -862,6 +1010,42 @@ export class ClinicalCraftApp implements App {
       this.lastTalk = {
         agent: historyVoice(caseDef, session.session.state) === "companion" ? "companion" : "patient",
       };
+      const start = pendingStart(session.session.state, wanted);
+      let notices: { title: string; body: string }[] = [];
+      const held = save ? session.session.state.seat : undefined;
+      if (held) {
+        // a saved encounter in a place: the settings it would go on with must let the stand-in surgeon work — asked of the
+        // session as a start in a place is; refused, nothing is entered and the save stays as it was
+        const why = session.session.standInRefusal();
+        if (why) {
+          // its words in each language, asked while the session is open: the card words it in the UI language when shown
+          const own: Record<UiLocale, string | null> = { "zh-CN": session.session.standInRefusal(undefined, "zh-CN"), en: session.session.standInRefusal(undefined, "en") };
+          await this.endGame(false);
+          this.placeRefusal = { caseId, seat: held, words: () => own[getLocale()] ?? why, resume: true };
+          this.toast(tr("intro.place.resumeRefused", { place: t(POSITION_TITLES[held], getLocale()) }), why, "warning", "place-refused");
+          this.intro.render();
+          return;
+        }
+      }
+      if (start?.seat) {
+        // a place in the team: the session accepts the start or says why not — refused, nothing is entered and the
+        // intro shows its words
+        const outcome = await this.startInPlace(game, start, start.seat);
+        if (!outcome.ok) {
+          await this.endGame(false);
+          if (replaced?.session) this.saves.data.sessions[caseId] = replaced.session;
+          if (replaced?.world) this.saves.data.worlds[facility.id] = replaced.world;
+          if (replaced) this.saves.write();
+          this.placeRefusal = { caseId, seat: start.seat, words: outcome.words };
+          this.toast(tr("intro.place.refused", { place: t(POSITION_TITLES[start.seat], getLocale()) }), outcome.words(), "warning", "place-refused");
+          this.intro.render();
+          return;
+        }
+        notices = outcome.notices;
+        // the learner's body joined the team at the operating table (the world's pose): the first-person view follows
+        // it, once — a resume restores the body and the view from the save, never moving them again
+        embodied?.followWorldPose();
+      }
       this.storeOff.push(
         session.store.onEntry((e) => this.onEntry(e)),
         session.store.onChange(() => {
@@ -869,17 +1053,29 @@ export class ClinicalCraftApp implements App {
           this.refresh();
         }),
       );
-      if (!session.session.state.started && !session.session.state.finished) {
-        const team = this.teamScenario && caseDef.team?.scenarios.some((x) => x.id === this.teamScenario) ? this.teamScenario : null;
-        session.act(team ? { type: "start", team } : { type: "start" });
-      }
+      if (start && !start.seat) session.act(start);
+      // the player's hand as their place dresses it (a world reused from another encounter is dressed again)
+      this.dressPlayer();
       this.enter(!!save);
+      for (const n of notices) this.toast(n.title, n.body);
+      // a place taken at this start: entered, with the approval dialog able to show the stand-in's call-out card, its
+      // team goes on at its own pace (as the terminal does once its prompt can answer) — saved again as soon as it does,
+      // so a resume finds it going on rather than paused as it began
+      void letTeamGoOn(session, start, () => {
+        if (this.game === game) this.save();
+      });
     } catch (err) {
       console.error(err);
       this.toast(tr("toast.error"), err instanceof Error ? err.message : String(err), "critical");
     } finally {
       this.starting = false;
     }
+  }
+
+  /** The player's first-person hand as the place they hold dresses it (`heldWear`: scrubbed at the sterile field, else as always). */
+  private dressPlayer(): void {
+    const game = this.game;
+    this.world.api?.setPlayerWear(heldWear(game ? game.session.session.state.seat : null));
   }
 
   private enter(resumed: boolean): void {
@@ -1016,6 +1212,8 @@ export class ClinicalCraftApp implements App {
       if (this.game) this.save();
     }
     this.hud.update();
+    // the scrub nurse's bar steps aside for every window and comes back with the world
+    this.scrub.update();
   }
 
   /** Everything under a modal is inert (no focus, no clicks, hidden from assistive tech). */
@@ -1183,10 +1381,11 @@ export class ClinicalCraftApp implements App {
       say: (text: string, to = "patient", staff?: string) => app.say(text, to, staff ?? null),
       /** Deterministic engine action without the approval gate (test set-up only). */
       dispatch: (action: ClinicalAction) => app.game?.session.session.dispatch(action) ?? null,
-      start: (caseId: string, facilityId?: string, resume = false, team?: string) => {
+      /** Start (or resume) a case: `team` a team scenario, `seat` a place in the care team, `lineup` a line-up ("" or absent: none). */
+      start: (caseId: string, facilityId?: string, resume = false, team?: string, seat?: string, lineup?: string) => {
         const card = app.content.cards.find((c) => c.id === caseId);
         const fid = facilityId ?? (card ? app.content.defaultFacility(card)?.id : undefined) ?? "general-hospital";
-        if (team !== undefined) app.teamScenario = team || null;
+        app.startChoice = withStartArgs(app.startChoice, team, seat, lineup);
         return app.startCase(caseId, fid, resume);
       },
       /** Load a full case (its lazy chunk, or the server document); resolves true when it is valid. */

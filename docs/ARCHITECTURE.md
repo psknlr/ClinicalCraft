@@ -411,6 +411,20 @@ checkCatalogs(catalogs): Issue[]; placementBox; rectContains; SPATIAL_TOLERANCE 
 facilityLevels(f): Level[]; defaultLevelId(f); roomLevel(f, room); entityLevel(f, {level?, room?}); buildingLevels(f, b)
                                                         // levels with defaults (implicit "L0"; default level = elevation 0, else first; FACILITIES.md)
 ACTOR_ROLES, DEFAULT_REACH, DEFAULT_LEVEL_ID, WorldPredicateSchema, DeviceBehaviorSchema // schema/facility.ts: embodiment vocabulary (EMBODIED §3, §8)
+StaffPositionSchema, POSITION_TITLES, canonicalPosition, STERILE_POSITIONS, SeatSchema, TEAM_PLACES,
+SurgicalControlSchema, CONTROL_TITLES, DEFAULT_CONTROLS, FIELD_CONTROLS, NON_STERILE_CONTROLS
+                                                        // schema/positions.ts (TEAM.md §1): positions, places, controls — a leaf module
+                                                        // importing only zod (facility.ts imports case.ts, which imports team.ts and
+                                                        // session.ts: those read the positions from the leaf); facility.ts re-exports it
+effectiveTeam, memberPosition, staffPosition, memberControls, fieldControls, bodyControls, seatsOf, canJoinTeam, seatMember,
+placeMember, operatorOf, standingBy, memberBody, refOfBody, joinPath, initialPhase, LEARNER_BODY, DUTY_POSITION, DUTY_PRIORITY,
+normaliseStep, stepPartyRefusal, fieldControlFor, instrumentControl, seatCheck, passingRequired, placeRefs
+                                                        // engine/seats.ts (TEAM.md §1): who holds which position and controls, which
+                                                        // body is whose, which places a learner may take — from the case and the start;
+                                                        // the operative field's gate by control (PROCEDURE.md §3)
+fieldGate(c, s, facility, op, body?): FieldGate | null  // engine/field-gate.ts (PROCEDURE.md §3, §7): whether the field takes a body's step
+                                                        // at all, before the physics — the session's precheck and a front-end's offers
+operateRefusal(c, s, op, actor?): StepRefusal | null    // reducer.ts: the engine's verdict on an operative step without taking it
 PERSONAL_KIT, ROOM_KINDS                                // schema/common.ts: capabilities every learner carries (no equipment needed), room kinds
 DestinationSchema, PostureSchema; RoomTemplateSchema     // schema/case.ts (§2: where a step takes the patient, postures); schema/facility.ts (room templates)
 CAPABILITY_LABELS, capabilityLabels(capabilities, locale): string[]   // i18n.ts: capability display names (zh-CN / en) for every front-end
@@ -434,7 +448,7 @@ fitModel(bounds, ref, footprint): ModelFit; modelScale(ref): Vec3 | undefined; e
 GLB_RENDERER_EXTENSIONS, GLB_DECODER_EXTENSIONS          // extensions the web renderer loads / those that need a decoder (DRACO; KTX2/Basis, not bundled)
 ```
 
-**Operative field** (`engine/procedure`, schema `schema/procedure.ts`; contract [PROCEDURE.md](PROCEDURE.md)): `operate(def, state, op, at)` — the pure step behind the `operate` action, whose result lands in `SessionState.procedure`; `observeField(def, state)` — the operator's view (handles, never duct or vessel names); `evaluateProcedure` — the `procedure` condition leaf; `portReport` and `reach` — port ergonomics; `viewCriteria`/`viewHolds` — safety views judged on the field; `procedureFor(case, state)` — the session's definition with its anatomical variant laid over it (`resolveProcedure`), the one every reader uses. The operative benchmark (`@clinicalcraft/bench` `operative/`, `clinicalcraft bench operative`; [BENCHMARK_OPERATIVE.md](BENCHMARK_OPERATIVE.md)) runs agents on a case's procedure with the variant hidden. `assess` adds `procedure` and, from the case's `safetyGates`, `safety.verdict` (a `safety-critical` gate caps the percentage).
+**Operative field** (`engine/procedure`, schema `schema/procedure.ts`; contract [PROCEDURE.md](PROCEDURE.md)): `operate(def, state, op, at, actor?, ref?)` — the pure step behind the `operate` action (the operator's, or a colleague's: `actor`; `ref` recorded in `ProcedureState.refs` when the step is taken), whose result lands in `SessionState.procedure`. The field answers in **two layers, both pure core** (PROCEDURE.md §3): the **physics** (`engine/procedure`: what a step does, the operator's or a colleague's — the colleague's steps, consent to a hand-over, two hands, the colleague's insert, crossed hands the operator's, whose step an unsafe act or an injury was), and, asked first, the reducer's **gate** (`onOperate`, which only refuses: the step normalised — the stand-in surgeon's steps are the operator's —, `stepPartyRefusal`, `seatCheck` by control, the passes the scrub nurse's place needs); `fieldGate` composes the gate for the session's precheck and a front-end's offers, `operateRefusal` is the engine's verdict on a step without taking it; `observeField(def, state)` — the operator's view (handles, never duct or vessel names); `evaluateProcedure` — the `procedure` condition leaf; `portReport` and `reach` — port ergonomics; `viewCriteria`/`viewHolds` — safety views judged on the field; `procedureFor(case, state)` — the session's definition with its anatomical variant laid over it (`resolveProcedure`), the one every reader uses. The operative benchmark (`@clinicalcraft/bench` `operative/`, `clinicalcraft bench operative`; [BENCHMARK_OPERATIVE.md](BENCHMARK_OPERATIVE.md)) runs agents on a case's procedure with the variant hidden. `assess` adds `procedure` and, from the case's `safetyGates`, `safety.verdict` (a `safety-critical` gate caps the percentage).
 
 ### 3.1 Reducer semantics
 
@@ -442,7 +456,23 @@ GLB_RENDERER_EXTENSIONS, GLB_DECODER_EXTENSIONS          // extensions the web r
   `start` are rejected `not-started`, except `set-phase`, `note`, `flag`.
   `start {variant}` also records the procedure's anatomical variant
   (`SessionState.variant`, hidden state; an unknown one is rejected
-  `unknown-id`; PROCEDURE.md §9).
+  `unknown-id`; PROCEDURE.md §9). `start {seat, lineup}` chooses the
+  learner's place in the case's care team and the team's line-up (TEAM.md
+  §1; an unknown line-up → `unknown-id`): `surgeon` is recorded as no place;
+  a place in the team needs a team whose surgeon names a stand-in, an
+  untouched encounter (nothing accepted before the start), a case that can be
+  joined (`canJoinTeam`: it carries its reference solution or starts in a
+  team phase), a member present in that place and the base variant (else
+  `invalid`), and joins at the team's phase — within the start, the case's
+  reference path after its own start is applied action by action, each
+  `by: "system"`, until the case is in one of the team's phases
+  (`SessionState.joined`); its events follow the start's own, each joined
+  action takes a sequence number of its own (the start is the last of them:
+  `act-<joined.seq>`), and a refused step refuses the start. A session
+  offers a place in-world only (`not_embodied` in a clinical session), and
+  refuses it `permission_denied` when its permission settings would stop the
+  stand-in surgeon, who operates meanwhile (PROTOCOL.md §3.1, TEAM.md §4.5);
+  the browser's case-start card offers the places (EMBODIED.md §2.1).
   After `finish`, everything is rejected `finished`.
 * Static clock: actions cost 0 minutes; turnaround is ignored (results ready
   immediately). Simulated clock: each action advances `clock` by
@@ -837,10 +867,14 @@ See `docs/PROTOCOL.md` for full message shapes. Summary:
   Deterministic `clinical_action` ops work with no LLM at all.
 * **The care team** (`packages/agent/src/session/team/`, docs/TEAM.md) — in in-world mode, a case's room staff work
   on their own: a `TeamScheduler` per session wakes members by rounds; pure role policies (`policy.ts`) decide from
-  each member's own view (what their body perceives, what was said to them, their tasks); their acts are world
-  actions on a nurse's tool path. Driven by the `team` op (the browser's team clock and headless runs alike), saved as
-  a `TeamCheckpoint`, scored by `bench team`. Concealed items and `search` live in the world
-  (`packages/world/src/conceal.ts`).
+  each member's own view (what their body perceives, what was said to them, their tasks); their acts in the world are
+  world actions on a nurse's tool path, and their steps in the operative field — an assistant's traction or camera, the
+  scrub nurse's pass, the stand-in surgeon's operation while the learner holds a place — run the `operate` tool through
+  the one tool path under the team's own caller (agent `team`, the built-in `TEAM_PROFILE`: `operate` and
+  `observe_field` only; the member's body as `actorId`, the step's `ref` from the tool context), each in a turn of its
+  own that always ends; only the stand-in's critical steps ask (the call-out, §4.1). Driven by the `team` op (the
+  browser's team clock and headless runs alike), saved as a `TeamCheckpoint`, scored by `bench team`. Concealed items
+  and `search` live in the world (`packages/world/src/conceal.ts`).
 * **Agents** — markdown + frontmatter definitions (Claude Code subagents):
   `patient` and `companion` (portrayed like standardised patients),
   `nurse` (ISBAR / SBAR), `radiologist`, `pathologist`, `attending`
@@ -891,7 +925,15 @@ See `docs/PROTOCOL.md` for full message shapes. Summary:
   runs the clinical tool through the caller's own tool path (deny rules
   included); a body may only do what its role may (**scope of practice**,
   `tools/scope.ts`: a porter nothing clinical, a nurse no intubation —
-  `NOT_AUTHORIZED` before anyone is asked); every learner-facing vitals
+  `NOT_AUTHORIZED` before anyone is asked) and, in the operating theatre, what
+  its controls allow: the operative field's steps and the theatre's
+  delegation tasks by control (`checkClinicalScope`, `checkTaskScope`), a
+  device operation that names a `control` only for a body holding it
+  (world `DeviceRules.controlsOf`, core `bodyControls`), and the **wound
+  rule** — searching the patient in the team's room while the operation is in
+  progress needs `retract` (world `operationInProgress`, `WOUND_CONTROL`;
+  EMBODIED §8.2, §8.6); front-ends ask the world (`WorldRuntime.offers`,
+  `searchRefusal`), never re-derive it; every learner-facing vitals
   channel goes through `vitalsView()` and shows the bedside only where the
   learner's body can see it; `transport_patient` (and a porter's or nurse's
   delegated transport) takes the patient to a device and back, and an
@@ -919,7 +961,14 @@ and denies always-ask, ask-rule and high-risk ones unless
 `--approve-high-risk` is passed. MCP sessions default to `auto` and turn an
 "ask" into a two-step confirmation (`confirm: true` on a second call that
 repeats the refused one; on a first call it is refused like any other).
-`bypass` is for benchmarks only (PROTOCOL §11).
+`bypass` is for benchmarks only (PROTOCOL §11). The care team's caller
+`team` asks for one thing only: the stand-in surgeon's critical step (clip,
+divide, coagulate, a bail-out) while the learner holds a place — its
+**call-out**, in every mode but `bypass`; a deny rule still stands, and every
+other team step is allowed (PROTOCOL §6, TEAM.md §4.5). The browser shows it
+as the call-out card, the REPL asks it, MCP answers it with its `team` tool,
+and headless text `exec` answers it by the rules above (a denial is the
+learner's Stop).
 
 Rules (`permissions.allow|ask|deny`, Claude Code syntax `tool(pattern)` with
 `*` glob over tool names from PROTOCOL §3, e.g. `intervene(thrombolysis*)`,
@@ -1045,17 +1094,20 @@ spoken by the patient — those come from engine actions.
   and facility tooling (`cases …`, `facilities list|validate|compile`),
   `assets inspect`, `trust`, `serve`, `mcp`, `import-v4`, `eval`, `bench`.
 * **server** — `node:http`: static web, `GET /api/health`, `/api/content/*`
-  (a paginated, filterable case index; cases validated on first request;
-  strong ETags),
+  (a paginated, filterable case index — each entry with the places in its care
+  team and its line-ups —; cases validated on first request and served
+  without their reference solution, the part of it a place in the team needs
+  beside them, `/api/content/cases/:id/place-path`; strong ETags),
   `/api/providers`, `POST /api/llm/stream` (provider-neutral SSE proxy; keys
   stay server-side), `POST /api/transcripts/:id`, local-only assets at
   `/local-assets/*`, the world bridge (`/api/world/sessions…`: a learner's
   live browser session that an attached MCP client may act in — PROTOCOL
   §13); plain HTTP, bound to 127.0.0.1 by default (any other host needs a
   token). Routes: PROTOCOL §11.
-* **mcp** — stdio JSON-RPC 2.0 MCP server exposing 34 tools (case listing
-  and start, the clinical tools, the world tools of an embodied session,
-  the debrief) so Claude Code / Codex / Grok CLI can play the clinician
+* **mcp** — stdio JSON-RPC 2.0 MCP server exposing 43 tools (case listing
+  and start, the clinical tools, the operative field's and the new
+  investigations', the world tools of an embodied session, the care team's
+  `team`, the debrief) so Claude Code / Codex / Grok CLI can play the clinician
   (approval mode `auto`; high-risk actions need a second call with
   `confirm: true` that repeats the refused one; session warnings such as an
   offline fallback come back with each result; `--embodied` makes
@@ -1065,7 +1117,7 @@ spoken by the patient — those come from engine actions.
   with the learner (PROTOCOL §13.7).
 * **bench** — not a front-end for people: `@clinicalcraft/bench` drives
   embodied sessions with a reference, a scripted or a live agent over the
-  41 scenarios of `embodied-v1`, checks outcomes against authoritative
+  46 scenarios of `embodied-v1`, checks outcomes against authoritative
   state and re-checks the clinical acts the engine accepted against the
   spatial policy and the permission ladder (spatial and authorisation
   audits; `clinicalcraft bench`, EMBODIED §13).

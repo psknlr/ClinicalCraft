@@ -28,6 +28,7 @@ import type {
   VitalsSnapshot,
   WorldPredicate as CoreWorldPredicate,
 } from "@clinicalcraft/core";
+import { LEARNER_BODY } from "@clinicalcraft/core";
 import type { WallSpec } from "./walls.js";
 
 /* ------------------------------------------------------------------ */
@@ -45,8 +46,11 @@ export type EntityId = string;
 /** An entity that can act: the learner's avatar (`actor:clinician`), other `actor:*` bodies, or staff (`staff:*`). */
 export type ActorId = string;
 
-/** The learner's avatar (controlled by the human in the browser, or by the clinician agent / autopilot / MCP client). */
-export const PRIMARY_ACTOR: ActorId = "actor:clinician";
+/**
+ * The learner's avatar (controlled by the human in the browser, or by the clinician agent / autopilot / MCP client):
+ * core's `LEARNER_BODY` (`actor:clinician`), one source for the world and the care team's resolvers.
+ */
+export const PRIMARY_ACTOR: ActorId = LEARNER_BODY;
 
 export type EntityKind = "patient" | "staff" | "actor" | "equipment" | "door" | "room" | "level" | "connector" | "item";
 
@@ -335,6 +339,12 @@ export interface Whereabouts {
   toldBy?: ActorId;
   /** `missing`: where it looked and when. */
   missed?: MissedPlace;
+  /**
+   * Believed elsewhere (`last-seen`, `told`, `usual`): the place it is believed at is in the actor's sight from where it
+   * stands — were it there, the actor would perceive it (the same rule: in view, or close by with a line of sight). Not
+   * a sighting: nothing is recorded. Absent otherwise.
+   */
+  inSight?: boolean;
 }
 
 /** The answer to "where is …?" asked of colleagues (`WorldRuntime.askWhereabouts`). */
@@ -826,7 +836,11 @@ export interface ClinicalView {
 
 /** Goals (mineflayer-pathfinder semantics, EMBODIED §7). Ranges in metres from the target footprint. */
 export type NavGoal =
-  | { kind: "point"; x: number; z: number; level?: string; range?: number }
+  /**
+   * `yaw`: the heading to arrive with (radians, `Pose.yaw`'s convention) — a body back where it stood, turned as it
+   * stood; absent: along the walk's last segment (where it stands already: as it is).
+   */
+  | { kind: "point"; x: number; z: number; level?: string; range?: number; yaw?: number }
   | { kind: "entity"; id: EntityId; range?: number }
   | { kind: "interact"; id: EntityId; operation?: string }
   | { kind: "room"; id: string }
@@ -873,6 +887,12 @@ export interface NavRequest {
    * instead of where it really is. The action bus passes the actor's stale beliefs; a custom backend may ignore it.
    */
   believed?: Readonly<Record<EntityId, SeenPlace>>;
+  /**
+   * Where other bodies stand now: a goal cell closer to one of them than a body's depth (`BODY_FOOTPRINT.standing.d`) is
+   * left out — a place to stand that no other body stands on (`WorldRuntime.plan`'s `clear`). A goal whose every cell
+   * is taken fails as it would with none. Walks leave it out: bodies pass and meet.
+   */
+  occupied?: readonly { level: string; x: number; z: number }[];
 }
 
 export type NavPlan =
@@ -886,7 +906,10 @@ export type NavPlan =
       travelSeconds: number;
       /** Final pose (facing the target for interact/look goals). */
       target: Pose;
-      /** The entity whose interaction point was chosen (interact/any goals). */
+      /**
+       * The entity whose interaction point was chosen (interact/any goals); for a goal's `operation` (EMBODIED §7), what
+       * placed the spot: the patient for an operation the patient alone places, else the thing whose operation it is.
+       */
       targetEntity?: EntityId;
     }
   | { ok: false; goal: NavGoal; code: NavErrorCode; message: string; details?: Record<string, unknown> };
@@ -1076,6 +1099,11 @@ export interface WorldActionRequest {
   operation: WorldOperation;
   targetId?: EntityId;
   goal?: NavGoal;
+  /**
+   * The operation's parameters. `navigate`: `clear: true` — a walk to where the body will stand and work (the care
+   * team's walk to the operating table): it ends on a spot no other body stands on (`WorldRuntime.plan`'s `clear`),
+   * else where it would end.
+   */
   parameters?: Record<string, unknown>;
   /** Strict global check (rarely needed). */
   expectedWorldVersion?: number;
@@ -1269,6 +1297,26 @@ export interface WorldRuntime {
   find(actorId: ActorId, query: EntityQuery): ObservedEntity[];
   inspect(actorId: ActorId, id: EntityId): (ObservedEntity & { description: string; usage?: string; operations: { op: string; name: string; available: boolean; reason?: string; code?: string }[] }) | null;
   /**
+   * What the world says now to each operation an entity offers, for this actor (§8.2): the action bus's own checks, in
+   * its order — first where the actor believes a movable thing it does not perceive is (believed elsewhere, or known to
+   * be missing: refused there, `NOT_IN_RANGE`, never by its true place or state — audit P1-8, W1), then its `precheck` —
+   * role and control, availability, reservation and busy, held by another, record binding, state, preconditions; never
+   * where the actor stands, which a short walk fixes — `available` (= `availableActions` for a thing in view, and none
+   * for one believed elsewhere or missing), or the refusal's code and message, and `fixable` when the refusal carries a
+   * way the actor can take (a place to go, then what to do there: the hint the action bus returns on the attempt —
+   * fetch the cart to the patient, wash at the sink, switch the evacuator on, walk to where the thing is believed to
+   * be). Read-only: no trace span, nothing remembered (`inspect` also judges where the actor stands and records the
+   * look). A front-end greys out what is not available and not fixable, and leaves a fixable one to ask (its hint comes
+   * back: "Go there"; docs/EMBODIED.md §8.2). Empty for an unknown id.
+   */
+  offers(actorId: ActorId, id: EntityId): { op: string; available: boolean; code?: WorldErrorCode; reason?: string; fixable?: true }[];
+  /**
+   * Whether a search by this actor — of `targetId`, or where it stands — is refused before it runs, and why: its role,
+   * and the wound rule (§8.6: the patient during the operation, in the team's room, by whoever holds `retract`). The one
+   * check a `search` request goes through. Read-only. Null: the world would carry it out.
+   */
+  searchRefusal(actorId: ActorId, targetId?: EntityId): { code: WorldErrorCode; message: string } | null;
+  /**
    * In-service devices of an equipment type near an entity — the same level, footprint to footprint within `within` m
    * (default the `nearbyState` range), itself excluded — with their behaviour state, nearest first: what a
    * `nearbyState` precondition reads (devices that depend on devices). `states`: every state it is in — a carried
@@ -1311,8 +1359,13 @@ export interface WorldRuntime {
   receiptsToConfirm(actorId: ActorId): HandoffReceipt[];
 
   /* navigation (read-only planning) */
-  /** A route as the actor's navigation would plan it: a goal on a movable thing it believes elsewhere leads to that belief (§4). */
-  plan(actorId: ActorId, goal: NavGoal): NavPlan;
+  /**
+   * A route as the actor's navigation would plan it: a goal on a movable thing it believes elsewhere leads to that belief
+   * (§4). `clear`: a place to stand, not a walk — no goal cell another body stands on (any other actor's or member of
+   * staff's on that level, `NavRequest.occupied`): where a body is put, as a place's start puts the learner's at the
+   * operating table.
+   */
+  plan(actorId: ActorId, goal: NavGoal, opts?: { clear?: boolean }): NavPlan;
 
   /* spatial policy */
   /**

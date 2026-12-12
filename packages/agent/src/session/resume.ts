@@ -100,9 +100,10 @@ function trustedDialogue(k: SessionKernel, entries: readonly unknown[]): Dialogu
  * that predates `dialogue` items (recorded by `start` after `session_meta`).
  */
 export function restoreSession(k: SessionKernel, resume: NonNullable<SessionOptions["resume"]>): DialogueEntry[] {
-  // the original record is replayed (never edited): what the current engine refuses is reported, not silently dropped
+  // the original record is replayed (never edited): what the current engine refuses is reported, not silently dropped —
+  // as a record (`recorded`): a new start's offer rules are not judged again (a place taken before a rule keeps it)
   const original = resume.originalActions ?? resume.actions;
-  const replayed = replay(k.caseDef, original);
+  const replayed = replay(k.caseDef, original, { recorded: true });
   const rejected = new Set(replayed.rejections.map((r) => r.index));
   k.state = replayed.state;
   k.acceptedActions = original.filter((_, i) => !rejected.has(i));

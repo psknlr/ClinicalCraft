@@ -2,7 +2,7 @@
  * `clinicalcraft sessions list|show <id>` — recorded JSONL transcripts.
  */
 import { basename } from "node:path";
-import type { CaseDefinition } from "@clinicalcraft/core";
+import { isScored, type CaseDefinition } from "@clinicalcraft/core";
 import { CaseLibrary, listSessions, readTranscript } from "@clinicalcraft/agent/node";
 import { objectiveTitle, replayTranscript, safetyHeadline, table, type Op, type TranscriptItem } from "@clinicalcraft/agent";
 import { flagBool, flagPositiveInt, UsageError, type ParsedArgs } from "./argv.js";
@@ -103,7 +103,9 @@ export async function sessionsShow(ctx: CliContext, args: ParsedArgs): Promise<n
         else if (msg.type === "assessment") {
           // the safety outcome beside the score (a report saved before it existed has none)
           const safety = safetyHeadline(msg.report?.safety, ctx.locale);
-          ctx.print(p.bold(ctx.t("sessions.score", { percent: safe(msg.report?.score?.percent), safety: safety ? ` · ${safety}` : "" })));
+          // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
+          const scored = msg.report?.score?.possible === undefined || isScored(msg.report.score);
+          ctx.print(p.bold(ctx.t(scored ? "sessions.score" : "assess.notScored", { percent: safe(msg.report?.score?.percent), safety: safety ? ` · ${safety}` : "" })));
         }
         break;
       }

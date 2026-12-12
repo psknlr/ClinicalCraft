@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { ConditionSchema, IdSchema, LocalizedTextSchema } from "./common.js";
+// the leaf module of positions and controls (not facility.ts, which imports case.ts, which imports this module)
+import { StaffPositionSchema, SurgicalControlSchema } from "./positions.js";
 import { ProvenanceTagSchema } from "./procedure.js";
 
 /**
@@ -14,14 +16,18 @@ import { ProvenanceTagSchema } from "./procedure.js";
  * What a member is there for: `circulate` (the circulating nurse — in an emergency room the nurse coordinating at
  * the bedside: notices needs, asks the right colleague, verifies what happened, escalates); `instruments` (the scrub
  * nurse: the sterile instruments — locates, carries and hands them over); `count` (the surgical count); `surgeon`
- * (the clinician in charge: the learner, the operating surgeon in an operating room); `anaesthesia`; `inform` (a
- * colleague who holds information the team needs — the triage nurse who heard it from the family: asked for it, they
- * report it back).
+ * (the clinician in charge: the learner, the operating surgeon in an operating room — the stand-in surgeon while the
+ * learner holds another place); `anaesthesia`; `inform` (a colleague who holds information the team needs — the
+ * triage nurse who heard it from the family: asked for it, they report it back); `assist` (at the table with the
+ * surgeon — a first or second assistant; the member's controls say for what).
  */
-export const TeamDutySchema = z.enum(["circulate", "instruments", "count", "surgeon", "anaesthesia", "inform"]);
+export const TeamDutySchema = z.enum(["circulate", "instruments", "count", "surgeon", "anaesthesia", "inform", "assist"]);
 export type TeamDuty = z.infer<typeof TeamDutySchema>;
 
-/** A staff id of the facility without its prefix (`or-7.scrub-nurse`), or `surgeon`: the operating surgeon (the learner, or a simulated surgeon in observer mode). */
+/**
+ * A staff id of the facility without its prefix (`or-7.scrub-nurse`), or `surgeon`: the operating surgeon (the learner —
+ * the surgeon's stand-in while the learner holds another place —, or a simulated surgeon in observer mode).
+ */
 const MemberRef = z.string().regex(/^(surgeon|[A-Za-z0-9._-]+)$/, "a staff id (or-7.scrub-nurse) or surgeon");
 
 export const TeamMemberSchema = z
@@ -30,9 +36,41 @@ export const TeamMemberSchema = z
     duties: z.array(TeamDutySchema).min(1),
     /** What the team calls this member aloud (default: their name; the learner: "the surgeon" — "the doctor" in an ED team). */
     name: LocalizedTextSchema.optional(),
+    /**
+     * The member's position (default: from the duties, by priority — surgeon, anaesthesia, instruments, assist,
+     * circulate, count). Needed when two members share a duty: a first and a second assistant both `assist`.
+     */
+    position: StaffPositionSchema.optional(),
+    /** The member's controls, replacing their position's defaults (a scrub nurse who also holds the camera). */
+    controls: z
+      .array(SurgicalControlSchema)
+      .min(1)
+      .refine((xs) => new Set(xs).size === xs.length, { message: "each control is listed once" })
+      .optional(),
+    /**
+     * On the `surgeon` member only: the facility staff member who is the operator while the learner holds another place
+     * in the team (a first or second assistant, the scrub nurse) — the stand-in surgeon. A team without one offers the
+     * learner the operating surgeon's place only.
+     */
+    standIn: MemberRef.optional(),
   })
   .strict();
 export type TeamMember = z.infer<typeof TeamMemberSchema>;
+
+/**
+ * A line-up: assistants added to the team for this encounter (`start {lineup}`), the base team staying as it is — a
+ * three-surgeon team beside the two-surgeon one a report describes. Each added member assists (`duties: ["assist"]`).
+ */
+export const TeamLineupSchema = z
+  .object({
+    id: IdSchema,
+    name: LocalizedTextSchema,
+    provenance: ProvenanceTagSchema,
+    note: LocalizedTextSchema.optional(),
+    members: z.array(TeamMemberSchema).min(1),
+  })
+  .strict();
+export type TeamLineup = z.infer<typeof TeamLineupSchema>;
 
 /** Something the team has to provide: an item of a type for a member (the surgeon needs a needle holder). */
 export const TeamNeedSchema = z
@@ -53,7 +91,7 @@ export const TeamNeedSchema = z
 export type TeamNeed = z.infer<typeof TeamNeedSchema>;
 
 /**
- * Information the team has to get to someone (docs/TEAM.md §4.5): a fact the case records — a history item's
+ * Information the team has to get to someone (docs/TEAM.md §4.7): a fact the case records — a history item's
  * recorded answer, never a new one — held by one named member, who learned it (the triage nurse heard it from his
  * wife). The member who circulates asks the holder; the holder reports back; the circulator tells the person who
  * needs it, who reads it back (check-back); only then is it recorded in the case as known to them. Until then, or
@@ -193,6 +231,11 @@ export const CaseTeamSchema = z
      */
     cover: z.array(TeamMemberSchema).default([]),
     scenarios: z.array(TeamScenarioSchema).default([]),
+    /**
+     * Line-ups the encounter may choose at `start {lineup}` (assistants added to the members). Optional with no
+     * default, so a team written before line-ups parses to the same object (its content revision and hash unchanged).
+     */
+    lineups: z.array(TeamLineupSchema).optional(),
     note: LocalizedTextSchema.optional(),
   })
   .strict();

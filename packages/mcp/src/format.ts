@@ -4,7 +4,7 @@
  * assessment ends with the teaching-script notice.
  */
 import { caseHandle, criticalMissLines, decisionNumber, investigationName, joinList, labelledOptions, reviewStatusLine, rt, safetyLines } from "@clinicalcraft/agent";
-import { specialtyLabels, t, type AssessmentReport, type CaseDefinition, type LocalizedText } from "@clinicalcraft/core";
+import { isScored, specialtyLabels, t, type AssessmentReport, type CaseDefinition, type LocalizedText } from "@clinicalcraft/core";
 import { mm } from "./i18n.js";
 
 /**
@@ -138,7 +138,7 @@ export function assessmentText(
   // Critical items missed, prominently — never mid-case (an answer key).
   if ((options.final ?? report.completed) && options.critical !== false) lines.push(...criticalMissLines(c, report, L));
   lines.push(
-    mm(L, "debrief.score", {
+    mm(L, isScored(report.score) ? "debrief.score" : report.seat ? "debrief.notScoredPlace" : "debrief.notScored", {
       percent: report.score.percent,
       earned: report.score.earned,
       possible: report.score.possible,

@@ -80,3 +80,150 @@
     grid-column: 1;
   }
 }
+
+/* ---------------- a place in the team, what the stand-in waits for, the Ask / Need / Count rows ---------------- */
+.team-place {
+  padding: 6px 10px;
+  border-left: 3px solid var(--ok);
+  background: var(--paper);
+}
+.team-awaited {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+}
+.team-awaited .team-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* answered: the stand-in goes on in its next round */
+.team-awaited.answered {
+  border-left-color: var(--ok);
+  background: var(--paper);
+}
+/* the team as it works in this encounter: each member with their position */
+.team-members {
+  list-style: none;
+  margin: 0;
+  padding: 4px 10px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 0.92em;
+}
+.team-member.you {
+  font-weight: 650;
+}
+.team-member.absent {
+  opacity: 0.6;
+}
+/* the HUD's Team button while the stand-in waits for the learner's answer */
+.hud-buttons #team-btn.waits {
+  border-color: var(--gold);
+  color: #fff4cf;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.team-row select {
+  max-width: 100%;
+  min-width: 0;
+}
+.team-why {
+  flex-basis: 100%;
+}
+.team-note {
+  margin: 0;
+}
+.team-done ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.92em;
+}
+.team-receipt.outcome-failed,
+.team-receipt.outcome-cancelled {
+  color: var(--danger);
+}
+
+/* ---------------- the stand-in surgeon's call-out (approval dialog) ---------------- */
+.callout-card .callout-line {
+  font-size: 1.25em;
+}
+.callout-actions button {
+  min-width: 8em;
+}
+
+/* ---------------- the scrub nurse's bar, stacked on the scope dock (`ui/scrub-bar.ts` sets its bottom) ---------------- */
+/* Same column as the dock (left, its width): clear of the hotbar and the aim hint in the middle; hidden while a window
+   is open, so it never covers one; its own Hide folds it to its head. */
+.scrub-bar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  background: #0d1a16f2;
+  color: #e3ecdf;
+  border: 1px solid #3d5d50;
+  box-shadow: 0 6px 24px #0008;
+  font-size: 12px;
+}
+.scrub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+}
+.scrub-head b {
+  flex: 1;
+}
+.scrub-bar[data-collapsed="true"] .scrub-head {
+  justify-content: flex-end;
+}
+.scrub-chip {
+  flex: 1;
+  padding: 1px 6px;
+  font: 700 10.5px var(--mono);
+  color: #e7c36b;
+}
+.scrub-body {
+  display: grid;
+  gap: 5px;
+  padding: 5px 10px 7px;
+  border-top: 1px solid #3d5d50;
+}
+.scrub-bar .scrub-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+/* compact: the bar sits on the dock, under the quest card — never taller than it needs */
+.scrub-bar button {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.scrub-bar .scrub-toggle {
+  padding: 3px 8px;
+}
+
+/* ---------------- the embodiment badge holding a place: the place never shortens, the room's name gives way ---------------- */
+.embodiment-badge.seated {
+  display: flex;
+  text-overflow: clip;
+}
+.embodiment-badge .badge-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.embodiment-badge .badge-seat {
+  flex: none;
+  font-weight: 650;
+}

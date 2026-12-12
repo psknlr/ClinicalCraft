@@ -13,6 +13,8 @@ import { PROCEDURE_EN, PROCEDURE_ZH } from "./i18n-procedure.js";
 import { CHECKLIST_EN, CHECKLIST_ZH } from "./i18n-checklist.js";
 import { COUNT_EN, COUNT_ZH } from "./i18n-count.js";
 import { STUDIES_EN, STUDIES_ZH } from "./i18n-studies.js";
+import { THEATRE_EN, THEATRE_ZH } from "./i18n-theatre.js";
+import { TEAM_WORDS_EN, TEAM_WORDS_ZH } from "./i18n-team-words.js";
 import { SAFETY_EN, SAFETY_ZH } from "./i18n-safety.js";
 import { IMAGING_EN, IMAGING_ZH } from "./i18n-imaging.js";
 
@@ -279,6 +281,7 @@ const EN = {
   "cmd.clear": "Clear conversations (case progress is kept)",
   "cmd.quit": "End the session",
   "cmd.unknown": "Unknown command /{name}. Type /help for the list.",
+  "cmd.projectReserved": "Not used — a built-in command has the same name: {commands}. Rename the project's own command to use it.",
   "cmd.custom.needsModel":
     "/{name} sends a free-text prompt to the {agent}, which needs a language model — it is offline now, and its offline responder would not read your prompt. Configure a provider with /provider. Offline, /hint gives a (scored) hint and /assess the deterministic assessment.",
   "cmd.disabled": "/{name} is not available here — use this front-end's own menus.",
@@ -421,6 +424,8 @@ const EN = {
   "perm.strict": "strict mode asks before every state-changing action ({label}, risk {risk})",
   "perm.defaultAllow": "default mode allows {risk}-risk {label}",
   "perm.defaultAsk": "default mode asks before {risk}-risk {label}",
+  "perm.team.callout": "the stand-in surgeon calls out a critical step before doing it: no objection, or stop",
+  "perm.team.step": "a care team member's own step at the table is not asked about",
   "perm.risk.none": "none",
   "perm.risk.low": "low",
   "perm.risk.moderate": "moderate",
@@ -452,7 +457,11 @@ const EN = {
   "attending.offline.nudge":
     "We're working on: {objective}. What have you found so far, and what is the most important thing you still need to know? If you're stuck, ask me for a hint (or type /hint) — hints count in the score.",
   "attending.offline.done": "You've completed every objective. Before you finish, let's debrief: how did that go for you? Then summarise the key events and your reasoning, and tell me what remains uncertain.",
-  "examiner.offline.narrative": "Teaching-script assessment (not a validated competency score): {percent}% of deterministic rubric points ({earned}/{possible}). {safety}Objectives {done}/{total}. Required history {hAsked}/{hRequired}, required examination {eDone}/{eRequired}. {missing}{judged}",
+  "examiner.offline.narrative": "Teaching-script assessment (not a validated competency score): {score}. {safety}Objectives {done}/{total}. Required history {hAsked}/{hRequired}, required examination {eDone}/{eRequired}. {missing}{judged}",
+  "examiner.offline.score": "{percent}% of deterministic rubric points ({earned}/{possible})",
+  // nothing in the encounter scores (core `isScored`: 0 of 0): not scored, never 0 % — in a place, or operating
+  "examiner.offline.notScoredPlace": "not scored — nothing in this encounter scores your place",
+  "examiner.offline.notScored": "not scored — nothing in this encounter is scored",
   "examiner.offline.missing": "Missed required history: {list}. ",
   "examiner.offline.judged": "{count} communication item(s) need a language-model examiner and were not judged offline.",
   "examiner.unverifiedQuote": "(evidence quote not found in the transcript)",
@@ -497,6 +506,8 @@ const EN = {
   ...CHECKLIST_EN,
   ...COUNT_EN,
   ...STUDIES_EN,
+  ...THEATRE_EN,
+  ...TEAM_WORDS_EN,
   ...SAFETY_EN,
   ...IMAGING_EN,
 } as const;
@@ -738,6 +749,7 @@ const ZH: Record<RuntimeKey, string> = {
   "cmd.clear": "清空对话（保留病例进度）",
   "cmd.quit": "结束会话",
   "cmd.unknown": "未知命令 /{name}，输入 /help 查看命令列表。",
+  "cmd.projectReserved": "未使用——与内置命令同名：{commands}。请为项目自己的命令改名后再使用。",
   "cmd.custom.needsModel": "/{name} 会向 {agent} 发送自由文本提示，这需要语言模型；它目前处于离线状态，离线应答不会读取你的提示。请用 /provider 配置服务商。离线时可用 /hint 获取提示（计分），或用 /assess 查看确定性评估。",
   "cmd.disabled": "这里不支持 /{name}——请使用本界面自己的菜单。",
   "cmd.usage": "用法：/{name} {hint}",
@@ -875,6 +887,8 @@ const ZH: Record<RuntimeKey, string> = {
   "perm.strict": "严格模式下每项改变状态的操作都需要确认（{label}，风险：{risk}）",
   "perm.defaultAllow": "默认模式允许{risk}风险操作 {label}",
   "perm.defaultAsk": "默认模式下{risk}风险操作 {label} 需要确认",
+  "perm.team.callout": "主刀同事在关键步骤前先说出来：无异议，或喊停",
+  "perm.team.step": "手术团队成员在手术台旁自己的操作无需确认",
   "perm.risk.none": "无",
   "perm.risk.low": "低",
   "perm.risk.moderate": "中",
@@ -904,7 +918,10 @@ const ZH: Record<RuntimeKey, string> = {
   "attending.offline.hint": "我们一起想一想。{hint}你下一步打算怎么做？为什么？",
   "attending.offline.nudge": "我们现在的目标是：{objective}。到目前为止你发现了什么？还最需要了解什么？如果卡住了，可以向我要提示（或输入 /hint）——提示会计入评分。",
   "attending.offline.done": "所有目标都已完成。结束之前我们先复盘一下：你感觉这次接诊怎么样？然后总结一下关键经过和你的推理，并说说还有哪些不确定的地方。",
-  "examiner.offline.narrative": "教学脚本评估（并非经过验证的能力评分）：确定性评分项得分 {percent}%（{earned}/{possible}）。{safety}目标完成 {done}/{total}。必问病史 {hAsked}/{hRequired}，必查体格检查 {eDone}/{eRequired}。{missing}{judged}",
+  "examiner.offline.narrative": "教学脚本评估（并非经过验证的能力评分）：{score}。{safety}目标完成 {done}/{total}。必问病史 {hAsked}/{hRequired}，必查体格检查 {eDone}/{eRequired}。{missing}{judged}",
+  "examiner.offline.score": "确定性评分项得分 {percent}%（{earned}/{possible}）",
+  "examiner.offline.notScoredPlace": "未计分——本次接诊中没有计入你担任岗位的评分项",
+  "examiner.offline.notScored": "未计分——本次接诊中没有计分项",
   "examiner.offline.missing": "遗漏的必问病史：{list}。",
   "examiner.offline.judged": "{count} 项沟通类评分需要语言模型考官评判，离线模式下未评判。",
   "examiner.unverifiedQuote": "（在记录中找不到该证据引文）",
@@ -947,6 +964,8 @@ const ZH: Record<RuntimeKey, string> = {
   ...CHECKLIST_ZH,
   ...COUNT_ZH,
   ...STUDIES_ZH,
+  ...THEATRE_ZH,
+  ...TEAM_WORDS_ZH,
   ...SAFETY_ZH,
   ...IMAGING_ZH,
 };

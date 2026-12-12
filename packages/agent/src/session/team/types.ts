@@ -4,12 +4,80 @@
  * whom, the outcome and the world version after it), what each member is doing (tasks) and what each member
  * knows (observations with an evidence reference). Plain JSON: the whole state is a checkpoint.
  */
-import type { TeamDuty, TeamInform, TeamNeed } from "@clinicalcraft/core";
+import type { DirectionName, InjuryKind, InstrumentId, ProcedureOp, ProcedureOpType, TeamDuty, TeamInform, TeamNeed, ZoomLevel } from "@clinicalcraft/core";
 import type { NavGoal } from "@clinicalcraft/world";
 import type { Bilingual } from "./i18n.js";
 
-/** A member's body: `staff:<id>`, or the surgeon's (the learner's avatar). */
+/**
+ * A member's body (core `memberBody`): `staff:<id>`; the learner's avatar for the learner's own member — the surgeon
+ * while the learner operates, the place's member while they hold a place in the team —; the stand-in's staff body for
+ * the surgeon while the learner holds a place.
+ */
 export type MemberId = string;
+
+/**
+ * What can be asked of a colleague in the operative field (docs/TEAM.md §4.4, `team ask`): hold traction with the
+ * instrument in a port (`traction`: `port`, `structure`, `direction`, `force`), let go (`release`: a `port`, or all they
+ * hold), take the camera (`camera`: the camera `port`), aim it (`aim`: a `region`, and a `zoom`), go closer or wider
+ * (`zoom`), pass an instrument (`pass`: `instrument`).
+ */
+export type FieldAskOp = "traction" | "release" | "camera" | "aim" | "zoom" | "pass";
+
+/** A request about the operative field, as it is said and read back (`TeamMessage.about.field`, `TeamTask.field`). */
+export interface FieldAsk {
+  op: FieldAskOp;
+  port?: string;
+  structure?: string;
+  direction?: DirectionName[];
+  force?: "gentle" | "firm" | "excessive";
+  region?: string;
+  zoom?: ZoomLevel;
+  instrument?: InstrumentId;
+}
+
+/**
+ * One step of the stand-in surgeon's plan (docs/TEAM.md §4.5): an operative step of the case's reference solution, in
+ * order — `k`, its index among them, is the plan step's own number (`standin:<k>`, the ref the field records it with).
+ * `actor`: the colleague the reference gives it to (their own step, not the stand-in's: asked of them). `joined`: done
+ * by the system when the learner joined the team (the place's start, `SessionState.joined`) — recorded with no ref,
+ * done all the same.
+ */
+export interface PlanStep {
+  k: number;
+  op: ProcedureOp;
+  actor?: string;
+  joined?: true;
+}
+
+/** An injury a member can tell is there (`MemberView.injuries`): the field shows it, or a colleague said it aloud. */
+export interface SeenInjury {
+  kind: InjuryKind;
+  /** The operator has said it aloud (`recognise` with no actor). */
+  recognised: boolean;
+  /** The colleague who said it aloud first (a staff id), when one did. */
+  calledBy?: string;
+}
+
+/**
+ * A request of the stand-in surgeon's under way (`TeamTask.request`, one at a time; docs/TEAM.md §4.5): what it is for
+ * (`key`: `camera:<k>` — the camera after its scope insert —, `aim:<k>`, `closer:<k>`, `wider:<k>`, `exposure:<k>` — a
+ * traction lost before plan step `k` —, `scope:<k>` — the scope put back —, each of these asked a second time as
+ * `<key>#2`; `pass:<ref>`; `step:<k>` — a colleague's own step of the reference, or one of its own it hands on —;
+ * `stop:<k>` — after the learner stopped its call-out —, `cannot:<k>` — after it could not go on: both answered by the
+ * learner's confirmation), to whom, the request about the field (none for `stop` and `cannot`), the thread it is said
+ * in, how many times it was said, the round it was last said or confirmed in, whether its read-back was confirmed and
+ * whether it was declined.
+ */
+export interface StandInRequest {
+  key: string;
+  to: MemberId;
+  field?: FieldAsk;
+  thread: string;
+  times: number;
+  since: number;
+  confirmed?: boolean;
+  declined?: boolean;
+}
 
 export type MessageKind =
   /** Ask a colleague to do something (an instrument for someone). */
@@ -40,7 +108,11 @@ export interface TeamMessage {
    * What it is about: the need, the item type, the person it is for; a decline's reason code; a count (`count` of
    * `of` accounted for, by item: the `ids` counted at `stage`, what was `missing` or not in the count —
    * `unexpected`), a hold on closure (`hold`), a recount asked for (`recount`), an item set aside off the field
-   * (`setAside`: not in the count); information (`info`: the case's history item, `fact`: its recorded answer as said).
+   * (`setAside`: not in the count); information (`info`: the case's history item, `fact`: its recorded answer as said);
+   * a request about the operative field (`field`: traction, letting go, the camera, a pass — read back and confirmed
+   * like any request); the call-out before the stand-in's critical step (`callout`: the step and the handle it is done
+   * to — a bail-out's strategy —, said as a `notice`; a `request` about it is the stand-in's stop after the learner said
+   * Stop: "Stopped — tell me what you see.", answered with a confirmation).
    */
   about: {
     need?: string;
@@ -58,6 +130,10 @@ export interface TeamMessage {
     setAside?: string[];
     hold?: boolean;
     recount?: boolean;
+    /** Scan the patient for a retained item of the count (the stand-in's ask at closure on an escalated count). */
+    scan?: boolean;
+    field?: FieldAsk;
+    callout?: { op: ProcedureOpType; handle: string };
   };
   room: string;
   patient: string | null;
@@ -81,7 +157,10 @@ export interface ActionReceipt {
   /** The stable action id (a retried id returns the recorded result: exactly once). */
   id: string;
   actor: MemberId;
+  /** A world operation (`navigate`, `hand_over`…), or `operate`: a step in the operative field (`step`). */
   operation: string;
+  /** `operate`: the step, as it was asked of the field (its `op`). */
+  step?: ProcedureOpType;
   target?: string;
   /** Who it was for (a hand-over's recipient). */
   recipient?: MemberId;
@@ -90,6 +169,13 @@ export interface ActionReceipt {
   outcome: "completed" | "failed" | "cancelled";
   code?: string;
   message: string;
+  /**
+   * `operate`, refused: the field's reason in both languages, as the learner is told it (when the field gives one; a
+   * front-end shows it in the learner's language — `code` and `message` are the tool's own, English).
+   */
+  reason?: Bilingual;
+  /** `operate`, refused because the learner answered the stand-in's call-out Stop (not by a rule). */
+  byLearner?: boolean;
   worldVersion: number;
   at: number;
   /** Simulated seconds the act took (walking, the operation). */
@@ -126,9 +212,13 @@ export interface TeamTask {
    * `supply`: see that someone gets an item (the circulator's); `deliver`: take an item to someone (the scrub
    * nurse's); `count`: a count (the counter's); `check`: a count discrepancy seen through — hold, search, recount
    * (the circulator's); `wound`: the surgeon checks the wound (the simulated surgeon's); `inform`: see that information
-   * a colleague holds reaches the person who needs it, read back (the circulator's; `item` is the history item).
+   * a colleague holds reaches the person who needs it, read back (the circulator's; `item` is the history item);
+   * `assist`: a request about the operative field seen through — read back, walked to the table, the port taken, the
+   * step done, reported (an assistant's, the scrub nurse's pass; `field`) — or the camera holder's own following of the
+   * work (`followed`); `operate`: the operator's own plan (the stand-in surgeon's; `cursor`); `scan`: the patient
+   * scanned for a retained item of the count with a device in the room, asked by the surgeon (the circulating nurse's).
    */
-  kind: "supply" | "deliver" | "count" | "check" | "wound" | "inform";
+  kind: "supply" | "deliver" | "count" | "check" | "wound" | "inform" | "assist" | "operate" | "scan";
   need: string;
   /** Equipment type id. */
   item: string;
@@ -153,6 +243,10 @@ export interface TeamTask {
   had?: string[];
   /** Where a multi-step task has got to (`wound`: `searched` once the wound was searched). */
   step?: string;
+  /** `wound`: what the search brought to light (the items it revealed), the items then taken out. */
+  found?: string[];
+  /** `deliver`: the items looked for where the member believed they lay out of sight (each once, `lookFor`). */
+  looked?: string[];
   /** `count`: the number counted; `check`: the discrepancy's progress. */
   counted?: number;
   count?: CountCheck;
@@ -167,6 +261,45 @@ export interface TeamTask {
   relayed?: { at: number; round: number };
   /** `inform`: the information as the holder reported it (said again if the read-back is wrong). */
   fact?: Bilingual;
+  /** `assist`: what was asked of the operative field (the request's `about.field`). */
+  field?: FieldAsk;
+  /**
+   * `assist`, the camera holder's own task of following the work (need `field:follow`; docs/TEAM.md §4.4): the
+   * operator's working region and the camera's aim when they last looked — the work moved on since, they aim there; the
+   * camera aimed elsewhere since (someone asked for it), it stays there until the work moves on.
+   */
+  followed?: { working: string | null; at: string | null };
+  /**
+   * `operate`: where the operator's plan has got to (the next reference step, `PlanStep.k`) — kept for the record only:
+   * the plan is read from the field's own record (`ProcedureState.refs`) every round, never from here.
+   */
+  cursor?: number;
+  /** `operate`: the stand-in's request about the field under way (one at a time). */
+  request?: StandInRequest;
+  /**
+   * `operate`, closure on a count not settled (docs/TEAM.md §4.5): what the count needs (`count` — a count; `scan` — a
+   * scan that excludes a retained item) at the count's status it was asked at (`at`), whom the stand-in asks now, how
+   * many times (at most twice) and when last, the thread it last asked in (`thread`; absent in teams saved before), and
+   * whom it gave up on before (in turn) — the learner's place among them: their count is no longer theirs to say.
+   */
+  countAsk?: { need: "count" | "scan"; at: string; to: MemberId; times: number; since: number; gaveUp: MemberId[]; thread?: string };
+  /** `operate`: the requests already seen through, declined or given up, by key: never made again. */
+  requested?: string[];
+  /** `operate`: of those, the ones declined or given up — not done: the stand-in did, or does, the thing itself. */
+  undone?: string[];
+  /** `operate`: the step the field last refused (its ref), how many times in a row, and the refusal's code. */
+  failed?: { ref: string; times: number; code?: string };
+  /**
+   * `operate`: the step through a device (its ref) the stand-in last walked for — to where the world's check of the
+   * device's operation passes (`DeviceStep.at`): walked to once, then the step is done from where the walk ended.
+   */
+  walked?: string;
+  /**
+   * `operate`: the stand-in's post at the table that walk left (`DeviceStep.at.from`, a point goal with the heading it
+   * stood with there): walked back to once that step is done, before the operation goes on, arriving turned as it stood
+   * (to the patient) — unless another body stands there by then (it works on from where it is).
+   */
+  post?: NavGoal;
   /** Why it ended this way (declined, escalated): a short code, and what was said. */
   reason?: string;
   reasonText?: Bilingual;
@@ -272,10 +405,19 @@ export interface TeamCheckpoint {
   surgeon: SurgeonMode;
 }
 
-/** What a member decides to do this round (at most one). */
+/**
+ * What a member decides to do this round (at most one): say something; act in the world (`act`, the action bus); take
+ * a step in the operative field (`operate`: the `operate` tool with the member's own body, through the team's caller —
+ * carried out once, under the task's next action id, or under `ref` when the step is a plan step of the stand-in
+ * surgeon's: `standin:<k>`, the field's own record of it); look at the field (`observe`: the `observe_field` tool,
+ * through the team's caller); or change their own tasks. A world act with a `ref` is the stand-in's step of the
+ * operation through a device that offers it (the tower's gas: docs/TEAM.md §4.5), recorded with that ref.
+ */
 export type Proposal =
   | { kind: "say"; to: MemberId; message: Pick<TeamMessage, "thread" | "kind" | "text" | "about" | "evidence"> & { replyTo?: string }; patch?: TaskPatch[] }
-  | { kind: "act"; task: string; operation: string; targetId?: string; goal?: NavGoal; parameters?: Record<string, unknown>; recipient?: MemberId; patch?: TaskPatch[] }
+  | { kind: "act"; task: string; operation: string; targetId?: string; goal?: NavGoal; parameters?: Record<string, unknown>; recipient?: MemberId; ref?: string; patch?: TaskPatch[] }
+  | { kind: "operate"; task: string; op: ProcedureOp; ref?: string; patch?: TaskPatch[] }
+  | { kind: "observe"; task: string; patch?: TaskPatch[] }
   | { kind: "update"; patch: TaskPatch[] };
 
 /** A change to the task list: a new task, or fields of an existing one. */

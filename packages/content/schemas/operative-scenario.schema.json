@@ -455,6 +455,22 @@
                     },
                     "recognised": {
                       "type": "boolean"
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -479,12 +495,30 @@
                             "excessive-traction",
                             "continued-after-injury",
                             "insufflation-over-max",
-                            "dissection-beyond-safe-plane"
+                            "dissection-beyond-safe-plane",
+                            "out-of-frame",
+                            "scope-withdrawn-in-bleeding"
                           ]
                         },
                         {
                           "type": "string",
                           "const": "any"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
                         }
                       ]
                     }
@@ -695,7 +729,9 @@
                         "steps",
                         "exchanges",
                         "clashes",
-                        "crossings"
+                        "crossings",
+                        "colleague",
+                        "offView"
                       ]
                     },
                     "gte": {
@@ -707,6 +743,81 @@
                   },
                   "required": [
                     "counter"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "steps": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "hand-over",
+                            "retract",
+                            "release",
+                            "withdraw",
+                            "suction",
+                            "irrigate",
+                            "aim",
+                            "zoom",
+                            "pass",
+                            "recognise",
+                            "insert"
+                          ]
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hand-over",
+                              "retract",
+                              "release",
+                              "withdraw",
+                              "suction",
+                              "irrigate",
+                              "aim",
+                              "zoom",
+                              "pass",
+                              "recognise",
+                              "insert"
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        {
+                          "type": "string",
+                          "const": "any"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "first-assistant",
+                            "second-assistant",
+                            "scrub-nurse"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "const": "operator"
+                        }
+                      ]
+                    },
+                    "gte": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "steps"
                   ],
                   "additionalProperties": false
                 },
@@ -833,6 +944,14 @@
                 },
                 "unsafe": {
                   "type": "boolean"
+                },
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "first-assistant",
+                    "second-assistant",
+                    "scrub-nurse"
+                  ]
                 }
               },
               "additionalProperties": false
@@ -906,6 +1025,18 @@
               "$ref": "#/definitions/Id"
             },
             "team": {
+              "$ref": "#/definitions/Id"
+            },
+            "seat": {
+              "type": "string",
+              "enum": [
+                "surgeon",
+                "first-assistant",
+                "second-assistant",
+                "scrub-nurse"
+              ]
+            },
+            "lineup": {
               "$ref": "#/definitions/Id"
             },
             "by": {
@@ -1390,6 +1521,11 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 80
+            },
+            "ref": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9:._-]+$"
             },
             "by": {
               "type": "string",
@@ -2627,6 +2763,85 @@
           "required": [
             "op",
             "port"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "aim"
+            },
+            "port": {
+              "$ref": "#/definitions/Id"
+            },
+            "at": {
+              "$ref": "#/definitions/Id"
+            }
+          },
+          "required": [
+            "op",
+            "port"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "zoom"
+            },
+            "port": {
+              "$ref": "#/definitions/Id"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "wide",
+                "close"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "port",
+            "level"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "pass"
+            },
+            "instrument": {
+              "type": "string",
+              "enum": [
+                "laparoscope",
+                "grasper",
+                "maryland",
+                "hook",
+                "scissors",
+                "clip-applier",
+                "suction",
+                "retrieval-bag",
+                "cholangiocatheter",
+                "lap-us"
+              ]
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "op",
+            "instrument"
           ],
           "additionalProperties": false
         },

@@ -6,13 +6,15 @@
  * commit, the engine, PostToolUse hooks. Only learner tools may run on this path (never an NPC's or a
  * front-end's), and simulation-owned flags can never be set directly.
  */
-import { ClinicalActionSchema, historyVoice, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
+import { ClinicalActionSchema, historyVoice, LEARNER_BODY, malformedStartReason, refOfBody, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { agentKind } from "../agents/prompts.js";
 import { executeCommand, type CommandHost } from "../commands.js";
 import { actionToolName } from "../permissions.js";
 import { rejectionText } from "../tools/clinical.js";
 import { doseChallengeText, doseQueryReadBack, doseReadBack, orderCheck } from "../tools/dose-order.js";
+import { reasonText } from "../tools/field-words.js";
+import { startRefusalText } from "../start-words.js";
 import { isLearnerTool } from "../tools/learner.js";
 import { actionIntent, spatialCodeOf, spatialRefusal } from "../tools/spatial.js";
 import type { ToolContext, ToolDefinition, ToolOutput } from "../tools/types.js";
@@ -26,6 +28,10 @@ import { MovementRequests } from "./movement.js";
 import { sessionSnapshot } from "./resume.js";
 import { parseLearnerInput, parseMention, resolveAgentAlias } from "./router.js";
 import { staffAgent, staffVoice, type StaffVoice } from "./staff-voice.js";
+import { placeStartRefusal } from "./team/places.js";
+import { OBSERVER_WORDS_COMMAND } from "./team/session-team.js";
+import { ownPlaceWord } from "../tools/position-words.js";
+import { ownPlaceText } from "../commands-world.js";
 import { encounterRoom, lookupStaff, staffChoice } from "../tools/consult-target.js";
 
 /** The learner as the holder of a hold they place or release themselves. */
@@ -59,14 +65,24 @@ export class LearnerPath {
     let body = text;
     // a colleague named — in an `@` mention or the staff picker (id or name) — through the one room-aware resolver
     const room = encounterRoom(k.caseDef, k.facility);
+    // a position in the team ("@first assistant", "@一助", "@扶镜手") is whoever holds it in this encounter
+    let asked = "";
     const lookup = (name: string) => {
-      const r = lookupStaff(k.facility, name, room);
-      return r.kind === "none" ? null : r;
+      const r = lookupStaff(k.facility, name, room, { caseDef: k.caseDef, state: k.state });
+      if (r.kind === "none") return null;
+      asked = name;
+      return r;
     };
     let named = staff ? lookup(staff) : null;
     if (to === null && !named) {
       const mention = parseMention(text, lookup, k.availableAgents());
       if (mention) {
+        // a position word naming the learner's own place names nobody else: the colleague standing by is named by name
+        const own = ownPlaceWord({ caseDef: k.caseDef, state: k.state }, asked);
+        if (own) {
+          k.emit(id, { type: "error", message: ownPlaceText(k.locale, own), code: "own_place" });
+          return;
+        }
         named = mention.found;
         body = mention.text;
       }
@@ -206,6 +222,10 @@ export class LearnerPath {
       snapshot: () => sessionSnapshot(k),
       embodied: () => k.embodied !== null,
       skills: () => k.skillList.map((sk) => ({ id: sk.id, name: t(sk.name, k.locale) })),
+      team: () => (k.team.available() ? (k.team.get()?.checkpoint() ?? null) : null),
+      // the `/team` command's own op: its observer refusal names `/team play`, the command's control
+      teamOp: (op) => k.team.op(id, op, signal, OBSERVER_WORDS_COMMAND),
+      facility: () => k.facility,
       shutdown: async () => {
         k.closing = true;
         k.ops.enqueue(id, { type: "shutdown" }).catch(() => undefined);
@@ -222,7 +242,11 @@ export class LearnerPath {
     const k = this.k;
     const parsed = ClinicalActionSchema.safeParse(raw);
     if (!parsed.success) {
-      k.emit(id, { type: "error", message: rt(k.locale, "error.invalidAction", { errors: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") }), code: "invalid_action" });
+      // a start choosing what is not even an id (a line-up typed as its name): refused as the engine refuses a choice the
+      // case lacks, in the learner's words — as typed, never with the schema's English
+      const words = startRefusalText({ caseDef: k.caseDef, facility: k.facility, locale: k.locale }, malformedStartReason(k.caseDef, raw));
+      if (words !== null) k.emit(id, { type: "warning", message: rt(k.locale, "action.rejected", { code: "invalid", message: words }) });
+      else k.emit(id, { type: "error", message: rt(k.locale, "error.invalidAction", { errors: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") }), code: "invalid_action" });
       return null;
     }
     const action = { ...parsed.data, by: parsed.data.by ?? "learner" } as ClinicalAction;
@@ -280,6 +304,21 @@ export class LearnerPath {
       k.emit(id, { type: "error", message: rt(L, "action.denied", { reason: rt(L, "assist.handEntry") }), code: "permission_denied" });
       return null;
     }
+    // which step of a colleague's plan an operative step is, the care team records — never the learner (docs/TEAM.md)
+    if (requested.type === "operate" && requested.ref !== undefined) {
+      k.emit(id, { type: "error", message: rt(L, "action.denied", { reason: rt(L, "place.refHandEntry") }), code: "permission_denied" });
+      return null;
+    }
+    if (requested.type === "start" && requested.seat !== undefined && requested.seat !== "surgeon") {
+      // a place in the team works with bodies at the table — in-world mode only, facility or none —, and the stand-in
+      // surgeon operates meanwhile through the team's caller: settings that would refuse its steps refuse the place now,
+      // never the stand-in in the middle of the operation (docs/TEAM.md §1)
+      const refused = placeStartRefusal(k, id, requested.seat, L);
+      if (refused) {
+        k.emit(id, { type: "error", message: refused.message, code: refused.code });
+        return null;
+      }
+    }
     // Before the hooks and the gate: they see `answer_decision` input, read letters and numbers first, while the
     // engine reads the action's ids as they are — an id the case lacks would be approved as another option.
     const unanswerable = requested.type === "answer" ? answerActionRefusal(k.caseDef, requested, L, k.state) : null;
@@ -309,13 +348,25 @@ export class LearnerPath {
       }
       const early = tool.precheck?.(args, k.tools.context("learner", id, signal));
       if (early) {
-        const code = spatialCodeOf(early);
+        // a spatial refusal, or an act outside the learner's place (NOT_AUTHORIZED): an error with its code
+        const code = spatialCodeOf(early) ?? ((early.data as { code?: unknown } | undefined)?.code === "NOT_AUTHORIZED" ? "NOT_AUTHORIZED" : null);
         k.emit(id, code ? { type: "error", message: early.output, code } : { type: "warning", message: early.output });
         return null;
       }
       if (await this.authorizeTool(id, tool, args, pre.approved, signal)) return null;
     }
     if (!["start", "set-phase", "note", "flag"].includes(action.type)) k.ensureStarted(id);
+    // the learner's operative step is their body's: the operator's, or in a place in the team that place's member
+    // (core `refOfBody`) — never a name the caller supplies
+    if (action.type === "operate") {
+      const ref = refOfBody(k.caseDef, k.state, LEARNER_BODY);
+      if (ref === null) {
+        k.emit(id, { type: "error", message: rt(L, "action.denied", { reason: rt(L, "place.noPart.you") }), code: "permission_denied" });
+        return null;
+      }
+      const { actor: _none, ...op } = action;
+      action = ref === undefined ? op : { ...op, actor: ref };
+    }
     // Embodied: the body may have moved while the approval was pending — re-check right before the engine commit.
     const embodied = k.embodied;
     const intent = embodied && tool ? actionIntent(action) : null;
@@ -334,8 +385,10 @@ export class LearnerPath {
     if (intent && embodied && tool) {
       await embodied.gate().traced!(PRIMARY_ACTOR, tool.name, args ?? {}, async () => (commit(), { ok: !result.rejected, output: "" }));
     } else commit();
-    // The action type picks the specific wording (a `set-phase` to an automatic phase is "not switchable", not "locked").
-    const rejection = result.rejected ? rt(L, "action.rejected", { code: result.rejected.code, message: rejectionText(L, result.rejected.code, action.type) }) : null;
+    // The action type picks the specific wording (a `set-phase` to an automatic phase is "not switchable", not "locked");
+    // a refused operative step says why in the learner's words with the people's names, then the engine's own English
+    // message word for word
+    const rejection = result.rejected ? rt(L, "action.rejected", { code: result.rejected.code, message: this.rejectionMessage(action, result.rejected, signal) }) : null;
     if (rejection) {
       k.emit(id, { type: "warning", message: rejection });
     } else if (action.type === "ask") {
@@ -380,6 +433,24 @@ export class LearnerPath {
     const text = doseReadBack(k.caseDef, e, k.locale);
     k.conversations.addDialogue({ who: "nurse", speaker, text });
     k.speakLine(id, { agent: "nurse", speaker, text, grounded: [] });
+  }
+
+  /**
+   * What a refusal of the learner's action says: the generic wording — or, for a start, why in the learner's own words
+   * alone (its reason, core `START_REFUSALS`: people by name, places and line-ups by their words; the engine's English
+   * stays in the event and the transcript) —, or, for an operative step and for a start that chooses for the encounter
+   * whose reason has no words (an older transcript's `member-absent`), why in the learner's words with the people's
+   * names (its reason; the generic wording without one), then the engine's own English message word for word.
+   */
+  private rejectionMessage(action: ClinicalAction, rejected: NonNullable<ReduceResult["rejected"]>, signal?: AbortSignal): string {
+    const L = this.k.locale;
+    const generic = rejectionText(L, rejected.code, action.type);
+    const words = action.type === "start" ? startRefusalText({ caseDef: this.k.caseDef, facility: this.k.facility, locale: L }, rejected.reason) : null;
+    if (words !== null) return words;
+    const choice = action.type === "start" && ((action.seat !== undefined && action.seat !== "surgeon") || action.lineup !== undefined || action.team !== undefined);
+    if (action.type !== "operate" && !choice) return generic;
+    const lead = reasonText(this.k.tools.context("learner", this.k.currentSubmission, signal), rejected.reason) ?? generic;
+    return `${lead} ${rejected.message}`;
   }
 
   /**

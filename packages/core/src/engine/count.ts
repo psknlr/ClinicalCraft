@@ -13,6 +13,7 @@
 import { COUNT_SETTLED, type CountPredicate, type CountStatus } from "../schema/common.js";
 import type { CaseDefinition } from "../schema/case.js";
 import type { CountEntry, CountOp, CountRecord, SessionState } from "../schema/session.js";
+import type { Place } from "../schema/positions.js";
 
 /** What the count holds now: the expected items, and those documented as added or transferred. */
 export interface CountLedgerView {
@@ -102,10 +103,13 @@ export function countOpenItems(r: CountRecord | undefined): { missing: string[];
   return { missing: [...(last?.missing ?? [])], unexpected: [...(last?.unexpected ?? [])], detected: [...(lastScan?.detected ?? [])] };
 }
 
-/** Evaluate a `count` condition leaf. */
-export function evaluateCount(s: SessionState, p: CountPredicate): boolean {
+/**
+ * Evaluate a `count` condition leaf. `members` resolves the place a `by` names (who stands in it in the team as it is:
+ * the condition evaluator's; without it a place matches nobody).
+ */
+export function evaluateCount(s: SessionState, p: CountPredicate, members?: (place: Place) => readonly string[]): boolean {
   const r = s.count;
-  if (!r) return p.status !== undefined && (Array.isArray(p.status) ? p.status.includes("none") : p.status === "none") && p.stage === undefined && p.scan === undefined && !p.escalated && !p.unsafe;
+  if (!r) return p.status !== undefined && (Array.isArray(p.status) ? p.status.includes("none") : p.status === "none") && p.stage === undefined && p.scan === undefined && !p.escalated && !p.unsafe && p.by === undefined;
   if (p.status !== undefined) {
     const status = countStatus(r);
     if (!(Array.isArray(p.status) ? p.status.includes(status) : p.status === status)) return false;
@@ -120,7 +124,20 @@ export function evaluateCount(s: SessionState, p: CountPredicate): boolean {
   }
   if (p.escalated !== undefined && r.entries.some((e) => e.op === "escalate") !== p.escalated) return false;
   if (p.unsafe !== undefined && r.unsafe.length > 0 !== p.unsafe) return false;
+  if (p.by !== undefined) {
+    // a count the place's member took after the incision — the baseline, and a count against it before the incision,
+    // settle nothing about closure —, and not a repeat: one said once a colleague's count at the same stage had settled
+    // the record (theirs given up and taken by someone else, then said late) is no part of the place's
+    const theirs = new Set(members?.(p.by) ?? []);
+    if (!r.entries.some((e, i) => e.op === "count" && e.stage !== "baseline" && theirs.has(e.staff) && !repeatsSettled(r, i, e.stage, theirs))) return false;
+  }
   return true;
+}
+
+/** Entry `i`, a count at `stage`, came after a colleague's count at that stage (not `theirs`) had settled the record. */
+function repeatsSettled(r: CountRecord, i: number, stage: string, theirs: ReadonlySet<string>): boolean {
+  const before = r.entries.slice(0, i);
+  return before.some((e) => e.op === "count" && e.stage === stage && !theirs.has(e.staff)) && COUNT_SETTLED.includes(countStatus({ ...r, entries: before }));
 }
 
 /** The outcome of a count op on the record (the reducer applies it). */

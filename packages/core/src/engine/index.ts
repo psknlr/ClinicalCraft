@@ -7,6 +7,53 @@
 export { parseCase, parseFacility, parseCatalog, issuesFromZodError, contentWarnings, formatPath } from "./parse.js";
 export { checkCaseIntegrity } from "./integrity.js";
 export { checkTeamDefinition, teamFacilityIssues } from "./team.js";
+// the care team's positions, places and controls (docs/TEAM.md §1)
+export {
+  bodyControls,
+  canJoinTeam,
+  DUTY_POSITION,
+  DUTY_PRIORITY,
+  dutyPosition,
+  effectiveTeam,
+  fieldControlFor,
+  fieldControls,
+  initialPhase,
+  instrumentControl,
+  isPlace,
+  joinPath,
+  LEARNER_BODY,
+  LEGACY_COLLEAGUE,
+  memberBody,
+  memberControls,
+  memberPosition,
+  normaliseStep,
+  operatingTeam,
+  operatorOf,
+  passingRequired,
+  placeMember,
+  placePartIn,
+  placeRefs,
+  positionOfMember,
+  refOfBody,
+  ROLE_POSITION,
+  seatCheck,
+  seatMember,
+  seatsOf,
+  staffPosition,
+  standingBy,
+  standInOf,
+  stepPartyRefusal,
+  teamMember,
+  type ControlPurpose,
+  type Controls,
+  type FieldGateRefusal,
+  type TeamChoice,
+} from "./seats.js";
+export { placePath, withPlacePath } from "./place-path.js";
+// what along the operation's reference path is asked of a place (docs/TEAM.md §1): a place with no part is not offered
+export { partJudged, placePart, type PlacePart } from "./place-part.js";
+// the operative field's gate before the physics, one composition for the session's precheck and a front-end's offers
+export { fieldGate, type FieldGate, type FieldStep } from "./field-gate.js";
 export { checkContentStandard, citedDois, caseTestUtterances, CONTENT_MINIMUMS, WELL_FORMED_DOI, type TestUtterance } from "./content-standard.js";
 export { verifyCase } from "./verify.js";
 
@@ -14,7 +61,7 @@ export { verifyCase } from "./verify.js";
 export * from "./procedure/index.js";
 
 // session lifecycle
-export { createSession, reduce, replay, RESULTING_ACTS } from "./reducer.js";
+export { createSession, malformedStartReason, operateRefusal, reduce, replay, RESULTING_ACTS, type StepRefusal } from "./reducer.js";
 
 // queries
 export { evaluate, conditionRefs, elapsedSinceLeaves, lastGiven, lastGivenRecord, dosesGiven, maxDosesReached, resultFor, resultKey, parseResultKey, isOrderReady, awaitingAcquisition, activeHolds, type ConditionRef } from "./conditions.js";
@@ -93,7 +140,7 @@ export { doseMentions, doseRoute, parseDose, readingDose, readOrder, ROUTE_WORDS
 export { isHighAlert } from "./high-alert.js";
 
 // assessment
-export { assess, countCriticalAlarms, safetyPassed } from "./assessment.js";
+export { assess, countCriticalAlarms, isScored, safetyPassed, scoresPlace } from "./assessment.js";
 export { ENGINE_VERSION } from "./version.js";
 
 // new investigations (docs/STUDIES.md)

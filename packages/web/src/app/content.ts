@@ -10,13 +10,31 @@
  * page's lifetime — so the UI offers a reload for it). Cases offered
  * by `clinicalcraft serve` join the index from its paginated listing
  * (`GET /api/content/cases`) and load from `/api/content/cases/:id`; an
- * older server without the listing has its cases fetched in full.
+ * older server without the listing has its cases fetched in full. A server
+ * case comes without its reference solution: a start in a place in its care
+ * team fetches beside it what that start needs (`placeReady`:
+ * `GET /api/content/cases/:id/place-path`).
  * Facilities, room templates and equipment catalogs stay bundled (small;
  * the world needs them at once); facilities that place room templates are
  * compiled here (`compileFacility`), so the world only sees flat facilities.
  */
 import { canCompleteWith, caseIndexEntry, compareLibraryOrder, createLimiter, libraryOrder, mapLimit, normalizeIndexEntry, type CaseIndexEntry } from "@clinicalcraft/agent";
-import { compileFacility, facilityCapabilities, parseCase, parseCatalog, parseFacility, parseRoomTemplate, type CaseDefinition, type EquipmentCatalog, type FacilityDefinition, type RoomTemplate } from "@clinicalcraft/core";
+import {
+  ClinicalActionSchema,
+  compileFacility,
+  facilityCapabilities,
+  parseCase,
+  parseCatalog,
+  parseFacility,
+  parseRoomTemplate,
+  standInOf,
+  withPlacePath,
+  type CaseDefinition,
+  type ClinicalAction,
+  type EquipmentCatalog,
+  type FacilityDefinition,
+  type RoomTemplate,
+} from "@clinicalcraft/core";
 import { CASE_FOLDERS, CASE_INDEX, CASE_INDEX_ISSUES } from "virtual:clinicalcraft/case-index";
 
 const caseModules = import.meta.glob("../../../content/cases/*/case.json", { import: "default" }) as Record<string, () => Promise<unknown>>;
@@ -419,4 +437,143 @@ export async function loadServerContent(index: ContentIndex, get: JsonGetter, fe
   const cases = await fetchAll("cases", ids(listing.cases).filter((id) => !known.has(id)));
   added += index.addServerContent({ cases, facilities: [], catalogs: [] });
   return added;
+}
+
+/** Most actions a place path may carry (a case's reference solution is far shorter). */
+const MAX_PLACE_PATH = 5000;
+
+/**
+ * The place path a server sent for a case (`{id, path}`, untrusted): every action valid, or null — never a path for
+ * another case, and never part of one (a path with an action dropped would join the team along another path).
+ */
+export function placePathOf(body: unknown, id: string): ClinicalAction[] | null {
+  const b = body && typeof body === "object" ? (body as { id?: unknown; path?: unknown }) : null;
+  if (!b || b.id !== id || !Array.isArray(b.path) || b.path.length > MAX_PLACE_PATH) return null;
+  const path: ClinicalAction[] = [];
+  for (const a of b.path) {
+    const r = ClinicalActionSchema.safeParse(a);
+    if (!r.success) return null;
+    path.push(r.data as ClinicalAction);
+  }
+  return path;
+}
+
+/**
+ * Why a case's place path could not be had (`PlacePathError.kind`): the server answered with an error (`http`, its
+ * status — 404 from a server without the endpoint), nothing came back in time (`timeout`), the request failed
+ * (`network`), or what came back is not this case's path (`malformed`). The app words each in the UI language.
+ */
+export type PlacePathFailure = "http" | "timeout" | "network" | "malformed";
+
+/** A place path that could not be had: its kind and HTTP status, worded by the app; `message` (the cause as it came) is for the console only. */
+export class PlacePathError extends Error {
+  constructor(
+    readonly kind: PlacePathFailure,
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "PlacePathError";
+  }
+}
+
+/**
+ * `GET /api/content/cases/:id/place-path` from `clinicalcraft serve`: the part of a case's reference solution a place
+ * in its care team needs. Throws a `PlacePathError`: the HTTP status, a timeout, a failed request, an answer not JSON.
+ */
+export async function fetchPlacePath(id: string, timeoutMs = 20_000): Promise<unknown> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`/api/content/cases/${encodeURIComponent(id)}/place-path`, { signal: ctrl.signal, headers: { accept: "application/json" } });
+    const json = (res.headers.get("content-type") ?? "").includes("json") ? ((await res.json().catch(() => null)) as { error?: { message?: unknown } } | null) : null;
+    if (res.ok && json && typeof json === "object") return json;
+    const said = typeof json?.error?.message === "string" ? json.error.message : `HTTP ${res.status}`;
+    throw new PlacePathError(res.ok ? "malformed" : "http", said, res.status);
+  } catch (err) {
+    if (err instanceof PlacePathError) throw err;
+    if (ctrl.signal.aborted) throw new PlacePathError("timeout", `no place path for case "${id}" within ${timeoutMs} ms`);
+    throw new PlacePathError("network", err instanceof Error ? err.message : String(err));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * A case ready for a start in a place in its care team (docs/TEAM.md §1): a bundled case carries its reference
+ * solution; a case `clinicalcraft serve` sends comes without it — and a place joins the team along it, and the stand-in
+ * surgeon works from its operative steps, even where nothing is joined (a case that starts in the team's phase) — so
+ * its place path is fetched beside it (`fetchPath`, default `fetchPlacePath`) and put in as its solution (core
+ * `withPlacePath`): core's own start then joins exactly as it does for the full case, and the stand-in works from the
+ * same steps. Never the rest of the solution. A case that carries its solution, or offers no place in its team (no
+ * team, no stand-in surgeon), is as it is. Throws a `PlacePathError`.
+ */
+export async function placeReady(def: CaseDefinition, fetchPath: (id: string) => Promise<unknown> = fetchPlacePath): Promise<CaseDefinition> {
+  if (!needsPlacePath(def)) return def;
+  const path = placePathOf(await fetchPath(def.id), def.id);
+  if (!path) throw new PlacePathError("malformed", `the server sent no place path for case "${def.id}"`);
+  return withPlacePath(def, path);
+}
+
+/** Whether a case needs its place path fetched for a start in a place (`placeReady`): a team with a stand-in surgeon, and no solution of its own. */
+export function needsPlacePath(def: CaseDefinition): boolean {
+  return !!def.team && !!standInOf(def) && def.solution.length === 0;
+}
+
+/**
+ * The place paths of the cases `clinicalcraft serve` sends without their solution (docs/TEAM.md §1), one fetch per case
+ * at a time: the intro's place picker begins it the first time it shows such a case (`prefetch`), so it judges each
+ * place's part in the operation as the start will; the start waits for the same fetch (`ready`). What came is kept
+ * for the case as it was loaded (a case loaded again is fetched again); a fetch that failed is asked again by the next
+ * start, never by the picker.
+ */
+export interface PlacePaths {
+  /** The case ready for a start in a place (`placeReady`): the fetch under way or done, else a new one. Throws a `PlacePathError`. */
+  ready(def: CaseDefinition): Promise<CaseDefinition>;
+  /** Begins the fetch for a case that needs one (`needsPlacePath`), unless one is under way, came or failed. */
+  prefetch(def: CaseDefinition): void;
+  /** The case with its place path once it has come; the case as it is until then (or when it needs none). */
+  peek(def: CaseDefinition): CaseDefinition;
+  /** Whether a start in a place would wait for this case's path to come (it needs one and has none yet). */
+  waiting(def: CaseDefinition): boolean;
+}
+
+/**
+ * The place paths a page fetches (`PlacePaths`): `fetchPath` asks the server (default `fetchPlacePath`), and `fetched`
+ * hears each case whose path came — the picker draws its rows again.
+ */
+export function placePaths(fetchPath: (id: string) => Promise<unknown> = fetchPlacePath, fetched: (id: string) => void = () => undefined): PlacePaths {
+  type Entry = { base: CaseDefinition; ready: Promise<CaseDefinition>; def?: CaseDefinition; failed?: true };
+  const entries = new Map<string, Entry>();
+  const begin = (def: CaseDefinition): Entry => {
+    const entry: Entry = { base: def, ready: placeReady(def, fetchPath) };
+    entries.set(def.id, entry);
+    entry.ready.then(
+      (full) => {
+        if (entries.get(def.id) !== entry) return;
+        entry.def = full;
+        fetched(def.id);
+      },
+      () => {
+        if (entries.get(def.id) === entry) entry.failed = true;
+      },
+    );
+    return entry;
+  };
+  const current = (def: CaseDefinition): Entry | undefined => {
+    const entry = entries.get(def.id);
+    return entry?.base === def ? entry : undefined;
+  };
+  return {
+    ready: (def) => {
+      if (!needsPlacePath(def)) return Promise.resolve(def);
+      const entry = current(def);
+      return (entry && !entry.failed ? entry : begin(def)).ready;
+    },
+    prefetch: (def) => {
+      if (needsPlacePath(def) && !current(def)) begin(def);
+    },
+    peek: (def) => current(def)?.def ?? def,
+    waiting: (def) => needsPlacePath(def) && !current(def)?.def,
+  };
 }

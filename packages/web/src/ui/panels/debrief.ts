@@ -4,14 +4,15 @@
  * teaching points, references, its clinical review status, notice) plus the `AssessmentReport`
  * visualised — objectives, history/exam coverage, investigation stewardship,
  * first-try decisions, safety events, the operation (cases with a `procedure`,
- * once the case is finished: `debrief-operation.ts`), the rubric (deterministic met/unmet,
+ * once the case is finished: `debrief-operation.ts`), a place in the care team (the place and what the team did
+ * before the learner joined — not credited to them: the agent's `joinedLines`), the rubric (deterministic met/unmet,
  * examiner-judged items with evidence) and the examiner narrative. Scores are
  * formative only (DESIGN_PRINCIPLES §2.6). The safety outcome stands beside the
  * score — passed or not, each critical safety failure and dose error
  * (docs/PROTOCOL.md §3.2) — and a run that did not pass is never shown as passed.
  */
-import { safetySummary, type SafetySummary } from "@clinicalcraft/agent";
-import { availableDecisions, progress, type AssessmentReport, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
+import { joinedLines, safetySummary, type SafetySummary } from "@clinicalcraft/agent";
+import { availableDecisions, isScored, progress, scoresPlace, type AssessmentReport, type CaseDefinition, type SessionState } from "@clinicalcraft/core";
 import type { App } from "../../app/context.js";
 import type { AssessmentView } from "../../app/store.js";
 import { ct, getLocale, joinList, reviewLine, tr, trMaybe } from "../../i18n/index.js";
@@ -59,10 +60,14 @@ function assessmentSection(c: CaseDefinition, view: AssessmentView, offline: boo
     const p = c.phases.find((x) => x.id === phase);
     return `${investigationName(c, id)}${p ? `（${ct(p.label)}）` : ""}`;
   });
+  // a place in the team: the place, and what the team did before the learner joined — shown, never credited to them
+  const joined = new Set(r.joined?.objectives ?? []);
+  const place = joinedLines(c, r, getLocale());
   return h(
     "section",
     { class: "assessment" },
     h("div", { class: "assess-head" }, h("h3", null, tr("debrief.assessment")), h("span", { class: "formative" }, tr("debrief.formative"))),
+    place.length ? h("div", { class: "notice debrief-place", id: "debrief-place", dataset: { seat: r.seat ?? "" } }, place.map((line, i) => h(i === 0 ? "strong" : "p", null, line))) : null,
     h(
       "div",
       { class: "assess-grid" },
@@ -73,7 +78,11 @@ function assessmentSection(c: CaseDefinition, view: AssessmentView, offline: boo
         h(
           "ul",
           { class: "check-list" },
-          r.objectives.map((o) => h("li", { class: o.done ? "ok" : "no" }, h("span", { class: "mark" }, o.done ? "✓" : "·"), ct(c.objectives.find((x) => x.id === o.id)?.title) || o.id)),
+          r.objectives.map((o) =>
+            joined.has(o.id)
+              ? h("li", { class: "joined", title: tr("debrief.byTeam") }, h("span", { class: "mark" }, "—"), ct(c.objectives.find((x) => x.id === o.id)?.title) || o.id, h("small", { class: "muted" }, ` · ${tr("debrief.byTeam")}`))
+              : h("li", { class: o.done ? "ok" : "no" }, h("span", { class: "mark" }, o.done ? "✓" : "·"), ct(c.objectives.find((x) => x.id === o.id)?.title) || o.id),
+          ),
         ),
       ),
       h(
@@ -161,17 +170,21 @@ function assessmentSection(c: CaseDefinition, view: AssessmentView, offline: boo
               r.rubric.map((item) => {
                 const def = c.rubric.find((x) => x.id === item.id);
                 const j = judged.get(item.id);
-                // `scored: false`: its precondition (`scoredWhen`) did not arise — it counts neither way
+                // `scored: false`: another place's item (`seats`), or its precondition (`scoredWhen`) did not arise — it
+                // counts neither way
+                const why = item.scored === false ? notScoredWhy(c, r, item.id) : null;
                 const status =
-                  item.scored === false
-                    ? h("span", { class: "pill pending", title: tr("debrief.notScoredHint") }, tr("debrief.notScored"))
-                    : item.met === true
-                      ? h("span", { class: "pill ok" }, tr("debrief.met"))
-                      : item.met === false
-                        ? h("span", { class: "pill no" }, tr("debrief.unmet"))
-                        : j
-                          ? h("span", { class: `pill ${j.met ? "ok" : "no"} judged` }, j.met ? tr("debrief.judgedMet") : tr("debrief.judgedUnmet"))
-                          : h("span", { class: "pill pending" }, tr("debrief.needsExaminer"));
+                  why === "place"
+                    ? h("span", { class: "pill pending", dataset: { notScored: "place" }, title: tr("debrief.otherPlaceHint") }, tr("debrief.otherPlace"))
+                    : why === "situation"
+                      ? h("span", { class: "pill pending", title: tr("debrief.notScoredHint") }, tr("debrief.notScored"))
+                      : item.met === true
+                        ? h("span", { class: "pill ok" }, tr("debrief.met"))
+                        : item.met === false
+                          ? h("span", { class: "pill no" }, tr("debrief.unmet"))
+                          : j
+                            ? h("span", { class: `pill ${j.met ? "ok" : "no"} judged` }, j.met ? tr("debrief.judgedMet") : tr("debrief.judgedUnmet"))
+                            : h("span", { class: "pill pending" }, tr("debrief.needsExaminer"));
                 return h(
                   "tr",
                   { class: item.critical ? "critical" : undefined, dataset: { item: item.id } },
@@ -213,6 +226,23 @@ function safetyTile(safety: SafetySummary | null): HTMLElement {
 }
 
 /**
+ * The debrief's score tile: the script score's percent — "…" before the report, "—" for an operation's mid-case (it
+ * would tell whether a hidden view or injury holds: docs/PROCEDURE.md §7) — or, for an encounter nothing scores (core
+ * `isScored`: no rubric point possible — a place no rubric item lists), "Not scored" and why (`hint`), never "0%".
+ */
+export function scoreMetric(c: Pick<CaseDefinition, "procedure">, report: Pick<AssessmentReport, "score" | "seat"> | null, unlocked: boolean): { value: string; hint: string | null } {
+  if (!report) return { value: "…", hint: null };
+  if (c.procedure && !unlocked) return { value: "—", hint: null };
+  if (!isScored(report.score)) return { value: tr("debrief.notScored"), hint: tr(report.seat ? "debrief.notScoredPlace" : "debrief.notScoredNone") };
+  return { value: `${report.score.percent}%`, hint: null };
+}
+
+/** The score tile (`scoreMetric`): the hint, when there is one, under its label. */
+function scoreTile(metric: { value: string; hint: string | null }): HTMLElement {
+  return h("div", { id: "debrief-score-metric", dataset: { scored: metric.hint ? "false" : "" } }, h("b", null, metric.value), h("small", null, tr("debrief.metric.score")), metric.hint ? h("small", { class: "score-hint" }, metric.hint) : null);
+}
+
+/**
  * "病例完成 · {title}" unless the case title already carries that prefix (V4 SMZL does); "病例结束 · {title}"
  * when the case ended (finished or timed out) before every objective was done — never "complete" then.
  */
@@ -221,6 +251,28 @@ function debriefTitle(title: string, ended: boolean): string {
   const carries = !!prefix && title.toLowerCase().startsWith(prefix.toLowerCase());
   if (!ended) return carries ? title : tr("debrief.title", { title });
   return tr("debrief.endedTitle", { title: carries ? title.slice(prefix.length).replace(/^[\s·:：-]+/, "") : title });
+}
+
+/**
+ * Why a rubric item the report did not score (`scored: false`) counts neither way: it is another place's — the learner
+ * held a place in the care team and the item does not list it (`seats`, core `scoresPlace`: "Not scored in your place")
+ * — or the situation it scores did not arise (`scoredWhen`). Null for an item the report scored.
+ */
+export function notScoredWhy(c: Pick<CaseDefinition, "rubric">, report: Pick<AssessmentReport, "rubric" | "seat">, itemId: string): "place" | "situation" | null {
+  const item = report.rubric.find((x) => x.id === itemId);
+  if (item?.scored !== false) return null;
+  const def = c.rubric.find((x) => x.id === itemId);
+  return report.seat && def && !scoresPlace(def, { seat: report.seat }) ? "place" : "situation";
+}
+
+/**
+ * The "first try" metric: the learner's decisions answered right the first time, of the decisions that are theirs to
+ * answer — the report's (`report.decisions`: in a place, those the team answered before the learner joined are the
+ * team's, left out, as the CLI's assess summary counts them); before the report, the case's.
+ */
+export function firstTryMetric(c: Pick<CaseDefinition, "decisions">, report: Pick<AssessmentReport, "decisions"> | null): { firstTry: number; of: number } {
+  if (!report) return { firstTry: 0, of: c.decisions.length };
+  return { firstTry: report.decisions.filter((d) => d.firstTryCorrect).length, of: report.decisions.length };
 }
 
 /** The debrief's opening line: completed (✓), or ended with objectives open — by the time limit (⏱) or by finishing early. */
@@ -254,8 +306,7 @@ export function debriefPanel(app: App): () => PanelView {
       clear(content);
       const s = store.snapshot?.state ?? game.session.session.state;
       const report = store.assessment?.report ?? null;
-      const decisions = c.decisions.length;
-      const firstTry = report ? report.decisions.filter((d) => d.firstTryCorrect).length : 0;
+      const { firstTry, of: decisions } = firstTryMetric(c, report);
       const d = c.debrief;
       // Mid-case (e.g. after /assess) only the formative assessment: the authored debrief is the answer.
       const unlocked = debriefUnlocked(c, s);
@@ -281,8 +332,9 @@ export function debriefPanel(app: App): () => PanelView {
           h("div", null, h("b", null, String(s.seen.length)), h("small", null, tr("debrief.metric.seen"))),
           h("div", null, h("b", null, `${firstTry}/${decisions}`), h("small", null, tr("debrief.metric.firstTry"))),
           h("div", null, h("b", null, String(s.hints)), h("small", null, tr("debrief.metric.hints"))),
-          // an operation's score mid-case would tell whether a hidden view or injury holds (docs/PROCEDURE.md §7)
-          h("div", null, h("b", null, report ? (c.procedure && !unlocked ? "—" : `${report.score.percent}%`) : "…"), h("small", null, tr("debrief.metric.score"))),
+          // an operation's score mid-case would tell whether a hidden view or injury holds (docs/PROCEDURE.md §7); an
+          // encounter nothing scores says so, never "0%"
+          scoreTile(scoreMetric(c, report, unlocked)),
           safetyTile(safety),
         ),
         c.clock.mode === "simulated" ? h("p", { class: "small muted", style: "text-align:center" }, tr("debrief.minutes", { n: Math.round(s.clock) })) : null,

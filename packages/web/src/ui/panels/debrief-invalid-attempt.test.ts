@@ -1,7 +1,9 @@
 /**
  * Web feedback and debrief render blocked out-of-order checklist attempts (`safety.invalidAttempts`)
- * separately from actually applied contraindicated interventions (`safety.contraindicated`).
+ * separately from actually applied contraindicated interventions (`safety.contraindicated`) — in a place
+ * in the care team too, beside the place's own notice and the items scored in another place (docs/TEAM.md §1).
  */
+import { readFileSync } from "node:fs";
 import { assess, currentWaypoint, parseCase, progress, replay, vitalsAt, type AssessmentReport, type ClinicalAction, type SessionState } from "@clinicalcraft/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SessionStore, type Configured } from "../../app/store.js";
@@ -9,6 +11,7 @@ import type { App } from "../../app/context.js";
 import { setLocale } from "../../i18n/index.js";
 import { lapCholeCase } from "./__fixtures__/lap-chole-sit.js";
 import { debriefPanel } from "./debrief.js";
+import { PLACES_TEAM, placesCase } from "../../../../core/src/engine/__fixtures__/team-places.js";
 
 class FakeNode {
   childNodes: FakeNode[] = [];
@@ -193,5 +196,63 @@ describe("debrief distinguishes blocked invalid checklist attempts from applied 
     expect(en.textContent).toContain("Contraindicated: Induction");
     expect(en.textContent).toContain("Out-of-order attempt (not applied): WHO Time Out");
     expect(en.textContent).not.toContain("Contraindicated: WHO Time Out");
+  });
+});
+
+describe("the debrief of a place in the care team (docs/TEAM.md §1) keeps blocked checklist attempts apart too", () => {
+  type Json = Record<string, unknown>;
+  const MINI: Json = JSON.parse(readFileSync(new URL("../../../../core/src/engine/__fixtures__/mini-anaphylaxis.case.json", import.meta.url), "utf8"));
+  /**
+   * The mini case with places (core's places fixture: the team works in the observation phase, joined along the
+   * reference path), a checklist step out of order until chlorphenamine is given, and the communication item shared
+   * with the scrub nurse's place (every other item is the operating surgeon's).
+   */
+  function placeCase() {
+    const interventions = [...(MINI.interventions as Json[]), { id: "handover-check", name: L("Handover checklist", "交接核查"), kind: "consult", risk: "none", checklist: true, maxDoses: 1, contraindicatedWhen: { not: { intervened: "chlorphenamine" } } }];
+    const rubric = (MINI.rubric as Json[]).map((r) => (r.id === "comms" ? { ...r, seats: ["surgeon", "scrub-nurse"] } : r));
+    return placesCase(MINI as Json, PLACES_TEAM, { interventions, rubric });
+  }
+
+  it("the place, another place's item not scored in it, the out-of-order attempt (not applied) and the act given while contraindicated, each as it is (en + zh-CN)", () => {
+    const k = placeCase();
+    // in the scrub nurse's place: the start joins the team, then the learner tries the checklist step out of order and
+    // gives the beta blocker while it is contraindicated; the rest of the encounter along the reference path, to its end
+    // (the debrief unlocked: the rubric shows)
+    const rest = k.solution.slice(k.solution.findIndex((a) => a.type === "answer"));
+    const run = replay(k, [{ type: "start", seat: "scrub-nurse" }, { type: "intervene", interventionId: "handover-check" }, { type: "intervene", interventionId: "beta-blocker" }, ...rest]);
+    expect(run.rejections).toEqual([]);
+    const state = run.state;
+    expect(state.joined).toBeDefined();
+    expect(state.finished).toBe(true);
+    const report = assess(k, state);
+    expect(report.seat).toBe("scrub-nurse");
+    expect(report.safety.invalidAttempts?.map((x) => x.interventionId)).toEqual(["handover-check"]);
+    expect(report.safety.contraindicated.map((x) => x.interventionId)).toEqual(["beta-blocker"]);
+    const render = () => {
+      const store = { assessment: { report, narrative: null, judged: [] }, assessing: false, snapshot: null, offline: true, version: 1 };
+      const app = { game: { caseDef: k, session: { store, session: { state } } }, submit: () => undefined } as unknown as App;
+      return debriefPanel(app)().body as unknown as FakeElement;
+    };
+    for (const [locale, place, otherPlace, attempt, contra, notContra] of [
+      ["en", "Your place in the team: scrub nurse.", "Not scored in your place", "Out-of-order attempt (not applied): Handover checklist", "Contraindicated: Propranolol 1 mg IV", "Contraindicated: Handover checklist"],
+      ["zh-CN", "你担任的岗位：洗手护士。", "不计入你担任的岗位", "顺序不符（未执行）：交接核查", "禁忌处置：普萘洛尔1mg静注", "禁忌处置：交接核查"],
+    ] as const) {
+      setLocale(locale);
+      const body = render();
+      const notice = body.findAll((el) => el.getAttribute("id") === "debrief-place" || el.dataset.seat === "scrub-nurse");
+      expect(notice).toHaveLength(1);
+      expect(notice[0]!.textContent).toContain(place);
+      // the items the scrub nurse's place does not list: another place's, said so
+      const others = body.findAll((el) => el.dataset.notScored === "place");
+      expect(others.length).toBe(report.rubric.filter((r) => r.scored === false).length);
+      expect(others.length).toBeGreaterThan(0);
+      expect(others[0]!.textContent).toBe(otherPlace);
+      // the safety events: the blocked attempt apart from the act given while contraindicated
+      const attempts = body.findAll((el) => el.dataset.invalidAttempt === "handover-check");
+      expect(attempts).toHaveLength(1);
+      expect(attempts[0]!.textContent).toContain(attempt);
+      expect(body.textContent).toContain(contra);
+      expect(body.textContent).not.toContain(notContra);
+    }
   });
 });

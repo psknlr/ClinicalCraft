@@ -32,6 +32,15 @@ export function nameLabel(name: string): string {
 }
 
 /**
+ * A world operation done on a thing, in the learner's words: the name that thing's catalog gives it (the world's
+ * `operationTitle`, through `title`: the front-end's world), else `nameLabel` — a catalog operation is never shown by
+ * its id while the world names it.
+ */
+export function operationLabel(op: string, target: string | undefined, title?: (target: string, op: string) => string | null): string {
+  return (target !== undefined ? title?.(target, op) : null) ?? nameLabel(op);
+}
+
+/**
  * The decision a `decision_id` names — its number ("2", "D2", "决策 2", as agents now answer) or its id (the
  * demonstration's walkthrough): `resolveDecisionRef`, as `answer_decision` reads it — by its prompt; with `state`, one
  * still locked by its number only, as the case board shows it (its prompt can state results not yet obtained).

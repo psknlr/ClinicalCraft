@@ -573,21 +573,116 @@ A case can give its room a care team that works on its own in in-world mode — 
 room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
 - the room;
 - the phases in which the team acts;
-- the members and their duties (`circulate`, `instruments`, `count`, `surgeon`, `anaesthesia`, `inform`), and what
-  the team calls a member aloud (`name`: "the doctor" for the learner in an ED team);
+- the members and their duties: `circulate` (the circulating nurse; in an emergency room, the nurse coordinating at
+  the bedside), `instruments` (the scrub nurse), `count`, `surgeon` (the member `surgeon`), `anaesthesia` (the room's
+  anaesthetist), `assist` (a first or second assistant), `inform` (a colleague who holds information the team needs),
+  and what the team calls a member aloud (`name`: "the doctor" for the learner in an ED team);
 - optionally, the count it keeps item by item (`count`: the counted handheld type, when it falls due, and the places
   the circulating nurse searches).
 
 * **Members are the room's own staff** (`teamFacilityIssues`: they work in `team.room`; the member who circulates may
-  be posted nearby — the ED nurse at the station — and comes to the room first); the surgeon is `surgeon` (the
-  learner, the clinician in charge). Somebody must circulate. A facility staff member's `position` keeps their job
-  when a duty would name another (the ED nurse stays a ward nurse, not a theatre circulating nurse).
+  be posted nearby — the ED nurse at the station — and comes to the room first); the surgeon is `surgeon` — the
+  learner, the clinician in charge (in an operating room, operating); or, while the learner holds a place in the team,
+  the stand-in's body (below). Somebody must circulate. A facility staff member's `position` keeps their job when a
+  duty would name another (the ED nurse stays a ward nurse, not a theatre circulating nurse) — in an operating room the
+  two must agree (below).
+* **Positions and controls** (TEAM.md §1). A member's position follows from their duties, by priority (`[count,
+  instruments]` is a scrub nurse); give `position` when two members share a duty — a first and a second assistant
+  both `assist` — or when, in an operating room, the facility gives the staff member another job than their duties
+  name, and keep it the job the facility gives that staff member (`cases validate` refuses a disagreement). Outside
+  an operating room a member who circulates, her duties naming no other position, needs none: she keeps her post's
+  position (the ED nurse stays a ward nurse; the circulating nurse's controls her duty gives her work nothing there).
+  Each position holds default controls; give a member `controls` only where your source says the team divides the
+  work otherwise (the surgeon keeps the camera; the scrub nurse also holds it), and keep `operate` the surgeon's, the
+  sterile field's controls on scrubbed positions and `equipment` / `anaesthesia` on the others. A first assistant
+  holds the camera while no second assistant is present: describe a two-surgeon team as the source reports it and add
+  the second assistant in a line-up, rather than writing the camera in.
+* **Places for the learner.** Name the surgeon's stand-in (`standIn` on the member `surgeon`: a surgeon of the room —
+  facility position `surgeon`, role `attending` or `clinician` — who is not otherwise in the team) to offer the learner
+  the first assistant's, the second assistant's or the scrub nurse's place (`start {seat}`); without one the learner can
+  only operate. A place is offered only to a member present who has a part in the operation along the reference path
+  (TEAM.md §1: a step of their own the stand-in asks of them, the camera, the traction, the passes, the count): with
+  three surgeons on three ports (no assist port) the second assistant holds the camera and nothing is asked of the
+  first assistant, so that line-up does not offer the first assistant's place; on four ports they hold the traction
+  through the assist port. `cases validate` does not flag it: `/seat`, `bench team --seat` and the browser's picker
+  show what each line-up and team scenario offers. A team with a stand-in works in every phase of the operation, and the
+  reference solution must bring the case to the team's phases with every step accepted: a place joins there along that
+  path (`checkTeamDefinition` tries every place). The first of the team's phases along that path must be one of the
+  operation's: the stand-in operates from the moment the learner joins, and nobody else takes the reference's switch
+  into the operation — so a team that also works before it (the Sign In, a baseline count before the incision) cannot
+  name a stand-in yet (`checkTeamDefinition` refuses it). The reference solution's own `start` takes no seat. A session
+  offers a place in-world only, and the stand-in then works this reference path as the operator (TEAM.md §4.5): write a
+  step the operator does with no `actor` (or `surgeon`), a colleague's own step with theirs — a traction through an
+  assist port the stand-in asks the traction assistant for, and a hand-over of the operator's goes to whoever holds the
+  port's control (TEAM.md §4.5). The browser's case-start card offers the places in in-world mode (docs/EMBODIED.md
+  §2.1); a case served by `clinicalcraft serve` is joined along its place path, served beside it. Try each place from
+  the terminal before publishing: `clinicalcraft play <case> --embodied --seat first-assistant [--lineup <id>] [--team
+  <scenario>]` — `/seat` shows the place and who works where, `/team run` lets the stand-in operate until it waits for
+  you, `/team reply …` answers it and `/operate …` does your place's steps (`/team observe` lets the place's own policy
+  play it; a line-up, a team scenario or a place the case does not offer is refused, saying why in the learner's words —
+  "With the line-up “Three surgeons: a second assistant holds the camera”, nothing in this operation is asked of the
+  first assistant: choose the case's own team to take that place." —, then with the places, line-ups and team scenarios
+  it does) — and `clinicalcraft bench team --seat <place> [--lineup <id>] --case <case>` plays every team scenario that
+  offers the place through to the operation's close and skips the others, saying why (TEAM.md §7): a place the stand-in
+  cannot see through there will not work for a learner either. Headless, `clinicalcraft exec --case <case> --embodied
+  --seat <place> --input-format stream-json --output-format stream-json` takes the same start and reads Op JSON lines
+  from its input (`slash_command` ops such as `/team reply …` and `/operate …`, the call-out's own `approval_response`);
+  in text mode the headless approval rules answer the call-out (packages/cli/README.md).
+* **Passes need no authoring.** A pass is needed only in the scrub nurse's place: there every insert, the stand-in's
+  too, waits for the scrub nurse's pass of that instrument (`passingRequired`, PROCEDURE.md §3), and the stand-in asks
+  for each ("Maryland, please."). Nowhere else is one needed, so the reference solution has no `pass` steps and there is
+  no field to set; `cases verify`, the benchmarks and the demonstration pass nothing.
+* **The count at closure, in a place.** The stand-in closes only on a settled count and never waits for it in silence
+  (TEAM.md §4.5): it asks the learner's place when it counts, else the circulating nurse (who counts herself), and on a
+  count escalated after the room was searched asks her to scan the patient with the theatre's RF wand (a device whose
+  operation records the count's `scan`). Keep a circulating nurse in the team, and a wand in the theatre wherever a
+  scenario's count can end escalated: without them the stand-in stops and says why ("I can't go on: … — an X-ray
+  before the patient leaves. …"), and `bench team --seat` scores the operation failed.
+* **Say who is reported and who is authored** (the grounding of a team). A report usually names the operating surgeon
+  and perhaps one assistant; a stand-in, an added line-up's assistants and a relief colleague are teaching staff you
+  authored. Mark line-ups and scenarios `provenance: "authored"` (the browser's picker tags a line-up so: "Three
+  surgeons (authored)") and say in the team's `note` which members the source reports and which are authored (for
+  example, a report that names the operating surgeon and one assistant: a second assistant and a stand-in you add are
+  authored). Their cards and words state only what the case records, as every character's do (§1, grounding).
+* **Tag the theatre's equipment with controls with care** (an operation's `control`, FACILITIES.md; EMBODIED §8.1,
+  §8.2): only a body holding the control does a tagged operation — the learner in a place too —, so **tag an operation
+  only when everyone who should do it holds the control**, and only theatre operations (loading a reload is the scrub
+  nurse's `instruments`, the tower's power the circulating nurse's `equipment`, isolating a lung the anaesthetist's
+  `anaesthesia`). Leave untagged what a body without the control does today: a count board or an RF wand (the
+  operating surgeon, who holds no `count`, may work them; the team's one use of the wand is the circulating nurse's scan
+  when the stand-in surgeon asks for one at closure, TEAM.md §4.3), a camera's white balance, a drainage unit's steps
+  on the ward or in recovery (a ward or recovery nurse holds no control). A member meant to do a tagged step must
+  resolve to a position that holds it: a team membership or a facility `position` (a nurse with neither is a ward
+  nurse, an attending a physician — neither holds a control).
+* **Line-ups** (`lineups`: id, name, provenance, note, members) add assistants for one encounter (`start {lineup}`):
+  new staff of the room, each with the duties `["assist"]` and a first or second assistant's position. Keep the base
+  team as the source reports it and mark an added line-up `provenance: "authored"`.
+* **Rubric items by place** (`rubric[].seats`): an item without `seats` is the operating surgeon's; in another place
+  only the items that list it are scored (the web debrief marks the others "Not scored in your place"), and what the
+  team did before the learner joined is reported apart. List a place only for what that place does (the scrub nurse's
+  passing and the count, not the extraction). **Credit what the place's member did**, not what the operation reaches:
+  the stand-in surgeon closes the operation, keeps traction within bounds and works the camera itself when nobody
+  answers, so an item met by `{"procedure": {"closed": true}}` or by an upper bound alone (`lte`) is met by a learner
+  who does nothing. Read the place's own part (docs/PROCEDURE.md §6, docs/TEAM.md §1):
+  - `{"procedure": {"steps": ["aim", "zoom"], "by": "first-assistant", "gte": 1}}` — steps of the kinds a colleague
+    may take (`hand-over`, `retract`, `release`, `withdraw`, `suction`, `irrigate`, `aim`, `zoom`, `pass`,
+    `recognise`, `insert`; `"any"`: all of them) taken by that place's member — the camera worked, a traction held
+    (`"retract"`), the scrub nurse's passes (`{"steps": "pass", "by": "scrub-nurse", "gte": 1}`); counted from the
+    learner's join on, never the team's steps before it;
+  - `{"procedure": {"steps": ["aim", "zoom"], "by": "operator", "lte": 0}}` in the camera holder's place — the
+    stand-in never had to work the camera itself (it does when a request to the learner is given up: "No — not
+    now."). Pair such an upper bound with an item the place must earn, never on its own;
+  - `{"count": {"by": "scrub-nurse", "status": ["correct", "reconciled"]}}` — the count settled, and a count after the
+    incision taken by that place's member (the learner, in their own place; never the baseline, nor a count said late
+    — after a colleague's count at the same stage had settled the record). Without `by` the item is met when the
+    circulating nurse counts for a silent scrub nurse.
 * **Team scenarios set up conditions, never steps.** A scenario can:
   - post a need (an item for a member, with what the team calls it aloud);
-  - put a member on a break (`absent`), with a relief colleague from another room (`relief`);
+  - put a member on a break (`absent`), with a relief colleague from another room (`relief`) — who takes the place of
+    someone away, never doubles a member who is there (one scrub nurse, one first assistant);
   - move an item beside another placement (in the room, or elsewhere in the hospital), or conceal it (`concealed`:
     where it lies; `inside` + `beside: "patient"`: in the wound);
-  - route information through the team (`inform`, TEAM.md §4.5): a history item the case already records, held by
+  - route information through the team (`inform`, TEAM.md §4.7): a history item the case already records, held by
     one named member or relief colleague (duty `inform`), needed by a member, holding up interventions (`blocks`:
     one id, or every act the missing fact contraindicates — `["tenecteplase", "alteplase"]` — each tracked by
     `bench team`) from a moment on (`when`). Never write a new fact for it: the holder reports the item's recorded
@@ -602,8 +697,8 @@ room's (`acute-ischemic-stroke`) — (contract: [TEAM.md](TEAM.md)):
   `clinicalcraft bench team` scores every scenario against it (all must pass), and the control measures false holds.
   An information scenario pairs naturally with its failure: the holder away (`absent`), expected escalated.
 * **Played alone, a team does nothing.** A start without a team scenario sets nothing up, and a team with no
-  scenario, no count and nothing asked of it takes no round — so adding a team never changes the case's
-  single-learner path, `cases verify` or the in-world demonstration.
+  scenario, no count, no place taken in it, nobody holding the camera port and nothing asked of it takes no round — so
+  adding a team never changes the case's single-learner path, `cases verify` or the in-world demonstration.
 * The counted items are placed one by one in the room (a facility's placements); the baseline is every one in the room,
   by entity id, recorded at the start of an in-world encounter. The count is the case's record (docs/TEAM.md §4.3):
   read it with `{ "count": {…} }` conditions — make the Sign Out contraindicated while it is open
