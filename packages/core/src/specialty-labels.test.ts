@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SPECIALTY_LABELS, specialtyLabel, specialtyLabels } from "./index.js";
 
-/** Specialty ids the content in progress uses (the CMCR collection), beyond the built-in library. */
+/** Specialty ids the content in progress uses (the CMCR collection, the SurgeryCraft SOP cases), beyond the built-in library. */
 const REQUIRED = [
   "colorectal-surgery",
   "hepatobiliary-surgery",
@@ -39,6 +39,10 @@ const REQUIRED = [
   "cardiac-surgery",
   "integrative-medicine",
   "traditional-chinese-medicine",
+  "dentistry",
+  "oral-maxillofacial-surgery",
+  "plastic-surgery",
+  "gynecology",
 ];
 
 function libraryIds(): string[] {
