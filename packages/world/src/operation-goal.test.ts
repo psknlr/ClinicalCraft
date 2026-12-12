@@ -142,6 +142,22 @@ describe("a walk to an operation ends where the world's check of it passes", () 
     expect(!plan.ok && plan.message).toBe('There is no free spot from which "Set it beside the patient" can be done on "Insufflator".');
   });
 
+  it("in an `any` goal, an operation with no spot is dropped wherever it stands: the walk goes to what is left", async () => {
+    const w = gasWorld();
+    // beside the insufflator, its interaction point the nearest: an operation on it that no spot allows is still dropped
+    expect((await w.act({ actorId: A, operation: "approach", targetId: GAS })).status).toBe("completed");
+    const impossible: NavGoal = { kind: "interact", id: GAS, operation: "both" };
+    const lung: NavGoal = { kind: "interact", id: "eq:t-lung" };
+    const alone = ok(w.runtime.plan(A, lung));
+    expect(alone.length).toBeGreaterThan(0);
+    // the leaf with no spot last, after a leaf left as it is, then first: the same walk, to the leaf that is left
+    for (const goals of [[lung, impossible], [impossible, lung]]) {
+      const goal: NavGoal = { kind: "any", goals };
+      const plan = ok(w.runtime.plan(A, goal));
+      expect({ targetEntity: plan.targetEntity, length: plan.length, target: plan.target, goal: plan.goal }).toEqual({ targetEntity: "eq:t-lung", length: alone.length, target: alone.target, goal });
+    }
+  });
+
   it("a goal's operation is a non-empty string of an interact goal", () => {
     const w = gasWorld();
     for (const goal of [{ kind: "interact", id: GAS, operation: 5 }, { kind: "interact", id: GAS, operation: " " }, { kind: "entity", id: GAS, operation: "check" }]) {

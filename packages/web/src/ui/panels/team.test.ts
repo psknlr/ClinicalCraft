@@ -369,6 +369,18 @@ describe("the team as it works, and what is still the learner's to answer", () =
     expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower" }), tasks, zh)).toBe("开始气腹——腹腔镜主机");
     expect(receiptText(receipt({ operation: "start_insufflation", target: "eq:or-tower", outcome: "failed", code: "NOT_IN_RANGE" }), tasks, zh)).toBe("未能：开始气腹——腹腔镜主机（距离不够）");
     setLocale("en");
+    // a step of the field refused: why in the learner's words — their own Stop of its call-out, the field's reason as
+    // they were told it (its full stop dropped) —, never the tool's code (DENIED, requirements-unmet) or English message
+    const stopped = receipt({ operation: "operate", step: "clip", outcome: "failed", code: "DENIED", message: "The learner denied this action.", byLearner: true });
+    const reason = { en: "The first assistant holds port B.", "zh-CN": "第一助手正握着B孔。" };
+    const refused = receipt({ operation: "operate", step: "clip", outcome: "failed", code: "requirements-unmet", message: "operate refused: requirements unmet", reason });
+    expect(receiptText(stopped, tasks)).toBe("could not: clip (you stopped it)");
+    expect(receiptText(refused, tasks)).toBe("could not: clip (The first assistant holds port B)");
+    expect(receiptText(receipt({ operation: "operate", step: "clip", outcome: "failed", code: "BLOCKED" }), tasks)).toBe("could not: clip");
+    setLocale("zh-CN");
+    expect(receiptText(stopped, tasks)).toBe("未能：上夹（你叫停了）");
+    expect(receiptText(refused, tasks)).toBe("未能：上夹（第一助手正握着B孔）");
+    setLocale("en");
     // "No objection" sends the card's go, "Stop" (and Esc) its stop
     const card = calloutOf({ requestId: "r-1", callout: "Clipping the cystic duct.", actorId: "staff:doc-0" }, theatreCase(), { seat: "first-assistant" })!;
     expect(calloutAnswer(card, "approved")).toBe(card.go);

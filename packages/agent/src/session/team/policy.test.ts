@@ -1043,6 +1043,30 @@ describe("the stand-in surgeon", () => {
     for (const none of [0, null]) expect(propose(standIn(1, { gasControl: tower(none) }))).toMatchObject({ kind: "act", operation: "start_insufflation", targetId: "eq:tower", ref: "standin:1" });
   });
 
+  it("walked away from its post at the table for a step through a device: the post kept, walked back to once the step is done, before the operation goes on — unless another body stands there", () => {
+    const goal = { kind: "interact", id: "eq:tower", operation: "start_insufflation" } as const;
+    const post = { kind: "point", level: "L1", x: 1.5, z: 2.5 } as const;
+    const tower = (step: string) => (step === "insufflate" ? { id: "eq:tower", operation: "start_insufflation", at: { goal, walk: 14.9, from: post } } : null);
+    // the walk to the device's spot keeps the post it leaves
+    expect(sets(propose(standIn(1, { gasControl: tower })))).toContainEqual({ walked: "standin:1", post });
+    // a post still to go back to (the step it walked for not recorded) is kept: the spot a second walk leaves is not the post
+    const elsewhere = { kind: "point", level: "L1", x: 9, z: 2 } as const;
+    expect(sets(propose(standIn(1, { gasControl: (s) => (s === "insufflate" ? { id: "eq:tower", operation: "start_insufflation", at: { goal, walk: 3, from: elsewhere } } : null), tasks: [planTask({ walked: "standin:1:insufflate:1", post })] })))).toContainEqual({ walked: "standin:1", post });
+    // the step not done yet: no walk back (the step from where the walk ended)
+    expect(propose(standIn(1, { gasControl: tower, tasks: [planTask({ walked: "standin:1", post })], walkTo: () => 14.8 }))).toMatchObject({ kind: "act", operation: "start_insufflation", ref: "standin:1" });
+    // the step done: back to the post — on a spot no other body stands on —, the post then forgotten
+    const back = propose(standIn(2, { tasks: [planTask({ walked: "standin:1", post })], walkTo: (g) => (g === post ? 14.8 : null) }));
+    expect(back).toMatchObject({ kind: "act", operation: "navigate", goal: post, parameters: { clear: true } });
+    expect(sets(back)).toContainEqual({ post: undefined });
+    // someone stands there by then (no clear walk), or it is there already: it works on from where it is
+    for (const walkTo of [() => null, () => 0]) {
+      const stay = propose(standIn(2, { tasks: [planTask({ walked: "standin:1", post })], walkTo }));
+      expect(stay).toMatchObject({ kind: "update", patch: [{ id: "task-9", set: { post: undefined } }] });
+    }
+    // with the post forgotten: its next step, as if it had never walked away
+    expect(propose(standIn(2, { tasks: [planTask({ walked: "standin:1" })], walkTo: () => 14.8 }))).toEqual(propose(standIn(2)));
+  });
+
   it("closes only once the count is settled — never on an open count", () => {
     const out = at(40, { specimen: "extracted" }, null);
     expect(said(propose(standIn(40, { field: out, countSettled: false })))).toMatchObject({ to: LEARNER, kind: "notice", text: "I'll close once the count is settled." });

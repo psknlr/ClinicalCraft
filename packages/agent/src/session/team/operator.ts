@@ -308,6 +308,18 @@ function walkStep(v: MemberView, task: TeamTask): Proposal | null {
   return null;
 }
 
+/**
+ * Back to its post at the table (`post`) once the step through a device it walked away for (`walked`) is done — before
+ * the operation goes on, so the team works round it where it stood; on a spot no other body stands on: its own, unless
+ * someone stands there by then — it works on from where it is (the post forgotten either way).
+ */
+function returnStep(v: MemberView, task: TeamTask): Proposal | null {
+  if (!task.post || !task.walked || !v.refs.includes(task.walked)) return null;
+  const back = v.walkTo?.(task.post) ?? null;
+  if (back !== null && back > 0) return { kind: "act", task: task.id, operation: "navigate", goal: task.post, parameters: { clear: true }, patch: [{ id: task.id, set: { post: undefined } }] };
+  return { kind: "update", patch: [{ id: task.id, set: { post: undefined } }] };
+}
+
 /** An injury the screen shows or a colleague said aloud, not yet said by the operator: said aloud now. */
 function recogniseStep(v: MemberView, task: TeamTask, k: number): Proposal | null {
   const open = v.injuries.find((i) => !i.recognised);
@@ -358,13 +370,16 @@ function supplyStep(v: MemberView, plan: readonly PlanStep[], task: TeamTask, ne
  * The gas through the device that offers it now (the tower), with its own body; at the table when none does — or
  * when the device refused the step (out of the patient's reach, say: `failed` holds the step's ref). First, once for
  * the step, the walk to where the world's own check of the device's operation passes (`DeviceStep.at`, on a spot no
- * other body stands on); then the step from where the walk ended — a refusal there is said as any other.
+ * other body stands on), its post at the table kept (`post`: walked back to once the step is done, `returnStep`); then
+ * the step from where the walk ended — a refusal there is said as any other.
  */
 function gasStep(v: MemberView, task: TeamTask, op: ProcedureOp, ref: string, k: number): Proposal {
   const device = (op.op === "insufflate" || op.op === "desufflate") && task.failed?.ref !== ref ? v.gasControl(op.op) : null;
   if (!device) return step(task, op, ref, k);
   if (device.at && device.at.walk > 0 && task.walked !== ref) {
-    return { kind: "act", task: task.id, operation: "navigate", goal: device.at.goal, parameters: { clear: true }, patch: [{ id: task.id, set: { walked: ref } }] };
+    // a post still to go back to is kept: the spot this walk leaves is not the stand-in's post then
+    const post = task.post ?? device.at.from;
+    return { kind: "act", task: task.id, operation: "navigate", goal: device.at.goal, parameters: { clear: true }, patch: [{ id: task.id, set: { walked: ref, ...(post ? { post } : {}) } }] };
   }
   const parameters = { ...(device.parameters ?? {}), ...(op.op === "insufflate" ? { pressure: op.pressure } : {}) };
   return { kind: "act", task: task.id, operation: device.operation, targetId: device.id, ...(Object.keys(parameters).length ? { parameters } : {}), ref, patch: [{ id: task.id, set: { ...going(task), cursor: k } }] };
@@ -616,7 +631,7 @@ function decide(v: MemberView, plan: readonly PlanStep[], task: TeamTask): Propo
   }
   const halt = haltStep(v, plan, task);
   if (halt !== undefined) return halt;
-  const walk = walkStep(v, task);
+  const walk = walkStep(v, task) ?? returnStep(v, task);
   if (walk) return walk;
   const handed = handedIn(v);
   const next = nextStep(plan, v.refs, v.field, handed);

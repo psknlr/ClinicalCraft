@@ -58,7 +58,8 @@ export function clinicalActionFeedback(c: CaseDefinition, accepted: readonly Cli
   let s = createSession(c);
   for (const action of accepted) {
     const at = s.clock;
-    const r = reduce(c, s, action);
+    // the accepted record, replayed as a record (a resumed start in a place keeps it: `ReduceOptions.recorded`)
+    const r = reduce(c, s, action, { recorded: true });
     if (r.rejected) continue;
     const changed = r.state.seq !== s.seq;
     s = r.state;

@@ -169,6 +169,13 @@ export interface ActionReceipt {
   outcome: "completed" | "failed" | "cancelled";
   code?: string;
   message: string;
+  /**
+   * `operate`, refused: the field's reason in both languages, as the learner is told it (when the field gives one; a
+   * front-end shows it in the learner's language — `code` and `message` are the tool's own, English).
+   */
+  reason?: Bilingual;
+  /** `operate`, refused because the learner answered the stand-in's call-out Stop (not by a rule). */
+  byLearner?: boolean;
   worldVersion: number;
   at: number;
   /** Simulated seconds the act took (walking, the operation). */
@@ -287,6 +294,12 @@ export interface TeamTask {
    * device's operation passes (`DeviceStep.at`): walked to once, then the step is done from where the walk ended.
    */
   walked?: string;
+  /**
+   * `operate`: the stand-in's post at the table that walk left (`DeviceStep.at.from`, a point goal): walked back to once
+   * that step is done, before the operation goes on — unless another body stands there by then (it works on from where
+   * it is).
+   */
+  post?: NavGoal;
   /** Why it ended this way (declined, escalated): a short code, and what was said. */
   reason?: string;
   reasonText?: Bilingual;

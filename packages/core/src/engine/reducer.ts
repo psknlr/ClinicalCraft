@@ -17,6 +17,7 @@ import {
   type ReduceResult,
   type WrittenOrder,
   type RejectionCode,
+  type ReduceOptions,
   type SessionState,
   type StartRefusal,
 } from "../schema/session.js";
@@ -58,6 +59,8 @@ interface Ctx {
   /** Private draft copy (mutable). */
   s: SessionState;
   events: DomainEvent[];
+  /** The action replays a record an engine accepted before (`ReduceOptions.recorded`). */
+  recorded?: boolean;
 }
 
 /** Actions allowed before `start` (V4: browsing phases, notes and flags). */
@@ -170,7 +173,7 @@ function onStart(ctx: Ctx, a: Action<"start">): Outcome {
   }
   // the operating surgeon's seat is the learner as always: recorded as no place
   if (a.seat != null && a.seat !== "surgeon") {
-    const refusal = placeRefusal(ctx.c, ctx.s, a.seat);
+    const refusal = placeRefusal(ctx.c, ctx.s, a.seat, ctx.recorded === true);
     if (refusal) return rejected("invalid", refusal.message, refusal.reason);
     ctx.s.seat = a.seat;
   }
@@ -192,9 +195,10 @@ function offeredFor(c: CaseDefinition, s: SessionState, place: Place): { offered
 
 /**
  * Why a place in the team cannot be taken in this encounter (null: it can; docs/TEAM.md §1): the engine's English
- * message, and the reason a front-end words in the learner's language (`START_REFUSALS`).
+ * message, and the reason a front-end words in the learner's language (`START_REFUSALS`). `recorded`: the start replays
+ * a record (`ReduceOptions.recorded`) — the place's part, an offer rule of a new encounter, is not judged again.
  */
-function placeRefusal(c: CaseDefinition, s: SessionState, place: Place): { message: string; reason: RefusalReason } | null {
+function placeRefusal(c: CaseDefinition, s: SessionState, place: Place, recorded = false): { message: string; reason: RefusalReason } | null {
   const said = (message: string, key: StartRefusal, params: Record<string, string> = {}) => ({ message, reason: startReason(key, params) });
   const team = c.team;
   if (!team) return said(`this case has no care team: the learner operates (there is no ${place} place)`, "no-team");
@@ -211,8 +215,9 @@ function placeRefusal(c: CaseDefinition, s: SessionState, place: Place): { messa
   if (!member) return said(`this case's team${s.lineup ? ` with line-up "${s.lineup}"` : ""} has no ${place}: there is no such place`, "place-no-member", { place, lineup, ...offeredFor(c, s, place) });
   const scenario = s.teamScenario ? team.scenarios.find((x) => x.id === s.teamScenario) : undefined;
   if (scenario?.absent.includes(member.staff)) return said(`"${member.staff}" is absent in team scenario "${scenario.id}": the ${place} place is not offered`, "place-away", { place, who: member.staff });
-  // nothing along the operation's reference path asked of the place: its learner would stand by with nothing to do
-  if (partJudged(c) && placePartIn(c, place, s) === null) {
+  // nothing along the operation's reference path asked of the place: its learner would stand by with nothing to do —
+  // judged for a new start only (a record taken in it before the rule replays as it was)
+  if (!recorded && partJudged(c) && placePartIn(c, place, s) === null) {
     return said(`the ${place} place has no part in this case's operation ${s.lineup ? `with line-up "${s.lineup}"` : "with its own team"}: nothing along the reference path is asked of it`, "place-no-part", { place, lineup, ...offeredFor(c, s, place) });
   }
   return null;
@@ -864,9 +869,10 @@ function describeInvalid(action: unknown, issues: { path: (string | number)[]; m
  * single `action.rejected` event and `rejected` set. Accepted actions return
  * a new state, the action's events and the events of everything that
  * followed from it (results ready, scenario events, alarms, phase changes,
- * objectives, timeout).
+ * objectives, timeout). `opts.recorded`: the action replays an accepted
+ * record (`ReduceOptions`).
  */
-export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): ReduceResult {
+export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction, opts: ReduceOptions = {}): ReduceResult {
   const parsed = ClinicalActionSchema.safeParse(a);
   if (!parsed.success) {
     const type = (typeof a === "object" && a && "type" in a ? String(a.type) : "invalid") as ClinicalActionType;
@@ -876,7 +882,7 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
   const blocked = guard(s, action.type);
   if (blocked) return rejection(s, action.type, blocked.code, blocked.message, action);
 
-  const ctx: Ctx = { c, before: s, s: cloneState(s), events: [] };
+  const ctx: Ctx = { c, before: s, s: cloneState(s), events: [], ...(opts.recorded ? { recorded: true } : {}) };
   const outcome = dispatch(ctx, action);
   if (outcome.kind === "rejected") return rejection(s, action.type, outcome.code, outcome.message, action, outcome.reason);
   if (outcome.kind === "unchanged") return { state: s, events: ctx.events };
@@ -897,13 +903,16 @@ export function reduce(c: CaseDefinition, s: SessionState, a: ClinicalAction): R
   return { state: ctx.s, events: ctx.events };
 }
 
-/** Replay actions from a fresh session. Rejected actions are recorded and skipped. */
-export function replay(c: CaseDefinition, actions: ClinicalAction[]): ReplayResult {
+/**
+ * Replay actions from a fresh session. Rejected actions are recorded and skipped. `opts.recorded`: the actions are a
+ * record an engine accepted before (a resume: `ReduceOptions`).
+ */
+export function replay(c: CaseDefinition, actions: ClinicalAction[], opts: ReduceOptions = {}): ReplayResult {
   let state = createSession(c);
   const events: DomainEvent[] = [];
   const rejections: ReplayRejection[] = [];
   actions.forEach((action, index) => {
-    const result = reduce(c, state, action);
+    const result = reduce(c, state, action, opts);
     state = result.state;
     events.push(...result.events);
     if (result.rejected) rejections.push({ index, action, ...result.rejected });

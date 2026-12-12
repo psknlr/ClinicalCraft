@@ -13,7 +13,7 @@
  * op dispatch, the learner's tool path, agent turns, the tool path and approval
  * gate, agent models, conversations, external calls, the embodied wiring, resume.
  */
-import { nextEvent, POSITION_TITLES, t, vitalsAt, type PendingEvent, type CaseDefinition, type ClinicalAction, type EquipmentCatalog, type FacilityDefinition, type ReduceResult, type SessionState } from "@clinicalcraft/core";
+import { nextEvent, POSITION_TITLES, t, vitalsAt, type PendingEvent, type CaseDefinition, type ClinicalAction, type EquipmentCatalog, type FacilityDefinition, type Place, type ReduceResult, type SessionState } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR, type EpisodeTrace, type WorldActionResult, type WorldRuntime } from "@clinicalcraft/world";
 import { TEAM_PROFILE } from "../agents/builtin.js";
 import { RESERVED_COMMAND_NAMES } from "../commands.js";
@@ -29,7 +29,7 @@ import type { ToolDefinition, VitalsView } from "../tools/types.js";
 import { joinList, rt } from "./i18n.js";
 import { SessionKernel } from "./kernel.js";
 import { provenanceNow, restoreRuntime, restoreSession, sessionSnapshot } from "./resume.js";
-import { standInRefusal as settingsRefusal } from "./team/places.js";
+import { placeStartRefusal as placeStartWords, standInRefusal as settingsRefusal } from "./team/places.js";
 import { emptyTrace } from "./trace.js";
 import type { ClinicalSessionApi, RecordProvenance, ReplayIssue, SessionOptions, SessionSnapshot } from "./types.js";
 import type { TeamCheckpoint } from "./team/types.js";
@@ -150,18 +150,30 @@ export class ClinicalSession implements ClinicalSessionApi {
 
   /**
    * Why the session's permission settings — its own, or `settings` — would stop the stand-in surgeon now, in the
-   * session's words (docs/TEAM.md §1); null while the learner holds no place in the team, once the encounter has finished
-   * or the operation is closed, or when the settings let the stand-in work. A front-end resuming a saved encounter in a
-   * place asks before it goes on — as a start in a place is refused (`place.standInRefused`) and a `configure` is
-   * (`place.configRefused`): the stand-in never meets a refusal by a rule in the middle of the operation.
+   * session's words (`locale`: by default its language; docs/TEAM.md §1); null while the learner holds no place in the
+   * team, once the encounter has finished or the operation is closed, or when the settings let the stand-in work. A
+   * front-end resuming a saved encounter in a place asks before it goes on — as a start in a place is refused
+   * (`place.standInRefused`) and a `configure` is (`place.configRefused`): the stand-in never meets a refusal by a rule
+   * in the middle of the operation.
    */
-  standInRefusal(settings?: ResolvedSettings): string | null {
+  standInRefusal(settings?: ResolvedSettings, locale?: string): string | null {
     const k = this.k;
     const seat = k.state.seat;
     if (!seat || k.state.finished || k.state.procedure?.closed) return null;
-    const why = settingsRefusal(k, k.currentSubmission || k.id, seat, settings ?? k.settings);
-    const L = k.locale;
+    const L = locale ?? k.locale;
+    const why = settingsRefusal(k, k.currentSubmission || k.id, seat, settings ?? k.settings, L);
     return why ? rt(L, "action.denied", { reason: rt(L, "place.resumeRefused", { place: t(POSITION_TITLES[seat], L), reason: why }) }) : null;
+  }
+
+  /**
+   * Why the session would refuse a start in `seat` now before the engine judges it (docs/TEAM.md §1) — a clinical
+   * session (`not_embodied`), settings that would stop the stand-in surgeon (`permission_denied`) —, in the words the
+   * start's own refusal gives, in `locale` (by default the session's language); null when neither would. For a
+   * front-end that shows a refused start again in another language.
+   */
+  placeStartRefusal(seat: Place, locale?: string): string | null {
+    const k = this.k;
+    return placeStartWords(k, k.currentSubmission || k.id, seat, locale ?? k.locale)?.message ?? null;
   }
 
   /** Where the learner's body is (embodied mode; the REPL status line), or null. */

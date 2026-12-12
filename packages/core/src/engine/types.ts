@@ -9,6 +9,7 @@ import type { VitalKey, Vitals } from "../schema/common.js";
 import type { PatientSlotSchema } from "../schema/facility.js";
 import type { Place } from "../schema/positions.js";
 import type { ClinicalAction, DomainEvent, DoseErrorRecord, OrderRecord, RejectionCode, SessionState } from "../schema/session.js";
+import type { RefusalReason } from "../schema/procedure.js";
 import type { LocalizedText } from "../i18n.js";
 
 /* ------------------------------------------------------------------ */
@@ -66,6 +67,8 @@ export interface ReplayRejection {
   action: ClinicalAction;
   code: RejectionCode;
   message: string;
+  /** Why, for a front-end to word (as on `action.rejected`: a start's `START_REFUSALS`, the field's). */
+  reason?: RefusalReason;
 }
 
 /** Result of `replay`. */

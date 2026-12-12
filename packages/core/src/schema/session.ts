@@ -582,3 +582,13 @@ export interface ReduceResult {
   /** Present when the action was rejected (state unchanged except where noted); `reason` as on `action.rejected`. */
   rejected?: { code: RejectionCode; message: string; reason?: RefusalReason };
 }
+
+/**
+ * How `reduce` and `replay` apply an action. `recorded`: it replays a record an engine accepted before — a resumed
+ * encounter's, an accepted action looked up again —, so the offer rule of a new encounter's start that is not the
+ * record's to answer again is not judged: a place with no part in the operation (`place-no-part`, docs/TEAM.md §1) —
+ * a saved encounter in such a place, taken before the rule, goes on in it. Every other rule holds as for a new action.
+ */
+export interface ReduceOptions {
+  recorded?: boolean;
+}

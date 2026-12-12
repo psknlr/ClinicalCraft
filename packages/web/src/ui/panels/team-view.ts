@@ -203,8 +203,10 @@ export interface ReceiptNames {
  * What a receipt says was done, in words: a step of the field by its name, a look at the field, a step of the operation
  * through a device (an act of the stand-in's plan task on a device: "Start insufflation — Laparoscopy tower", the
  * operation and the device by the names the world gives them), any other world act — a walk included — by its name;
- * refused or cancelled: "could not: …", with why when the code has words ("could not: Start insufflation (out of
- * range)"). Without a world (`names`): the operation by its built-in name, "(through the device)".
+ * refused or cancelled: "could not: …", with why in the learner's words — the learner's own Stop of its call-out
+ * ("could not: clip (you stopped it)"), the field's reason as they are told it (`ActionReceipt.reason`), else the
+ * code's words when it has some ("could not: Start insufflation (out of range)"); never a bare code. Without a world
+ * (`names`): the operation by its built-in name, "(through the device)".
  */
 export function receiptText(r: ActionReceipt, tasks: readonly TeamTask[], names?: ReceiptNames): string {
   const device = r.target !== undefined && tasks.some((x) => x.id === r.task && x.kind === "operate");
@@ -221,9 +223,11 @@ export function receiptText(r: ActionReceipt, tasks: readonly TeamTask[], names?
             : tr("team.done.deviceUnnamed", { op: named })
           : named;
   if (r.outcome === "completed") return op;
-  // why, when the code has words (never a bare code)
-  const why = r.code ? traceCodeLabel(r.code) : "";
-  return why && why !== r.code ? tr("team.done.failedWhy", { op, why }) : tr("team.done.failed", { op });
+  // why: the learner's Stop, the field's reason (without its full stop), else the code's words (never a bare code)
+  const said = r.reason ? ct(r.reason).replace(/[.。]\s*$/u, "") : "";
+  const coded = r.code ? traceCodeLabel(r.code) : "";
+  const why = r.byLearner ? tr("team.done.stopped") : said || (coded !== r.code ? coded : "");
+  return why ? tr("team.done.failedWhy", { op, why }) : tr("team.done.failed", { op });
 }
 
 /* ------------------------------------------------------------------ */

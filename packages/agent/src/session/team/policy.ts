@@ -49,9 +49,10 @@ export interface DeviceStep {
    * Where the member works it from, as the world's own check of the operation has it (the walk to `{interact, id,
    * operation}`, planned with `clear`, EMBODIED §7): `goal` and the metres to walk there first (0: where they stand);
    * null: no spot it can be done from — they act where they are, and its refusal is said. Absent: not planned (the
-   * walk is to the operation's goal itself, when it is time to go).
+   * walk is to the operation's goal itself, when it is time to go). `from`, with a walk: the spot they leave (a point
+   * goal where they stand now) — the stand-in surgeon's post at the table, walked back to once the step is done.
    */
-  at?: { goal: NavGoal; walk: number } | null;
+  at?: { goal: NavGoal; walk: number; from?: NavGoal } | null;
 }
 
 /** An item of a type, as the member knows of it. */
@@ -182,6 +183,11 @@ export interface MemberView {
   where(handle: string): string | null;
   /** A device in the team's room that offers this step of the operation now (the tower's gas), or null: done at the table. */
   gasControl(step: "insufflate" | "desufflate"): DeviceStep | null;
+  /**
+   * The metres of the member's walk to `goal` ending on a spot no other body stands on (the world's plan with `clear`),
+   * or null: there is none (the spot is taken, no route). Absent (a view built by hand): none.
+   */
+  walkTo?(goal: NavGoal): number | null;
   /** The case's count is settled (correct, reconciled or excluded); null: the team keeps no count. */
   countSettled: boolean | null;
   /** The count record's status (core `countStatus`): what an open count needs; absent or null: the team keeps no count. */

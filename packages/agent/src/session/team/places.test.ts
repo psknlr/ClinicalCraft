@@ -18,6 +18,7 @@ import { placesCase } from "../../../../core/src/engine/__fixtures__/team-places
 import { LAP_CHOLE_TEAM } from "../../../../core/src/engine/procedure/__fixtures__/lap-chole-team.js";
 import { makeSession, msgsOf, type TestSession } from "../../__fixtures__/harness.js";
 import type { AgentEvent } from "../../protocol.js";
+import { clinicalActionFeedback } from "../action-ids.js";
 import { MemoryTranscript, replayTranscript } from "../../transcript.js";
 import { parseCatalog } from "@clinicalcraft/core";
 import { FOUR_PORTS, fourPortCase, SWAB, theatreCatalog } from "../../../../world/src/__fixtures__/theatre.js";
@@ -213,6 +214,30 @@ describe("a place in the care team: refused where the stand-in could not work", 
       expect(msgsOf(await t.session.run({ type: "clinical_action", action: { type: "start", seat: "first-assistant", lineup: "three-surgeons" } }), "warning").map((m) => m.message), locale).toEqual([part]);
       await t.session.close();
     }
+  });
+});
+
+describe("a saved encounter in a place with no part in the operation, taken before the rule: resumed in its place", () => {
+  it("the first assistant with three surgeons on three ports, recorded: replayed as it was taken — started, the place and the line-up kept, every action kept, nothing to migrate", async () => {
+    const record: ClinicalAction[] = [
+      { type: "start", seat: "first-assistant", lineup: "three-surgeons" },
+      { type: "note", text: "camera ready", by: "learner" },
+    ];
+    // a new encounter in that place is refused (nothing is asked of the first assistant)
+    const fresh = await theatreSession();
+    expect(fresh.session.dispatch({ ...record[0]!, by: "system" }).rejected?.reason?.key).toBe("place-no-part");
+    await fresh.session.close();
+    // the save of one taken before (an engine that offered it): resumed, it goes on in that place
+    const resumed = await theatreSession({ resume: { sessionId: "fa-three-surgeons", actions: record, messages: {}, dialogue: [] } } as never);
+    expect(resumed.session.state).toMatchObject({ started: true, seat: "first-assistant", lineup: "three-surgeons" });
+    expect(resumed.session.replayReport()?.issues ?? []).toEqual([]);
+    const snapshot = resumed.session.snapshot();
+    expect(snapshot.actions).toEqual(record);
+    expect(snapshot.originalActions).toBeUndefined();
+    // its actions found again by their ids (the accepted record replayed as a record)
+    const startId = `act-${resumed.session.state.joined!.seq}`;
+    expect(resumed.session.world() && clinicalActionFeedback(resumed.session.caseDef, snapshot.actions, startId)).toMatchObject({ actionId: startId, type: "start" });
+    await resumed.session.close();
   });
 });
 
@@ -479,24 +504,34 @@ describe("the stand-in uses the devices as the demonstration does", () => {
     await t.session.close();
   });
 
-  it("a device worked closer to the patient than the stand-in stands at the table: it walks once to where the world's check of it passes, then insufflates at the first attempt", async () => {
+  it("a device worked closer to the patient than the stand-in stands at the table: it walks once to where the world's check of it passes, insufflates at the first attempt, then goes back to its post", async () => {
     const t = await inPlace({ type: "start", seat: "first-assistant" }, insufflatorWorld([{ patientWithin: 1 }]));
-    const fromPatient = () => t.session.world()!.find(STAFF.standIn, { kind: ["patient"] })[0]!.distance;
+    const w = t.session.world()!;
+    const fromPatient = () => w.find(STAFF.standIn, { kind: ["patient"] })[0]!.distance;
+    const post = { ...w.actor(STAFF.standIn)!.pose };
     expect(fromPatient()).toBeGreaterThan(1);
     await t.session.run({ type: "team", action: "surgeon", surgeon: "simulated" });
     const ran = await t.session.run({ type: "team", action: "run", rounds: 12 });
     expect(msgsOf(ran, "error")).toEqual([]);
-    expect(t.session.world()!.stateOf("eq:t-insufflator")).toBe("insufflating");
+    expect(w.stateOf("eq:t-insufflator")).toBe("insufflating");
     expect(standInRefs(t).slice(0, 2)).toEqual(["standin:0", "standin:1"]);
-    // its own receipts: one walk to the insufflator's operation, then the gas — never a refusal and a second walk
+    // its own receipts: one walk to the insufflator's operation, then the gas — never a refusal and a second walk —,
+    // then back to where it stood at the table before its next step
     const mine = t.session.team()!.state.receipts.filter((r) => r.actor === STAFF.standIn);
     const gas = mine.findIndex((r) => r.operation === "start_insufflation");
     expect(mine.filter((r) => r.operation === "start_insufflation").map((r) => r.outcome)).toEqual(["completed"]);
     expect(mine[gas - 1]).toMatchObject({ operation: "navigate", outcome: "completed" });
+    expect(mine[gas + 1]).toMatchObject({ operation: "navigate", outcome: "completed" });
     expect(mine.filter((r) => r.outcome !== "completed")).toEqual([]);
-    const walk = msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[gas - 1]!.id)!;
-    expect(walk.result.navigation?.goal).toEqual({ kind: "interact", id: "eq:t-insufflator", operation: "start_insufflation" });
-    expect(fromPatient()).toBeLessThanOrEqual(1);
+    const walk = (i: number) => msgsOf(ran, "world_action_result").find((m) => m.result.actionId === mine[i]!.id)!.result.navigation;
+    // (the gas at the first attempt: the walk ended within the metre its check asks for)
+    expect(walk(gas - 1)?.goal).toEqual({ kind: "interact", id: "eq:t-insufflator", operation: "start_insufflation" });
+    expect(walk(gas + 1)?.goal).toEqual({ kind: "point", level: post.level, x: post.x, z: post.z });
+    expect(w.actor(STAFF.standIn)!.pose).toMatchObject({ level: post.level, x: post.x, z: post.z });
+    expect(fromPatient()).toBeGreaterThan(1);
+    // the operation went on from the post: its next step after the gas recorded
+    expect(standInRefs(t)).toContain("standin:2");
+    expect(t.session.team()!.state.tasks.find((x) => x.kind === "operate")?.post).toBeUndefined();
     await t.session.close();
   });
 });
@@ -635,6 +670,10 @@ describe("the call-out the learner stops", () => {
     expect(answers).toEqual(["denied", "approved", "approved", "approved", "approved"]);
     // it looked at the field after the stop, with its own body, through the team's caller
     expect(t.session.team()!.state.receipts.filter((r) => r.operation === "observe_field").map((r) => [r.actor, r.outcome])).toEqual([[STAFF.standIn, "completed"]]);
+    // its receipt of the stopped clip says the learner stopped it (the team window's "could not: clip (you stopped it)")
+    const refused = t.session.team()!.state.receipts.filter((r) => r.operation === "operate" && r.outcome !== "completed");
+    expect(refused.map((r) => ({ step: r.step, code: r.code, byLearner: r.byLearner }))).toEqual([{ step: "clip", code: "DENIED", byLearner: true }]);
+    expect(t.session.team()!.state.receipts.filter((r) => r.outcome === "completed").some((r) => "byLearner" in r || "reason" in r)).toBe(false);
     await t.session.close();
   });
 });

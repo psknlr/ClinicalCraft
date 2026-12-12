@@ -685,6 +685,9 @@ export class TeamScheduler {
       outcome: r.status,
       ...(r.code ? { code: r.code } : {}),
       message: r.message.split("\n")[0] ?? "",
+      // why it was refused, as the learner is told it (the team window's "could not: clip (…)")
+      ...(r.status !== "completed" && r.reason ? { reason: structuredClone(r.reason) } : {}),
+      ...(r.status !== "completed" && r.byLearner ? { byLearner: true } : {}),
       worldVersion: this.host.world().version,
       at: this.host.clock(),
       round: this.state.round,
@@ -1064,6 +1067,10 @@ export class TeamScheduler {
         return def.anatomy.find((a) => a.id === structure)?.in ?? null;
       },
       gasControl: (step) => this.gasControl(step, me.id),
+      walkTo: (goal) => {
+        const plan = w.plan(me.id, goal, { clear: true });
+        return plan.ok ? plan.length : null;
+      },
       countSettled: count && record ? countSettled(record) : null,
       countStatus: count && record ? countStatus(record) : null,
       countScanned: count && record ? scannedSinceEscalation(record) : false,
@@ -1087,7 +1094,8 @@ export class TeamScheduler {
   /**
    * The device in the team's room that offers a step of the operation now — the operation whose clinical effect is that
    * step (`operate`: the tower's gas), offered in the state the device is in — or null (the step is done at the table);
-   * with where `who` works it from: the world's own walk to the operation (`at`), on a spot no other body stands on.
+   * with where `who` works it from: the world's own walk to the operation (`at`), on a spot no other body stands on, and
+   * the spot that walk leaves (`at.from`).
    */
   private gasControl(step: "insufflate" | "desufflate", who: MemberId): DeviceStep | null {
     const w = this.host.world();
@@ -1099,7 +1107,10 @@ export class TeamScheduler {
       if (!op) continue;
       const goal: NavGoal = { kind: "interact", id: e.id, operation: op.id };
       const plan = w.plan(who, goal, { clear: true });
-      return { id: e.id, operation: op.id, at: plan.ok ? { goal, walk: plan.length } : null };
+      // walked away for it: the spot left (where `who` stands now), to come back to once the step is done
+      const pose = plan.ok && plan.length > 0 ? w.actor(who)?.pose : undefined;
+      const from: NavGoal | undefined = pose ? { kind: "point", level: pose.level, x: pose.x, z: pose.z } : undefined;
+      return { id: e.id, operation: op.id, at: plan.ok ? { goal, walk: plan.length, ...(from ? { from } : {}) } : null };
     }
     return null;
   }

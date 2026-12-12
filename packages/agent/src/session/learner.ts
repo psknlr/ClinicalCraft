@@ -6,7 +6,7 @@
  * commit, the engine, PostToolUse hooks. Only learner tools may run on this path (never an NPC's or a
  * front-end's), and simulation-owned flags can never be set directly.
  */
-import { ClinicalActionSchema, historyVoice, LEARNER_BODY, malformedStartReason, POSITION_TITLES, refOfBody, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
+import { ClinicalActionSchema, historyVoice, LEARNER_BODY, malformedStartReason, refOfBody, t, type ClinicalAction, type ReduceResult, type SessionState, type WrittenOrder } from "@clinicalcraft/core";
 import { PRIMARY_ACTOR } from "@clinicalcraft/world";
 import { agentKind } from "../agents/prompts.js";
 import { executeCommand, type CommandHost } from "../commands.js";
@@ -28,7 +28,7 @@ import { MovementRequests } from "./movement.js";
 import { sessionSnapshot } from "./resume.js";
 import { parseLearnerInput, parseMention, resolveAgentAlias } from "./router.js";
 import { staffAgent, staffVoice, type StaffVoice } from "./staff-voice.js";
-import { standInRefusal } from "./team/places.js";
+import { placeStartRefusal } from "./team/places.js";
 import { OBSERVER_WORDS_COMMAND } from "./team/session-team.js";
 import { ownPlaceWord } from "../tools/position-words.js";
 import { ownPlaceText } from "../commands-world.js";
@@ -310,17 +310,12 @@ export class LearnerPath {
       return null;
     }
     if (requested.type === "start" && requested.seat !== undefined && requested.seat !== "surgeon") {
-      const place = t(POSITION_TITLES[requested.seat], L);
-      // a place in the team works with bodies at the table: in-world mode only, facility or none
-      if (!k.embodied) {
-        k.emit(id, { type: "error", message: rt(L, "action.denied", { reason: rt(L, "place.notEmbodied", { place }) }), code: "not_embodied" });
-        return null;
-      }
-      // the stand-in surgeon operates meanwhile through the team's caller: settings that would refuse its steps refuse
-      // the place now, never the stand-in in the middle of the operation (docs/TEAM.md §1)
-      const refused = standInRefusal(k, id, requested.seat);
+      // a place in the team works with bodies at the table — in-world mode only, facility or none —, and the stand-in
+      // surgeon operates meanwhile through the team's caller: settings that would refuse its steps refuse the place now,
+      // never the stand-in in the middle of the operation (docs/TEAM.md §1)
+      const refused = placeStartRefusal(k, id, requested.seat, L);
       if (refused) {
-        k.emit(id, { type: "error", message: rt(L, "action.denied", { reason: rt(L, "place.standInRefused", { place, reason: refused }) }), code: "permission_denied" });
+        k.emit(id, { type: "error", message: refused.message, code: refused.code });
         return null;
       }
     }

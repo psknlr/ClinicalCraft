@@ -12,7 +12,7 @@ import type { ProcedureOp } from "../schema/procedure.js";
 import { FIELD_REFUSALS } from "../schema/procedure.js";
 import { START_REFUSALS, type ClinicalAction, type ReduceResult } from "../schema/session.js";
 import { LAP_CHOLE_TEAM, lapCholeTeamCase, REFERENCE_OPS } from "./procedure/__fixtures__/lap-chole-team.js";
-import { createSession, reduce } from "./reducer.js";
+import { createSession, reduce, replay } from "./reducer.js";
 import { partJudged } from "./place-part.js";
 import { placePartIn, seatsOf } from "./seats.js";
 
@@ -117,6 +117,24 @@ describe("a start's refusals carry their reason (START_REFUSALS)", () => {
     });
     // the second assistant away: the first assistant's place stands with three surgeons
     expect(start(k, { seat: "first-assistant", lineup: "three-surgeons", team: "second-away" }).rejected).toBeUndefined();
+  });
+
+  it("judged for a new start only: a record that took the place before the rule replays in it (`recorded`, a resume)", () => {
+    const actions: ClinicalAction[] = [{ type: "start", seat: "first-assistant", lineup: "three-surgeons" }, { type: "note", text: "camera ready" }];
+    // a new encounter: refused, and nothing after it applies
+    const fresh = replay(k, actions);
+    expect(fresh.rejections.map((r) => [r.index, r.message])).toEqual([
+      [0, `the first-assistant place has no part in this case's operation with line-up "three-surgeons": nothing along the reference path is asked of it`],
+    ]);
+    expect(fresh.state.started).toBe(false);
+    // the same record resumed: replayed as it was taken — the place, the line-up and every action kept
+    const resumed = replay(k, actions, { recorded: true });
+    expect(resumed.rejections).toEqual([]);
+    expect(resumed.state).toMatchObject({ started: true, seat: "first-assistant", lineup: "three-surgeons", joined: { actions: expect.any(Number) } });
+    expect(reduce(k, createSession(k), actions[0]!, { recorded: true }).rejected).toBeUndefined();
+    // every other rule still holds for a record: a place the team has no member for, a member away
+    expect(replay(k, [{ type: "start", seat: "second-assistant" }], { recorded: true }).rejections[0]?.reason?.key).toBe("place-no-member");
+    expect(replay(k, [{ type: "start", seat: "scrub-nurse", team: "scrub-break" }], { recorded: true }).rejections[0]?.reason?.key).toBe("place-away");
   });
 
   it("a place with no member, with and without a team that offers it", () => {

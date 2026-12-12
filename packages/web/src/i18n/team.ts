@@ -134,6 +134,7 @@ export const TEAM_ZH = {
   "team.done.deviceUnnamed": "{op}（通过设备）",
   "team.done.failed": "未能：{op}",
   "team.done.failedWhy": "未能：{op}（{why}）",
+  "team.done.stopped": "你叫停了",
   /* ---------------- the stand-in's call-out (approval_request.callout) ---------------- */
   "callout.kicker": "关键步骤前告知",
   "callout.title": "{name}：{line}",
@@ -298,8 +299,10 @@ export const TEAM_EN: Record<keyof typeof TEAM_ZH, string> = {
   // without a world to name the device
   "team.done.deviceUnnamed": "{op} (through the device)",
   "team.done.failed": "could not: {op}",
-  // refused, with why in words (`trace.code.*`)
+  // refused, with why in words: the learner's Stop (`team.done.stopped`), the field's reason, else `trace.code.*`
   "team.done.failedWhy": "could not: {op} ({why})",
+  // a step the learner stopped at its call-out (glossary: "You stopped Dr Ito")
+  "team.done.stopped": "you stopped it",
   /* ---------------- the stand-in's call-out (approval_request.callout) ---------------- */
   "callout.kicker": "CALL-OUT",
   "callout.title": "{name}: {line}",

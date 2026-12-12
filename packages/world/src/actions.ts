@@ -414,7 +414,9 @@ export class ActionBus implements EffectsHost, TransportHost {
   private placeOperations(actor: ActorState, g: NavGoal, beliefs: ReadonlyMap<EntityId, StaleBelief>, occupied: NavRequest["occupied"], spots: OperationSpots): NavGoal | null {
     if (g.kind === "any") {
       const goals = g.goals.map((x) => this.placeOperations(actor, x, beliefs, occupied, spots)).filter((x): x is NavGoal => x !== null);
-      return !goals.length ? null : goals.every((x, i) => x === g.goals[i]) ? g : { kind: "any", goals };
+      // the goal as it was only when no leaf changed and none was dropped (a dropped last leaf leaves a shorter list)
+      const unchanged = goals.length === g.goals.length && goals.every((x, i) => x === g.goals[i]);
+      return !goals.length ? null : unchanged ? g : { kind: "any", goals };
     }
     if (g.kind !== "interact" || g.operation === undefined) return g;
     const id = this.resolve(g.id);
