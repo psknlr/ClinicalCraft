@@ -1,7 +1,8 @@
 /**
  * A place in the care team at the start of an encounter (docs/EMBODIED.md §2.1, docs/TEAM.md §1) — pure: what the
- * intro's picker offers for a case (core's `seatsOf` once the full case is loaded; before, its index entry's `seats` and
- * `lineups`, with a team scenario chosen less the places whose member it makes absent), why a place asked for is not
+ * intro's picker offers for a case (core's `seatsOf` once the full case is loaded and its places can be judged — a case
+ * served without its solution once its place path has come —; before, its index entry's `seats` and `lineups`, with a
+ * team scenario chosen less the places whose member it makes absent), why a place asked for is not
  * offered (`placeUnavailable`, in the learner's words: `unavailableWords`), the choices a page address makes (`?team=`,
  * `?seat=`, `?lineup=`), the `start` the web sends, and a saved encounter's own place. The operating surgeon's place is
  * the learner as always — no place recorded (`start {seat: "surgeon"}` is normalised away) —, so it is the picker's
@@ -10,7 +11,7 @@
  * its words.
  */
 import type { TeamOp } from "@clinicalcraft/agent";
-import { canJoinTeam, canonicalPosition, effectiveTeam, isSterilePosition, placeMember, seatsOf, TEAM_PLACES, type CaseDefinition, type ClinicalAction, type Place, type SessionState } from "@clinicalcraft/core";
+import { canJoinTeam, canonicalPosition, effectiveTeam, isSterilePosition, partJudged, placeMember, seatsOf, TEAM_PLACES, type CaseDefinition, type ClinicalAction, type Place, type SessionState } from "@clinicalcraft/core";
 import { ct, joinList, tr } from "../i18n/index.js";
 import type { CaseCard } from "./content.js";
 
@@ -22,6 +23,18 @@ export interface StartChoice {
   seat: Place | null;
   /** A line-up of the case's team. */
   lineup: string | null;
+}
+
+/**
+ * A start in a place that did not happen (`app.placeRefusal`, shown under the intro's picker): the case, the place, a
+ * saved encounter's (`resume`: Continue), and why — worded when shown, in the UI language as it is then.
+ */
+export interface PlaceRefusal {
+  caseId: string;
+  seat: Place;
+  resume?: boolean;
+  /** Why, in the UI language now (the engine's reason, the session's own words in each language, a place path's failure). */
+  words: () => string;
 }
 
 /** The `start` the web sends: its place, when it has one, is a place in the team (never the operating surgeon's). */
@@ -59,16 +72,27 @@ export interface ScenarioOf {
 }
 
 /**
+ * Whether core's `seatsOf` reads a loaded case as a start in a place will: its team can be joined (`canJoinTeam`) and
+ * each place's part in its operation can be judged — it carries the steps the part is judged from (`partJudged`: a case
+ * served without its solution has them once its place path is put in, `app.placeCase`), or it has no operation to judge
+ * one in.
+ */
+export function offersJudged(def: CaseDefinition): boolean {
+  return !!def.team && canJoinTeam(def) && (partJudged(def) || def.procedure === undefined);
+}
+
+/**
  * The places a case offers with a line-up (null: its own team) and the team scenario chosen: core's `seatsOf` once the
- * full case is loaded and can be joined (`canJoinTeam`) — the team as it is in that encounter, each place's part in its
- * operation judged so —; before, the card's (the index entry's, judged with everyone present: docs/TEAM.md §9), less the
- * places whose member the team scenario makes absent (core `placeMember`, `effectiveTeam`).
+ * full case is loaded and its places are judged as the start judges them (`offersJudged`) — the team as it is in that
+ * encounter, each place's part in its operation judged so —; before, the card's (the index entry's, judged with
+ * everyone present: docs/TEAM.md §9), less the places whose member the team scenario makes absent (core `placeMember`,
+ * `effectiveTeam`).
  */
 export function placesOffered(card: Pick<CaseCard, "seats" | "lineups">, lineup: string | null, scenario?: ScenarioOf): Place[] {
   const def = scenario?.def ?? null;
   const teamScenario = scenario?.scenario ?? null;
   const choice = { ...(lineup ? { lineup } : {}), ...(teamScenario ? { teamScenario } : {}) };
-  if (def?.team && canJoinTeam(def)) return seatsOf(def, choice).filter((x): x is Place => x !== "surgeon");
+  if (def && offersJudged(def)) return seatsOf(def, choice).filter((x): x is Place => x !== "surgeon");
   const places = lineup ? (card.lineups.find((l) => l.id === lineup)?.seats ?? []) : card.seats;
   if (!def?.team || !teamScenario) return [...places];
   const present = new Set(effectiveTeam(def, choice).map((m) => m.staff));

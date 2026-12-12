@@ -5,23 +5,23 @@
  * does for the full case (`canJoinTeam`, `joinPath`), and the stand-in surgeon works from the same operative steps.
  */
 import type { CaseDefinition } from "../schema/case.js";
+import { TEAM_PLACES } from "../schema/positions.js";
 import type { ClinicalAction } from "../schema/session.js";
 import { createSession, reduce } from "./reducer.js";
-import { seatsOf } from "./seats.js";
 
 /**
  * A case's place path: its reference solution's own start, the actions a place's start applies to join the team at its
- * phase — as many as core's join applies for any place the case offers, with any line-up (`SessionState.joined`) — and
- * then the operator's plan, which the stand-in surgeon works from: every operative step after them, in order. Nothing
- * else of the solution: no later answer, order or finish. Empty for a case that offers no place in the team (or that
- * carries no solution: then nothing joins along it).
+ * phase — as many as core's join applies for any place a start can take, with any line-up (`SessionState.joined`): one
+ * the case offers, or one a saved encounter took before an offer rule of a new encounter and resumes in (a place with no
+ * part in the operation: `ReduceOptions.recorded`) — and then the operator's plan, which the stand-in surgeon works
+ * from: every operative step after them, in order. Nothing else of the solution: no later answer, order or finish.
+ * Empty for a case where no place in the team can be taken (or that carries no solution: then nothing joins along it).
  */
 export function placePath(c: CaseDefinition): ClinicalAction[] {
   let joined = -1;
   for (const lineup of [undefined, ...(c.team?.lineups ?? []).map((l) => l.id)]) {
-    for (const seat of seatsOf(c, lineup ? { lineup } : {})) {
-      if (seat === "surgeon") continue;
-      const r = reduce(c, createSession(c), { type: "start", seat, ...(lineup ? { lineup } : {}) });
+    for (const seat of TEAM_PLACES) {
+      const r = reduce(c, createSession(c), { type: "start", seat, ...(lineup ? { lineup } : {}) }, { recorded: true });
       if (!r.rejected) joined = Math.max(joined, r.state.joined?.actions ?? 0);
     }
   }

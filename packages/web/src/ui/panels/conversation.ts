@@ -55,6 +55,7 @@ import { delegateLine, delegationSummary, staffById, staffForAgent, type StaffRe
 import type { ChatItem } from "../../app/store.js";
 import { awayFromBed, studyDestinations } from "../../app/destinations.js";
 import { ageText, sexText } from "../../app/world-bridge.js";
+import { isQualifiedName } from "../../world/strings.js";
 import { ct, getLocale, tr, trList, trMaybe } from "../../i18n/index.js";
 import { clear, h, mount } from "../dom.js";
 import type { PanelView } from "../panel.js";
@@ -104,6 +105,16 @@ export function resolveExamSearch(c: CaseDefinition, text: string, locale: strin
 
 function roleLabel(agent: string): string {
   return trMaybe(`role.${agent}`, agent);
+}
+
+/**
+ * The caption under a member of staff's portrait: their role and name ("Nurse · Lin Xiao" / "护士 · 林晓"); the name
+ * alone when it already says who they are — the facility's own words in brackets ("Dr Ito (surgeon)", "伊藤医生（主刀）":
+ * `isQualifiedName`) or the role in it ("Nurse Feng (triage)") —, never a role before it.
+ */
+export function staffCaption(role: string, name: string): string {
+  const word = roleLabel(role);
+  return isQualifiedName(name) || name.toLowerCase().includes(word.toLowerCase()) ? name : `${word} · ${name}`;
 }
 
 /** Bedside tasks offered as chips — said to the colleague in words — when the session says they may be handed them. */
@@ -483,10 +494,8 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
           ? `${ct(companion.name)} · ${roleLabel("companion")}`
           : tr("conv.portraitCaption", { sex: sexText(c), age: ageText(c) })
         : staff
-          ? // "Nurse · Lin Xiao"; a name that already says the role ("Nurse Feng (triage)") alone
-            staffName.toLowerCase().includes(roleLabel(staffRole).toLowerCase())
-            ? staffName
-            : `${roleLabel(staffRole)} · ${staffName}`
+          ? // "Nurse · Lin Xiao"; a name that already says who they are ("Dr Mori (assistant surgeon)") alone
+            staffCaption(staffRole, staffName)
           : roleLabel(staffRole);
       const look = isPatient ? (args.agent === "companion" && companion?.appearance ? { ...c.patient.appearance, ...companion.appearance } : c.patient.appearance) : { ...(STAFF_COLOURS[staffRole] ?? { shirt: "#6d9fba" }), hair: "#3b3027" };
       const tags = isPatient ? c.patient.tags.map((x) => h("span", { class: "tag" }, ct(x))) : [];

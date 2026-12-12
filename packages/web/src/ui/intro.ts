@@ -22,7 +22,7 @@ import { specialtyLabel as sharedSpecialtyLabel } from "@clinicalcraft/core";
 import type { ClinicalCraftApp } from "../app/app.js";
 import type { CaseCard } from "../app/content.js";
 import type { CaseSave } from "../app/persistence.js";
-import { placePicker, placeUnavailable, savedPlace, unavailableWords, type PlacePicker, type PlaceUnavailable } from "../app/places.js";
+import { offersPlaces, placePicker, placeUnavailable, savedPlace, unavailableWords, type PlacePicker, type PlaceUnavailable } from "../app/places.js";
 import { statusLabel } from "../app/llm.js";
 import { caseDisclaimer, ct, getLocale, reviewLine, tr, trMaybe } from "../i18n/index.js";
 import { clear, h } from "./dom.js";
@@ -195,14 +195,15 @@ export class Intro {
       if (card && sel) void this.start(card.id, sel.facilityId, resume);
     };
     // a place chosen that the case does not offer with the team chosen: no new encounter starts in it (a save's
-    // Continue is not a new start — it keeps its own place)
-    const held = card ? this.placeChoice(card).why !== null : false;
+    // Continue is not a new start — it keeps its own place); the button says why, as the rows under the picker do
+    const held = card ? this.heldWords(card) : null;
+    const enterHeld = !saved ? held : null;
     const enter = h(
       "button",
-      { type: "button", id: "enter", class: "primary", disabled: !ready || !card || !app.selection || (!saved && held), onclick: () => startSelected(!!saved) },
+      { type: "button", id: "enter", class: "primary", disabled: !ready || !card || !app.selection || !!enterHeld, title: enterHeld, "aria-describedby": enterHeld ? "place-unavailable" : null, onclick: () => startSelected(!!saved) },
       !ready ? tr("intro.preparing") : this.status === "failed" ? tr("intro.readOnly") : saved ? tr("intro.continue") : tr("intro.enter"),
     );
-    const startNew = saved && ready ? h("button", { type: "button", id: "start-new", disabled: held, onclick: () => startSelected(false) }, tr("intro.startNew")) : null;
+    const startNew = saved && ready ? h("button", { type: "button", id: "start-new", disabled: !!held, title: held, "aria-describedby": held ? "place-unavailable" : null, onclick: () => startSelected(false) }, tr("intro.startNew")) : null;
     const help = h("button", { type: "button", id: "intro-help", onclick: () => app.open("help") }, tr("intro.help"));
     return h(
       "div",
@@ -243,7 +244,23 @@ export class Intro {
     for (const b of controls) b.disabled = true;
     this.startNote(this.app.content.caseStatus(caseId) === "ready" ? tr("intro.preparing") : tr("intro.loadingCase"));
     await this.app.startCase(caseId, facilityId, resume);
-    if (!this.app.game) this.render();
+    if (this.app.game) return;
+    this.render();
+    // a new start held back — the place chosen is not offered with the team chosen (a double-click on the case) —: the
+    // rows that say why, in view
+    const card = this.selectedCard();
+    if (card?.id === caseId && !(resume && this.app.saves.caseSave(caseId)) && this.heldWords(card)) this.revealPlaceRows();
+  }
+
+  /**
+   * The place rows in view, the keyboard focus on the place chosen: a new start was held back because the team chosen
+   * does not offer it (`app.startCase`), and the rows say why (`#place-unavailable`).
+   */
+  revealPlaceRows(): void {
+    const rows = this.root.querySelector<HTMLElement>("#place-rows");
+    if (!rows) return;
+    rows.scrollIntoView?.({ block: "nearest" });
+    this.root.querySelector<HTMLElement>("#place-select")?.focus({ preventScroll: true });
   }
 
   /** What the start is doing, on the enter button while it runs ("Preparing…", fetching the steps the team joins along). */
@@ -418,27 +435,56 @@ export class Intro {
    */
   private placeChoice(card: CaseCard): { picker: PlacePicker | null; why: PlaceUnavailable | null } {
     const app = this.app;
-    const def = app.content.peekCase(card.id);
+    const embodied = app.preferredEmbodiment() === "embodied";
+    // the full case once loaded — one served without its solution with its place path once that has come, fetched the
+    // first time the picker shows it (`app.placeCase`) —; nothing to read while the picker is not shown
+    const def = embodied && offersPlaces(card) ? app.placeCase(card.id) : null;
     const team = app.startChoice.team;
-    const picker = placePicker(card, app.preferredEmbodiment() === "embodied", app.startChoice, { def, scenario: team });
+    const picker = placePicker(card, embodied, app.startChoice, { def, scenario: team });
     const why = picker?.unavailable ? placeUnavailable(card, { seat: picker.unavailable, lineup: picker.lineup }, team, def) : null;
     return { picker, why };
   }
 
   /**
+   * Why no new encounter starts with the place chosen (null: it can), for the start buttons it disables (their title;
+   * `aria-describedby` the rows' `#place-unavailable`): the place, not offered, and why — the rows' words.
+   */
+  private heldWords(card: CaseCard): string | null {
+    const { picker, why } = this.placeChoice(card);
+    if (!picker?.unavailable || !why) return null;
+    return tr("intro.place.held", { place: tr("intro.place.unavailable", { place: tr(`place.${picker.unavailable}`) }), why: unavailableWords(why, card) });
+  }
+
+  /**
    * The start buttons as the place chosen stands, in place (the hero is not rebuilt: it would take the focus): Enter and
-   * Start new are disabled while the place chosen is not offered with the team chosen; a save's Continue stays enabled.
+   * Start new are disabled while the place chosen is not offered with the team chosen, saying why (`heldWords`: their
+   * title, `aria-describedby` the rows' `#place-unavailable`); a save's Continue stays enabled.
    */
   private syncStartButtons(card: CaseCard): void {
     if (this.selectedCard()?.id !== card.id) return;
     const app = this.app;
-    const held = this.placeChoice(card).why !== null;
+    const held = this.heldWords(card);
     const saved = app.saves.caseSave(card.id);
     const ready = this.status !== "loading";
+    const say = (button: HTMLButtonElement, why: string | null) => {
+      if (why) {
+        button.title = why;
+        button.setAttribute("aria-describedby", "place-unavailable");
+      } else {
+        button.removeAttribute("title");
+        button.removeAttribute("aria-describedby");
+      }
+    };
     const enter = this.root.querySelector<HTMLButtonElement>("#enter");
-    if (enter) enter.disabled = !ready || !app.selection || (!saved && held);
+    if (enter) {
+      enter.disabled = !ready || !app.selection || (!saved && !!held);
+      say(enter, saved ? null : held);
+    }
     const startNew = this.root.querySelector<HTMLButtonElement>("#start-new");
-    if (startNew) startNew.disabled = held;
+    if (startNew) {
+      startNew.disabled = !!held;
+      say(startNew, held);
+    }
   }
 
   /**
@@ -446,9 +492,10 @@ export class Intro {
    * a case that offers places — the operating surgeon's (you may also do the team's parts) first, the default; the
    * places the chosen line-up (and team scenario) offers after it; a place asked for that they do not offer, as chosen
    * but not offered, and why (`#place-unavailable`: the teams it is offered with, not in this team scenario, not by this
-   * case). A saved encounter's own place is said under them, read-only (continuing keeps it; the choice is a new
-   * encounter's), and a start in a place that did not happen says why — a place not offered, the session's refusal in
-   * its words, a saved encounter its settings would stop, a place path that could not be had.
+   * case) — the line the start buttons it disables point to. A saved encounter's own place is said under them, read-only
+   * (continuing keeps it; the choice is a new encounter's), and a start in a place that did not happen says why, worded
+   * now (a language switch words it again) — the session's refusal (the engine's reason; its own words in each
+   * language), a saved encounter its settings would stop, a place path that could not be had.
    */
   private placeRows(card: CaseCard): HTMLElement | null {
     const app = this.app;
@@ -467,13 +514,14 @@ export class Intro {
       was && (was.seat || was.lineup)
         ? h("small", { id: "place-saved", class: "embodied-saved", dataset: { seat: was.seat ?? "", lineup: was.lineup ?? "" } }, tr("intro.place.saved", { place: [tr(was.seat ? `place.${was.seat}` : "place.surgeon"), ...(was.lineup ? [lineupName(was.lineup)] : [])].join(" · ") }))
         : null;
+    // a start in a place that did not happen, worded now: a language switch words it again
     const refusal = app.placeRefusal?.caseId === card.id ? app.placeRefusal : null;
     const refused = refusal
       ? h(
           "p",
           { id: "place-refused", class: "place-refused", role: "alert", dataset: { seat: refusal.seat, resume: refusal.resume ? "true" : "" } },
           h("b", null, tr(refusal.resume ? "intro.place.resumeRefused" : "intro.place.refused", { place: tr(`position.${refusal.seat}`) })),
-          h("span", null, refusal.text),
+          h("span", null, refusal.words()),
         )
       : null;
     if (!picker) return savedLine || refused ? h("div", { class: "place-rows", id: "place-rows" }, savedLine, refused) : null;

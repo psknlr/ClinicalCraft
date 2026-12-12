@@ -310,6 +310,15 @@ function buildSteps(session: ClinicalSession, trace: EpisodeTrace, recorder: Run
   });
 }
 
+/**
+ * The score line of a demonstration's final assessment: earned of possible and the percentage — or, for an encounter
+ * nothing scores (core `isScored`: a place no rubric item names), "Not scored", never 0 % (docs/GLOSSARY.md "not
+ * scored").
+ */
+export function demoScoreLine(r: Pick<AssessmentReport, "score">, locale: string): string {
+  return isScored(r.score) ? bm(locale, "demo.score", { earned: r.score.earned, possible: r.score.possible, percent: r.score.percent }) : bm(locale, "demo.notScored");
+}
+
 interface MarkdownInput {
   session: ClinicalSession;
   steps: DemoStep[];
@@ -393,7 +402,7 @@ function demoMarkdown(m: MarkdownInput): string {
   out.push(`## ${bm(L, "demo.finalAssessment")}`, "");
   if (m.report) {
     const r = m.report;
-    out.push(`- ${isScored(r.score) ? bm(L, "demo.score", { earned: r.score.earned, possible: r.score.possible, percent: r.score.percent }) : bm(L, "demo.notScored")}`);
+    out.push(`- ${demoScoreLine(r, L)}`);
     out.push(`- ${safetyHeadline(r.safety, L)}`);
     out.push(`- ${bm(L, "demo.objectives", { done: r.objectives.filter((x) => x.done).length, total: r.objectives.length })}`);
     out.push(`- ${bm(L, "demo.decisions", { first: r.decisions.filter((d) => d.firstTryCorrect).length, total: r.decisions.length })}`);

@@ -509,8 +509,71 @@ export async function fetchPlacePath(id: string, timeoutMs = 20_000): Promise<un
  * team, no stand-in surgeon), is as it is. Throws a `PlacePathError`.
  */
 export async function placeReady(def: CaseDefinition, fetchPath: (id: string) => Promise<unknown> = fetchPlacePath): Promise<CaseDefinition> {
-  if (!def.team || !standInOf(def) || def.solution.length > 0) return def;
+  if (!needsPlacePath(def)) return def;
   const path = placePathOf(await fetchPath(def.id), def.id);
   if (!path) throw new PlacePathError("malformed", `the server sent no place path for case "${def.id}"`);
   return withPlacePath(def, path);
+}
+
+/** Whether a case needs its place path fetched for a start in a place (`placeReady`): a team with a stand-in surgeon, and no solution of its own. */
+export function needsPlacePath(def: CaseDefinition): boolean {
+  return !!def.team && !!standInOf(def) && def.solution.length === 0;
+}
+
+/**
+ * The place paths of the cases `clinicalcraft serve` sends without their solution (docs/TEAM.md §1), one fetch per case
+ * at a time: the intro's place picker begins it the first time it shows such a case (`prefetch`), so it judges each
+ * place's part in the operation as the start will; the start waits for the same fetch (`ready`). What came is kept
+ * for the case as it was loaded (a case loaded again is fetched again); a fetch that failed is asked again by the next
+ * start, never by the picker.
+ */
+export interface PlacePaths {
+  /** The case ready for a start in a place (`placeReady`): the fetch under way or done, else a new one. Throws a `PlacePathError`. */
+  ready(def: CaseDefinition): Promise<CaseDefinition>;
+  /** Begins the fetch for a case that needs one (`needsPlacePath`), unless one is under way, came or failed. */
+  prefetch(def: CaseDefinition): void;
+  /** The case with its place path once it has come; the case as it is until then (or when it needs none). */
+  peek(def: CaseDefinition): CaseDefinition;
+  /** Whether a start in a place would wait for this case's path to come (it needs one and has none yet). */
+  waiting(def: CaseDefinition): boolean;
+}
+
+/**
+ * The place paths a page fetches (`PlacePaths`): `fetchPath` asks the server (default `fetchPlacePath`), and `fetched`
+ * hears each case whose path came — the picker draws its rows again.
+ */
+export function placePaths(fetchPath: (id: string) => Promise<unknown> = fetchPlacePath, fetched: (id: string) => void = () => undefined): PlacePaths {
+  type Entry = { base: CaseDefinition; ready: Promise<CaseDefinition>; def?: CaseDefinition; failed?: true };
+  const entries = new Map<string, Entry>();
+  const begin = (def: CaseDefinition): Entry => {
+    const entry: Entry = { base: def, ready: placeReady(def, fetchPath) };
+    entries.set(def.id, entry);
+    entry.ready.then(
+      (full) => {
+        if (entries.get(def.id) !== entry) return;
+        entry.def = full;
+        fetched(def.id);
+      },
+      () => {
+        if (entries.get(def.id) === entry) entry.failed = true;
+      },
+    );
+    return entry;
+  };
+  const current = (def: CaseDefinition): Entry | undefined => {
+    const entry = entries.get(def.id);
+    return entry?.base === def ? entry : undefined;
+  };
+  return {
+    ready: (def) => {
+      if (!needsPlacePath(def)) return Promise.resolve(def);
+      const entry = current(def);
+      return (entry && !entry.failed ? entry : begin(def)).ready;
+    },
+    prefetch: (def) => {
+      if (needsPlacePath(def) && !current(def)) begin(def);
+    },
+    peek: (def) => current(def)?.def ?? def,
+    waiting: (def) => needsPlacePath(def) && !current(def)?.def,
+  };
 }

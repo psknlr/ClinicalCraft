@@ -132,9 +132,21 @@ test.describe("a place in the care team (zh-CN)", () => {
     await expect(page.locator('#place-select option[data-unavailable="true"]')).toHaveText("第一助手（不提供）");
     await expect(page.locator("#place-unavailable")).toHaveText("提供该岗位的团队配置：病例原有团队。");
     await expect(page.locator("#enter")).toBeDisabled();
+    // the disabled button says why: its title, and the rows' line describes it
+    await expect(page.locator("#enter")).toHaveAttribute("aria-describedby", "place-unavailable");
+    await expect(page.locator("#enter")).toHaveAttribute("title", "第一助手（不提供）。提供该岗位的团队配置：病例原有团队。");
+    // a double-click on the case is held back too: said as it happens, the rows that say why brought into view and the
+    // place in focus — nothing kept under them that the next choice would leave stale
+    await page.locator(`.case-card[data-case="${CASE}"]`).dblclick();
+    await expect(page.locator(".toast.show .toast-title")).toHaveText("未能以第一助手岗位开始");
+    await expect(page.locator("#place-select")).toBeFocused();
+    await expect(page.locator("#place-refused")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__QA__.game ?? null)).toBeNull();
     await page.locator("#lineup-select").selectOption("");
     await expect(page.locator("#place-unavailable")).toHaveCount(0);
     await expect(page.locator("#enter")).toBeEnabled();
+    await expect(page.locator("#enter")).not.toHaveAttribute("aria-describedby", /.*/);
+    await expect(page.locator("#enter")).not.toHaveAttribute("title", /.*/);
     // the hospital the page was given, then the place — and the case card's own Enter starts the encounter in it
     await page.locator("#facility-select").selectOption(FACILITY);
     await page.locator("#place-select").selectOption("first-assistant");

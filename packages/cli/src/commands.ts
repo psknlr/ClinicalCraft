@@ -55,7 +55,7 @@ export const PLAY: CommandSpec = {
   summary: { en: "Play a case in the terminal REPL (default command)", zh: "在终端交互式接诊（默认命令）" },
   flags: [...SESSION_FLAGS, ...RESUME_FLAGS, ...PLACE_FLAGS],
   run: runPlay,
-  examples: ["clinicalcraft play smzl-lung-adeno --lang en", "clinicalcraft --continue", "clinicalcraft play <case> --embodied --seat first-assistant --lineup three-surgeons"],
+  examples: ["clinicalcraft play smzl-lung-adeno --lang en", "clinicalcraft --continue", "clinicalcraft play <case> --embodied --seat second-assistant --lineup three-surgeons"],
 };
 
 export const EXEC: CommandSpec = {

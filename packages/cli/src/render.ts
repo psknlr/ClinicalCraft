@@ -613,18 +613,14 @@ export class EventRenderer {
     const done = report.objectives.filter((o) => o.done).length;
     const firstTry = report.decisions.filter((d) => d.firstTryCorrect).length;
     this.line(p.bold(`── ${m(L, "assess.title")} ──`));
-    // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
-    this.line(
-      m(L, isScored(report.score) ? "assess.summary" : "assess.summaryNotScored", {
-        score: report.score.percent,
-        earned: report.score.earned,
-        possible: report.score.possible,
-        done,
-        total: report.objectives.length,
-        firstTry,
-        decisions: report.decisions.length,
-      }),
-    );
+    const summary = { score: report.score.percent, earned: report.score.earned, possible: report.score.possible, done, total: report.objectives.length, firstTry, decisions: report.decisions.length };
+    if (isScored(report.score)) this.line(m(L, "assess.summary", summary));
+    else {
+      // nothing in the encounter scores (a place no rubric item names): not scored, never 0 % — the safety outcome on its
+      // own line below, as always; the objectives and decisions on theirs
+      this.line(m(L, "assess.notScored", { safety: "" }));
+      this.line(m(L, "assess.summaryNotScored", summary));
+    }
     // The safety outcome beside the score, never folded into it (PROTOCOL §3.2): what the learner did, so mid-case too.
     this.renderSafety(report);
     this.line(

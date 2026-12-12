@@ -169,10 +169,15 @@ The learner chooses a **place** once, at `start {seat, lineup}`, recorded with t
   operative steps the stand-in works from — nothing else of the solution), and with it the case offers the full case's
   places, a start in a place joins exactly as the full case's does and the stand-in works from the same plan
   (`withPlacePath`; the web fetches it for every start in a place, or saved encounter in one, of a served case whose
-  team names a stand-in).
+  team names a stand-in — once per case, begun as soon as the case-start card shows the case's places in in-world mode,
+  so the picker judges each place as the start will, and shared with the start).
 - A place is taken at the start of an **untouched encounter**: nothing accepted before the start — not a phase
   switched to, a note or a flag —, else the start is refused, because the join follows the reference path from its
   beginning.
+- A place's **part in the operation** is judged at a new start only: a saved encounter's start replays as a record
+  (core `replay(c, actions, {recorded: true})`, `ReduceOptions.recorded`), so an encounter saved in a place before the
+  rule refused it (the first assistant beside three surgeons on three ports) still resumes in its place — a served
+  case's place path carries its join too (`placePath` reads every place a record may hold).
 - A start in a place **joins at the team's phase**: within the start, the case's reference path after its own start is
   applied, each action by the system, until the case is in one of the team's phases (never a finish or the
   operation's close). It is one recorded action, so a transcript or a save replays it to the same state; what the team
@@ -251,15 +256,21 @@ scope without the operation) is refused — `permission_denied`, saying why — 
 scope stay as they were (the browser's settings take the session's values back), and a saved encounter resumed in a
 place is asked the same before it goes on (`ClinicalSession.standInRefusal`). The
 browser's case-start card offers the places core's `seatsOf` gives with the line-up and team scenario chosen once the
-full case is loaded (before, the index entry's `seats` and `lineups`, a team scenario chosen leaving out a place whose
-member it makes absent), in in-world mode (docs/EMBODIED.md §2.1); a place chosen that they do not offer is shown so,
+full case is loaded and each place's part can be judged — a served case once its place path has come (above) — (before,
+the index entry's `seats` and `lineups`, judged with everyone present, a team scenario chosen leaving out a place whose
+member it makes absent: §9), in in-world mode (docs/EMBODIED.md §2.1); a place chosen that they do not offer is shown so,
 with why ("Offered with: the case's own team." / "提供该岗位的团队配置：病例原有团队。"; "Not offered in this encounter's
 team scenario."; "This case does not offer it."), and no new encounter starts in it: "Enter the world" and "Start over"
-are disabled (a save's "Continue" keeps its own place), and the one gate every new start passes (`app.startCase`: those
-two buttons, a double-click on a case, `?seat=`, `__QA__.start`) holds it back — nothing is sent, and the intro says
-why. A start in a place it offers runs before the encounter is entered — its team paused until then, so the stand-in's
-first call-out finds its card (§5) —, and a refusal is shown in the learner's words: the engine's from its reason
-(`startRefusalText`), any other (not in-world, the settings) as the session words it.
+are disabled, saying why (their title, the line under the picker their description; a save's "Continue" keeps its own
+place), and the one gate every new in-world start passes (`app.startCase`: those two buttons, a double-click on a case,
+`?seat=`, `__QA__.start`) holds it back — nothing is sent, a toast says so and the place rows come into view, the line
+under the picker saying why as the choice stands. Out of in-world mode nothing is judged there: the session refuses the
+place (`not_embodied`), whatever the team chosen. A start in a place it offers runs before the encounter is entered —
+its team paused until then, so the stand-in's first call-out finds its card (§5) —, and a refusal is shown under the
+picker in the learner's words, worded when shown (a language switch words it again): the engine's from its reason
+(`startRefusalText`), the session's own (not in-world, the settings) as it words them in each language
+(`ClinicalSession.placeStartRefusal`, `standInRefusal(settings?, locale?)`), a place path that could not be had by its
+kind.
 
 ### Checks
 
@@ -348,7 +359,9 @@ Everything is plain JSON (`TeamState`), saved as a whole: `TeamCheckpoint`, form
   - the actor;
   - the operation, target and recipient;
   - the **true initiator** (the colleague who set the task in motion; the act is done `onBehalfOf` them);
-  - the outcome and code, the world version, the minute and the simulated seconds.
+  - the outcome and code, the world version, the minute and the simulated seconds — a refused step with its reason in
+    the learner's words (`reason`, both languages) and whether the learner stopped it (`byLearner`: a call-out answered
+    Stop), which the browser's team panel says ("could not: clip (you stopped it)").
 - **Tasks**, per member: `supply` (see that someone gets an item), `deliver` (with the places looked at for an item out
   of sight: `looked`, §4.2), `count`, `check` (a count discrepancy seen through), `scan` (the patient scanned for a
   retained item, asked at closure: §4.3), `wound` (the simulated surgeon checks the wound), `inform` (see that
@@ -358,7 +371,9 @@ Everything is plain JSON (`TeamState`), saved as a whole: `TeamCheckpoint`, form
   what they last looked at: `followed`), `operate` (the stand-in surgeon's own plan, §4.5: `cursor`, the plan step it
   is at — for the record only, the plan being read from the field's own record —; `request`, its request about the
   field under way;
-  `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often;
+  `requested`, the requests seen through or given up; `failed`, the step the field last refused and how often; `walked`
+  and `post`, a step through a device worked from elsewhere — walked to once — and the spot at the table it left, walked
+  back to once that step is done;
   `countAsk`, at closure on a count not settled, what the count needs and whom it is asking, how often: §4.5, 9.).
   Each has a status, the round it last changed, the colleagues already asked, the act counter, whether the result was
   verified, and the reason.
@@ -719,7 +734,10 @@ Each round, at most one thing, in this order:
    works when it is not there already (the world's plan to `{interact, id, operation}`: the nearest free spot where the
    operation's placement rule and the bedside rule both hold — round the table when the spots beside it are taken, as on
    Case 126 where the first assistant stands on the only one —, docs/EMBODIED.md §7), so the step is never tried first
-   from where it cannot work; no such spot, it takes the step where it stands and the world's refusal is said.
+   from where it cannot work; no such spot, it takes the step where it stands and the world's refusal is said. Once
+   that step is done it walks back to the spot at the table it left (its post, `post`: a point, keeping clear of the
+   other bodies), so the operation goes on from where the stand-in operates — unless the walk back would take it
+   nowhere or another body now stands there; then it works on from where it is.
 A step the field refuses is tried again once what it needs is secured; three refusals of one step in a row — a walk that
 leaves it away from the table counts as one — stop it there: it says why, with the field's reason ("I can't go on: …
 Tell me when to try again." / "无法继续：……可以再试时告诉我。", a request to the learner), and waits — however long —
@@ -992,21 +1010,29 @@ traction held, how soon the camera follows (§9); a case's rubric by place credi
   camera, the traction, the passes, the count —; the first assistant with three surgeons on three ports: none, on four
   ports: the traction, with the second assistant away: the camera; a case with no operation or no reference keeps its
   places); `core/src/engine/places.test.ts` (each start refusal's reason, `START_REFUSALS` disjoint from
-  `FIELD_REFUSALS`, `isScored`); `agent/src/start-words.test.ts` (every reason in both languages — people by name, by
-  position without a facility —, never an id; a reason that is not a start's worded by nobody); the learner's path
-  saying a start's words alone (`agent/src/session/team/places.test.ts`); `agent/src/library.test.ts` (the index's
-  places equal to `seatsOf` over the library and the fixtures); `cli/src/place.test.ts` and `mcp/src/team.test.ts` (the
-  words, then what the case offers); "not scored", never 0 %, in every front-end (`agent/src/agents/joined.test.ts`,
-  `cli/src/not-scored.test.ts`, `mcp/src/not-scored.test.ts`, web `ui/panels/debrief.test.ts`); the web's picker and its
-  gate (`app/places.test.ts`: `placeUnavailable` and its words; `app/start-gate.test.ts`: a place not offered never
-  sent, the engine's refusal worded from its reason; e2e `places.spec.ts`: shown so, why, Enter disabled).
+  `FIELD_REFUSALS`, `isScored`; a recorded start judged as when it was taken: `place-part.test.ts`);
+  `agent/src/start-words.test.ts` (every reason word for word in both languages, the forms with a team to choose and
+  with none — people by name, by position without a facility —, never an id; a reason that is not a start's worded by
+  nobody); the learner's path saying a start's words alone, the session's own refusals asked again in each language
+  (`placeStartRefusal`, `standInRefusal`), and an encounter saved in a place before the place's part was judged resumed
+  in it (`agent/src/session/team/places.test.ts`); `agent/src/library.test.ts` (the index's places equal to `seatsOf`
+  over the library and the fixtures); `cli/src/place.test.ts` and `mcp/src/team.test.ts` (the words, then what the case
+  offers); "not scored", never 0 %, in every front-end (`agent/src/agents/joined.test.ts`, `cli/src/not-scored.test.ts`
+  — `/assess`, `exec`'s summary, `sessions show` —, `mcp/src/not-scored.test.ts`, bench `not-scored.test.ts` — the
+  demonstration's report —, web `ui/panels/debrief.test.ts`); the web's picker and its gate (`app/places.test.ts`:
+  `placeUnavailable` and its words, a served case's places judged as the start will once its place path has come —
+  fetched once, begun by the picker, shared with the start; a failed fetch asked again by the next start only;
+  `app/start-gate.test.ts`: a place not offered never sent, said as it happens and nothing kept under the rows, nothing
+  judged out of in-world mode, a refusal worded again in the language switched to; e2e `places.spec.ts`: shown so, why,
+  Enter disabled saying why, a double-click held back).
 - A team walk that ends where its step works: `world/src/operation-goal.test.ts` (the plan to `{interact, id,
   operation}`: the actor's own cell, the nearest free cell — the refusal's hint the same point —, `clear` respected,
   the walk ending at the patient, named and faced, for an operation the patient alone places, reach-only and an
   operation the entity does not offer as `{interact, id}`, no spot `NO_INTERACTION_POINT`, the goal's shape);
   `agent/src/session/team/policy.test.ts` and `places.test.ts` (an insufflator worked closer to the patient than the
-  stand-in stands at the table: walked to once, the gas started, no failed attempt); the team window's receipts by the
-  world's names, a failure with why (web `ui/panels/team.test.ts`).
+  stand-in stands at the table: walked to once, the gas started, no failed attempt, then back to its post — not when
+  another body stands there); the team window's receipts by the world's names, a failure with why — the field's reason,
+  "you stopped it" for a call-out the learner stopped — (web `ui/panels/team.test.ts`).
 - `world/src/conceal.test.ts`: concealed items out of everyone's sight, untouchable by id, revealed by a search within
   reach or of what they are in, kept by a snapshot.
 - `agent/src/session/team/policy.test.ts`: every rule above on hand-built views — and at the operating table: an
@@ -1310,9 +1336,10 @@ traction held, how soon the camera follows (§9); a case's rubric by place credi
   not change during an encounter.
   A place's part is judged along the reference path alone (what the stand-in's plan asks, never what a learner might
   ask of the place), and the content index — what the library, the server's index and the browser's picker show before
-  the full case is loaded, and a served case's picker until its place path is fetched — judges it with everyone
-  present: a team scenario that gives a place its part back (the second assistant away: the first assistant's camera
-  with three surgeons) shows there once the full case is read, and the start's gate reads the full case. A refused
+  the full case is loaded, and a served case's picker until its place path has come (fetched as soon as the picker shows
+  the case) — judges it with everyone present: a team scenario that gives a place its part back (the second assistant
+  away: the first assistant's camera with three surgeons) shows there once the full case is read, and the start's gate
+  reads the full case. A saved encounter's start is a record: its place's part is not judged again on resume. A refused
   start says why in the learner's words; a refused operative step whose reason is the field's `member-absent` still
   reads its English message after its words (the field's refusals keep the engine's message; only a start's words stand
   alone).

@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { movementIntent, staffIntent, type AgentEvent } from "@clinicalcraft/agent";
 import { setLocale, tr } from "../i18n/index.js";
 import { observeField, parseCase, procedureFor } from "@clinicalcraft/core";
-import { delegateTasks, theatreLine, theatreOffer } from "../ui/panels/conversation.js";
+import { delegateTasks, staffCaption, theatreLine, theatreOffer } from "../ui/panels/conversation.js";
 import { placeSession } from "../ui/panels/__fixtures__/team-play.js";
 import type { AppSession } from "./session.js";
 import { delegateLine, delegationSummary } from "./staff.js";
@@ -48,6 +48,22 @@ describe("the speaking animation follows the speaker", () => {
     expect(lineSpeaker({ agent: "nurse" }, { ...ctx, turnStaff: "paramedic" })).toEqual({ kind: "staff", id: "paramedic" });
     expect(lineSpeaker({ agent: "nurse" }, ctx)).toEqual({ kind: "staff", id: "ed-nurse" });
     expect(lineSpeaker({ agent: "nurse" }, { ...ctx, staffFor: () => null })).toEqual({ kind: "staff", id: "triage-nurse" });
+  });
+});
+
+describe("the caption under a colleague's portrait", () => {
+  afterEach(() => setLocale("en"));
+  it("their role and name; a name that already says who they are — in brackets, or the role in it — alone, in both languages", () => {
+    setLocale("en");
+    expect(staffCaption("nurse", "Lin Xiao")).toBe("Nurse · Lin Xiao");
+    expect(staffCaption("surgeon", "Dr Ito (surgeon)")).toBe("Dr Ito (surgeon)");
+    expect(staffCaption("surgeon", "Dr Mori (assistant surgeon)")).toBe("Dr Mori (assistant surgeon)");
+    expect(staffCaption("nurse", "Nurse Feng")).toBe("Nurse Feng");
+    expect(staffCaption("nurse", "Chen Yu (scrub)")).toBe("Chen Yu (scrub)");
+    setLocale("zh-CN");
+    expect(staffCaption("nurse", "林晓")).toBe("护士 · 林晓");
+    expect(staffCaption("surgeon", "伊藤医生（主刀）")).toBe("伊藤医生（主刀）");
+    expect(staffCaption("nurse", "林护士（洗手）")).toBe("林护士（洗手）");
   });
 });
 

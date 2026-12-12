@@ -75,6 +75,28 @@ describe("the place path of a case served without its solution", () => {
     for (const start of starts(full)) expect(reduce(withPlacePath(served(full), path), createSession(full), start).state, JSON.stringify(start)).toEqual(reduce(full, createSession(full), start).state);
   });
 
+  it("covers a saved encounter in a place a new start no longer offers (nothing asked of it): resumed on the served case as on the full case", () => {
+    // nothing along the reference path is asked of any place: no new start in one — a record taken in one before the
+    // rule replays as it was (`recorded`), and its join needs the path as much as a new start's
+    const steps = [{ op: "plan-ports", plan: "three-port-left" }, { op: "insufflate", pressure: 12 }].map((op) => ({ type: "operate", op }));
+    const full = lapCholeTeamCase({ solution: [{ type: "start" }, { type: "set-phase", phase: "theatre" }, ...steps] });
+    expect(seatsOf(full)).toEqual(["surgeon"]);
+    expect(seatsOf(full, { lineup: "three-surgeons" })).toEqual(["surgeon"]);
+    const path = placePath(full);
+    expect(path.map((a) => a.type)).toEqual(["start", "set-phase", "operate", "operate"]);
+    const withPath = withPlacePath(served(full), path);
+    for (const start of starts(full)) {
+      const a = reduce(full, createSession(full), start, { recorded: true });
+      const b = reduce(withPath, createSession(withPath), start, { recorded: true });
+      expect(b.rejected, JSON.stringify(start)).toEqual(a.rejected);
+      expect(b.state, JSON.stringify(start)).toEqual(a.state);
+    }
+    const record = { type: "start", seat: "first-assistant", lineup: "three-surgeons" } as const;
+    expect(reduce(withPath, createSession(withPath), record, { recorded: true }).state).toMatchObject({ started: true, seat: "first-assistant", lineup: "three-surgeons", joined: { actions: 1 } });
+    // a new start there is still refused, served or not
+    expect(reduce(withPath, createSession(withPath), record).rejected?.reason?.key).toBe("place-no-part");
+  });
+
   it("is empty for a case that offers no place in the team; the path never replaces a solution a case carries", () => {
     const noStandIn = placesCase(MINI, { ...JSON.parse(JSON.stringify(placesCase(MINI).team)), members: placesCase(MINI).team!.members.map((m) => (m.staff === "surgeon" ? { staff: "surgeon", duties: ["surgeon"] } : m)) });
     expect(placePath(noStandIn)).toEqual([]);

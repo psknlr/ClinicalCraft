@@ -105,7 +105,7 @@ export async function sessionsShow(ctx: CliContext, args: ParsedArgs): Promise<n
           const safety = safetyHeadline(msg.report?.safety, ctx.locale);
           // nothing in the encounter scores (a place no rubric item names): not scored, never 0 %
           const scored = msg.report?.score?.possible === undefined || isScored(msg.report.score);
-          ctx.print(p.bold(ctx.t(scored ? "sessions.score" : "sessions.notScored", { percent: safe(msg.report?.score?.percent), safety: safety ? ` · ${safety}` : "" })));
+          ctx.print(p.bold(ctx.t(scored ? "sessions.score" : "assess.notScored", { percent: safe(msg.report?.score?.percent), safety: safety ? ` · ${safety}` : "" })));
         }
         break;
       }

@@ -150,6 +150,9 @@ describe("a place in the care team: refused where the stand-in could not work", 
       for (const t of sessions) {
         const refused = await t.session.run({ type: "clinical_action", action: { type: "start", seat: "first-assistant" } });
         expect(msgsOf(refused, "error"), locale).toEqual([expect.objectContaining({ code: "not_embodied", message: refusal })]);
+        // the same words asked of the session in each language (a front-end showing the refusal again after a switch)
+        for (const [other, words] of refusals) expect(t.session.placeStartRefusal("first-assistant", other), other).toBe(words);
+        expect(t.session.placeStartRefusal("first-assistant")).toBe(refusal);
         expect(msgsOf(refused, "clinical_event")).toEqual([]);
         expect(t.session.state.started).toBe(false);
         const started = await t.session.run({ type: "clinical_action", action: { type: "start", seat: "surgeon" } });
@@ -177,10 +180,16 @@ describe("a place in the care team: refused where the stand-in could not work", 
       expect(t.session.state.started).toBe(false);
       await t.session.close();
     }
-    // in Chinese
+    // in Chinese — and the same words asked of the session in each language, the ladder's reason included
     const zh = await theatreSession({ settingsPatch: { locale: "zh-CN", approvalMode: "plan" } });
     const refused = await zh.session.run({ type: "clinical_action", action: { type: "start", seat: "first-assistant" } });
-    expect(msgsOf(refused, "error")[0]!.message).toMatch(/^操作不被允许：你担任第一助手岗位时由主刀同事主刀，而本会话的设置会阻止其操作（/u);
+    const said = msgsOf(refused, "error")[0]!.message;
+    expect(said).toMatch(/^操作不被允许：你担任第一助手岗位时由主刀同事主刀，而本会话的设置会阻止其操作（/u);
+    expect(zh.session.placeStartRefusal("first-assistant")).toBe(said);
+    expect(zh.session.placeStartRefusal("first-assistant", "zh-CN")).toBe(said);
+    const en = zh.session.placeStartRefusal("first-assistant", "en");
+    expect(en).toMatch(/^Action not permitted: while you hold the first assistant's place the stand-in surgeon operates, and this session's settings would stop them \(.*plan.*\)/isu);
+    expect(en).not.toMatch(/\p{Script=Han}/u);
     await zh.session.close();
     // a deny rule on another tool leaves the place offered
     const other = await theatreSession({ settingsPatch: { permissions: { deny: ["intervene"] } } });
@@ -260,6 +269,10 @@ describe("a saved encounter in a place resumed: the settings it would go on with
     const resumed = await theatreSession({ settingsPatch: { locale: "zh-CN", approvalMode: "plan" }, resume: { sessionId: snapshot.sessionId, actions: snapshot.actions, messages: snapshot.messages, dialogue: snapshot.dialogue }, embodied: { snapshot: snapshot.world!, team: snapshot.team! } } as never);
     expect(resumed.session.state.seat).toBe("first-assistant");
     expect(resumed.session.standInRefusal()).toMatch(/^操作不被允许：你担任第一助手岗位时由主刀同事主刀，而本会话的设置会阻止其操作（.*）。请调整审批模式、操作范围或拒绝规则后再继续这次接诊。$/u);
+    // asked in English of the same session: the ladder's reason in English too
+    const inEnglish = resumed.session.standInRefusal(undefined, "en");
+    expect(inEnglish).toMatch(/^Action not permitted: while you hold the first assistant's place the stand-in surgeon operates, and this session's settings would stop them \(.*plan.*\)\. Change the approval mode, the practice scope or the deny rules to go on with this encounter\.$/isu);
+    expect(inEnglish).not.toMatch(/\p{Script=Han}/u);
     await resumed.session.close();
     // without a place, plan mode is the learner's to choose
     const free = await theatreSession({ settingsPatch: { approvalMode: "plan" } });

@@ -21,10 +21,11 @@ import { fourPortTeamCase, lapCholeTeamCase } from "../ui/panels/__fixtures__/la
 import { answerCallouts } from "../ui/panels/__fixtures__/team-play.js";
 import { setLocale } from "../i18n/index.js";
 import { POSITIONS_EN, POSITIONS_ZH } from "../i18n/positions.js";
-import { fetchPlacePath, loadContent, placePathOf, placeReady } from "./content.js";
+import { fetchPlacePath, loadContent, needsPlacePath, PlacePathError, placePathOf, placePaths, placeReady } from "./content.js";
+import { ClinicalCraftApp } from "./app.js";
 import { BrowserMover } from "./embodied.js";
 import { EmbodiedLink } from "./embodied-link.js";
-import { offersPlaces, pendingStart, placePicker, placesOffered, placeUnavailable, savedPlace, startAction, startChoiceFromSearch, startPace, teamGoesOn, unavailableWords, withStartArgs, type StartChoice } from "./places.js";
+import { offersJudged, offersPlaces, pendingStart, placePicker, placesOffered, placeUnavailable, savedPlace, startAction, startChoiceFromSearch, startPace, teamGoesOn, unavailableWords, withStartArgs, type StartChoice } from "./places.js";
 import { letTeamGoOn, startAppSession, type AppSession } from "./session.js";
 import { defaultSettings } from "./settings.js";
 
@@ -273,6 +274,102 @@ describe("a case served without its solution: the place path fetched beside it (
     };
     expect(await operated(ready)).toEqual(["standin:0", "standin:1"]);
     expect(await operated(bare)).toEqual([]);
+  });
+
+  it("the picker judges a served case's places as the start will: from the card until its place path has come — fetched once, when the picker first shows it — then from the case with it", async () => {
+    // a case that starts in its team's phase: served, it can be joined without its solution, but no place's part in
+    // the operation can be judged without the steps
+    const full = lapCholeTeamCase({ initialPhase: "theatre", solution: lapCholeTeamCase().solution.filter((a) => a.type !== "set-phase") });
+    const bare = served(full);
+    const card = cardOf(full);
+    expect(canJoinTeam(bare)).toBe(true);
+    expect(offersJudged(bare)).toBe(false);
+    expect(offersJudged(full)).toBe(true);
+    // core's seatsOf on the bare case offers the first assistant beside three surgeons, whom the start refuses
+    // (`place-no-part`): the picker reads the card instead, judged by the server from the full case
+    expect(seatsOf(bare, { lineup: "three-surgeons" })).toContain("first-assistant");
+    expect(placesOffered(card, "three-surgeons", { def: bare, scenario: null })).toEqual(["second-assistant", "scrub-nurse"]);
+    expect(placeUnavailable(card, { seat: "first-assistant", lineup: "three-surgeons" }, null, bare)).toEqual({ why: "lineup", offered: [null] });
+
+    // the place paths a page fetches: one fetch, begun by the picker, shared with the start
+    const fetched: string[] = [];
+    const came: string[] = [];
+    let answer: (v: unknown) => void = () => undefined;
+    const paths = placePaths(
+      (id) => {
+        fetched.push(id);
+        return new Promise((resolve) => (answer = resolve));
+      },
+      (id) => came.push(id),
+    );
+    expect(needsPlacePath(bare)).toBe(true);
+    paths.prefetch(bare);
+    paths.prefetch(bare);
+    expect(fetched).toEqual([full.id]);
+    expect(paths.waiting(bare)).toBe(true);
+    expect(paths.peek(bare)).toBe(bare);
+    const ready = paths.ready(bare);
+    expect(fetched).toEqual([full.id]);
+    answer(JSON.parse(JSON.stringify({ id: full.id, path: placePath(full) })));
+    const withPath = await ready;
+    expect(came).toEqual([full.id]);
+    expect(paths.waiting(bare)).toBe(false);
+    expect(paths.peek(bare)).toBe(withPath);
+    expect(offersJudged(withPath)).toBe(true);
+    // then the picker offers what the start accepts, the team scenario's absences judged too: with the second assistant
+    // away, the first assistant beside three surgeons has a part again (the card, everyone present, could not say so)
+    for (const lineup of [null, "three-surgeons"])
+      for (const scenario of [null, "scrub-break", "second-away"]) {
+        const choice = { ...(lineup ? { lineup } : {}), ...(scenario ? { teamScenario: scenario } : {}) };
+        expect(placesOffered(card, lineup, { def: withPath, scenario }), `${lineup} ${scenario}`).toEqual(seatsOf(full, choice).filter((x) => x !== "surgeon"));
+      }
+    expect(placesOffered(card, "three-surgeons", { def: withPath, scenario: "second-away" })).toEqual(["first-assistant", "scrub-nurse"]);
+    expect(await paths.ready(bare)).toBe(withPath);
+    expect(fetched).toEqual([full.id]);
+    // a case that carries its solution (a bundled one) fetches nothing
+    paths.prefetch(full);
+    expect(await paths.ready(full)).toBe(full);
+    expect(paths.waiting(full)).toBe(false);
+    expect(fetched).toEqual([full.id]);
+    // a case loaded again is fetched again
+    const again = served(full);
+    paths.prefetch(again);
+    expect(fetched).toEqual([full.id, full.id]);
+
+    // the app's picker reads the case through them: the bare case until the path has come, then the case with it
+    const app = { content: { peekCase: (id: string) => (id === full.id ? again : null) }, placePaths: paths };
+    const placeCase = (id: string) => (ClinicalCraftApp.prototype.placeCase as (this: unknown, id: string) => CaseDefinition | null).call(app, id);
+    expect(placeCase("unknown")).toBeNull();
+    expect(placeCase(full.id)).toBe(again);
+    answer(JSON.parse(JSON.stringify({ id: full.id, path: placePath(full) })));
+    await paths.ready(again);
+    expect(placeCase(full.id)?.solution.length).toBeGreaterThan(0);
+    expect(fetched).toEqual([full.id, full.id]);
+  });
+
+  it("a place path that failed is asked again by the next start, never by the picker", async () => {
+    const full = theatreCase();
+    const bare = served(full);
+    const fetched: string[] = [];
+    let fail = true;
+    const paths = placePaths(async (id) => {
+      fetched.push(id);
+      if (fail) throw new PlacePathError("network", "Failed to fetch");
+      return JSON.parse(JSON.stringify({ id, path: placePath(full) }));
+    });
+    paths.prefetch(bare);
+    await expect(paths.ready(bare)).rejects.toMatchObject({ name: "PlacePathError", kind: "network" });
+    expect(fetched).toEqual([full.id]);
+    // the picker does not ask again ...
+    paths.prefetch(bare);
+    expect(fetched).toEqual([full.id]);
+    expect(paths.peek(bare)).toBe(bare);
+    // ... the next start does
+    fail = false;
+    const ready = await paths.ready(bare);
+    expect(fetched).toEqual([full.id, full.id]);
+    expect(seatsOf(ready)).toEqual(seatsOf(full));
+    expect(paths.peek(bare)).toBe(ready);
   });
 
   it("a place path that cannot be had says why by kind — the server's status, no answer in time, no server, an answer not JSON —, worded in both languages", async () => {

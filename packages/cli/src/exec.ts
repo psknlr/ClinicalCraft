@@ -269,6 +269,20 @@ function execResult(session: ClinicalSession, tracker: RunTracker, run: { starte
   };
 }
 
+/**
+ * The lines text output prints under a finished encounter (or an autopilot's): finished, the objectives, the score and
+ * the safety outcome — or, for an encounter nothing scores (a place no rubric item names: core `isScored`), "Assessment:
+ * not scored" with the safety outcome, never 0 % (docs/GLOSSARY.md "not scored").
+ */
+export function execSummary(ctx: Pick<CliContext, "t" | "locale">, result: Pick<ExecResult, "finished" | "progress" | "assessment">): string[] {
+  const r = result.assessment.report;
+  const finished = ctx.t(result.finished ? "word.yes" : "word.no");
+  const safety = safetyHeadline(r.safety, ctx.locale);
+  const { done, total } = result.progress;
+  if (isScored(r.score)) return [ctx.t("exec.summary", { finished, done, total, score: r.score.percent, safety })];
+  return [ctx.t("exec.summaryNotScored", { finished, done, total }), ctx.t("assess.notScored", { safety: safety ? ` · ${safety}` : "" })];
+}
+
 export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number> {
   const started = Date.now();
   const format = flagString(args, "output-format") ?? "text";
@@ -421,16 +435,7 @@ export async function runExec(ctx: CliContext, args: ParsedArgs): Promise<number
     const alreadyShown = renderer !== null && Boolean(ctx.io.stdout.isTTY) && Boolean(ctx.io.stderr.isTTY);
     if (result.result && !alreadyShown) ctx.print(sanitizeTerminal(result.result));
     if (autopilot || result.finished) {
-      const r = result.assessment.report;
-      ctx.print(
-        ctx.t(isScored(r.score) ? "exec.summary" : "exec.summaryNotScored", {
-          finished: ctx.t(result.finished ? "word.yes" : "word.no"),
-          done: result.progress.done,
-          total: result.progress.total,
-          score: r.score.percent,
-          safety: safetyHeadline(r.safety, ctx.locale),
-        }),
-      );
+      for (const line of execSummary(ctx, result)) ctx.print(line);
       ctx.print(ctx.t("assess.notice"));
     }
     if (subtype === "error_max_turns") ctx.printErr(ctx.err.yellow(ctx.t("exec.maxTurns", { turns: budget })));
