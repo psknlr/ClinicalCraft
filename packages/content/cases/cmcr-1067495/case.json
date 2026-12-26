@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1067495",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "孕37周头痛、眼花与左侧肢体麻木 · 21岁女性",
     "en": "Headache, visual disturbance and left-sided numbness at 37 weeks · 21-year-old woman"
@@ -329,7 +329,8 @@
           "怎么不舒服",
           "为什么住院",
           "因为什么来",
-          "主诉"
+          "主诉",
+          "这次怎么了"
         ],
         "en": [
           "headache",
@@ -339,7 +340,14 @@
           "whatswrong",
           "presenting complaint",
           "reason for admission",
-          "head ache"
+          "head ache",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

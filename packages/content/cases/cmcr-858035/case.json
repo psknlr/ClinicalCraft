@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-858035",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "气短、痰中带血与双腿胀痛 · 30岁女性",
     "en": "Breathlessness, blood-streaked sputum and aching legs · 30-year-old woman"
@@ -437,7 +437,11 @@
           "加重",
           "越来越重",
           "有什么变化",
-          "病程"
+          "病程",
+          "这次怎么了",
+          "哪里不舒服",
+          "怎么回事",
+          "有什么不舒服"
         ],
         "en": [
           "whendiditstart",
@@ -446,7 +450,10 @@
           "worse lately",
           "sincewhen",
           "howhasitchanged",
-          "duration"
+          "duration",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",

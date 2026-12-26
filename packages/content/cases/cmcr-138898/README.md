@@ -313,7 +313,7 @@ containing the outcome.
 4. Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of
    sepsis and septic shock 2021. Crit Care Med. 2021;49(11):e1063-e1143. doi:10.1097/CCM.0000000000005337
 5. Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of
-   sepsis and septic shock 2026. Crit Care Med. 2026.
+   sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075
 
 How each was checked (2026-10-28): ref. 1 — authors, title, journal, volume, issue and pages from the export record
 and the PDF; the DOI is the one printed on PDF p. 624 and in the export record (doi.org and Crossref were not
@@ -332,9 +332,9 @@ The NCI PDQ summary cited by 1.0.0 is dropped (a summary, not a guideline).
 - **European hyponatraemia guideline 2014:** the exact recommendation text and grades for the 10/8 mmol/L limits, the
   stricter targets in high-risk patients (alcoholism, malnutrition — also in the US expert recommendations), the
   SIADH criteria and fluid restriction as first-line treatment; whether a newer edition exists.
-- **SSC 2026** (ref. 5): its DOI (`septic-shock-cap` cites doi:10.1097/CCM.0000000000007075 as checked by its editor;
-  not re-checked here), volume and pages, and its wording on the timing of antibiotics, which the case still
-  attributes to SSC 2021.
+- **SSC 2026** (ref. 5): its DOI, volume and pages were confirmed in PubMed on 2026-12-26 (PMID 41869847;
+  Crit Care Med. 2026;54(4):725-812); its wording on the timing of antibiotics, which the case still attributes to
+  SSC 2021, is still to check.
 - **POX-negative AML subtypes** (minimally differentiated, megakaryoblastic, many monoblastic leukaemias) and the
   typical TTF-1/Ki-67 profile of small-cell carcinoma — against WHO-HAEM5/ICC 2022 and the WHO Thoracic Tumours 5th
   edition.
@@ -342,6 +342,11 @@ The NCI PDQ summary cited by 1.0.0 is dropped (a summary, not a guideline).
   this pass.
 
 ## Changelog
+
+### 1.1.3 — 2026-12-26
+
+- Reference for SSC 2026 completed (volume, pages and DOI) from its PubMed record (PMID 41869847): *Crit Care Med.* 2026;54(4):725-812. No patient fact, score, dose, decision or key changed.
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`, `onset`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
 
 ### 1.1.2 — 2026-11-12 (clinical and gameplay audit of 2026-11-12)
 

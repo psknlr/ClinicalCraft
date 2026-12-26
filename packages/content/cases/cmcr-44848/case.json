@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-44848",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "吃奶差、反复抽搐 · 生后38小时男婴",
     "en": "Poor feeding and recurrent convulsions · 38-hour-old boy"
@@ -307,7 +307,8 @@
           "为什么住院",
           "因为什么",
           "主要问题",
-          "什么毛病"
+          "什么毛病",
+          "有什么不舒服"
         ],
         "en": [
           "whatsbeengoingon",
@@ -317,7 +318,8 @@
           "brought in",
           "admitted",
           "main problem",
-          "the matter"
+          "the matter",
+          "whathappened"
         ]
       },
       "disclosure": "volunteer",
@@ -1191,14 +1193,17 @@
           "黄疸",
           "皮肤黄",
           "变黄",
-          "黄了"
+          "黄了",
+          "什么时候开始的"
         ],
         "en": [
           "yellow",
           "jaundice",
           "jaundiced",
           "skin colour",
-          "turned yellow"
+          "turned yellow",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "unknown",

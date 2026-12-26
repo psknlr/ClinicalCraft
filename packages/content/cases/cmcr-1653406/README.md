@@ -438,6 +438,10 @@ and Wanfang listings.
 
 ## Changelog
 
+### 1.1.3 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.2 — 2026-11-12 (clinical and gameplay audit of 2026-11-12)
 
 - **Critical-failure decision (audit P0-3).** `category-1-cs` before the anaesthetic (high risk) is

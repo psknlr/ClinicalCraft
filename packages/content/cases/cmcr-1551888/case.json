@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1551888",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "下肢水肿伴活动后胸闷 · 48岁男性",
     "en": "Leg swelling and exertional chest discomfort · 48-year-old man"
@@ -312,7 +312,8 @@
           "腿肿",
           "水肿",
           "胸口痛",
-          "感觉怎么样"
+          "感觉怎么样",
+          "这次怎么了"
         ],
         "en": [
           "broughtyouin",
@@ -325,7 +326,9 @@
           "howareyoufeeling",
           "legs",
           "ankles",
-          "bringsyouin"
+          "bringsyouin",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

@@ -530,6 +530,9 @@ journal, volume and pages); none was added from memory.
 
 * Ref. 8 (中国急性缺血性卒中早期血管内介入诊疗指南2022): the volume and issue (55(6)) and the first page
   (565) were found; the last page and the DOI could not be confirmed, so neither is given.
+* AHA/ASA 2026 (ref. 1): a published correction exists (Stroke. 2026;57(8):e461-e467, doi:10.1161/STR.0000000000000530,
+  PubMed record checked 2026-12-26); it was not read, so whether it touches a recommendation the case uses is not
+  known. The citation itself (Stroke. 2026;57(8):e316-e436, doi:10.1161/STR.0000000000000513) matches PubMed.
 * AHA/ASA 2026: the case's post-thrombolysis observation schedule and the symptomatic-bleeding
   protocol follow the 2019 update (ref. 2); the 2026 full text was not available to compare those
   two tables line by line.
@@ -540,6 +543,10 @@ journal, volume and pages); none was added from memory.
   pharmacist confirm the bands and add the label as a reference.
 
 ## Changelog
+
+### 1.1.5 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`pc-what-happened`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
 
 ### 1.1.4 — 2026-11-14 (clinical and gameplay audit of 2026-11-12: the team handoff, P1-9, and its verification)
 

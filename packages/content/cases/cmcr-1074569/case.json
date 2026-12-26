@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1074569",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "体检发现肝多发占位 · 55岁女性",
     "en": "Multiple liver lesions found at a health check · 55-year-old woman"
@@ -263,7 +263,11 @@
           "肝上长",
           "肝脏占位",
           "怎么发现的",
-          "怎么查出来"
+          "怎么查出来",
+          "这次怎么了",
+          "怎么回事",
+          "多久了",
+          "什么时候开始的"
         ],
         "en": [
           "whatbringsyou",
@@ -277,7 +281,13 @@
           "howwasitfound",
           "howdidtheyfind",
           "find the lumps",
-          "presenting complaint"
+          "presenting complaint",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",

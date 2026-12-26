@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-655474",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "多处骨痛与跛行 · 11岁5个月女孩",
     "en": "Bone pain in several places and a limp · girl aged 11 years 5 months"
@@ -297,7 +297,8 @@
           "孩子怎么了",
           "主要问题",
           "咋住进来",
-          "骨头疼"
+          "骨头疼",
+          "怎么回事"
         ],
         "en": [
           "broughtherin",
@@ -308,7 +309,12 @@
           "whatswrong",
           "whatsthematter",
           "main problem",
-          "bones hurt"
+          "bones hurt",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-33686",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "发热约1个月伴肝脾肿大 · 7岁1个月男孩",
     "en": "About a month of fever with an enlarged liver and spleen · boy aged 7 years 1 month"
@@ -291,7 +291,9 @@
           "哪里不好",
           "这次生病",
           "发烧的情况",
-          "反复发烧"
+          "反复发烧",
+          "怎么回事",
+          "什么时候开始的"
         ],
         "en": [
           "fever",
@@ -301,7 +303,15 @@
           "whats wrong",
           "whatsthematter",
           "since when",
-          "high temperatures"
+          "high temperatures",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

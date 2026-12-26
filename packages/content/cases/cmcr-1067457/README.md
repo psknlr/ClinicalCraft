@@ -439,8 +439,9 @@ starches; MAP 65 mmHg; IV corticosteroids suggested; antimicrobials within 1 hou
 12 hours of suspected diagnosis; 14% against 25.8%; DOI); the WSES/SIS-E 2018 author list (Europe PMC) and its NSTI
 statements as quoted in a secondary summary (source control within 12 hours, 1B; first re-exploration within
 12–24 hours, 1C); Wong 2004's authors and DOI. Still to confirm:
-* SSC 2026: volume and pages (one listing gives 2026;54(4):725-812); the exact corticosteroid wording (whether it
-  keeps "ongoing vasopressor requirement") and the dose the panel describes.
+* SSC 2026: the exact corticosteroid wording (whether it
+  keeps "ongoing vasopressor requirement") and the dose the panel describes. (Volume and pages, 2026;54(4):725-812,
+  were confirmed in PubMed on 2026-12-26.)
 * WSES/SIS-E 2018: the full text — its NSTI antibiotic table and doses, and its wording on imaging, hyperbaric oxygen
   and IVIG.
 * RCOG Green-top Guideline No. 64 (2024): its recommendations on antibiotic timing, lactate and the obstetric early
@@ -483,7 +484,7 @@ statements as quoted in a secondary summary (source control within 12 hours, 1B;
    tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis.
    2014;59(2):e10-e52. doi:10.1093/cid/ciu296
 3. Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of
-   sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075
+   sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075
 4. Shields AD, Plante LA, Pacheco LD, Louis JM; Society for Maternal-Fetal Medicine Publications Committee. Society
    for Maternal-Fetal Medicine Consult Series #67: Maternal sepsis. Am J Obstet Gynecol. 2023;229(3):B2-B19.
    doi:10.1016/j.ajog.2023.05.019
@@ -523,6 +524,11 @@ records, ref. 6's author list from Europe PMC, ref. 3's statements from the SCCM
 publication date from the RCOG page; ref. 9 (Sepsis-3) was added because the feedback cites it.
 
 ## Changelog
+
+### 1.1.1 — 2026-12-26
+
+- Reference for SSC 2026 completed from its PubMed record (PMID 41869847): *Crit Care Med.* 2026;54(4):725-812. No patient fact, score, dose, decision or key changed.
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presenting`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
 
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article
 

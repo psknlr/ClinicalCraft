@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1322371",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "车祸伤后右侧阴囊空虚 · 30岁男性",
     "en": "Empty right hemiscrotum after a road crash · 30-year-old man"
@@ -313,7 +313,8 @@
           "叫我们来",
           "叫我过来",
           "找我们来",
-          "怎么了"
+          "怎么了",
+          "什么时候开始的"
         ],
         "en": [
           "whatswrong",
@@ -324,7 +325,11 @@
           "asked to see you",
           "asked me to come",
           "come and see you",
-          "seems to be the trouble"
+          "seems to be the trouble",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

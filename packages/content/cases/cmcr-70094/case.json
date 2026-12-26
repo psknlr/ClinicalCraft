@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-70094",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "早产儿呼吸困难加重 · 7日龄女婴",
     "en": "Worsening breathing in a preterm baby · 7-day-old girl"
@@ -297,7 +297,8 @@
           "哪里不好",
           "出什么事",
           "为什么叫医生",
-          "主要问题"
+          "主要问题",
+          "有什么不舒服"
         ],
         "en": [
           "whatshappened",
@@ -306,7 +307,8 @@
           "whatsgoingon",
           "main problem",
           "the matter",
-          "whywasicalled"
+          "whywasicalled",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",
@@ -350,7 +352,8 @@
           "onset",
           "which day",
           "worse for",
-          "kickoff"
+          "kickoff",
+          "whendiditstart"
         ]
       },
       "excludeKeywords": {

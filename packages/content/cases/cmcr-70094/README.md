@@ -512,6 +512,10 @@ place until the echocardiogram, and the empirical antibiotic choice with a centr
 
 ## Changelog
 
+### 1.1.1 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`, `onset`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article
 
 * **Case card.** Title "早产儿呼吸困难加重 · 7日龄女婴" / "Worsening breathing in a preterm baby · 7-day-old girl"

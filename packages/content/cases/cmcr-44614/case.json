@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-44614",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "骨肿瘤治疗后发热、双腿疼痛 · 6岁女孩",
     "en": "Fever and leg pain after treatment for a bone tumour · 6-year-old girl"
@@ -288,7 +288,8 @@
           "哪里不舒服",
           "什么问题",
           "这次住院",
-          "又住院"
+          "又住院",
+          "怎么回事"
         ],
         "en": [
           "broughtherin",
@@ -297,7 +298,10 @@
           "why is she here",
           "reason for admission",
           "this admission",
-          "been going on"
+          "been going on",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened"
         ]
       },
       "excludeKeywords": {

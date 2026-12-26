@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-857041",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "脊柱术后突发呼吸困难 · 60岁女性",
     "en": "Sudden breathlessness after spinal surgery · 60-year-old woman"
@@ -302,7 +302,8 @@
           "刚刚",
           "一下子就",
           "起病",
-          "怎么开始的"
+          "怎么开始的",
+          "多久了"
         ],
         "en": [
           "what happened",
@@ -314,7 +315,12 @@
           "can't breathe",
           "gotoutofbed",
           "just now",
-          "howdiditstart"
+          "howdiditstart",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

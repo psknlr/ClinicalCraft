@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1423442",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "胸背痛与渐进性无力 · 46岁男性",
     "en": "Chest and back pain with progressive weakness · 46-year-old man"
@@ -248,7 +248,8 @@
           "这次来看什么",
           "主诉",
           "什么问题",
-          "怎么回事"
+          "怎么回事",
+          "这次怎么了"
         ],
         "en": [
           "whatbringsyou",
@@ -257,7 +258,9 @@
           "whatswrong",
           "whyareyouinhospital",
           "chief complaint",
-          "whatseemstobetheproblem"
+          "whatseemstobetheproblem",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",

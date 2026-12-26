@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1551887",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "睡眠障碍与注意力下降 · 31岁女性",
     "en": "Sleep disturbance and difficulty concentrating · 31-year-old woman"
@@ -273,7 +273,8 @@
           "来看什么",
           "什么问题",
           "怎么了",
-          "主诉"
+          "主诉",
+          "怎么回事"
         ],
         "en": [
           "bothering",
@@ -282,7 +283,9 @@
           "theproblem",
           "complaint",
           "whatswrong",
-          "comeintoday"
+          "comeintoday",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

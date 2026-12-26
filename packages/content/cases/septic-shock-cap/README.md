@@ -398,7 +398,7 @@ none could be verified.
    sepsis and septic shock 2021. Crit Care Med. 2021;49(11):e1063-e1143. doi:10.1097/CCM.0000000000005337. Also
    published in: Intensive Care Med. 2021;47(11):1181-1247. doi:10.1007/s00134-021-06506-y
 3. Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of
-   sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075. Also published in: Intensive
+   sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075. Also published in: Intensive
    Care Med. 2026. doi:10.1007/s00134-026-08361-1
 4. Levy MM, Evans LE, Rhodes A. The Surviving Sepsis Campaign bundle: 2018 update. Crit Care Med.
    2018;46(6):997-1000. doi:10.1097/CCM.0000000000003119
@@ -434,8 +434,12 @@ Ref. 13 is the CAPE COD trial; ref. 14 derives CURB-65.
 
 ### To verify
 
-- **SSC 2026 bibliographic details** (ref. 3): only the two DOIs, the authors and the March 2026 publication were
-  verified; volume, issue and pages are not given.
+- **SSC 2026 bibliographic details** (ref. 3): the Critical Care Medicine volume, issue and pages (2026;54(4):725-812)
+  were confirmed in PubMed on 2026-12-26 (PMID 41869847); the Intensive Care Medicine printing's volume and pages are
+  not given. The PubMed abstract of a secondary review (Anaesthesiologie 2026;75(12):862-874,
+  doi:10.1007/s00101-026-01753-4) agrees with the case on the 60–65 mmHg MAP target for adults aged 65 or over,
+  norepinephrine first-line and balanced crystalloids; it was not read in full, and the other SSC 2026 points below
+  remain unchecked against the primary text.
 - **SSC 2026 on corticosteroids.** Secondary summaries say SSC 2026 now suggests IV corticosteroids for adults with
   septic shock without the 2021 vasopressor-dose threshold. The case cites SCCM 2024 and ATS 2025 (verified) and gives
   the threshold as SSC 2021's; check the primary SSC 2026 wording, strength and dose before citing it.
@@ -451,6 +455,11 @@ Ref. 13 is the CAPE COD trial; ref. 14 derives CURB-65.
 - **SOFA-2** (JAMA 2025): whether the debrief should show the SOFA-2 count beside the original SOFA.
 
 ## Changelog
+
+### 1.1.4 — 2026-12-26
+
+- Reference for SSC 2026 completed from its PubMed record (PMID 41869847): *Crit Care Med.* 2026;54(4):725-812. No patient fact, score, dose, decision or key changed.
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`hx-fever`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
 
 ### 1.1.3 — 2026-11-12 (clinical and gameplay audit of 2026-11-12)
 

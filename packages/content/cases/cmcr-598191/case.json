@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-598191",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "发热、全身皮疹与黄疸 · 29岁女性",
     "en": "Fever, widespread rash and jaundice · 29-year-old woman"
@@ -303,7 +303,10 @@
           "最高温度",
           "烧了几天",
           "主诉",
-          "哪里不舒服"
+          "哪里不舒服",
+          "这次怎么了",
+          "怎么回事",
+          "多久了"
         ],
         "en": [
           "fever",
@@ -314,7 +317,14 @@
           "how high",
           "degrees",
           "whatbroughtyouin",
-          "presenting complaint"
+          "presenting complaint",
+          "whatbringsyouin",
+          "whathappened",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

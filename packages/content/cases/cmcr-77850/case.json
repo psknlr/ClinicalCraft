@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-77850",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "反复晕倒 · 28岁女性",
     "en": "Repeated blackouts · 28-year-old woman"
@@ -308,7 +308,8 @@
           "reason for coming",
           "main problem",
           "brings you",
-          "bringsyouin"
+          "bringsyouin",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

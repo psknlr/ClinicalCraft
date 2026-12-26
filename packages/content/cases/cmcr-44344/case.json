@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-44344",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "反复黑便、面色苍白 · 12岁男孩",
     "en": "Recurrent black stools and pallor · 12-year-old boy"
@@ -307,7 +307,8 @@
           "大便是黑",
           "大便发黑",
           "拉黑便",
-          "感觉怎么样"
+          "感觉怎么样",
+          "怎么回事"
         ],
         "en": [
           "broughtyouin",
@@ -322,7 +323,8 @@
           "black poo",
           "poos black",
           "black stools",
-          "howareyoufeeling"
+          "howareyoufeeling",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

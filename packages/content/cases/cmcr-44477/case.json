@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-44477",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "多年多饮多尿，近3天呕吐 · 13岁男孩",
     "en": "Years of thirst and heavy urination, now vomiting · 13-year-old boy"
@@ -321,7 +321,9 @@
           "什么原因住院",
           "这次怎么了",
           "主要问题",
-          "怎么回事"
+          "怎么回事",
+          "多久了",
+          "什么时候开始的"
         ],
         "en": [
           "whatsbroughtyouin",
@@ -331,7 +333,15 @@
           "main problem",
           "why are you here",
           "into hospital",
-          "presenting complaint"
+          "presenting complaint",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

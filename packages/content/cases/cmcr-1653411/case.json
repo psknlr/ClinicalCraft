@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1653411",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "持续胸痛 · 68岁男性",
     "en": "Persistent chest pain · 68-year-old man"
@@ -288,7 +288,9 @@
           "哪儿痛",
           "因为什么来",
           "来看急诊",
-          "什么情况来"
+          "什么情况来",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "brought in",
@@ -296,7 +298,8 @@
           "what's wrong",
           "come in today",
           "reason for coming",
-          "troubling you"
+          "troubling you",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

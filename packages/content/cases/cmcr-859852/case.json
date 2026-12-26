@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-859852",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "反复咳嗽、痰中带血加重 · 74岁女性",
     "en": "Worsening recurrent cough with blood-streaked sputum · 74-year-old woman"
@@ -322,7 +322,9 @@
           "住进来",
           "哪里难受",
           "主要问题",
-          "什么毛病"
+          "什么毛病",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "broughtyouin",
@@ -330,7 +332,11 @@
           "what's wrong",
           "into hospital",
           "reason for admission",
-          "troubling you"
+          "troubling you",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

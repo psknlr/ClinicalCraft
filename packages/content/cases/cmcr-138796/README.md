@@ -380,6 +380,10 @@ the published abstract.
 
 ## Changelog
 
+### 1.1.2 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed. One test utterance ("What happened when the pain came back?") lists `presentation` in `alsoOk`, since the opener now also reaches it.
+
 ### 1.1.1 — 2026-10-30 (assessment validity)
 
 - **Options rebalanced so the key is not cued by length.** In all three

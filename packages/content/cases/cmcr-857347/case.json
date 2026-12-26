@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-857347",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "口干多饮后呕吐、气促 · 25岁男性",
     "en": "Thirst, then vomiting and breathlessness · 25-year-old man"
@@ -305,7 +305,9 @@
           "来急诊",
           "什么原因来",
           "主要问题",
-          "为什么来医院"
+          "为什么来医院",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "whatbringsyou",
@@ -313,7 +315,9 @@
           "what's wrong",
           "come in today",
           "reason for coming",
-          "trouble today"
+          "trouble today",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -373,7 +377,11 @@
           "outofbreath",
           "breathlessness",
           "puffed",
-          "can't breathe"
+          "can't breathe",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

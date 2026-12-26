@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-138796",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "水肿、少尿与反复腹痛 · 36岁女性",
     "en": "Oedema, low urine output and recurrent abdominal pain · 36-year-old woman"
@@ -258,7 +258,9 @@
           "whatsthetrouble",
           "whyareyouhere",
           "chief complaint",
-          "transferred"
+          "transferred",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",
@@ -4676,6 +4678,9 @@
         "locale": "en",
         "expect": [
           "second-pain"
+        ],
+        "alsoOk": [
+          "presentation"
         ]
       },
       {

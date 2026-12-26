@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1551894",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "反复下肢水肿与腹胀 · 35岁女性",
     "en": "Recurrent leg swelling and abdominal fullness · 35-year-old woman"
@@ -269,7 +269,8 @@
           "怎么不舒服",
           "来看什么",
           "看什么病",
-          "怎么了"
+          "怎么了",
+          "怎么回事"
         ],
         "en": [
           "swelling",
@@ -281,7 +282,9 @@
           "how long",
           "whendiditstart",
           "whatbringsyou",
-          "bothering"
+          "bothering",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

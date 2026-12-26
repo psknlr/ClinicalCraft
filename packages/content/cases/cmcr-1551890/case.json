@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1551890",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "胸痛后心功能恶化 · 65岁女性",
     "en": "Worsening cardiac function after chest pain · 65-year-old woman"
@@ -300,7 +300,9 @@
           "发病经过",
           "怎么发病",
           "一开始",
-          "主诉"
+          "主诉",
+          "这次怎么了",
+          "多久了"
         ],
         "en": [
           "brought her into hospital",
@@ -312,7 +314,14 @@
           "start of the illness",
           "illness began",
           "reason for admission",
-          "first symptoms"
+          "first symptoms",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

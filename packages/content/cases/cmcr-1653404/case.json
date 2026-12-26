@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1653404",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "高热与足背红肿 · 4岁1个月男孩",
     "en": "High fever and a swollen foot · boy aged 4 years 1 month"
@@ -260,7 +260,9 @@
           "发烧",
           "发热",
           "高烧",
-          "怎么了"
+          "怎么了",
+          "怎么回事",
+          "多久了"
         ],
         "en": [
           "fever",
@@ -269,7 +271,11 @@
           "what's wrong",
           "high fever",
           "feverish",
-          "unwell"
+          "unwell",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",

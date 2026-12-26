@@ -534,6 +534,10 @@ monitoring text read on the publisher's page.
 
 ## Changelog
 
+### 1.1.1 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article.
 
 - **Facts unchanged, reorganised.** Every patient fact of 1.0.0 is kept and none is added (Clinical numbers check); the
