@@ -17,6 +17,9 @@ export const TISSUE_OPACITY: Record<FieldView["regions"][number]["dissection"], 
 /** How open a region's window is, by its exposure bin (the traction held now, PROCEDURE.md §3). */
 export const WINDOW_OPEN: Record<FieldView["regions"][number]["exposure"], number> = { none: 0, poor: 0.3, partial: 0.65, good: 1 };
 
+/** How far dissected a bin is drawn (the operator's bins, never the exact figure). */
+export const BIN_CLEARED: Record<FieldView["regions"][number]["dissection"], number> = { untouched: 0, begun: 0.24, partly: 0.5, mostly: 0.8, cleared: 1 };
+
 /** Thinnest tube drawn (m): a 1 mm artery stays visible at 15 cm. */
 const MIN_TUBE_RADIUS = 0.0012;
 
@@ -168,6 +171,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     : [];
 
   const f = new Set(field.findings);
+  const inSitu = field.specimen === "in-situ" || field.specimen === "detached";
   return {
     live,
     camera,
@@ -180,6 +184,27 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     bile: live && f.has("bile"),
     stones: live && f.has("stones"),
     pool: [def.target[0], def.target[1], def.target[2] - 0.015],
+    grabs:
+      live && inSitu
+        ? Object.entries(state.retractions).flatMap(([id, r]) => {
+            const held = def.anatomy.find((x) => x.id === id);
+            if (!held) return [];
+            const at = held.points[Math.floor((held.points.length - 1) / 2)];
+            return [{ port: r.port, organ: id, at: [...at] as LapVec3, pull: scale(directionVector(r.direction), PULL_M[r.force] ?? PULL_M.firm) }];
+          })
+        : [],
+    restTubes: tubes.flatMap((t) => {
+      const id = state.handles.find((h) => h.handle === t.handle)?.structure;
+      const st = def.anatomy.find((x) => x.id === id);
+      return st ? [{ handle: t.handle, points: st.points.map((p) => [...p] as LapVec3) }] : [];
+    }),
+    regions: live
+      ? field.regions.flatMap((r) => {
+          const region = def.regions.find((x) => x.id === r.id);
+          return region ? [{ id: region.id, centre: [...region.centre] as LapVec3, radius: region.radius, cleared: BIN_CLEARED[r.dissection], exposure: WINDOW_OPEN[r.exposure], bed: !!region.bed, covers: covers.has(region.id), open: region.after.every((a) => BIN_CLEARED[field.regions.find((x) => x.id === a)?.dissection ?? "untouched"] >= 0.5) }] : [];
+        })
+      : [],
+    specimen: { id: def.specimen, parts: [...specimenParts].filter((x) => x !== def.specimen), state: field.specimen },
   };
 }
 

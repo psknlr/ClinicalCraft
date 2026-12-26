@@ -338,6 +338,18 @@ dissection field and how far it is cleared, and each tubular structure with its 
 operator gave it ("Open field (converted to open surgery)", "Hepatocystic triangle: mostly done", "T2 (identified as
 cystic duct): 3 clip(s), divided").
 
+**The lifelike view** (`packages/web/src/laparoscopy/`) draws the field as a laparoscope shows it: wet tissue lit
+from the scope, fat that comes away where it is dissected, ducts and vessels with clips and open stumps, blood, bile
+and smoke. **The operator's hands**: the instrument in the port in hand follows the pointer (`hands.ts`). Grasp a part
+and drag it (the drag's direction and length are the `retract` step's direction and force); stroke a region to dissect
+it; hold on a duct or vessel to free, clip, coagulate or cut it; hold suction in a pool; hold the bag at the freed
+specimen. A gesture becomes one `operate` step (`gestureOp`) through the same action path as a button, the engine
+decides, and a refusal is said beside the instrument with its reason. Everything a hand does has a button among the
+window's controls, for the keyboard and a screen reader. How the tissue moves, bleeds and tears in the picture is
+drawing only and no rule reads it (§10); the picture never bares a duct or vessel the field does not show.
+`packages/web/scripts/build-surgery-showcase.mjs` builds one case's operation as a single stand-alone page
+(`src/showcase`) with the same view, hands and engine.
+
 It draws the procedure's shapes, and the case's `anatomy` model asset for the organ surfaces when the
 case lists one. The debrief adds an *Operation* section once the case is finished, and for a case with
 an operation it holds the score back until then. A front-end may draw the anatomy from the model,
@@ -388,6 +400,8 @@ out from the field.
 
 - The anatomy is whatever the case supplies. Its provenance tags (`reference`, `authored`,
   `imaging`…) must say what it is.
+- What the lifelike view adds (how tissue stretches, wears and glistens, breathing, pulse, spurts, smoke, the fat
+  over a region, the omentum and the wall) is authored, the same for every case, and not a finding about the patient.
 - Tissue mechanics, bleeding rates and thermal spread are rule-based states, not calibrated models.
 - The score is a teaching-script measure. It is not a validated skills score, and not GOALS.
 - Content built on this model must say all of this in its case card and README.

@@ -390,10 +390,53 @@ export interface LapSceneSpec {
   stones: boolean;
   /** Where fluid collects (the operative target, a little posterior). */
   pool: LapVec3;
+  /**
+   * What the lifelike view adds (absent: the view works it out from the rest). The pulls held now: the part
+   * grasped, where, and how far it is drawn (m) — the view moves the tissue itself, from `restTubes`.
+   */
+  grabs?: { port: string; organ: string; at: LapVec3; pull: LapVec3 }[];
+  /** The ducts and vessels in view where they lie untouched, by handle. */
+  restTubes?: { handle: string; points: LapVec3[] }[];
+  /** Every dissection field: how far it is dissected and held open, by the operator's own bins (0–1); `open`: what has to be opened first is open. */
+  regions?: { id: string; centre: LapVec3; radius: number; cleared: number; exposure: number; bed: boolean; covers: boolean; open: boolean }[];
+  /** The organ being removed, its parts, and where it is now. */
+  specimen?: { id: string; parts: string[]; state: "in-situ" | "detached" | "bagged" | "extracted" };
 }
 
 /** What a click in the laparoscopic view picked. */
 export type LapPick = { kind: "tube"; handle: string } | { kind: "organ"; id: string };
+
+/** What the instrument in the operator's hand does at the tissue it is on (the view's gestures, as intentions). */
+export type LapGesture =
+  | { kind: "pull"; port: string; organ: string; direction: LapVec3; force: "gentle" | "firm" | "excessive" }
+  | { kind: "stroke"; port: string; region: string; energy: boolean }
+  | { kind: "tube"; port: string; handle: string; energy: boolean }
+  | { kind: "organ"; port: string; organ: string }
+  | { kind: "suction" | "irrigate"; port: string };
+
+/** What the hand is doing now, for the display beside it. */
+export interface LapHandState {
+  port: string;
+  over: LapPick | { kind: "region"; id: string } | null;
+  /** The pull while dragging: its force and length (0–1 of the longest). */
+  pull: { force: "gentle" | "firm" | "excessive"; length: number } | null;
+  /** Progress of a held action (0–1). */
+  progress: number;
+  /** Pointer position in the canvas (CSS pixels). */
+  x: number;
+  y: number;
+}
+
+/** Working the instruments directly in the picture. The view only offers gestures; the engine decides every step. */
+export interface LapHands {
+  /** The port in the operator's hand (null: none). */
+  port(): string | null;
+  /** The dissector works with energy. */
+  energy(): boolean;
+  /** A gesture was completed: returns false when it was not taken up (the preview falls back). */
+  act(gesture: LapGesture): boolean;
+  onState?(state: LapHandState | null): void;
+}
 
 export interface LaparoscopeOptions {
   canvas: HTMLCanvasElement;
@@ -401,12 +444,20 @@ export interface LaparoscopeOptions {
   labels: HTMLElement;
   /** The case's anatomy model (GLB) — optional: organ nodes named by structure id replace the drawn shapes. */
   modelUrl: string | null;
+  /** The same model as bytes already at hand (a stand-alone page): used instead of `modelUrl`. */
+  modelData?: ArrayBuffer;
   reducedMotion: () => boolean;
   onPick(pick: LapPick): void;
   /** The anatomy model loaded (true) or failed to load (false: the drawn shapes stay). */
   onModel?(ok: boolean): void;
   /** Accessible name of a handle label ("T1, free all round"). */
   labelTitle(handle: string): string;
+  /** `low` for a small dock or a slow machine: no crevice shading, no multisampling (default `high`). */
+  quality?: "high" | "low";
+  /** Work the instruments in the picture (absent: the view only shows and picks). */
+  hands?: LapHands;
+  /** A sound of the operation, for whoever plays it. */
+  onSound?(sound: "clip" | "cut" | "grasp" | "cautery-on" | "cautery-off" | "suction-on" | "suction-off"): void;
 }
 
 export interface LaparoscopeApi {
@@ -418,6 +469,10 @@ export interface LaparoscopeApi {
   setOrbit(on: boolean): boolean;
   /** Back to the view from the camera port. */
   resetView(): void;
+  /** Move the scope along its axis (−1 back … +1 closer, a relative step). */
+  advance?(step: number): void;
+  /** The step the hand asked for was refused: let go of its preview. */
+  settle?(): void;
   /** Release everything, the WebGL context included (every window gets a fresh canvas). */
   dispose(): void;
 }

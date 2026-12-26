@@ -132,6 +132,20 @@ describe("the laparoscopic picture", () => {
     expect(sp.stones).toBe(true);
   });
 
+  it("says for the lifelike view what is held, how far each region is dissected and what may be worked now", () => {
+    const sp = scene(run([...ACCESS, LATERAL, ...steps(6, "hepatocystic-triangle")]));
+    expect(sp.grabs).toHaveLength(1);
+    expect(sp.grabs![0]).toMatchObject({ port: "B", organ: "gallbladder-infundibulum" });
+    expect(Math.hypot(...sp.grabs![0].pull)).toBeCloseTo(PULL_M.firm, 5);
+    const region = (id: string) => sp.regions!.find((r) => r.id === id)!;
+    expect(region("hepatocystic-triangle")).toMatchObject({ cleared: 1, bed: false, open: true });
+    expect(region("cystic-plate")).toMatchObject({ cleared: 0, open: true });
+    expect(region("gallbladder-bed")).toMatchObject({ cleared: 0, bed: true, open: false });
+    expect(sp.specimen).toMatchObject({ id: "gallbladder", state: "in-situ" });
+    expect(sp.specimen!.parts).toContain("gallbladder-infundibulum");
+    expect(sp.restTubes!.map((x) => x.handle)).toEqual(sp.tubes.map((x) => x.handle));
+  });
+
   it("has a stable key", () => {
     expect(sceneKey(scene(run(ACCESS)))).toBe(sceneKey(scene(run(ACCESS))));
     expect(sceneKey(scene(run(ACCESS)))).not.toBe(sceneKey(scene(run([...ACCESS, LATERAL]))));

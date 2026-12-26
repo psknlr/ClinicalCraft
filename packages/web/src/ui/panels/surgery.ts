@@ -43,6 +43,8 @@ import {
   type HandleControl,
 } from "./surgery-controls.js";
 import { lapScene } from "./surgery-scene.js";
+import { surgeryHud, type SurgeryHud } from "./surgery-hud.js";
+import { operativeSound } from "../../laparoscopy/sound.js";
 import { frameCaption } from "../scope-dock.js";
 import { convertedToOpen, openFieldText } from "../open-field.js";
 
@@ -132,14 +134,19 @@ export function surgeryPanel(app: App): () => PanelView {
     let lap: LaparoscopeApi | null = null;
     let disposed = false;
     let modelFailed = false;
+    let wide = false;
+    let hud: SurgeryHud | null = null;
+    let told: string | null = null;
+    const sound = operativeSound(() => app.prefs.ui.sound);
 
     /** Submit one operative step through the learner's action path. */
-    const send = (op: ProcedureOp | null): void => {
-      if (!op) return;
+    const send = (op: ProcedureOp | null): boolean => {
+      if (!op) return false;
       const steps = field()?.p.counters.steps ?? 0;
       const id = app.act({ type: "operate", op });
       d.sent = id ? { id, op, steps } : null;
       rerender();
+      return !!id;
     };
 
     /* ---------------- status ---------------- */
@@ -149,6 +156,10 @@ export function surgeryPanel(app: App): () => PanelView {
       // the learner's last submission until the field moves on: refused (the engine's words) or still on its way
       const waiting = d.sent && p.counters.steps <= d.sent.steps ? d.sent : null;
       const failed = waiting ? store.failureOf(waiting.id) : undefined;
+      if (waiting && failed !== undefined && told !== waiting.id) {
+        told = waiting.id;
+        hud?.refused(tr("surgery.status.rejected", { message: failed }));
+      }
       const step = lastStep(store.domainEvents("procedure.step"));
       // the frame the one playback shows (the scope dock shows the same): a step, or a refusal with its reason
       const frame = app.playback.frame().item;
@@ -551,6 +562,7 @@ export function surgeryPanel(app: App): () => PanelView {
       d.port = activePort(v, d.port);
       d.handle = selectedHandle(v, d.handle);
       drawFrame();
+      hud?.update();
       lap?.select(d.handle);
       dark.hidden = v.inView;
       // converted: the open-surgery view — the field in words, not "put the laparoscope in"
@@ -592,6 +604,45 @@ export function surgeryPanel(app: App): () => PanelView {
       if (f) renderStatus(f.v, f.p);
     });
 
+    if (def)
+      hud = surgeryHud({
+        def,
+        field: () => field()?.v ?? null,
+        send,
+        lap: () => lap,
+        onPort: (port) => {
+          if (d.port === port) return;
+          d.port = port;
+          rerender();
+        },
+        sound: {
+          on: () => app.prefs.ui.sound,
+          toggle: () => {
+            app.prefs.ui.sound = !app.prefs.ui.sound;
+            app.applySettings();
+          },
+        },
+        controls: {
+          shown: () => !wide,
+          toggle: () => {
+            wide = !wide;
+            body.classList.toggle("wide", wide);
+          },
+        },
+      });
+    const body = h(
+      "div",
+      { class: ["surgery", wide && "wide"] },
+      h("div", { class: "lap-stage-wrap" }, h("div", { class: "lap-top" }, orbitBtn, resetBtn), h("div", { class: "lap-stage" }, canvas, labels, dark, hud?.el), status, h("div", { class: "lap-note" }, tr("surgery.note"))),
+      side,
+    );
+    body.addEventListener("keydown", (e) => {
+      if (hud?.key(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
     render();
     /** Start the view (after the window is in the document) — with the case's anatomy model when it is there. */
     const start = (modelUrl: string | null): void => {
@@ -614,6 +665,8 @@ export function surgeryPanel(app: App): () => PanelView {
             }
           },
           labelTitle: (handle) => tr("surgery.tube.select", { handle }),
+          ...(hud ? { hands: hud.hands } : {}),
+          onSound: (cue) => sound.play(cue),
         });
         render();
       } catch (err) {
@@ -632,12 +685,7 @@ export function surgeryPanel(app: App): () => PanelView {
       kicker: tr("surgery.kicker"),
       title: def ? `${tr("surgery.title")} · ${t(def.name, L)}` : tr("surgery.title"),
       variant: "surgery",
-      body: h(
-        "div",
-        { class: "surgery" },
-        h("div", { class: "lap-stage-wrap" }, h("div", { class: "lap-top" }, orbitBtn, resetBtn), h("div", { class: "lap-stage" }, canvas, labels, dark), status, h("div", { class: "lap-note" }, tr("surgery.note"))),
-        side,
-      ),
+      body,
       foot: tr("surgery.foot"),
       update() {
         if (store.version === last) return;
@@ -649,6 +697,7 @@ export function surgeryPanel(app: App): () => PanelView {
       dispose() {
         disposed = true;
         offPlayback();
+        sound.stop();
         lap?.dispose();
         lap = null;
       },

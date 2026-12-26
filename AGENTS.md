@@ -27,6 +27,7 @@ npm run -s cc -- bench team          # the care team's scenarios (cases with a `
 npm run dev                # web world at http://localhost:5173
 npm run build              # libraries (packages/*/dist: built binary, `serve`) + web
 npm run test:e2e           # Playwright (web)
+node packages/web/scripts/build-surgery-showcase.mjs --case <case.json> --model <anatomy.glb> --out /tmp/operation.html   # one case's operation as a single playable page (docs/PROCEDURE.md §7)
 blender -b -P scripts/blender/build.py   # rebuild the built-in equipment models (Blender 4.1+, or `python3` with the `bpy` module), then `npm run build`
 node scripts/preview/render.mjs models --catalogs packages/content/catalogs/materials.json,packages/content/catalogs/core-clinical.json --compare 1 --out /tmp/models.png   # the models as the world draws them, beside their voxel parts (docs/BLENDER.md); `--states all`: a type with looks in each of its states
 node scripts/preview/render.mjs people --sheet roles,positions --out /tmp/people.png   # the people as the world draws them: staff by role and position (`--facility <file>`, `--case <case.json>`, `--view face|chest|hands|held|hand`; docs/FACILITIES.md)

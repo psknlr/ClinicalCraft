@@ -83,6 +83,7 @@ export class ScopeDock {
         canvas: this.canvas,
         labels: this.labels,
         modelUrl: null,
+        quality: "low",
         reducedMotion: () => !this.app.prefs.ui.bob || prefersReducedMotion(),
         onPick: () => this.app.open("surgery"),
         labelTitle: (handle) => tr("surgery.tube.select", { handle }),

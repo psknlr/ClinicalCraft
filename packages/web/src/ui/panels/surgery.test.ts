@@ -33,6 +33,7 @@ import {
   DIRECTION_NAMES,
   dissectOp,
   ENERGY_INSTRUMENTS,
+  gestureOp,
   handleOp,
   identifyChoices,
   imageOp,
@@ -250,5 +251,24 @@ describe("labels of the engine's values", () => {
     setLocale("zh-CN");
     expect(label("dir", "patient-left")).toBe("患者左侧");
     expect(label("signal", "not-a-signal")).toBe("not-a-signal");
+  });
+});
+
+describe("a gesture in the picture", () => {
+  it("asks for what the instrument in hand does, and nothing it does not", () => {
+    const tube = { kind: "tube", port: "C", handle: "T2", energy: false } as const;
+    expect(gestureOp(tube, "clip-applier")).toEqual({ op: "clip", port: "C", handle: "T2", count: 1 });
+    expect(gestureOp(tube, "scissors")).toEqual({ op: "divide", port: "C", handle: "T2" });
+    expect(gestureOp(tube, "maryland")).toEqual({ op: "isolate", port: "C", handle: "T2" });
+    expect(gestureOp({ ...tube, energy: true }, "hook")).toEqual({ op: "coagulate", port: "C", handle: "T2" });
+    expect(gestureOp(tube, "grasper")).toBeNull();
+    expect(gestureOp({ kind: "pull", port: "B", organ: "gallbladder", direction: [1, 0, 0], force: "firm" }, "grasper")).toEqual({ op: "retract", port: "B", structure: "gallbladder", direction: [1, 0, 0], force: "firm" });
+    expect(gestureOp({ kind: "pull", port: "B", organ: "gallbladder", direction: [1, 0, 0], force: "firm" }, "scissors")).toBeNull();
+    // energy only from an instrument that has it
+    expect(gestureOp({ kind: "stroke", port: "C", region: "r", energy: true }, "maryland")).toMatchObject({ op: "dissect", region: "r", energy: ENERGY_INSTRUMENTS.has("maryland") });
+    expect(gestureOp({ kind: "stroke", port: "C", region: "r", energy: true }, "clip-applier")).toBeNull();
+    expect(gestureOp({ kind: "organ", port: "C", organ: "gallbladder" }, "retrieval-bag")).toEqual({ op: "bag", port: "C" });
+    expect(gestureOp({ kind: "suction", port: "C" }, "suction")).toEqual({ op: "suction", port: "C" });
+    expect(gestureOp({ kind: "suction", port: "C" }, null)).toBeNull();
   });
 });

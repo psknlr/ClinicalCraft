@@ -1,0 +1,57 @@
+/* The stand-alone operation page: the scope's picture edge to edge, theatre-drape green over it. */
+:root { color-scheme: dark; --drape: #0f4a4d; --drape-deep: #082f32; --linen: #eef5f1; --glove: #a9e4d4; --alarm: #ff8f78; --mono: ui-monospace, monospace; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--linen); font: 16px/1.5 "Atkinson Hyperlegible", "Noto Sans SC", system-ui, sans-serif; overflow: hidden; }
+#operation { position: fixed; inset: 0; }
+#operation .lap-stage { position: absolute; inset: 0; display: flex; background: #000; overflow: hidden; }
+.stage-canvas { flex: 1; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#operation button, #operation select, #operation input { font: inherit; color: inherit; }
+#operation .guide button, #operation .card button, #operation .veil button { min-height: 44px; padding: 0 16px; border: 1px solid #ffffff3d; border-radius: 8px; background: #ffffff14; cursor: pointer; }
+#operation .guide button:hover, #operation .card button:hover, #operation .veil button:hover { background: #ffffff29; }
+#operation button.main { background: var(--glove) !important; border-color: var(--glove) !important; color: #06302f !important; font-weight: 700; }
+#operation button[aria-pressed="true"] { border-color: var(--glove); color: var(--glove); }
+#operation :focus-visible { outline: 2px solid var(--glove); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.guide, .card { position: absolute; z-index: 3; width: min(320px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 12px; background: color-mix(in srgb, var(--drape-deep) 88%, transparent); }
+.guide { left: 16px; top: 16px; }
+.card { right: 16px; top: 64px; max-height: calc(100% - 190px); overflow: auto; }
+.guide h2, .card h2 { margin: 0 0 4px; font-size: 21px; line-height: 1.15; }
+.card h3 { margin: 16px 0 8px; font-size: 16px; }
+.guide p, .card p { margin: 0 0 12px; }
+.guide .noticed { color: var(--glove); }
+.steps { display: flex; gap: 4px; margin-bottom: 12px; }
+.steps i { flex: 1; height: 4px; border-radius: 2px; background: #ffffff2b; }
+.steps .done { background: #63b8a6; }
+.steps .now { background: var(--linen); }
+.list { display: grid; gap: 6px; }
+.list button { text-align: left; }
+.card select { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #ffffff3d; background: #061f21; font-size: 16px; }
+.check { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; }
+.check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--glove); }
+.check input[type="number"] { width: 60px; height: 44px; padding: 0 8px; border-radius: 8px; border: 1px solid #ffffff3d; background: #061f21; font-size: 16px; }
+.veil { position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: min(480px, 100vw); padding: clamp(20px, 5vh, 56px) clamp(20px, 3vw, 44px); overflow: auto; background: color-mix(in srgb, var(--drape) 93%, transparent); display: flex; flex-direction: column; gap: 14px; justify-content: safe center; }
+.veil h1 { margin: 0; font-size: clamp(30px, 4.6vh, 42px); line-height: 1.06; font-weight: 700; text-wrap: balance; }
+.veil h2 { margin: 8px 0 0; font-size: 18px; }
+.veil p { margin: 0; max-width: 46ch; }
+.veil .lead { font-size: 19px; }
+.veil .small { font-size: 13.5px; color: #c4dcd6; }
+.veil ul { margin: 0; padding-left: 20px; }
+.veil .lang { align-self: flex-start; }
+.veil .big { font-size: 20px; font-weight: 700; }
+.good { color: var(--glove); }
+.bad { color: var(--alarm); }
+.wait { position: absolute; z-index: 1; right: 0; left: min(480px, 40vw); top: 46%; margin: 0; text-align: center; color: #c4dcd6; }
+#operation .lap-label { position: absolute; left: 0; top: 0; margin: -28px 0 0 -16px; min-height: 0; padding: 2px 8px; border: 1px solid #ffffff66; border-radius: 6px; background: #061f21cc; color: var(--linen); font: 700 13px var(--mono); pointer-events: auto; white-space: nowrap; cursor: pointer; }
+#operation .lap-label.selected { background: var(--glove); color: #06302f; }
+#operation .surgery-hud { font-size: 13px; }
+#operation .surgery-hud button.on { border-color: var(--glove); color: #dcfff6; background: #0f4a4de6; }
+@media (max-width: 720px) {
+  .guide { left: 8px; right: 8px; top: 8px; width: auto; padding: 10px 14px; }
+  .guide h2 { font-size: 18px; }
+  .guide p { font-size: 14px; margin-bottom: 8px; }
+  .card { left: 8px; right: 8px; top: auto; bottom: 140px; width: auto; max-height: 42%; }
+  .veil { width: 100vw; }
+  #operation .hud-scope { top: auto; bottom: 128px; }
+  .hud-hands { width: 100%; justify-content: center; }
+}

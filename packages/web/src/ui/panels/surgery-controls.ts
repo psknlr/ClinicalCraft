@@ -6,6 +6,7 @@
  */
 import type { CaseDefinition, DomainEvent, FieldView, InstrumentId, ProcedureDefinition, ProcedureOp } from "@clinicalcraft/core";
 import { ENERGY_INSTRUMENTS, INSTRUMENT_OPS, t, UNCERTAIN, vocabularyStructures } from "@clinicalcraft/core";
+import type { LapGesture } from "../../contracts.js";
 import { joinList, trMaybe } from "../../i18n/index.js";
 
 /** The surgery window is offered: the case has an operation and the session is in one of its phases. */
@@ -78,6 +79,29 @@ export type HandleControl = "isolate" | "clip" | "divide" | "coagulate";
 export function handleOp(control: HandleControl, port: string, handle: string, clips = 1): ProcedureOp {
   if (control === "clip") return { op: "clip", port, handle, count: Math.min(3, Math.max(1, Math.round(clips))) };
   return { op: control, port, handle };
+}
+
+/**
+ * What a gesture in the picture asks of the session (`operate`), by the instrument that made it; null when that
+ * instrument does nothing there. The engine decides every step, exactly as for a button.
+ */
+export function gestureOp(g: LapGesture, instrument: InstrumentId | null | undefined): ProcedureOp | null {
+  const can = controlsFor(instrument);
+  switch (g.kind) {
+    case "pull":
+      return can.includes("retract") ? { op: "retract", port: g.port, structure: g.organ, direction: g.direction, force: g.force } : null;
+    case "stroke":
+      return can.includes("dissect") ? dissectOp(g.port, g.region, g.energy, instrument ?? null) : null;
+    case "tube": {
+      if (instrument === "cholangiocatheter") return imageOp(g.port, instrument);
+      const control: HandleControl | null = can.includes("clip") ? "clip" : can.includes("divide") ? "divide" : g.energy && can.includes("coagulate") ? "coagulate" : can.includes("isolate") ? "isolate" : null;
+      return control ? handleOp(control, g.port, g.handle, 1) : null;
+    }
+    case "organ":
+      return can.includes("bag") ? { op: "bag", port: g.port } : can.includes("image") ? imageOp(g.port, instrument ?? null) : null;
+    default:
+      return can.includes(g.kind) ? { op: g.kind, port: g.port } : null;
+  }
 }
 
 /** Intraoperative imaging with the instrument in `port` (null: it does not image). */
