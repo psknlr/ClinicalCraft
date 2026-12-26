@@ -18,6 +18,7 @@ export const TEXT = {
   loading: w("Preparing the field", "正在准备术野"),
   failed: w("This browser could not start the 3D picture (WebGL 2 is needed).", "此浏览器无法启动三维画面（需要 WebGL 2）。"),
   source: w("Adapted from", "改编自"),
+  credit: w("Organ surfaces: BodyParts3D, © The Database Center for Life Science, CC BY 4.0, mirrored and remeshed. Ducts and vessels after Layered Human (MIT).", "脏器表面：BodyParts3D，© The Database Center for Life Science，CC BY 4.0，经镜像与重新网格化。胆管与血管走行参考 Layered Human（MIT）。"),
   hands: w("Mouse, pen or touch. Keys 1–9 change instrument, Q changes hand, E switches energy, the wheel moves the scope.", "鼠标、触控笔或触屏均可。1–9 换器械，Q 换手，E 切换电能，滚轮进退镜头。"),
   nameIt: w("What is {handle}?", "{handle} 是什么？"),
   looks: w("It looks like: {look}", "看起来：{look}"),

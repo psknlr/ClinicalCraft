@@ -408,9 +408,19 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     return all.filter((r) => !r.bed).map((r) => ({ id: r.id, centre: v3(r.centre), radius: r.radius, cleared: r.cleared, open: r.open }));
   };
   const restOf = (sp: LapSceneSpec, handle: string): Vector3[] => (sp.restTubes?.find((t) => t.handle === handle)?.points ?? sp.tubes.find((t) => t.handle === handle)?.points ?? []).map(v3);
+  /** A vessel that ends beside the specimen having grazed it ends where it touches: it goes into the wall there. */
+  const intoWall = (points: Vector3[]): Vector3[] => {
+    if (points.length < 3 || overSpecimen(points[points.length - 1]) > SPECIMEN_REACH) return points;
+    const curve = centreline(points);
+    for (let u = 0.6; u < 0.96; u += 0.03) {
+      const p = curve.getPointAt(u);
+      if (overSpecimen(p) < 0.0016) return [...Array.from({ length: 6 }, (_, i) => curve.getPointAt((u * i) / 6)), p];
+    }
+    return points;
+  };
   /** A vessel that ends just short of the specimen is drawn into its wall. */
   const drawnTube = (sp: LapSceneSpec, t: LapSceneSpec["tubes"][number]): TubeSpec => {
-    const points = restOf(sp, t.handle);
+    const points = intoWall(restOf(sp, t.handle));
     const n = points.length;
     // an end enters the specimen when it is near its wall and heads for it (a duct passing by does not)
     const enters = [0, n - 1].map((i): { d: number; wall: Vector3 | null } => {

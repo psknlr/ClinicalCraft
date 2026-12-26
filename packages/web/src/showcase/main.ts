@@ -233,6 +233,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
         h("p", { class: "small" }, say(TEXT.hands)),
         h("p", { class: "small" }, t(c.disclaimer, getLocale())),
         h("p", { class: "small" }, `${say(TEXT.source)} ${c.citation}`),
+        model ? h("p", { class: "small" }, say(TEXT.credit)) : null,
       );
     }
     /** One of the case's variants, or its reported anatomy: the operator is not told which. */
