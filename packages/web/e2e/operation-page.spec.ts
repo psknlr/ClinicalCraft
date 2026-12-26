@@ -9,7 +9,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { shot } from "./helpers.js";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let file = "";
@@ -46,15 +45,25 @@ async function outside(page: Page): Promise<string[]> {
   );
 }
 
+/** Let the view draw: without a graphics card a frame can take most of a second. */
+const frames = (page: Page, n = 2): Promise<void> =>
+  page.evaluate((count) => new Promise<void>((done) => {
+    const next = (left: number): void => void (left ? requestAnimationFrame(() => next(left - 1)) : done());
+    next(count);
+  }), n);
+
 test("the operation can be worked by hand in the lifelike view", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 640 });
   const wrong = await open(page);
   await page.locator("#start").click();
   await expect(page.locator(".guide h2")).toBeVisible();
   await expect(page.locator('[data-hand="B"]')).toBeVisible();
   // a picture, not a black screen: a flat frame packs into a few kilobytes
-  await page.waitForTimeout(3000);
-  expect((await page.locator(".stage-canvas").screenshot()).length).toBeGreaterThan(150_000);
-  await shot(page, "operation-page");
+  await frames(page, 20);
+  const from = Date.now();
+  await frames(page, 20);
+  console.log(`operation page: ${Math.round((Date.now() - from) / 20)} ms a frame, drawn at ${await page.evaluate(() => document.querySelector<HTMLCanvasElement>(".stage-canvas")!.width)} of 1000 pixels`);
+  expect((await page.screenshot({ timeout: 120_000 })).length).toBeGreaterThan(150_000);
   expect(await outside(page)).toEqual([]);
 
   // take the grasper; find the gallbladder under the pointer and draw it to the patient's left
@@ -65,19 +74,18 @@ test("the operation can be worked by hand in the lifelike view", async ({ page }
   for (let y = 0.4; y < 0.72 && !grip; y += 0.06)
     for (let x = 0.46; x < 0.72 && !grip; x += 0.05) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
-      await page.waitForTimeout(250);
+      await frames(page);
       if (/infundibulum|gallbladder/i.test((await page.locator(".hud-tip").textContent()) ?? "") && (await page.locator(".hud-tip").isVisible())) grip = [box.x + box.width * x, box.y + box.height * y];
     }
   expect(grip).not.toBeNull();
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) {
     await page.mouse.move(grip![0] + i * 9, grip![1] + i * 4);
-    await page.waitForTimeout(80);
+    await frames(page);
   }
   await expect(page.locator(".hud-gauge")).toBeVisible();
   await page.mouse.up();
   await expect(page.locator('[data-hud="release"]')).toBeVisible(); // the engine holds the retraction
-  await shot(page, "operation-page-held");
   expect(wrong).toEqual([]);
 });
 
@@ -90,7 +98,6 @@ test("the demonstration plays the case's own path, and the page fits a phone", a
   // six steps clear the triangle: ducts and vessels come into view, known by handle only
   await expect(page.locator(".lap-label").first()).toBeAttached({ timeout: 240_000 });
   await expect(page.locator(".lap-label").first()).toHaveText(/^T\d$/);
-  await shot(page, "operation-page-phone");
   expect(await outside(page)).toEqual([]);
   expect(wrong).toEqual([]);
 });

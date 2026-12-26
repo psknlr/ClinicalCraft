@@ -64,6 +64,8 @@ const SCOPE_RANGE = [0.18, 0.62] as const;
 /** Orbit limit about the scope's own view (radians). */
 const ORBIT = 0.3;
 const FOV = 58;
+/** Drawn pixels per CSS pixel on the slowest machine. */
+const LEAST_DENSITY = 0.5;
 /** Reach of a pull through tissue still attached, and once the specimen is free (m). */
 const PULL_REACH = 0.026;
 const PULL_REACH_FREE = 0.06;
@@ -962,19 +964,28 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   ro?.observe(canvas);
   resize();
-  /** A slow machine gets fewer pixels, then no crevice shading, before it gets fewer frames. */
-  const pace = { sum: 0, n: 0 };
-  function keepPace(dt: number): void {
-    pace.sum += dt;
-    if (++pace.n < 50) return;
+  /**
+   * A slow machine gets fewer pixels, then a plainer picture (no crevice shading, no thrown shadows), before it gets
+   * fewer frames; one without a graphics card gets both at once. A single hitch (another tab, a shader being
+   * prepared) does not count.
+   */
+  const pace = { sum: 0, n: 0, late: 0 };
+  function keepPace(raw: number): void {
+    pace.late = raw >= 0.5 ? pace.late + 1 : 0;
+    if (raw >= 3 || pace.late === 1) return;
+    pace.sum += raw;
+    pace.n++;
+    if (pace.n < 4 || (pace.n < 50 && pace.sum < 2.5)) return;
     const mean = pace.sum / pace.n;
     pace.sum = pace.n = 0;
-    if (mean > 0.03 && density > 0.6) {
-      density = Math.max(0.6, density * 0.82);
-      resize();
-    } else if (mean > 0.04) {
+    if (mean < 0.03) return;
+    if (mean > 0.12 || (mean > 0.04 && density <= 0.6)) {
       chain.setQuality("low");
       lamp.castShadow = false;
+    }
+    if (density > LEAST_DENSITY) {
+      density = Math.max(LEAST_DENSITY, density * (mean > 0.12 ? 0.6 : 0.82));
+      resize();
     }
   }
 
@@ -1128,7 +1139,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const dt = Math.min(raw, 0.05);
     step(dt, performance.now());
     draw();
-    if (raw < 0.5) keepPace(raw);
+    keepPace(raw);
   }
 
   /* ---------------- the anatomy model (optional) ---------------- */
