@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1067457",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "剖宫产后高热、腹痛伴腰腹部瘀斑 · 29岁女性",
     "en": "Fever, abdominal pain and flank bruising after a caesarean birth · 29-year-old woman"
@@ -314,7 +314,9 @@
           "主要问题",
           "主诉",
           "哪儿难受",
-          "什么问题"
+          "什么问题",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "what's wrong",
@@ -323,7 +325,15 @@
           "presenting complaint",
           "whatswrong",
           "whatsthematter",
-          "what's going on"
+          "what's going on",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",
@@ -4494,7 +4504,7 @@
     "references": [
       "何艳红, 王志坚. 剖宫产术后急性坏死性筋膜炎一例. 中华产科急救电子杂志. 2013;2(1):50-53. doi:10.3760/cma.j.issn.2095-3259.2013.01.012. Available from: https://rs.yiigle.com/cmaid/1067457",
       "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis. 2014;59(2):e10-e52. doi:10.1093/cid/ciu296",
-      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075",
+      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075",
       "Shields AD, Plante LA, Pacheco LD, Louis JM; Society for Maternal-Fetal Medicine Publications Committee. Society for Maternal-Fetal Medicine Consult Series #67: Maternal sepsis. Am J Obstet Gynecol. 2023;229(3):B2-B19. doi:10.1016/j.ajog.2023.05.019",
       "Royal College of Obstetricians and Gynaecologists. Identification and management of maternal sepsis during and following pregnancy. Green-top Guideline No. 64. London: RCOG; 2024.",
       "Sartelli M, Guirao X, Hardcastle TC, Kluger Y, Boermeester MA, Raşa K, et al. 2018 WSES/SIS-E consensus conference: recommendations for the management of skin and soft-tissue infections. World J Emerg Surg. 2018;13:58. doi:10.1186/s13017-018-0219-9",

@@ -409,7 +409,7 @@ not attached to any result (a composite can show later findings); `fig02` (withh
 1. 古丽米拉·达列力汗, 钦丹萍, 倪桂宝, 郑兰芝, 金素娟, 余建法, 黄宣. 第310例 腹腔孤立性占位—发热—白细胞持续升高. 中华医学杂志.
    2014;94(6):467-469. doi:10.3760/cma.j.issn.0376-2491.2014.06.018. Available from: https://rs.yiigle.com/cmaid/138892
 2. Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of
-   sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075
+   sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075
 3. Huston JM, Barie PS, Dellinger EP, et al. The Surgical Infection Society guidelines on the management of
    intra-abdominal infection: 2024 update. Surg Infect (Larchmt). 2024;25(6):419-435. doi:10.1089/sur.2024.137
 4. Bonomo RA, Chow AW, Edwards MS, et al. 2024 clinical practice guideline update by the Infectious Diseases Society of
@@ -505,6 +505,11 @@ glucocorticoid principles (ref. 10), and a 2023 edition by the Chinese Society o
   contraindicated throughout: infection not excluded, and a steroid raises the neutrophil count under work-up).
 
 ## Changelog
+
+### 1.1.1 — 2026-12-26
+
+- Reference for SSC 2026 completed from its PubMed record (PMID 41869847): *Crit Care Med.* 2026;54(4):725-812. No patient fact, score, dose, decision or key changed.
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presentation`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
 
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article
 

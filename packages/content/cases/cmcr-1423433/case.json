@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1423433",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "打针后臀部肿痛、瘀斑扩大 · 51岁男性",
     "en": "Painful buttock swelling and a spreading bruise after an injection · 51-year-old man"
@@ -310,7 +310,9 @@
           "whatsbroughtyouin",
           "troubling you",
           "bottom",
-          "buttock"
+          "buttock",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -431,7 +433,9 @@
           "how soon",
           "started",
           "howmanydays",
-          "since when"
+          "since when",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

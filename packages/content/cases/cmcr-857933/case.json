@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-857933",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "反复咯血与逐渐憋气 · 42岁女性",
     "en": "Recurrent haemoptysis and progressive breathlessness · 42-year-old woman"
@@ -306,7 +306,8 @@
           "什么毛病",
           "怎么了",
           "哪儿不舒服",
-          "看什么病"
+          "看什么病",
+          "怎么回事"
         ],
         "en": [
           "broughtyouin",
@@ -317,7 +318,9 @@
           "troubling you",
           "bringsyouin",
           "whatstheproblem",
-          "whatsthematter"
+          "whatsthematter",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -533,7 +536,11 @@
           "outofbreath",
           "breathing difficult",
           "dyspnoea",
-          "puffed"
+          "puffed",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

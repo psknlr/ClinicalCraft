@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1068535",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "便次增多、便血，尿中带粪 · 51岁男性",
     "en": "Frequent bloody stools, then faecal matter in the urine · 51-year-old man"
@@ -337,7 +337,9 @@
           "什么毛病",
           "你怎么了",
           "看什么病",
-          "来看什么"
+          "来看什么",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "brought you",
@@ -348,7 +350,8 @@
           "troubling you",
           "reason for admission",
           "brings you",
-          "the matter"
+          "the matter",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

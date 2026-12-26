@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-33789",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "胸闷后意识丧失 · 66岁女性",
     "en": "Loss of consciousness after chest tightness · 66-year-old woman"
@@ -309,7 +309,8 @@
           "说说经过",
           "讲讲经过",
           "事情经过",
-          "发病经过"
+          "发病经过",
+          "有什么不舒服"
         ],
         "en": [
           "whathappened",
@@ -3628,7 +3629,7 @@
           "correct": false,
           "text": {
             "zh-CN": "面罩高流量吸氧 15 L/min，观察自主呼吸能否恢复，暂不插管以免诱发再次骤停；等循环稳定、她醒来后再记录心电图和做其他检查",
-            "en": "Give high-flow oxygen by mask and see whether her breathing recovers, holding off intubation in case it triggers another arrest; record the ECG and other tests once she settles and wakes"
+            "en": "Give high-flow oxygen by mask at 15 L/min and see whether her breathing recovers, holding off intubation in case it triggers another arrest; record the ECG and other tests once she settles and wakes"
           },
           "feedback": {
             "zh-CN": "不对。意识不清、呼吸微弱的患者不能保护气道，面罩吸氧既不能保证通气，也不能防止误吸；ERC–ESICM 2025 把确切气道和受控通气列为仍昏迷患者复苏后处理的第一步。等她醒来再做心电图，可能错过需要立即再灌注的冠状动脉闭塞。",

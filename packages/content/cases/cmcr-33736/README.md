@@ -561,6 +561,10 @@ ACS table — the primary texts themselves could not be opened from this session
 
 ## Changelog
 
+### 1.1.2 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presenting`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.1 — 2026-11-14
 
 - Order matching: `legs? only` in an order-matching pattern rewritten without a space. Orders are matched with their spaces removed, so as written it never matched (a content lint now reports such patterns). No patient fact, score or key changed.

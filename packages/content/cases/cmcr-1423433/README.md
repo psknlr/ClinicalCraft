@@ -451,6 +451,10 @@ In the guidance:
 
 ## Changelog
 
+### 1.1.1 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presenting`, `onset`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article.
 
 - Four staged phases (admission → after the drainage → after the transfusion → recorded outcome) with gates on the

@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1233223",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "头晕不适一个多月 · 26岁男性",
     "en": "Dizziness for over a month · 26-year-old man"
@@ -300,7 +300,9 @@
           "来看什么",
           "过来是因为",
           "主要症状",
-          "看什么病"
+          "看什么病",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "brought you",
@@ -311,7 +313,8 @@
           "whatstroublingyou",
           "bothering you",
           "madeyoucomein",
-          "whatbringsyou"
+          "whatbringsyou",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

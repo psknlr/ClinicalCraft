@@ -222,6 +222,10 @@ hypertension items.
 
 ## Changelog
 
+### 1.2.4 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`pain`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 - **1.2.3 — 2026-10-30 (assessment validity).** Options rebalanced so the key is not cued by length; option ids
   neutral (they already named the content: `dual`, `assess`, `limited`, `separate`…, unchanged). V4's keys were the
   longest option in all four decisions in both languages, a length cue the content lints now flag (CASE_AUTHORING

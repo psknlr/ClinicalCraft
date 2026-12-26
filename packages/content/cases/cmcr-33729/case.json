@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-33729",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "乏力后逐渐气短、不能平卧 · 57岁女性",
     "en": "Progressive breathlessness and orthopnoea after fatigue · 57-year-old woman"
@@ -295,7 +295,8 @@
           "主要问题",
           "什么情况",
           "怎么了",
-          "这次怎么"
+          "这次怎么",
+          "怎么回事"
         ],
         "en": [
           "broughtyouin",
@@ -305,7 +306,8 @@
           "reason for admission",
           "troubling you",
           "bringsyouin",
-          "whatbringsyou"
+          "whatbringsyou",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {

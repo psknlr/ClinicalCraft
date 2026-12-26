@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "septic-shock-cap",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "title": {
     "zh-CN": "发热、咳嗽伴意识模糊 · 72岁女性",
     "en": "Fever, cough and confusion · 72-year-old woman"
@@ -332,7 +332,8 @@
           "running a temperature",
           "high temperature",
           "how high was the fever",
-          "how long fever"
+          "how long fever",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",
@@ -9287,7 +9288,7 @@
     "references": [
       "Singer M, Deutschman CS, Seymour CW, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315(8):801-810. doi:10.1001/jama.2016.0287",
       "Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med. 2021;49(11):e1063-e1143. doi:10.1097/CCM.0000000000005337. Also published in: Intensive Care Med. 2021;47(11):1181-1247. doi:10.1007/s00134-021-06506-y",
-      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075. Also published in: Intensive Care Med. 2026. doi:10.1007/s00134-026-08361-1",
+      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075. Also published in: Intensive Care Med. 2026. doi:10.1007/s00134-026-08361-1",
       "Levy MM, Evans LE, Rhodes A. The Surviving Sepsis Campaign bundle: 2018 update. Crit Care Med. 2018;46(6):997-1000. doi:10.1097/CCM.0000000000003119",
       "Chaudhuri D, Nei AM, Rochwerg B, et al. 2024 focused update: guidelines on use of corticosteroids in sepsis, acute respiratory distress syndrome, and community-acquired pneumonia. Crit Care Med. 2024;52(5):e219-e233. doi:10.1097/CCM.0000000000006172",
       "Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia. An official clinical practice guideline of the American Thoracic Society and Infectious Diseases Society of America. Am J Respir Crit Care Med. 2019;200(7):e45-e67. doi:10.1164/rccm.201908-1581ST",

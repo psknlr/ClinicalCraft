@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-138898",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "乏力、纳差与皮肤瘀斑 · 57岁男性",
     "en": "Fatigue, poor appetite and bruising · 57-year-old man"
@@ -277,7 +277,9 @@
           "食欲",
           "吃不下",
           "胃口",
-          "主要问题"
+          "主要问题",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "whatstroublingyou",
@@ -291,7 +293,11 @@
           "no energy",
           "appetite",
           "main problem",
-          "presenting complaint"
+          "presenting complaint",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",
@@ -341,7 +347,9 @@
           "first symptoms",
           "fever",
           "fevers",
-          "night sweats"
+          "night sweats",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "on-ask",
@@ -4583,7 +4591,7 @@
       "Dingemans AC, Früh M, Ardizzoni A, et al.; ESMO Guidelines Committee. Small-cell lung cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol. 2021;32(7):839-853. doi:10.1016/j.annonc.2021.03.207",
       "Spasovski G, Vanholder R, Allolio B, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol. 2014;170(3):G1-G47. doi:10.1530/EJE-13-1020",
       "Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med. 2021;49(11):e1063-e1143. doi:10.1097/CCM.0000000000005337",
-      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026."
+      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075"
     ],
     "notice": {
       "zh-CN": "评分衡量完成本教学路径的程度，是教学脚本评估，并非经过验证的能力评分。",

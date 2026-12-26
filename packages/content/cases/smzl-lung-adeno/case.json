@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "smzl-lung-adeno",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "title": {
     "zh-CN": "左上腹痛与脾大 · 74岁男性",
     "en": "Left upper abdominal pain and an enlarged spleen · 74-year-old man"
@@ -218,7 +218,9 @@
           "疼了多久",
           "痛了多久",
           "主诉",
-          "这次来看什么"
+          "这次来看什么",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "pain",
@@ -231,7 +233,9 @@
           "whendiditstart",
           "how long have you had the pain",
           "whatbringsyou",
-          "chief complaint"
+          "chief complaint",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "on-ask",

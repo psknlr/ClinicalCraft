@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1653413",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "长期咳喘突然加重 · 74岁男性",
     "en": "Acute worsening of longstanding breathlessness · 74-year-old man"
@@ -259,7 +259,10 @@
           "几年",
           "加重",
           "胸闷",
-          "怎么不舒服"
+          "怎么不舒服",
+          "这次怎么了",
+          "怎么回事",
+          "什么时候开始的"
         ],
         "en": [
           "breathless",
@@ -270,7 +273,15 @@
           "years",
           "worse",
           "chest tightness",
-          "whatbringshimin"
+          "whatbringshimin",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",

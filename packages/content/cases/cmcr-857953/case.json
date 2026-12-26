@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-857953",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "反复痰中带血、发热 · 55岁女性",
     "en": "Recurrent blood-streaked sputum and fever · 55-year-old woman"
@@ -321,7 +321,8 @@
           "一年几次",
           "犯几回",
           "哪里不舒服",
-          "什么时候开始"
+          "什么时候开始",
+          "怎么回事"
         ],
         "en": [
           "blood in your phlegm",
@@ -334,7 +335,10 @@
           "whatbringsyouin",
           "whatsbroughtyouin",
           "haemoptysis",
-          "on and off"
+          "on and off",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

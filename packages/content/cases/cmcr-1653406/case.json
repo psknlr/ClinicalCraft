@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1653406",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "足月妊娠待产 · 34岁女性",
     "en": "Term pregnancy awaiting delivery · 34-year-old woman"
@@ -312,7 +312,12 @@
           "头胎",
           "几个月了",
           "今天来",
-          "来做什么"
+          "来做什么",
+          "哪里不舒服",
+          "怎么回事",
+          "有什么不舒服",
+          "多久了",
+          "什么时候开始的"
         ],
         "en": [
           "whatbroughtyouin",
@@ -322,7 +327,14 @@
           "first pregnancy",
           "howmanyweeks",
           "how far along",
-          "admitted"
+          "admitted",
+          "whatbringsyouin",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",

@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-138892",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "左下腹痛、发热伴白细胞持续升高 · 81岁男性",
     "en": "Left lower abdominal pain, fever and a rising white count · 81-year-old man"
@@ -322,7 +322,9 @@
           "住院原因",
           "什么问题",
           "来看什么病",
-          "哪儿难受"
+          "哪儿难受",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "broughtyouin",
@@ -333,7 +335,9 @@
           "main problem",
           "troubling you",
           "bringsyouin",
-          "whatbringsyou"
+          "whatbringsyou",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -4603,7 +4607,7 @@
     ],
     "references": [
       "古丽米拉·达列力汗, 钦丹萍, 倪桂宝, 郑兰芝, 金素娟, 余建法, 黄宣. 第310例　腹腔孤立性占位—发热—白细胞持续升高. 中华医学杂志. 2014;94(6):467-469. doi:10.3760/cma.j.issn.0376-2491.2014.06.018. Available from: https://rs.yiigle.com/cmaid/138892",
-      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026. doi:10.1097/CCM.0000000000007075",
+      "Prescott HC, Antonelli M, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54(4):725-812. doi:10.1097/CCM.0000000000007075",
       "Huston JM, Barie PS, Dellinger EP, et al. The Surgical Infection Society guidelines on the management of intra-abdominal infection: 2024 update. Surg Infect (Larchmt). 2024;25(6):419-435. doi:10.1089/sur.2024.137",
       "Bonomo RA, Chow AW, Edwards MS, et al. 2024 clinical practice guideline update by the Infectious Diseases Society of America on complicated intra-abdominal infections: risk assessment, diagnostic imaging, and microbiological evaluation in adults, children, and pregnant people. Clin Infect Dis. 2024;79(Suppl 3):S81-S87. doi:10.1093/cid/ciae346",
       "Sartelli M, Weber DG, Kluger Y, et al. 2020 update of the WSES guidelines for the management of acute colonic diverticulitis in the emergency setting. World J Emerg Surg. 2020;15(1):32. doi:10.1186/s13017-020-00313-4",

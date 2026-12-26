@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-635101",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "口渴多尿、恶心呕吐 · 24岁男性",
     "en": "Thirst, polyuria and vomiting · 24-year-old man"
@@ -300,7 +300,8 @@
           "什么情况来的",
           "主要问题",
           "怎么了",
-          "说说情况"
+          "说说情况",
+          "怎么回事"
         ],
         "en": [
           "brought you",
@@ -313,7 +314,8 @@
           "bringsyouin",
           "whatstheproblem",
           "seemstobetheproblem",
-          "beengoingon"
+          "beengoingon",
+          "whathappened"
         ]
       },
       "excludeKeywords": {
@@ -375,7 +377,11 @@
           "polyuria",
           "urinating",
           "howlongthirsty",
-          "howmuchwater"
+          "howmuchwater",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

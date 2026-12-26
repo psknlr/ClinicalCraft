@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-859819",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": {
     "zh-CN": "孕中期发热咳嗽 · 25岁女性",
     "en": "Fever and cough in the second trimester · 25-year-old woman"
@@ -274,7 +274,9 @@
           "咳了多久",
           "烧到多少度",
           "主诉",
-          "怎么不舒服"
+          "怎么不舒服",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "fever",
@@ -284,7 +286,11 @@
           "temperature",
           "chief complaint",
           "whatbringsyouin",
-          "feverandcough"
+          "feverandcough",
+          "whathappened",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",

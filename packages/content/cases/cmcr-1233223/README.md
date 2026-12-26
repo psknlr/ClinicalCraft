@@ -487,6 +487,10 @@ further MRI or CSF markers. No ECTRIMS/EAN pharmacological guideline newer than 
 
 ## Changelog
 
+### 1.1.1 — 2026-12-26
+
+- First-phase routing: plain opening questions ("What brings you in today?", "What happened?", "Tell me what's been going on.", "How long has this been going on?", "怎么回事？", "多久了？" and their kin) now reach the history item that answers them (`presenting`); keywords only, run together in English as CASE_AUTHORING §3 asks. No patient fact, answer, score or key changed.
+
 ### 1.1.0 — 2026-10-30 — re-authored to the clinical content standard from the facts recorded in 1.0.0; not yet checked against the full source article.
 
 - Title, summary, tags and triage note rewritten without the diagnosis; the triage note is now a clinical handover.

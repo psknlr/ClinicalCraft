@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1551889",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "孕32周胎儿心脏超声筛查异常 · 26岁女性",
     "en": "Abnormal fetal heart scan at 32 weeks · 26-year-old woman"
@@ -306,7 +306,9 @@
           "怎么了",
           "哪里不对",
           "什么事",
-          "主诉"
+          "主诉",
+          "有什么不舒服",
+          "什么时候开始的"
         ],
         "en": [
           "whatbringsyou",
@@ -315,7 +317,12 @@
           "whyyoucame",
           "why are you here",
           "whatsthematter",
-          "the problem today"
+          "the problem today",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

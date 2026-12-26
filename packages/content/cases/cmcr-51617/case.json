@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-51617",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "持续发热与嗜睡 · 34日龄女婴",
     "en": "Persistent fever and drowsiness · 34-day-old girl"
@@ -259,7 +259,11 @@
           "发热",
           "体温多高",
           "烧到多少",
-          "退烧"
+          "退烧",
+          "这次怎么了",
+          "哪里不舒服",
+          "怎么回事",
+          "有什么不舒服"
         ],
         "en": [
           "fever",
@@ -269,7 +273,13 @@
           "high temperature",
           "highest temperature",
           "days of fever",
-          "how long fever"
+          "how long fever",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatstheproblem",
+          "whatseemstobetheproblem",
+          "whatsbeengoingon"
         ]
       },
       "disclosure": "volunteer",
@@ -310,7 +320,9 @@
           "cause of the fever",
           "what caused",
           "set off the fever",
-          "caught a chill"
+          "caught a chill",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "on-ask",

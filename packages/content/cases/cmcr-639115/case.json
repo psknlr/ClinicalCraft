@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-639115",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "糖尿病多年，消瘦伴下肢水肿 · 73岁男性",
     "en": "Weight loss and leg swelling in long-standing diabetes · 73-year-old man"
@@ -315,7 +315,9 @@
           "怎么不舒服",
           "哪里难受",
           "因为什么来",
-          "什么情况来"
+          "什么情况来",
+          "这次怎么了",
+          "怎么回事"
         ],
         "en": [
           "weight",
@@ -331,7 +333,13 @@
           "what's wrong",
           "main problem",
           "come in today",
-          "troubling you"
+          "troubling you",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

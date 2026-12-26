@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-655458",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "脐血白细胞明显升高 · 生后18小时男婴",
     "en": "Markedly raised white count in cord blood · 18-hour-old boy"
@@ -296,7 +296,10 @@
           "脐带血",
           "脐血",
           "存脐血",
-          "什么原因住院"
+          "什么原因住院",
+          "这次怎么了",
+          "怎么回事",
+          "有什么不舒服"
         ],
         "en": [
           "brought him",
@@ -306,7 +309,11 @@
           "reason for admission",
           "whats wrong",
           "whatstheproblem",
-          "moved here"
+          "moved here",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -745,7 +752,9 @@
           "皮肤",
           "疹子",
           "状态怎么样",
-          "这半天"
+          "这半天",
+          "多久了",
+          "什么时候开始的"
         ],
         "en": [
           "in himself",
@@ -754,7 +763,11 @@
           "rash",
           "his skin",
           "how has he been",
-          "sincehegothere"
+          "sincehegothere",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

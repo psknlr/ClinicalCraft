@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-33666",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "间断脐周痛、血小板计数很高 · 5岁女孩",
     "en": "Intermittent periumbilical pain and a very high platelet count · 5-year-old girl"
@@ -301,7 +301,9 @@
           "孩子怎么了",
           "住进来",
           "什么原因住院",
-          "这次来"
+          "这次来",
+          "怎么回事",
+          "什么时候开始的"
         ],
         "en": [
           "whatsbroughtherin",
@@ -309,7 +311,13 @@
           "reason for admission",
           "whats wrong",
           "main problem",
-          "going on with her"
+          "going on with her",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "excludeKeywords": {

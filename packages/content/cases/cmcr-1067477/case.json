@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1067477",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "引产后反复阴道大量流血 · 31岁女性",
     "en": "Recurrent heavy bleeding after an induced birth · 31-year-old woman"
@@ -302,7 +302,8 @@
           "哪儿不好",
           "怎么不舒服",
           "怎么转来",
-          "主诉"
+          "主诉",
+          "这次怎么了"
         ],
         "en": [
           "bleeding",
@@ -316,7 +317,9 @@
           "blood loss",
           "whatbringsyou",
           "bringsyouin",
-          "whatsthematter"
+          "whatsthematter",
+          "whathappened",
+          "whatsbeengoingon"
         ]
       },
       "excludeKeywords": {
@@ -404,7 +407,9 @@
           "onandoff",
           "comesandgoes",
           "stoppedatall",
-          "dieddown"
+          "dieddown",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "disclosure": "on-ask",

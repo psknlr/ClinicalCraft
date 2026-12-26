@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-33667",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "双眼间断上斜、运动发育落后 · 6月龄男婴",
     "en": "Intermittent upward eye deviation and motor delay · 6-month-old boy"
@@ -316,7 +316,8 @@
           "主要是因为",
           "主要问题",
           "什么毛病",
-          "不对劲"
+          "不对劲",
+          "有什么不舒服"
         ],
         "en": [
           "whatsbeengoingon",
@@ -327,7 +328,9 @@
           "main problem",
           "the matter",
           "main reason",
-          "admitted"
+          "admitted",
+          "whatbringsyouin",
+          "whatbroughtyouin"
         ]
       },
       "disclosure": "volunteer",

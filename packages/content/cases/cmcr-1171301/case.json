@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1171301",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": {
     "zh-CN": "抬头不稳、不会独坐 · 11月龄男婴",
     "en": "Unsteady head control and not yet sitting · 11-month-old boy"
@@ -312,7 +312,10 @@
           "这次住院",
           "会坐",
           "能坐",
-          "坐稳"
+          "坐稳",
+          "哪里不舒服",
+          "怎么回事",
+          "有什么不舒服"
         ],
         "en": [
           "head control",
@@ -332,7 +335,12 @@
           "whyishehere",
           "reason for admission",
           "whyhashebeenadmitted",
-          "whywasheadmitted"
+          "whywasheadmitted",
+          "whatbringsyouin",
+          "whatbroughtyouin",
+          "whathappened",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening"
         ]
       },
       "excludeKeywords": {

@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "cmcr-1653409",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "逐渐增大的耻骨上皮下肿物 · 15岁女孩",
     "en": "Enlarging lump under the skin above the pubic bone · 15-year-old girl"
@@ -256,7 +256,10 @@
           "什么时候长的",
           "包是什么时候",
           "哪里不舒服",
-          "来看什么"
+          "来看什么",
+          "这次怎么了",
+          "怎么回事",
+          "什么时候开始的"
         ],
         "en": [
           "notice lump",
@@ -267,7 +270,11 @@
           "whereisthelump",
           "lump located",
           "when found",
-          "whatbringsyou"
+          "whatbringsyou",
+          "whathappened",
+          "whatsbeengoingon",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",

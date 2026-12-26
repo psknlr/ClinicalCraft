@@ -1,7 +1,7 @@
 {
   "schema": "clinicalcraft/case@1",
   "id": "new-onset-t2dm",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": {
     "zh-CN": "乏力、口干 · 48岁男性",
     "en": "Tiredness and thirst · 48-year-old man"
@@ -264,7 +264,10 @@
           "今天来",
           "咋回事",
           "怎么不舒服",
-          "来看病"
+          "来看病",
+          "这次怎么了",
+          "多久了",
+          "什么时候开始的"
         ],
         "en": [
           "whatbringsyou",
@@ -278,7 +281,13 @@
           "fatigue",
           "main problem",
           "the matter",
-          "whatseemstobe"
+          "whatseemstobe",
+          "whathappened",
+          "whatsbeengoingon",
+          "howlonghasthisbeengoingon",
+          "howlonghasthisbeenhappening",
+          "whendiditstart",
+          "whendidthisstart"
         ]
       },
       "disclosure": "volunteer",
