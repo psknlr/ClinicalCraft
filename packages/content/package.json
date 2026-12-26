@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "Built-in ClinicalCraft content (data only): clinical cases, facilities, equipment catalogs, benchmark scenarios and grounding sets, and their JSON Schemas; Node front-ends load it with loadContent() from @clinicalcraft/agent/node",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

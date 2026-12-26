@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "ClinicalCraft embodied agent benchmark: scenario schema (clinicalcraft/bench-scenario@1), reference / scripted / live agents, runner with authoritative-state evaluation, spatial and authorisation audits, Wilson-interval reports and the reference demonstration",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

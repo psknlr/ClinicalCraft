@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "ClinicalCraft agent runtime: Op/Event protocol, ClinicalSession, LLM providers, tools, approvals, hooks, commands, NPC and clinician agents",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

@@ -16,9 +16,9 @@ The [source map](../scripts/cmcr-105-sources.json) records all 105 selected repo
 
 Each case was re-authored from the facts its 1.0.0 version recorded, because the full source articles were not available while the cases were rewritten. Every patient fact of 1.1.0 is traced to 1.0.0 (an added or changed fact is a critical review finding); what 1.0.0 left unrecorded stays unknown, and the patient says so in their own words. Conversations, decisions, interventions, scoring and teaching points are teaching adaptations; each case's README states its sources, adaptations and what remains to verify. Patient names are pseudonyms; clinical dates become relative intervals.
 
-原报告、配图和 PDF 的版权仍归出版方和作者所有，均不纳入 Git。这些病例是转述原报告的教学改编；超出本人教学范围分发之前，请先确认使用许可的依据。本仓库的 MIT 许可只声明适用于代码，这些改编文本尚未声明许可，转发许可待定。
+原报告、配图和 PDF 的版权仍归出版方和作者所有，均不纳入 Git。这些病例是转述原报告的教学改编；超出本人教学范围分发之前，请先确认使用许可的依据。本仓库的[非商用软件许可](../LICENSE)不授予病例改编文本的分发权。此类文本的分发许可待定。
 
-The original reports, figures and PDFs remain © their publishers and authors and stay outside Git. The cases are teaching adaptations that paraphrase the reports; confirm the permission basis for your use before distributing them beyond your own teaching. The repository's MIT licence is stated for its code; no licence has been stated for these adaptations, so permission to redistribute them is pending.
+The original reports, figures and PDFs remain © their publishers and authors and stay outside Git. The cases are teaching adaptations that paraphrase the reports; confirm the permission basis for your use before distributing them beyond your own teaching. The [non-commercial software license](../LICENSE) does not grant rights in these adaptations. Permission to redistribute them remains pending.
 
 ### DOIs
 

@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "ClinicalCraft MCP server: lets external agents (Claude Code, Codex, Grok CLI) play the clinician",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

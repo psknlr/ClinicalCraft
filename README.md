@@ -1,5 +1,11 @@
 # ClinicalCraft V5 · 临床方块世界
 
+> **Non-commercial use only · 仅限非商业用途**
+>
+> ClinicalCraft's own software is available for non-commercial research, teaching and evaluation. Commercial use requires prior written permission. This policy includes earlier versions supplied under the [current license](LICENSE). Existing grants and separate third-party terms remain in effect.
+>
+> ClinicalCraft 自有软件仅限非商业研究、教学与评测，商用须事先取得书面授权。项目方按[现行许可](LICENSE)重新提供的历史版本同样适用。既有授权及第三方条款继续有效。
+
 **An agent framework for LLM-driven virtual patients in a voxel clinical world.**
 
 > **简介** ClinicalCraft V5 是面向医学教育的虚拟病人智能体框架，由单文件体素诊所
@@ -800,7 +806,7 @@ production-ready ([docs/EMBODIED.md §14](docs/EMBODIED.md#14-status-limitations
 
 ## Credits and licences
 
-- **Code:** MIT (see `package.json`). All code is original; designs were
+- **Project code** is subject to the [non-commercial software license](LICENSE). Previous MIT grants remain valid for the code they covered. Designs were
   inspired by Claude Code (Anthropic; documented behaviour only), Codex CLI
   (OpenAI, Apache-2.0), Grok CLI (MIT) and ZCode (Z.ai, Apache-2.0) — no
   source was copied. Embodied-agent designs referenced Mineflayer,
@@ -812,8 +818,8 @@ production-ready ([docs/EMBODIED.md §14](docs/EMBODIED.md#14-status-limitations
   zod (MIT). **Development:** TypeScript and Playwright (Apache-2.0), Vite,
   Vitest and tsx (MIT), zod-to-json-schema (ISC).
 - **Case content:** the 125 CMCR cases paraphrase published case reports,
-  © their publishers and authors. The MIT licence above is stated for the code;
-  no licence has been stated for these adaptations and permission to redistribute
+  © their publishers and authors. The [software license](LICENSE) covers project code. It excludes case content.
+  No licence has been stated for these adaptations and permission to redistribute
   them is pending, so confirm the permission basis before distributing them beyond
   your own teaching ([docs/CMCR_CASES.md](docs/CMCR_CASES.md), [docs/CMCR_105_CASES.md](docs/CMCR_105_CASES.md)).
 - **Local-only assets (not in this repository):** anatomy model from

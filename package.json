@@ -4,7 +4,7 @@
   "private": true,
   "description": "ClinicalCraft \u2014 an agent framework for LLM-driven virtual patients in a voxel clinical world",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22"
   },

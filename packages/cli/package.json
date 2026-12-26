@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "clinicalcraft command-line interface: interactive REPL, headless exec, case tooling, serve, mcp, import-v4",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

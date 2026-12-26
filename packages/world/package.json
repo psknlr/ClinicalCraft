@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "ClinicalCraft embodied world model: semantic registry, collision, navigation, visibility, spatial policy, versioned physical state, action bus, device behaviours and traces (pure, deterministic, headless)",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

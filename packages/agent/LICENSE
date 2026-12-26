@@ -1,0 +1,52 @@
+ClinicalCraft Non-Commercial Software License
+Effective 26 December 2026
+
+Copyright remains with the respective ClinicalCraft copyright holders.
+
+1. Scope
+This license covers ClinicalCraft source code, compiled code and accompanying
+software documentation to the extent the project rights holders can license
+them. It is the project's current offer for new versions, the current version
+and earlier versions made available under this notice, including copies of
+earlier releases supplied again by the project.
+
+2. Non-commercial permission
+The rights holders grant you a worldwide, royalty-free, non-exclusive right
+to use, copy, study, modify and distribute the covered software, in source or
+compiled form, solely for non-commercial purposes. These include non-commercial
+research, teaching, evaluation and personal study. Keep this license and
+attribution notices with all copies and substantial portions. Identify your
+modifications. Redistribute the covered portions under these same terms.
+
+3. Commercial use
+Use primarily intended for commercial advantage or monetary compensation
+requires separate prior written permission from the relevant rights holders.
+This includes selling or commercially licensing the covered software, using it
+to deliver a paid service or integrating it into a commercial product. This
+license grants no permission for those uses.
+
+4. Earlier grants and excluded material
+This offer does not revoke, narrow or replace rights already granted under the
+MIT License or another agreement, including rights in earlier releases.
+Recipients relying on such a grant may exercise it under its original terms.
+Earlier permissions do not automatically cover later additions.
+
+Third-party code, separately licensed components, equipment and anatomy
+assets, datasets, case adaptations, published articles, images and other
+source material retain their own terms. This license does not confer any
+rights in those materials or authorize their redistribution. Preserve all
+applicable license and attribution notices. No trademark rights are granted.
+
+5. Disclaimer
+The software is provided as is, without warranty of any kind, including
+merchantability, fitness for a particular purpose or non-infringement. To
+the extent permitted by law, the authors and rights holders are not liable
+for claims or damages arising from use of the software. It is a research and
+education prototype and has not been validated for clinical care.
+
+中文摘要
+本项目自有软件及配套软件文档仅限非商业用途。项目方在其有权授权的范围内，
+对当前版本、后续版本和按本声明重新提供的历史版本执行该政策。商业使用须事先
+取得相关权利人的书面许可。保留本许可、署名并标明修改后，可按相同条件进行
+非商业复制、修改和分发。此前依法取得的 MIT 等授权继续有效。第三方代码、
+独立许可组件、模型、数据、病例改编、文献和图片等按各自条款处理。

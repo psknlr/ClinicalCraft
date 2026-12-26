@@ -3,7 +3,7 @@
   "version": "5.0.0",
   "description": "ClinicalCraft 3D voxel clinical world (browser client)",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
     "dev": "vite",
