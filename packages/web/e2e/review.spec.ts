@@ -89,6 +89,8 @@ test.describe("keyboard, focus and approvals", () => {
 
     // Focus survives a re-render (the examination list re-renders after the finding is recorded).
     await talkToPatient(page);
+    await expect(page.locator("#panel .character-portrait img")).toBeVisible();
+    await expect.poll(() => page.locator("#panel .character-portrait img").evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await page.locator("#tab-exam").click();
     const finding = page.locator("[data-finding]:not([disabled])").first();
     const findingId = await finding.getAttribute("data-finding");
