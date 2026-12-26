@@ -737,7 +737,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     // a cut artery spurts with the pulse
     if (sp.blood !== "none" && !reduced()) {
       const t = open.find((x) => x.kind !== "duct");
-      const jets = sp.blood === "haze" ? 6 : 2;
+      const jets = sp.blood === "haze" ? 12 : 4;
       if (t && beat > 0.25) for (let i = 0; i < jets; i++) particles.spurt(red, view.up.clone().multiplyScalar(0.7).addScaledVector(view.dir, -0.8), 0.1 * beat, 1);
     }
   }

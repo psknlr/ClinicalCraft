@@ -4,7 +4,7 @@
 import { AddEquation, BufferAttribute, BufferGeometry, CustomBlending, DynamicDrawUsage, OneMinusSrcAlphaFactor, Points, ShaderMaterial, SrcAlphaFactor, Vector3 } from "three";
 import { seeded } from "./noise.js";
 
-const MAX = 220;
+const MAX = 420;
 
 interface Particle {
   p: Vector3;
@@ -63,7 +63,7 @@ export class Particles {
   /** A spurt from a cut vessel (`kind` 1 blood, 2 bile). */
   spurt(at: Vector3, along: Vector3, force: number, kind: 1 | 2): void {
     const r = this.rnd;
-    this.emit(at, along.clone().multiplyScalar(force * (0.7 + 0.5 * r())).add(new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(force * 0.35)), 0.35 + 0.2 * r(), 0.0003 + 0.0008 * r() * r(), kind);
+    this.emit(at, along.clone().multiplyScalar(force * (0.7 + 0.5 * r())).add(new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(force * 0.35)), 0.35 + 0.2 * r(), 0.00022 + 0.00045 * r() * r(), kind);
   }
 
   tick(dt: number, down: Vector3, viewHeight: number): void {

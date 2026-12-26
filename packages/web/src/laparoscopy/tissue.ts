@@ -240,16 +240,16 @@ vec3 lapColour() {
     vec3 d = vPatient - src.xyz;
     float fall = dot(d, uDown);
     float side = length(d - uDown * fall);
-    float spread = src.w * (0.006 + 0.55 * max(fall, 0.0)) * (1.0 + 0.9 * f.a + 0.5 * mid.a);
-    float m = (1.0 - smoothstep(spread * 0.75, spread, side)) * smoothstep(-0.0035, 0.001, fall) * (1.0 - smoothstep(0.035, 0.055, fall));
+    float spread = src.w * (0.0075 + 0.85 * max(fall, 0.0)) * (1.0 + 0.9 * f.a + 0.5 * mid.a);
+    float m = (1.0 - smoothstep(spread * 0.75, spread, side)) * smoothstep(-0.0035, 0.001, fall) * (1.0 - smoothstep(0.045, 0.065, fall));
     float deep = smoothstep(0.0, 0.7, 1.0 - side / max(spread, 1e-4));
     vec3 fluid = i == 0 ? mix(vec3(0.235, 0.010, 0.008), vec3(0.085, 0.002, 0.002), deep) : mix(vec3(0.33, 0.21, 0.02), vec3(0.14, 0.12, 0.01), deep);
     float cover = m * (i == 0 ? 0.96 : 0.72);
     c = mix(c, fluid, cover);
     lapGrad *= 1.0 - 0.85 * m;
-    lapFilm = mix(lapFilm, mid.xyz * 0.03, m);
-    lapRough = mix(lapRough, 0.12, m);
-    lapWet = mix(lapWet, 1.0, m);
+    lapFilm = mix(lapFilm, mid.xyz * 0.07 + hi.xyz * 0.09, m);
+    lapRough = mix(lapRough, 0.34, m);
+    lapWet = mix(lapWet, 0.42, m);
     lapThin *= 1.0 - 0.8 * m;
   }
   return c;
