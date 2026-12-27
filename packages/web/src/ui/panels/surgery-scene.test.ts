@@ -139,7 +139,7 @@ describe("the laparoscopic picture", () => {
     expect(Math.hypot(...sp.grabs![0].pull)).toBeCloseTo(PULL_M.firm, 5);
     const region = (id: string) => sp.regions!.find((r) => r.id === id)!;
     expect(region("hepatocystic-triangle")).toMatchObject({ cleared: 1, bed: false, open: true });
-    expect(region("cystic-plate")).toMatchObject({ cleared: 0, open: true });
+    expect(region("cystic-plate")).toMatchObject({ cleared: 0, open: true, leads: true });
     expect(region("gallbladder-bed")).toMatchObject({ cleared: 0, bed: true, open: false });
     expect(sp.specimen).toMatchObject({ id: "gallbladder", state: "in-situ" });
     expect(sp.specimen!.parts).toContain("gallbladder-infundibulum");

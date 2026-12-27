@@ -33,6 +33,7 @@ import {
   PerspectiveCamera,
   PMREMGenerator,
   PropertyBinding,
+  Quaternion,
   Scene,
   SphereGeometry,
   SpotLight,
@@ -100,6 +101,8 @@ interface Tool {
   goal: Vector3;
   open: number;
   heat: number;
+  /** How long it has been in the field (s): it comes in gently. */
+  age: number;
 }
 
 interface Grab {
@@ -114,7 +117,7 @@ interface Grab {
 }
 
 /** The last view made, for off-screen checks: its clock and its drawing by hand. Not part of the view's contract. */
-export const probe: { last: null | { step(dt: number, at: number): void; draw(): void; look: { depthGoal: number }; pointer: { x: number; y: number }; toolset: ReadonlyMap<string, unknown>; grabs: ReadonlyMap<string, unknown>; hitAt(x: number, y: number): Hit | null; tubeAt(handle: string, u: number): [number, number] | null; regionOf(hit: Hit): string | null } } = { last: null };
+export const probe: { last: null | { step(dt: number, at: number): void; draw(): void; look: { depthGoal: number }; pointer: { x: number; y: number }; toolset: ReadonlyMap<string, unknown>; grabs: ReadonlyMap<string, unknown>; hitAt(x: number, y: number): Hit | null; tubeAt(handle: string, u: number): [number, number] | null; tipAt(port: string): [number, number] | null; regionOf(hit: Hit): string | null } } = { last: null };
 
 export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const { canvas, labels } = opts;
@@ -518,10 +521,12 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
 
   /**
-   * Where a shaft seems to come from: its port, swung caudally or towards the scope until it passes no organ it would
-   * otherwise go through (a grasper may touch what it holds). `last`: where it came from until now, kept while it will do.
+   * Where a shaft seems to come from: its port, swung caudally or towards the scope until it passes no organ and no
+   * grasper it would otherwise go through (a grasper may touch what it holds). `last`: where it came from until now, kept while it will do.
    */
   function clearLine(port: Vector3, tip: Vector3, holds: boolean, last?: Vector3): Vector3 {
+    // what another instrument holds is not moved out of the way: a free one goes round it
+    const others = holds ? [] : [...toolset.values()].filter((o) => o.port.distanceToSquared(port) > 1e-10 && o.id === "grasper");
     const best = port.clone();
     let cost = Infinity;
     for (let i = 0; i <= 15; i += 3)
@@ -532,6 +537,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           tmpA.copy(tip).lerp(tmpC, t);
           if (insideSolid(tmpA)) c += 12;
           if (!(holds && t < 0.3) && inSpecimen(tmpA)) c += 10;
+          for (const o of others) if (offLine(tmpA, o.tip, o.from) < 0.0085) c += 25;
         }
         if (c < cost) {
           cost = c;
@@ -541,6 +547,13 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     return best;
   }
 
+  /** Distance of a point from the line a–b. */
+  function offLine(p: Vector3, a: Vector3, b: Vector3): number {
+    const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
+    const t = clamp(((p.x - a.x) * abx + (p.y - a.y) * aby + (p.z - a.z) * abz) / (abx * abx + aby * aby + abz * abz || 1), 0, 1);
+    return Math.hypot(p.x - a.x - abx * t, p.y - a.y - aby * t, p.z - a.z - abz * t);
+  }
+
   /** Where an idle instrument waits: back along its shaft from `to`, out of every organ. */
   function resting(to: Vector3, from: Vector3): Vector3 {
     let t = 0.2;
@@ -548,13 +561,35 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     return to.clone().lerp(from, t);
   }
 
+  /** Instruments on their way out through their port: gone from the field, still seen for a moment. */
+  const leaving: { t: Tool; left: number }[] = [];
+  const OUT_S = 0.6;
+  function discard(t: Tool): void {
+    tools.remove(t.root);
+    t.model.dispose();
+    t.shaft.geometry.dispose();
+  }
+  function moveOut(dt: number): void {
+    for (let i = leaving.length - 1; i >= 0; i--) {
+      const x = leaving[i];
+      x.left -= dt;
+      if (x.left <= 0) {
+        discard(x.t);
+        leaving.splice(i, 1);
+      } else {
+        // drawn back gently at first, then away
+        const gone = 1 - x.left / OUT_S;
+        x.t.root.position.copy(x.t.tip).addScaledVector(tmpA.copy(x.t.from).sub(x.t.tip), 0.75 * gone * gone);
+      }
+    }
+  }
+
   function syncTools(sp: LapSceneSpec): void {
     const seen = new Set(sp.shafts.map((s) => s.port));
     for (const [port, t] of toolset)
       if (!seen.has(port) || sp.shafts.find((s) => s.port === port)!.instrument !== t.id) {
-        tools.remove(t.root);
-        t.model.dispose();
-        t.shaft.geometry.dispose();
+        if (reduced()) discard(t);
+        else leaving.push({ t, left: OUT_S });
         toolset.delete(port);
       }
     for (const s of sp.shafts) {
@@ -570,7 +605,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const from = clearLine(v3(s.from), to, s.instrument === "grasper");
         // it comes in along its own axis
         const rest = resting(to, from);
-        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0 };
+        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0, age: 0 };
         toolset.set(s.port, t);
       }
       const worked = !(Math.abs(to.x - home.target.x) + Math.abs(to.y - home.target.y) + Math.abs(to.z - home.target.z) < 1e-9);
@@ -591,7 +626,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         t.fromGoal.copy(clearLine(t.port, t.goal, t.id === "grasper", t.fromGoal));
       }
       t.from.lerp(t.fromGoal, ease(6, dt));
-      t.tip.lerp(t.goal, ease(g ? 30 : 16, dt));
+      t.age += dt;
+      t.tip.lerp(t.goal, ease(g ? 30 : 3 + 13 * smooth(0.1, 0.7, t.age), dt));
       t.root.position.copy(t.tip);
       const back = tmpA.copy(t.from).sub(t.tip);
       aim(t.root, tmpB.copy(back).negate(), view.up);
@@ -603,6 +639,14 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   }
 
   /* ---------------- pulls ---------------- */
+
+  /** A hold let go for another by the same instrument: the tissue eases back instead of snapping. */
+  function letGo(port: string): void {
+    const g = grabs.get(port);
+    if (!g) return;
+    grabs.delete(port);
+    if (!reduced() && g.pull.lengthSq() > 1e-8) grabs.set(`${port}~`, { ...g, goal: new Vector3() });
+  }
 
   function syncGrabs(sp: LapSceneSpec): void {
     const wanted = new Map((sp.grabs ?? []).map((g) => [g.port, g] as const));
@@ -682,6 +726,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const fluid = { blood: 0, bile: 0, lens: 0 };
   let stones: Group | null = null;
   let bagged: Mesh | null = null;
+  /** The specimen on its way into the bag (0–1), and the bag on its way out (0–1). */
+  const stow = { from: new Vector3(), at: new Vector3(), into: 0, out: 0, bagFrom: new Vector3(), bagTurn: new Quaternion() };
 
   function syncLoose(sp: LapSceneSpec): void {
     if (sp.stones && !stones) {
@@ -708,33 +754,53 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       const g = body.geometry.clone();
       g.computeBoundingBox();
       const c = g.boundingBox!.getCenter(new Vector3());
+      now(c, stow.from, [1, alongSpecimen(c)]);
+      stow.into = reduced() ? 1 : 0;
+      stow.out = 0;
       g.translate(-c.x, -c.y, -c.z);
       fieldAttribute(g, () => [0, -1, 0]);
       bagged = new Mesh(g, tissue("gallbladder", { attributes: true }));
-      bagged.scale.setScalar(0.46);
       loose.add(bagged);
       const bag = buildInstrument("retrieval-bag", 0.005);
       bag.group.name = "bag";
       const rod = bag.group.getObjectByName("rod");
       if (rod) rod.visible = false;
       loose.add(bag.group);
+      const held = [...toolset.values()].find((t) => t.id === "retrieval-bag");
+      stow.bagFrom.copy(held ? held.root.position : home.target);
+      if (held) stow.bagTurn.copy(held.root.quaternion);
+      else stow.into = 1;
     }
-    if (state !== "bagged" && bagged) {
-      for (const c of [...loose.children]) if (c !== stones) loose.remove(c);
-      bagged = null;
-    }
+    if (state !== "bagged" && bagged && !(state === "extracted" && !reduced())) unbag();
     if (bagged) {
-      const at = home.target.clone().addScaledVector(view.up, -0.002).addScaledVector(view.dir, -0.019).addScaledVector(view.right, 0.013);
-      bagged.position.copy(at);
-      const bag = loose.getObjectByName("bag");
-      if (bag) {
-        // the instrument that brought the bag in lets go of it: only its own bag is drawn
-        for (const t of toolset.values()) if (t.id === "retrieval-bag") t.root.visible = false;
-        bag.position.copy(at).addScaledVector(view.up, 0.0135);
-        bag.scale.setScalar(0.68);
-        aim(bag, new Vector3().copy(view.dir), view.up);
-      }
+      stow.at.copy(home.target).addScaledVector(view.up, -0.002).addScaledVector(view.dir, -0.019).addScaledVector(view.right, 0.013);
+      // the instrument that brought the bag in lets go of it: only its own bag is drawn
+      for (const t of toolset.values()) if (t.id === "retrieval-bag") t.root.visible = false;
     }
+  }
+
+  function unbag(): void {
+    for (const c of [...loose.children]) if (c !== stones) loose.remove(c);
+    bagged = null;
+  }
+
+  /** The specimen sinks into the bag; taken out, the bag leaves towards the port beside the scope. */
+  function carryBag(dt: number): void {
+    const bag = loose.getObjectByName("bag");
+    if (!bagged || !bag) return;
+    stow.into = Math.min(1, stow.into + dt / 1.1);
+    if (spec?.specimen?.state === "extracted") stow.out += dt / 0.9;
+    if (stow.out >= 1) return unbag();
+    const k = smooth(0, 1, stow.into), away = stow.out * stow.out;
+    const off = tmpA.copy(view.up).multiplyScalar(0.075 * away).addScaledVector(view.dir, -0.02 * away);
+    bagged.position.copy(stow.from).lerp(stow.at, k).addScaledVector(view.up, 0.012 * Math.sin(Math.PI * k)).add(off);
+    bagged.scale.setScalar(1 - 0.54 * smooth(0.15, 1, stow.into));
+    // the bag is let down from where its instrument held it, over the first half of that
+    const down = smooth(0, 0.55, stow.into);
+    aim(bag, tmpB.copy(view.dir), view.up);
+    bag.quaternion.slerp(stow.bagTurn, 1 - down);
+    bag.position.copy(stow.bagFrom).lerp(tmpB.copy(stow.at).addScaledVector(view.up, 0.0135), down).add(off);
+    bag.scale.setScalar(1 - 0.32 * down);
   }
 
   function fluids(dt: number, beat: number): void {
@@ -793,16 +859,19 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       }
     : null;
 
-  /** What dissecting at a point (at rest) works on. */
-  function regionAt(p: Vector3): string | null {
+  /** What dissecting here works on. */
+  function regionAt({ rest: p, target }: Hit): string | null {
     if (overBed(p)) {
       // between the specimen and the liver: what lies over the neck comes first, the bed when that is done
-      const first = spec?.regions?.find((r) => !r.bed && r.covers && r.open && r.cleared < 1);
+      const first = spec?.regions?.find((r) => !r.bed && r.leads && r.open && r.cleared < 1);
       if (first) return p.distanceTo(v3(first.centre)) < first.radius * 2.2 ? first.id : null;
       const bed = bedAt(p);
       if (bed) return bed;
     }
-    return cover?.regionAt(p)?.id ?? bedAt(p);
+    const near = cover?.regionAt(p)?.id;
+    // on an organ's own surface only what lies between it and the specimen is dissected, not the tissue beside it
+    if (near && (target.kind !== "organ" || spec?.regions?.find((r) => r.id === near)?.leads)) return near;
+    return bedAt(p);
   }
 
   /** The specimen's bed under the pointer: the plane between it and the liver, still to be dissected. */
@@ -879,6 +948,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     if (f.pull) {
       let g = grabs.get(port);
       if (!g || g.organ !== f.pull.organ || g.at.distanceToSquared(f.pull.at) > 1e-10) {
+        letGo(port);
         g = { port, organ: f.pull.organ, at: f.pull.at.clone(), pull: new Vector3(), velocity: new Vector3(), goal: new Vector3(), lift: 0 };
         grabs.set(port, g);
         opts.onSound?.("grasp");
@@ -933,7 +1003,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       if (hit) handDepth = hit.depth;
       const port = hand.host.port();
       // a grasper takes a new hold where it is pressed
-      if (port && toolset.get(port)?.id === "grasper" && hit?.target.kind === "organ") grabs.delete(port);
+      if (port && toolset.get(port)?.id === "grasper" && hit?.target.kind === "organ") letGo(port);
       hand.core.press(hit, pointAt(pointer.x, pointer.y, handDepth, new Vector3()), pointer.x, pointer.y);
     }
   };
@@ -1134,7 +1204,9 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     work(dt);
     moveTissue(dt);
     placeTools(dt);
+    moveOut(dt);
     placeClips(dt);
+    carryBag(dt);
     fluids(dt, beat);
     particles.tick(dt, field.uDown.value, canvas.clientHeight * density);
     if (cover?.tick(dt) && coverMesh) coverMesh.visible = cover.geometry.drawRange.count > 0;
@@ -1228,10 +1300,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       if (sounding) opts.onSound?.(`${sounding}-off`);
       ro?.disconnect();
       clearStatics();
-      for (const t of toolset.values()) {
-        t.model.dispose();
-        t.shaft.geometry.dispose();
-      }
+      for (const t of [...toolset.values(), ...leaving.map((x) => x.t)]) discard(t);
       for (const l of labelEls.values()) l.el.remove();
       labelEls.clear();
       picker.dispose();
@@ -1251,7 +1320,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     },
   };
   // off-screen checks (no display, no clock) step and draw the view themselves
-  probe.last = { step, draw, look, pointer, toolset, grabs, hitAt, tubeAt, regionOf: (h) => regionAt(h.rest) };
+  probe.last = { step, draw, look, pointer, toolset, grabs, hitAt, tubeAt, tipAt: (port) => (toolset.has(port) ? onCanvas(toolset.get(port)!.tip.clone()) : null), regionOf: regionAt };
   if (typeof requestAnimationFrame === "function") frame();
   return api;
 }

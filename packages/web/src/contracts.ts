@@ -397,8 +397,8 @@ export interface LapSceneSpec {
   grabs?: { port: string; organ: string; at: LapVec3; pull: LapVec3 }[];
   /** The ducts and vessels in view where they lie untouched, by handle. */
   restTubes?: { handle: string; points: LapVec3[] }[];
-  /** Every dissection field: how far it is dissected and held open, by the operator's own bins (0–1); `open`: what has to be opened first is open. */
-  regions?: { id: string; centre: LapVec3; radius: number; cleared: number; exposure: number; bed: boolean; covers: boolean; open: boolean }[];
+  /** Every dissection field: how far it is dissected and held open, by the operator's own bins (0–1); `open`: what has to be opened first is open; `leads`: the specimen's bed waits for it. */
+  regions?: { id: string; centre: LapVec3; radius: number; cleared: number; exposure: number; bed: boolean; leads: boolean; open: boolean }[];
   /** The organ being removed, its parts, and where it is now. */
   specimen?: { id: string; parts: string[]; state: "in-situ" | "detached" | "bagged" | "extracted" };
 }

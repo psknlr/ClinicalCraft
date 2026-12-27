@@ -57,7 +57,7 @@ export class Hand {
       instrument(): string | null;
       port(): string | null;
       energy(): boolean;
-      regionAt(p: Vector3): string | null;
+      regionAt(hit: Hit): string | null;
       act(g: LapGesture): boolean;
     },
   ) {}
@@ -132,7 +132,7 @@ export class Hand {
       return out;
     }
     if (DISSECTS.has(inst) && this.hit) {
-      const region = this.host.regionAt(this.hit.rest);
+      const region = this.host.regionAt(this.hit);
       out.energised = energy;
       if (region) {
         // strokes do the work; a hand held still does a third of it
@@ -178,7 +178,7 @@ export class Hand {
     const t = hit?.target;
     let over: LapHandState["over"] = null;
     if (t?.kind === "tube") over = { kind: "tube", handle: t.handle } satisfies LapPick;
-    else if (hit && !GRASPS.has(inst) && this.host.regionAt(hit.rest)) over = { kind: "region", id: this.host.regionAt(hit.rest)! };
+    else if (hit && !GRASPS.has(inst) && this.host.regionAt(hit)) over = { kind: "region", id: this.host.regionAt(hit)! };
     else if (t?.kind === "organ") over = { kind: "organ", id: t.id };
     const length = this.drag.length();
     const pulling = this.down?.hit?.target.kind === "organ" && GRASPS.has(inst);

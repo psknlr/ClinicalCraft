@@ -96,6 +96,20 @@ function covering(def: ProcedureDefinition): Set<string> {
   return new Set(def.anatomy.flatMap((s) => (s.in ? [s.in] : [])));
 }
 
+/** Regions the specimen's bed waits for, near or far (`after`). */
+function leadingTo(def: ProcedureDefinition): Set<string> {
+  const out = new Set<string>();
+  const add = (ids: readonly string[]): void => {
+    for (const id of ids)
+      if (!out.has(id)) {
+        out.add(id);
+        add(def.regions.find((r) => r.id === id)?.after ?? []);
+      }
+  };
+  for (const r of def.regions) if (r.bed) add(r.after);
+  return out;
+}
+
 /** The laparoscopic picture for the field now (`field` = `observeField(def, state)`). */
 export function lapScene(def: ProcedureDefinition, state: ProcedureState, field: FieldView): LapSceneSpec {
   const sites = new Map(def.portSites.map((s) => [s.id, s]));
@@ -170,6 +184,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
       })
     : [];
 
+  const leads = leadingTo(def);
   const f = new Set(field.findings);
   const inSitu = field.specimen === "in-situ" || field.specimen === "detached";
   return {
@@ -201,7 +216,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     regions: live
       ? field.regions.flatMap((r) => {
           const region = def.regions.find((x) => x.id === r.id);
-          return region ? [{ id: region.id, centre: [...region.centre] as LapVec3, radius: region.radius, cleared: BIN_CLEARED[r.dissection], exposure: WINDOW_OPEN[r.exposure], bed: !!region.bed, covers: covers.has(region.id), open: region.after.every((a) => BIN_CLEARED[field.regions.find((x) => x.id === a)?.dissection ?? "untouched"] >= 0.5) }] : [];
+          return region ? [{ id: region.id, centre: [...region.centre] as LapVec3, radius: region.radius, cleared: BIN_CLEARED[r.dissection], exposure: WINDOW_OPEN[r.exposure], bed: !!region.bed, leads: leads.has(region.id), open: region.after.every((a) => BIN_CLEARED[field.regions.find((x) => x.id === a)?.dissection ?? "untouched"] >= 0.5) }] : [];
         })
       : [],
     specimen: { id: def.specimen, parts: [...specimenParts].filter((x) => x !== def.specimen), state: field.specimen },
