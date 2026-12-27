@@ -20,3 +20,13 @@ scripts/preview/laparoscopy/run.sh scripts/preview/laparoscopy/stages.ts /tmp 6,
 
 `page.ts` is the harness: `run(seconds)`, `pointer(type, x, y)`, `click(selector)`, `still(file)`, and `view()` —
 `hitAt(x, y)` (what is under a point), `tubeAt(handle, u)` (where a duct or vessel is on the canvas), `regionOf(hit)`.
+
+## The demonstration film of Case 126
+
+`film.sh out.mp4` plays the operation once from start to finish (`film-script.ts`: real clicks and pointer moves, so
+nothing the page cannot do), draws every frame at 1080p, and adds captions and the page's own instrument sounds. About
+an hour on four cores without a graphics card. `run.sh film.ts plan 12,33.5` keeps stills at those seconds instead.
+
+```bash
+OUT=/tmp/film scripts/preview/laparoscopy/film.sh /tmp/case-126-operation-demo.mp4
+```
