@@ -717,7 +717,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       }
       t.from.lerp(t.fromGoal, ease(6, dt));
       t.age += dt;
-      t.tip.lerp(t.goal, ease(g ? 30 : 3 + 13 * smooth(0.1, 0.7, t.age), dt));
+      t.tip.lerp(t.goal, ease(g ? 30 : t.idle >= 0.4 ? 0.5 + 3.5 * smooth(0.4, 1.4, t.idle) : 3 + 13 * smooth(0.1, 0.7, t.age), dt));
       passBy(port, t, dt);
       t.root.position.copy(t.tip).add(t.lift);
       const back = tmpA.copy(t.from).add(t.over).sub(t.root.position);
