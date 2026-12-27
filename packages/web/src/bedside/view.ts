@@ -852,16 +852,18 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
         }
       } else if (!now) progress = 0;
     }
-    if (tool.gesture === "drag" && down?.place) {
-      if (!spent) {
+    // what the hand is doing now, kept here because landing a step can change the tool and let the finger go
+    const dragged = tool.gesture === "drag" && down?.place ? { place: down.place, moves: tool.moves !== false } : null;
+    if (dragged) {
+      if (!spent && down) {
         moved = clamp(Math.hypot(pointer.x - down.x, pointer.y - down.y) / 90, 0, 1);
         progress = Math.max(progress, moved);
         if (progress >= 1) {
           spent = true;
-          o.onPlace(down.place, tool);
+          o.onPlace(dragged.place, tool);
         }
       }
-      if (tool.moves !== false) passive = limb(down.place, moved);
+      if (dragged.moves && down) passive = limb(dragged.place, moved);
     } else if (passive) {
       // the limb comes back to where it lay, even once the hand holds something else
       moved = toward(moved, 0, stiff === "limp" ? 14 : 6, dt);
