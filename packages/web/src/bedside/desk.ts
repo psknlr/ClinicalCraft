@@ -44,12 +44,15 @@ export interface DeskHost {
   scene: BedsideScene;
   human: HumanData;
   state(): SessionState;
-  act(a: ClinicalAction): Answer;
+  /** Take an action. A running session answers later: the desk waits, and shows what came of it. */
+  act(a: ClinicalAction): Answer | Promise<Answer>;
   reducedMotion(): boolean;
   /** The address of a figure of the case, when it can be shown here. */
   figure?(assetId: string): string | null;
   setLocale?(l: "en" | "zh-CN"): void;
   /** Leave the bedside. */
+  /** Where the review is shown once the case is finished (default: here). */
+  review?(): void;
   leave?(): void;
   leaveLabel?: LocalizedText;
   restart?(): void;
@@ -140,10 +143,10 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     view?.speak(mouth);
     speakTimer = setTimeout(() => view?.speak(false), Math.min(9000, 700 + text.length * (getLocale() === "en" ? 52 : 170)));
   };
-  const act = (a: ClinicalAction): boolean => {
-    const r = host.act(a);
-    if (!r.ok) line = { kind: "note", text: r.message };
-    return r.ok;
+  const act = async (a: ClinicalAction): Promise<boolean> => {
+    const r = await host.act(a);
+    if (!r.ok && r.message) line = { kind: "note", text: r.message };
+    return r.ok && !dead;
   };
   const refresh = (): void => {
     if (dead) return;
@@ -187,8 +190,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     aim();
     paint();
   };
-  const found = (x: ExamChoice): void => {
-    if (!act({ type: "examine", findingId: x.f.id })) return;
+  const found = async (x: ExamChoice): Promise<void> => {
+    if (!(await act({ type: "examine", findingId: x.f.id }))) return;
     line = { kind: "found", title: tx(x.f.maneuver), text: tx(x.f.finding) };
     sound.cue("chime");
   };
@@ -205,7 +208,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     const r = here.find((x) => x.e.response)?.e.response;
     if (r && h1.gesture === "drag") view?.respond(r, place);
   }
-  function placed(place: string, h1: HandTool): void {
+  async function placed(place: string, h1: HandTool): Promise<void> {
     landed++;
     if (giving) return void gave(place);
     if (!tool) return;
@@ -218,7 +221,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       view?.show(shownNow(bed, host.state(), put));
     }
     const done = reached.mark(all, place);
-    done.forEach(found);
+    for (const x of done) await found(x);
+    if (dead) return;
     if (!done.length) {
       const n = reached.left(all).length;
       line = { kind: "note", title: say(TOOL[tool].name), text: say(TEXT.more, { n }) };
@@ -242,9 +246,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     }
     const wait = x.e.tool === "private" || host.reducedMotion() ? 0 : 1500;
     setTimeout(() => {
-      if (dead) return;
-      found(x);
-      paint();
+      if (!dead) void found(x).then(paint);
     }, wait);
   };
 
@@ -320,12 +322,12 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       return paint();
     }
     giving = null;
-    given(g.v);
+    void given(g.v);
   }
-  const given = (v: Intervention): void => {
+  const given = async (v: Intervention): Promise<void> => {
     const before = host.state().interventions.length;
     holding = null;
-    if (act({ type: "intervene", interventionId: v.id })) {
+    if (await act({ type: "intervene", interventionId: v.id })) {
       const s = host.state(), last = s.interventions[s.interventions.length - 1];
       const bad = s.interventions.length > before && last && (last.appropriateness === "contraindicated");
       line = bad && v.harm ? { kind: "harm", title: tx(v.name), text: tx(v.harm) } : { kind: "found", title: tx(v.name), text: tx(v.response) || tx(v.dose) };
@@ -337,8 +339,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   };
 
   /* ---------------- talking, ordering, deciding ---------------- */
-  const ask = (item: HistoryItem): void => {
-    if (!act({ type: "ask", itemId: item.id })) return paint();
+  const ask = async (item: HistoryItem): Promise<void> => {
+    if (!(await act({ type: "ask", itemId: item.id }))) return paint();
     const s = host.state(), voice = historyVoice(c, s, item.id);
     const companion = voice === "companion" && c.patient.persona.companion;
     const name = tx(companion ? c.patient.persona.companion!.name : c.patient.displayName);
@@ -353,12 +355,18 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     const s = host.state();
     const hit = matchHistory(c, text, getLocale(), { phase: s.phase })[0];
     const item = hit && c.history.find((x) => x.id === hit.id);
-    if (item) return ask(item);
+    if (item) return void ask(item);
     line = { kind: "note", text: say(TEXT.noMatch) };
     paint();
   };
 
   /* ---------------- painting ---------------- */
+  const toggleSound = (): void => {
+    if (host.sound) host.sound.toggle();
+    else soundOn = !soundOn;
+    if (!hears()) sound.listen(null, rates());
+    paint();
+  };
   const button = (label: Child, onclick: () => void, attrs: Record<string, unknown> = {}): HTMLButtonElement => h("button", { type: "button", onclick, ...attrs }, label);
   const age = (): string => say(c.patient.ageUnit === "days" ? TEXT.days : c.patient.ageUnit === "months" ? TEXT.months : TEXT.years, { n: c.patient.age });
 
@@ -375,7 +383,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
             "label",
             null,
             h("span", null, say(TEXT.stage)),
-            h("select", { onchange: (e: Event) => { act({ type: "set-phase", phase: (e.target as HTMLSelectElement).value }); reachedReset(); refresh(); } }, phases.map((p) => h("option", { value: p.id, selected: p.id === s.phase }, tx(p.label)))),
+            h("select", { onchange: (e: Event) => void act({ type: "set-phase", phase: (e.target as HTMLSelectElement).value }).then(() => { reachedReset(); refresh(); }) }, phases.map((p) => h("option", { value: p.id, selected: p.id === s.phase }, tx(p.label)))),
           )
         : null,
       h(
@@ -383,7 +391,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         { class: "bd-row" },
         c.clock.mode === "simulated" ? h("span", { class: "bd-clock" }, say(TEXT.minutes, { n: Math.round(s.clock) })) : null,
         host.setLocale ? button(say(TEXT.language), () => host.setLocale!(getLocale() === "en" ? "zh-CN" : "en")) : null,
-        button(say(hears() ? TEXT.soundOn : TEXT.soundOff), () => { if (host.sound) host.sound.toggle(); else soundOn = !soundOn; if (!hears()) sound.listen(null, rates()); paint(); }),
+        button(say(hears() ? TEXT.soundOn : TEXT.soundOff), toggleSound),
         host.leave ? button(tx(host.leaveLabel ?? TEXT.close), () => host.leave!()) : null,
       ),
     );
@@ -392,7 +400,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     mount(
       goal,
       h("div", { class: "bd-steps", role: "img", "aria-label": `${p.done}/${p.total}` }, p.objectives.map((x) => h("i", { class: x.done ? "done" : x.current ? "now" : "" }))),
-      o ? [h("h2", null, tx(o.title)), h("p", null, tx(o.guidance ?? o.hint))] : [h("h2", null, say(TEXT.allGoals)), button(say(TEXT.finish), end, { class: "main" })],
+      o ? [h("h2", null, tx(o.title)), h("p", null, tx(o.guidance ?? o.hint))] : [h("h2", null, say(TEXT.allGoals)), button(say(TEXT.finish), () => void end(), { class: "main" })],
     );
     /* numbers */
     const v = vitalsAt(c, s);
@@ -443,7 +451,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     const kids: Child[] = [];
     if (holding) {
       const v = holding.v, a = scene.treat[v.id]?.act ?? "team";
-      kids.push(h("h3", null, tx(v.name)), v.dose ? h("p", null, tx(v.dose)) : null, h("div", { class: "bd-row" }, holdButton(say(TEXT.holdTo, { x: say(ACT[a] ?? ACT.team!) }), () => given(v)), button(say(TEXT.putDown), () => { holding = null; paint(); })));
+      kids.push(h("h3", null, tx(v.name)), v.dose ? h("p", null, tx(v.dose)) : null, h("div", { class: "bd-row" }, holdButton(say(TEXT.holdTo, { x: say(ACT[a] ?? ACT.team!) }), () => void given(v)), button(say(TEXT.putDown), () => { holding = null; paint(); })));
     } else {
       if (line) kids.push(line.title ? h("h3", null, line.title) : null, line.who ? h("h3", null, line.who) : null, h("p", { class: line.kind }, line.text));
       if (giving) kids.push(h("div", { class: "bd-row" }, button(say(TEXT.showMe), () => void showMe()), button(say(TEXT.putDown), () => { demo++; giving = null; line = null; aim(); paint(); })));
@@ -451,7 +459,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         const list = choices(), byWord = !EXAM_HANDS[tool];
         kids.push(
           h("div", { class: "bd-chips" }, list.map((x) => button([x.done ? "✓ " : "", tx(x.f.maneuver)], () => { if (byWord) asks(x); else { framed = ""; if (x.done) { line = { kind: "found", title: tx(x.f.maneuver), text: tx(x.f.finding) }; paintWords(); } else void showMe(x); } }, { class: x.done ? "done" : "" }))),
-          h("div", { class: "bd-row" }, byWord ? null : button(say(TEXT.showMe), () => void showMe()), button(say(TEXT.putDown), () => take(tool!)), button(say(TEXT.whole), () => { framed = ""; view?.expose("covered"); view?.frame("whole"); })),
+          h("div", { class: "bd-row" }, byWord ? null : button(say(TEXT.showMe), () => void showMe()), tool === "listen" && !hears() ? button(say(TEXT.turnSoundOn), toggleSound) : null, button(say(TEXT.putDown), () => take(tool!)), button(say(TEXT.whole), () => { framed = ""; view?.expose("covered"); view?.frame("whole"); })),
         );
       }
     }
@@ -503,6 +511,16 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     ];
   };
 
+  /** Ordered; read at once where it needs no waiting. */
+  async function order(id: string): Promise<void> {
+    sound.cue("click");
+    if (await act({ type: "order", investigationId: id })) {
+      const now = orderStatus(c, host.state()).find((q) => q.order.investigationId === id && parseResultKey(q.order.key).phase === host.state().phase);
+      if (now?.ready && !now.read) await act({ type: "read", investigationId: id });
+    }
+    refresh();
+  }
+
   function paintSheet(): void {
     side.hidden = !sheet;
     root.classList.toggle("bd-open", !!sheet);
@@ -514,7 +532,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     const fits = (...x: string[]): boolean => !query.trim() || x.some((y) => y.toLowerCase().includes(query.trim().toLowerCase()));
     if (sheet === "talk") {
       const list = c.history.filter((x) => !x.phases?.length || x.phases.includes(s.phase));
-      mount(side, head(TEXT.talk), find(TEXT.askSearch, askFree), h("div", { class: "bd-list" }, list.map((x) => button([tx(x.question), s.asked.includes(x.id) ? h("small", null, say(TEXT.asked)) : null], () => ask(x), { class: s.asked.includes(x.id) ? "done" : "" }))));
+      mount(side, head(TEXT.talk), find(TEXT.askSearch, askFree), h("div", { class: "bd-list" }, list.map((x) => button([tx(x.question), s.asked.includes(x.id) ? h("small", null, say(TEXT.asked)) : null], () => void ask(x), { class: s.asked.includes(x.id) ? "done" : "" }))));
     } else if (sheet === "treat") {
       mount(
         side,
@@ -538,7 +556,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
           return h(
             "article",
             null,
-            h("div", { class: "bd-row between" }, h("strong", null, tx(x.name)), !here ? button(say(TEXT.order), () => { act({ type: "order", investigationId: x.id }); sound.cue("click"); const n = orderStatus(c, host.state()).find((q) => q.order.investigationId === x.id && parseResultKey(q.order.key).phase === host.state().phase); if (n?.ready) act({ type: "read", investigationId: x.id }); refresh(); }) : here.ready && !here.read ? button(say(TEXT.read), () => { act({ type: "read", investigationId: x.id }); refresh(); }, { class: "main" }) : !here.ready ? h("small", null, say(TEXT.waiting)) : null),
+            h("div", { class: "bd-row between" }, h("strong", null, tx(x.name)), !here ? button(say(TEXT.order), () => void order(x.id)) : here.ready && !here.read ? button(say(TEXT.read), () => void act({ type: "read", investigationId: x.id }).then(refresh), { class: "main" }) : !here.ready ? h("small", null, say(TEXT.waiting)) : null),
             mine.filter((q) => q.read).map((q) => h("div", { class: "bd-result" }, resultView(resultFor(c, x.id, parseResultKey(q.order.key).phase)))),
           );
         }),
@@ -560,8 +578,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
                 : [
                     h("div", { class: "bd-list" }, presentedOptions(c, d).map((x) => button(tx(x.text), () => { const q = d.kind === "single" ? new Set<string>() : new Set(set); if (d.kind === "multiple" && set.has(x.id)) q.delete(x.id); else q.add(x.id); picks.set(d.id, q); paintSheet(); }, { "aria-pressed": String(set.has(x.id)) }))),
                     wrong.has(d.id) ? h("p", { class: "bad" }, `${say(TEXT.tryAgain)} ${wrong.get(d.id)}`) : null,
-                    button(say(TEXT.answer), () => {
-                      if (!set.size || !act({ type: "answer", decisionId: d.id, optionIds: [...set] })) return paint();
+                    button(say(TEXT.answer), async () => {
+                      if (!set.size || !(await act({ type: "answer", decisionId: d.id, optionIds: [...set] }))) return paint();
                       if (Object.hasOwn(host.state().decisions, d.id)) wrong.delete(d.id), sound.cue("chime");
                       else wrong.set(d.id, d.options.filter((x) => set.has(x.id) && !x.correct).map((x) => tx(x.feedback)).join(" "));
                       refresh();
@@ -569,7 +587,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
                   ],
           );
         }),
-        button(say(TEXT.finish), end),
+        button(say(TEXT.finish), () => void end()),
       );
     } else if (sheet === "chart") {
       const exams = c.exam.filter((f) => s.examined.includes(f.id));
@@ -581,14 +599,15 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         s.interventions.length ? [h("h3", null, say(TEXT.treatments)), s.interventions.map((r) => h("article", null, h("p", null, tx(c.interventions.find((v) => v.id === r.interventionId)?.name))))] : null,
         !said.length && !exams.length && !s.interventions.length ? h("p", null, say(TEXT.empty)) : null,
         h("p", { class: "note" }, say(TEXT.look)),
-        button(say(TEXT.finish), end),
+        button(say(TEXT.finish), () => void end()),
       );
     } else reviewSheet();
     side.scrollTop = at;
   }
 
-  function end(): void {
-    if (!host.state().finished && !act({ type: "finish" })) return paint();
+  async function end(): Promise<void> {
+    if (!host.state().finished && !(await act({ type: "finish" }))) return paint();
+    if (host.review) return host.review();
     reachedReset();
     sheet = "review";
     side.scrollTop = 0;

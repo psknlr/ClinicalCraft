@@ -1,6 +1,6 @@
 /**
  * The people of the bedside view: one body mesh, its shapes by age, sex and weight, the face's movements and the
- * rig, read from `public/human/human.bin` (packed by `scripts/people/build-human.mjs` from MakeHuman's CC0
+ * rig, read from `src/bedside/human.bin` (packed by `scripts/people/build-human.mjs` from MakeHuman's CC0
  * assets; docs/ASSETS.md). Pure data work: no WebGL, no DOM. Lengths are metres, +Y up, +Z the way the person
  * faces, +X the person's left.
  */

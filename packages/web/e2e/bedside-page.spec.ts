@@ -1,7 +1,7 @@
 /**
  * The stand-alone bedside page (src/bedside/page.ts) in a real browser: four cases built into one file, opened from
  * disk. The patient draws, an instrument answers to the pointer and its finding reaches the engine, a treatment is
- * given by hand, and the controls fit a laptop and a phone.
+ * given by hand, and the controls fit a laptop and a phone. And the same bedside inside the app, on its session.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { SHOTS } from "./helpers.js";
+import { enterCase, freshStart, SHOTS, talkToPatient } from "./helpers.js";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CASES = ["acute-appendicitis", "anaphylaxis-garden", "pediatric-asthma", "cmcr-598191"];
@@ -127,4 +127,27 @@ test("the other settings draw: a garden, a rash", async ({ page }) => {
     await expect(page.locator(".cases")).toBeVisible();
   }
   expect(wrong).toEqual([]);
+});
+
+test.describe("in the app", () => {
+  test.use({ locale: "en-US" });
+  test("the bedside opens from the patient window and works on the running session", async ({ page }) => {
+    const wrong: string[] = [];
+    page.on("pageerror", (e) => wrong.push(String(e)));
+    await freshStart(page);
+    await enterCase(page, "stemi-inferior-rv");
+    await talkToPatient(page, { atSide: true });
+    await page.locator('#panel [data-tab="exam"]').click();
+    await page.locator('#panel [data-open="bedside"]').click();
+    const win = page.locator('#panel .window[data-panel="bedside"]');
+    await expect(win.locator(".bd-tools button").first()).toBeVisible({ timeout: 180_000 });
+    await frames(page, 10);
+    await picture(page, "app");
+    await win.locator(".bd-tools:not(.acts) button").first().click();
+    await win.locator(".bd-words button", { hasText: /^Show me/ }).click();
+    await expect(win.locator(".bd-words .found")).toBeVisible({ timeout: 120_000 });
+    expect(await page.evaluate(() => (window as any).__QA__.game.session.session.state.examined.length)).toBeGreaterThan(0);
+    await picture(page, "app-found");
+    expect(wrong).toEqual([]);
+  });
 });

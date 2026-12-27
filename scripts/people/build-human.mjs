@@ -2,7 +2,7 @@
 /**
  * Pack the people of the bedside view (`packages/web/src/bedside`) into one file.
  *
- *   node scripts/people/build-human.mjs --data <makehuman checkout>/makehuman/data [--out packages/web/public/human/human.bin]
+ *   node scripts/people/build-human.mjs --data <makehuman checkout>/makehuman/data [--out packages/web/src/bedside/human.bin]
  *
  * The body, its shapes by age, sex and weight, the face's movements and the rig come from MakeHuman's graphical
  * assets (base mesh, targets, rig and weights), which their authors release under CC0 1.0
@@ -23,7 +23,7 @@ if (!args.data) {
   console.error("usage: build-human.mjs --data <makehuman checkout>/makehuman/data [--out file]");
   process.exit(2);
 }
-const out = path.resolve(root, args.out ?? "packages/web/public/human/human.bin");
+const out = path.resolve(root, args.out ?? "packages/web/src/bedside/human.bin");
 
 /* ---------------- the mesh ---------------- */
 const PARTS = { body: "body", "helper-tongue": "tongue", "helper-upper-teeth": "teeth", "helper-lower-teeth": "teeth", "helper-l-eye": "eyeL", "helper-r-eye": "eyeR" };

@@ -317,6 +317,11 @@ const zh = {
   "system.rectal": "直肠",
   "system.mental-status": "精神状态",
 
+  "bedside.open": "到床旁，亲手查体和处置",
+  "bedside.kicker": "床旁",
+  "bedside.loading": "正在准备床旁…",
+  "bedside.none": "本病例暂无可亲手操作的床旁。",
+  "bedside.failed": "床旁未能加载。请关闭后重新打开。",
   "exam.lead": "选择查体项目。所见来自病例记录；未记录的查体不会生成。",
   "exam.search": "输入查体操作，例如：腹部触诊",
   "exam.do": "检查",

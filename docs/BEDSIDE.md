@@ -116,9 +116,21 @@ or specialist procedure, anything the team does while the learner directs), `rai
 
 ## Bodies, performance, sources
 
-`scripts/people/build-human.mjs` makes `packages/web/public/human/human.bin` from the MakeHuman base mesh, targets and rig
+`scripts/people/build-human.mjs` makes `packages/web/src/bedside/human.bin` from the MakeHuman base mesh, targets and rig
 (CC0 1.0; none of its program code is used): one body shaped by age, sex and weight, its skin, cloth, hair and signs worked out in
 shaders. Faces and hair a case does not describe come from its id: a figure, not a likeness. A slow machine gets fewer pixels, then a
 plainer picture (`laparoscopy/pace.ts`). Sounds are synthesised (`sound.ts`).
 
 `node packages/web/scripts/build-bedside-page.mjs --groups groups.json --out page.html` makes a stand-alone page of chosen cases.
+
+## In the app, and on its own
+
+In the app the patient window's Examine and Treat tabs open it (`ui/panels/bedside.ts`); an act waits for the running
+session's answer (`app/bedside.ts`, `actAndSettle`), so approvals, the transcript and in-world rules apply as elsewhere.
+`node packages/web/scripts/build-bedside-page.mjs --groups groups.json --out page.html` builds chosen cases into one file.
+
+## Tests
+
+`packages/web/src/bedside/encounter.test.ts` works every case by hand without a picture, in every phase: each finding is
+reached and taken by the engine, and nobody under eighteen is uncovered at the trunk. `packages/web/e2e/bedside-page.spec.ts`
+does a few in a real browser, and keeps its pictures (CI artifact `e2e-shots`).

@@ -18,6 +18,7 @@ export const TEXT = {
   finish: w("结束并回顾", "Finish and review"),
   close: w("关闭", "Close"),
   soundOn: w("声音：开", "Sound on"),
+  turnSoundOn: w("打开声音", "Turn sound on"),
   soundOff: w("声音：关", "Sound off"),
   language: w("English", "中文"),
   cover: w("盖好", "Cover up"),

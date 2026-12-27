@@ -30,7 +30,7 @@ for (const id of plan.groups.flatMap((g) => g.cases)) {
   cases[id] = { c: { ...c, solution: [] }, scene: JSON.parse(fs.readFileSync(scene, "utf8")) };
 }
 const pack = zlib.gzipSync(JSON.stringify({ ...plan, cases }), { level: 9 }).toString("base64");
-const human = fs.readFileSync(path.join(web, "public/human/human.bin")).toString("base64");
+const human = fs.readFileSync(path.join(web, "src/bedside/human.bin")).toString("base64");
 const js = await build({ entryPoints: [path.join(web, "src/bedside/page.ts")], bundle: true, write: false, format: "iife", target: "es2022", minify: true, conditions: ["source"], logLevel: "error", legalComments: "none" });
 const css = ["src/styles/bedside.css", "src/bedside/page.css"].map((f) => fs.readFileSync(path.join(web, f), "utf8")).join("\n");
 const safe = (s) => s.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");

@@ -314,6 +314,11 @@ const en: Messages = {
   "system.rectal": "Rectal",
   "system.mental-status": "Mental status",
 
+  "bedside.open": "Go to the bedside, hands on",
+  "bedside.kicker": "At the bedside",
+  "bedside.loading": "Getting the bedside ready…",
+  "bedside.none": "This case has no hands-on bedside yet.",
+  "bedside.failed": "The bedside could not be loaded. Close this and open it again.",
   "exam.lead": "Choose an examination. Findings come from the case record; unrecorded examinations are never generated.",
   "exam.search": "Type a manoeuvre, e.g. palpate the abdomen",
   "exam.do": "Examine",

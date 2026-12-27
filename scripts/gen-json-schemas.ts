@@ -5,7 +5,7 @@
  * scenario schema (`packages/bench/src/schema.ts`) and the grounding-set
  * schema (`packages/bench/src/grounding/schema.ts`).
  *
- *   npx tsx scripts/gen-json-schemas.ts          # write packages/content/schemas/*.schema.json (case, facility, room-template, equipment-catalog, settings, skill, bench-scenario, grounding-set, operative-scenario)
+ *   npx tsx scripts/gen-json-schemas.ts          # write packages/content/schemas/*.schema.json (case, bedside, facility, room-template, equipment-catalog, settings, skill, bench-scenario, grounding-set, operative-scenario)
  *   npx tsx scripts/gen-json-schemas.ts --check  # exit 1 if the files on disk are stale
  *
  * Shared building blocks (LocalizedText, Id, Condition, …) become named
@@ -21,6 +21,7 @@ import { ignoreOverride, zodToJsonSchema } from "zod-to-json-schema";
 import {
   AppearanceSchema,
   AssetRefSchema,
+  BedsideSceneSchema,
   CapabilitySchema,
   CaseSchema,
   ClinicalActionSchema,
@@ -84,6 +85,14 @@ const targets: Target[] = [
       AssetRef: AssetRefSchema,
       Appearance: AppearanceSchema,
     },
+  },
+  {
+    file: "bedside.schema.json",
+    name: "BedsideScene",
+    title: "ClinicalCraft bedside scene (clinicalcraft/bedside@1)",
+    description: "How a case is worked by hand (docs/BEDSIDE.md): how each examination is done and each treatment given, and what of the recorded findings can be seen on the patient.",
+    schema: BedsideSceneSchema,
+    definitions: { Id: IdSchema },
   },
   {
     file: "facility.schema.json",

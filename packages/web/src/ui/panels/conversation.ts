@@ -36,6 +36,7 @@ import {
 import type { App } from "../../app/context.js";
 import { statusLabel } from "../../app/llm.js";
 import { trTask } from "../../app/embodied-link.js";
+import { bedsideOffered } from "../../app/bedside.js";
 import { missingCaps } from "../../app/stations.js";
 import { delegateLine, delegationSummary, staffById, staffForAgent, type StaffRef } from "../../app/staff.js";
 import type { ChatItem } from "../../app/store.js";
@@ -416,6 +417,7 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         }
         app.act({ type: "examine", findingId: f.id });
       };
+      if (bedsideOffered(c.id)) wrap.append(h("button", { type: "button", class: "primary by-hand", dataset: { open: "bedside" }, onclick: () => app.open("bedside") }, tr("bedside.open")));
       wrap.append(h("p", { class: "small muted" }, tr("exam.lead")), h("form", { class: "exam-search", onsubmit: doSearch }, q, h("button", { class: "primary" }, tr("exam.do"))), result);
       const items = c.exam.filter((f) => availableInPhase(f, state));
       if (!items.length) {
@@ -491,6 +493,7 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
           if (iv) result.append(treatRow(app, game, iv, caps, scope !== "full", searchOrder(c, text, iv.id, getLocale())));
         }
       };
+      if (bedsideOffered(c.id)) wrap.append(h("button", { type: "button", class: "primary by-hand", dataset: { open: "bedside" }, onclick: () => app.open("bedside") }, tr("bedside.open")));
       wrap.append(h("form", { class: "exam-search", onsubmit: search }, q, h("button", { class: "primary" }, tr("treat.find"))), result);
       // embodied: away from the patient, one notice with the way there (the rows keep only their own reasons)
       const emb = game.embodied;

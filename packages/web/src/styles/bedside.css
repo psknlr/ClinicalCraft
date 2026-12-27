@@ -100,3 +100,13 @@
   .bd-sheet { top: 30%; width: 100%; border-radius: 14px 14px 0 0; }
 }
 @media (prefers-reduced-motion: no-preference) { .bd-words { animation: bd-in 0.18s ease-out; } @keyframes bd-in { from { opacity: 0; transform: translateY(6px); } } }
+
+/* In the app's window: edge to edge under its title bar. */
+.window-bedside { width: min(1600px, 98vw); height: 96vh; max-height: 96vh; background: #0d272c; border-color: #3f6a68; color: #edf5f3; }
+.window-bedside .window-head { background: #0b2024; border-color: #2c4c4d; padding-block: 8px; }
+.window-bedside .window-head .eyebrow { color: #9fe3d2; }
+.window-bedside .window-body { padding: 0; flex: 1; min-height: 0; overflow: hidden; display: flex; }
+.window-bedside .window-foot { display: none; }
+.bedside-root { flex: 1; position: relative; min-height: 0; }
+.bedside-wait { padding: 24px; margin: 0; }
+.by-hand { width: 100%; margin-bottom: 10px; min-height: 44px; }
