@@ -13,10 +13,12 @@ export interface Bed {
   root: Group;
   /** Raise the back (degrees). */
   raise(deg: number): void;
-  /** Lay the sheet over the body: its world surface, and where its upper edge lies for each of two ways (covered up, drawn down). */
-  cover(body: { positions: Float32Array; triangles: Uint32Array; arms: (vertex: number) => boolean; padding?: (vertex: number) => number }, up: number, down: number): void;
-  /** 0 covered up … 1 drawn down. */
-  draw(t: number): void;
+  /** Bring the raised back and the pillow up to whoever lies there: where their back, and the back of their head, are over the raised part (m) and how far up it the head is. */
+  fit(back: number, head: number, along: number): void;
+  /** Lay the sheet over the body: its world surface, and where its upper edge lies for each way it is laid. */
+  cover(body: { positions: Float32Array; triangles: Uint32Array; arms: (vertex: number) => boolean; padding?: (vertex: number) => number }, edges: { up: number; down: number; thigh: number }): void;
+  /** Covered up, drawn down to the hips, or folded back from the legs: how much of each (adds up to 1). */
+  draw(up: number, down: number, legs: number): void;
   sheet: Mesh;
   dispose(): void;
 }
@@ -49,6 +51,7 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
   root.add(back);
   const backLength = BED.hinge - BED.head;
   add(new RoundedBoxGeometry(BED.half * 2, thick, backLength + 0.04, 5, 0.045), linen, back, [0, 0.02 - thick / 2, -backLength / 2 + 0.02]);
+  add(new CylinderGeometry(0.074, 0.074, BED.half * 2 - 0.03, 28), linen, root, [0, T - 0.0755, BED.hinge], [0, 0, Math.PI / 2]);
   // the frame under it
   add(new BoxGeometry(0.80, 0.05, flatLength), frame, root, [0, T - thick - 0.03, BED.hinge + flatLength / 2]);
   add(new BoxGeometry(0.80, 0.04, backLength), frame, back, [0, -thick - 0.01, -backLength / 2]);
@@ -105,6 +108,7 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
   pillow.castShadow = pillow.receiveShadow = true;
   back.add(pillow);
   pillow.position.set(0, 0.045, -0.62 * scale - 0.03);
+  let sunk = 0;
 
   /* the sheet */
   const sheetG = keep(new BufferGeometry());
@@ -113,14 +117,15 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
   sheet.frustumCulled = false;
   sheet.name = "sheet";
   root.add(sheet);
-  let ways: [Float32Array, Float32Array] | null = null;
-  let deg = 0, drawn = 0;
+  let ways: [Float32Array, Float32Array, Float32Array] | null = null;
+  let deg = 0;
+  let mix: [number, number, number] = [1, 0, 0];
   const lay = (): void => {
     if (!ways) return;
     const p = sheetG.getAttribute("position").array as Float32Array;
-    // drawn down a hand over the other: it rises a little on the way
-    const t = drawn, lift = Math.sin(t * Math.PI) * 0.05;
-    for (let i = 0; i < p.length; i++) p[i] = ways[0][i]! + (ways[1][i]! - ways[0][i]!) * t + (i % 3 === 1 ? lift : 0);
+    // on its way from one to another it is lifted a little
+    const [a, b, c] = mix, lift = (1 - Math.max(a, b, c)) * 0.09;
+    for (let i = 0; i < p.length; i++) p[i] = ways[0][i]! * a + ways[1][i]! * b + ways[2][i]! * c + (i % 3 === 1 ? lift : 0);
     sheetG.getAttribute("position").needsUpdate = true;
     sheetG.setAttribute("normal", new BufferAttribute(normalsOf(p, sheetG.index!.array as Uint32Array), 3));
   };
@@ -131,18 +136,28 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
       deg = d;
       back.rotation.x = (d * Math.PI) / 180;
     },
-    cover(body, up, down) {
+    fit(under, head, along) {
+      // the mattress gives a little; the pillow is as thick as the head lets it be
+      sunk = Math.max(-0.03, Math.min(0.03, under - 0.012));
+      const a = (deg * Math.PI) / 180;
+      back.position.set(0, T - 0.02 + sunk * Math.cos(a), BED.hinge + sunk * Math.sin(a));
+      const room = Math.max(0.028, head - sunk - 0.02 + 0.012);
+      const k = Math.max(0.6, Math.min(1.7, room / (ph * 0.58 + ph * 0.18)));
+      pillow.scale.set(1, k, 1);
+      pillow.position.set(0, 0.02 + ph * 0.18 * k, along - 0.012);
+    },
+    cover(body, edges) {
       const slope = Math.tan((deg * Math.PI) / 180);
-      const top = (z: number): number => (z >= BED.hinge ? T : T + (BED.hinge - z) * slope);
-      const make = (from: number): ReturnType<typeof drape> => drape({ bed: { half: BED.half, foot: BED.foot, top }, positions: body.positions, triangles: body.triangles, over: body.arms, padding: body.padding, from, fold: 0.11 * scale + 0.02, hang: 0.24, seed });
-      const a = make(up), b = make(down);
-      ways = [a.positions, b.positions];
+      const top = (z: number): number => (z >= BED.hinge ? T : T + (BED.hinge - z) * slope + sunk);
+      const make = (from: number, to?: number, bare = false): ReturnType<typeof drape> => drape({ bed: { half: BED.half, foot: BED.foot, top }, positions: body.positions, triangles: body.triangles, over: body.arms, padding: bare ? undefined : body.padding, from, to, fold: 0.11 * scale + 0.02, hang: 0.24, seed });
+      const a = make(edges.up);
+      ways = [a.positions, make(edges.down, undefined, true).positions, make(edges.down - 0.10, edges.thigh).positions];
       sheetG.setAttribute("position", new BufferAttribute(a.positions.slice(), 3));
       sheetG.setIndex(new BufferAttribute(a.index, 1));
       lay();
     },
-    draw(t) {
-      drawn = Math.max(0, Math.min(1, t));
+    draw(up, down, legs) {
+      mix = [up, down, legs];
       lay();
     },
     dispose() {

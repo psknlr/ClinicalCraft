@@ -7,3 +7,4 @@ export * from "./team.js";
 export * from "./study.js";
 export * from "./anaesthesia.js";
 export * from "./alarm.js";
+export * from "./bedside.js";

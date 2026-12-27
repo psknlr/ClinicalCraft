@@ -360,7 +360,7 @@ export interface SkinLook {
 export type SkinMaterial = MeshPhysicalMaterial & { look(l: SkinLook): void };
 
 export function skinMaterial(body: BodyUniforms, look: SkinLook): SkinMaterial {
-  const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.18, ior: 1.4, specularIntensity: 0.9 }) as SkinMaterial;
+  const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 0.62, clearcoatRoughness: 0.3, ior: 1.4, specularIntensity: 0.8 }) as SkinMaterial;
   const mine = { uTone: { value: new Vector3() }, uHair: { value: new Vector3() }, uBlood: { value: new Vector4() }, uAge: { value: new Vector4() } };
   m.look = (l) => {
     const t = new Color(l.tone), h = new Color(l.hair);

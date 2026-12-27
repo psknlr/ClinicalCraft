@@ -177,3 +177,6 @@ export type {
   WaypointLocation,
   VerifyResult,
 } from "./types.js";
+
+// the bedside scene of a case (docs/BEDSIDE.md)
+export { bedsideIssues, draftBedside, draftExam, draftTreatment, pictured } from "./bedside.js";

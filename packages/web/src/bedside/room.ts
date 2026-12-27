@@ -175,7 +175,7 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
     return l;
   };
   root.add(new HemisphereLight("#f1f4f3", "#8d8a80", 1.15));
-  const key = spot("#e6efff", 19 * look.day, [1.95, 2.15, -0.25], [0, BED.top, -0.35], true, 0.62);
+  const key = spot("#e6efff", 14.5 * look.day, [1.95, 2.15, -0.25], [0, BED.top, -0.35], true, 0.62);
   const fill = spot(look.warm, 8, [-1.5, 2.55, -0.9], [0, BED.top, -0.3], false, 0.7);
   const lamp = spot(look.warm, 7, [-0.5, 2.7, 1.1], [0, BED.top, -0.1], false, 0.7);
 

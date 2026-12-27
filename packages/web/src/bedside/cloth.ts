@@ -24,7 +24,8 @@ export function clothMaterial(body: BodyUniforms, o: ClothOptions): ClothMateria
   const m = new MeshPhysicalMaterial({ color: new Color(o.colour), roughness: 0.92, metalness: 0, sheen: o.sheen ?? 0.35, sheenRoughness: 0.6, sheenColor: new Color("#ffffff"), side: DoubleSide }) as ClothMaterial;
   m.hem = { value: new Vector2(-99, 99) };
   const mine = { uPrint: { value: new Color(o.print ?? o.colour) }, uCloth: { value: new Vector3(o.weave ?? 1, o.folds ?? 1, o.print ? 1 : 0) }, uHem: m.hem };
-  m.defines = { ...m.defines, ...(o.worn ? { WORN: "" } : {}) };
+  const made = m as unknown as { defines?: Record<string, string> };
+  made.defines = { ...made.defines, ...(o.worn ? { WORN: "" } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, body, mine);
     s.vertexShader = s.vertexShader

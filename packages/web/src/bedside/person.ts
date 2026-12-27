@@ -86,6 +86,8 @@ export interface Person {
   signs(list: readonly SkinSign[]): void;
   /** The gown drawn up to this height (canonical dm; null: down), its hem gathered there. */
   lift(hem: number | null): void;
+  /** Out of sight under the sheet, the gown is not drawn below this height (canonical dm). */
+  tuck(from: number): void;
   /** The body as it lies now, person's frame: for the aim and the sheet. */
   surface(): { positions: Float32Array; canon: Float32Array; triangles: Uint32Array; normals: Float32Array };
   /** A place on the body (canonical dm) as it is now, person's frame (m), with the way out of the body. */
@@ -287,6 +289,9 @@ export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUnifor
       });
     },
     signs: (list) => setSigns(body, list),
+    tuck(from) {
+      if (gownMat && !gathered) gownMat.hem.value.x = from;
+    },
     lift(hem) {
       if (!gownMat) return;
       gownMat.hem.value.x = hem ?? -99;

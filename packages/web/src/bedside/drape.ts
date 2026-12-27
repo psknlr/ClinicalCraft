@@ -24,6 +24,8 @@ export interface DrapeSpec {
   padding?: (vertex: number) => number;
   /** Where the sheet's upper edge lies (z) and how far it is folded back (m). */
   from: number;
+  /** Where its lower edge lies (default: over the foot of the mattress). */
+  to?: number;
   fold: number;
   /** How far it hangs down the sides (m). */
   hang: number;
@@ -86,7 +88,7 @@ export function drape(o: DrapeSpec): Draped {
     // the first rows are the edge turned back over the sheet
     const back = r < 8;
     const v = back ? 0 : (r - 8) / (nz - 1);
-    const z = back ? o.from + o.fold * (1 - r / 7) : o.from + (z1 - o.from) * v;
+    const z = back ? o.from + o.fold * (1 - r / 7) : o.from + ((o.to ?? z1) - o.from) * v;
     for (let i = 0; i < nx; i++) {
       const s = -wide + (2 * wide * i) / (nx - 1);
       const edge = bed.half + 0.018;
@@ -104,6 +106,8 @@ export function drape(o: DrapeSpec): Draped {
         px += Math.sign(s) * (0.020 * Math.sin(z * 24 + 5 * broad) + 0.014 * wave) * Math.min(1, over / 0.12);
       }
       if (back) y += 0.007 + 0.004 * Math.sin((r / 7) * 3.14159) + (r > 5 ? -0.0025 * (r - 5) : 0);
+      // its turned edge lies on what is under it
+      if (r === 7 || r === 8) y -= 0.013 * held;
       const k = (r * nx + i) * 3;
       positions[k] = px;
       positions[k + 1] = y;

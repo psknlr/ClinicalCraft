@@ -156,7 +156,7 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
   const zoneAt = scalpDensity;
   const strands = new Ribbons();
   if (spec.style !== "bald") {
-    const long = spec.style === "long" || spec.style === "wavy" ? (spec.rest === undefined ? 0.3 : 0.2) : spec.style === "bob" ? 0.17 : spec.style === "bun" || spec.style === "ponytail" ? 0.15 : spec.style === "curly" ? 0.075 : 0.052;
+    const long = spec.style === "long" || spec.style === "wavy" ? (spec.rest === undefined ? 0.3 : 0.27) : spec.style === "bob" ? 0.17 : spec.style === "bun" || spec.style === "ponytail" ? 0.15 : spec.style === "curly" ? 0.075 : 0.052;
     const tied = spec.style === "bun" || spec.style === "ponytail";
     const wave = spec.style === "curly" ? 0.011 : spec.style === "wavy" ? 0.006 : 0.0014;
     const knot = centre.clone().add(new Vector3(0, 0.035, -0.118));
@@ -206,11 +206,19 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
         const loose = least + (long > 0.12 ? 0.004 + 0.012 * t * own : 0.005 + 0.012 * own * t);
         const past = spec.rest !== undefined && p.z < centre.z - 0.045;
         if (at < least) p.copy(centre).addScaledVector(radial.normalize(), least);
-        else if (at > loose && !past && !(long > 0.12 && p.y < centre.y - 0.09)) p.copy(centre).addScaledVector(radial.normalize(), loose);
-        if (spec.rest !== undefined && p.z < spec.rest) {
-          p.z = spec.rest + 0.012 * own * (1 - 0.5 * t);
-          dir.z *= 0.1;
-          dir.normalize();
+        else if (at > loose + (past ? 0.05 * t : 0) && !(long > 0.12 && p.y < centre.y - 0.09)) p.copy(centre).addScaledVector(radial.normalize(), loose);
+        if (spec.rest !== undefined) {
+          // the pillow comes up round the hollow the head makes in it
+          const dx = p.x - centre.x, dy = p.y - centre.y;
+          const floor = spec.rest + 0.036 * (1 - Math.exp(-(dx * dx) / 0.011 - (dy * dy) / 0.013));
+          if (p.z < floor + 0.004) {
+            p.z = floor + 0.004 + 0.014 * own * (1 - 0.5 * t);
+            // and there it lies, running down beside the neck
+            dir.z *= 0.1;
+            dir.x *= 0.45;
+            dir.y = Math.min(dir.y, 0) - 0.55;
+            dir.normalize();
+          }
         }
         points.push(p.clone());
       }
@@ -256,7 +264,7 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
   const thinning = (1 - 0.4 * (spec.thin ?? 0)) * (1 - 0.62 * (spec.young ?? 0));
   for (const side of [-1, 1]) {
     // a brow: from beside the nose up and out over the eye, its hairs turning along it
-    for (const r of roots(s, Math.round(380 * thinning), (c) => browDensity(c, side), rnd)) {
+    for (const r of roots(s, Math.round(300 * thinning), (c) => browDensity(c, side), rnd)) {
       const t = (Math.abs(r.canon.x) - 0.12) / 0.42;
       const d = new Vector3(side * (0.35 + 0.9 * t), 0.75 - 1.05 * t + (rnd() - 0.5) * 0.3, 0).addScaledVector(r.normal, 0.16);
       d.addScaledVector(r.normal, -d.dot(r.normal) * 0.9).normalize();
