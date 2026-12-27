@@ -59,7 +59,9 @@ test("SMZL (zh-CN): talk, order, read, decide, debrief", async ({ page }) => {
 
   // examine tab: the source case records no examination in the diagnostic phase → "not recorded"
   await page.locator("#tab-exam").click();
-  await expect(page.locator(".exam-tab .notice")).toContainText("未记录");
+  await expect(page.locator(".exam-tab .notice", { hasText: "未记录" })).toBeVisible();
+  // the typical examinations offered there say that they are synthetic, not this patient's record
+  await expect(page.locator(".exam-tab .notice", { hasText: "未记录" })).toContainText("合成");
   await page.locator(".exam-search input").fill("腹部触诊");
   await page.locator(".exam-search input").press("Enter");
   await expect(page.locator(".exam-result .notice")).toContainText("未记录");

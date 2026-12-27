@@ -27,6 +27,7 @@ import {
   matchExam,
   matchInterventions,
   matchSpecificity,
+  isTypical,
   PATTERN_NOTE,
   type CaseDefinition,
   type ExamFinding,
@@ -419,12 +420,14 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
         app.act({ type: "examine", findingId: f.id });
       };
       if (bedsideOffered(c.id)) wrap.append(h("button", { type: "button", class: "primary by-hand", dataset: { open: "bedside" }, onclick: () => app.open("bedside") }, tr("bedside.open")));
-      wrap.append(h("p", { class: "small muted" }, tr("exam.lead")), h("form", { class: "exam-search", onsubmit: doSearch }, q, h("button", { class: "primary" }, tr("exam.do"))), result);
+      wrap.append(h("p", { class: "small muted" }, tr(c.exam.some(isTypical) ? "exam.leadTypical" : "exam.lead")), h("form", { class: "exam-search", onsubmit: doSearch }, q, h("button", { class: "primary" }, tr("exam.do"))), result);
       const items = c.exam.filter((f) => availableInPhase(f, state));
       if (!items.length) {
         wrap.append(h("div", { class: "notice" }, ct(c.examNotRecorded) || tr("exam.none")));
         return wrap;
       }
+      // only typical findings here: the record itself still holds none, and the learner is told so
+      if (items.every(isTypical)) wrap.append(h("div", { class: "notice" }, ct(c.examNotRecorded) || tr("exam.none"), " ", tr("exam.typicalBelow")));
       const verdicts = new Map(items.map((f) => [f.id, verdictOf(f)] as const));
       const away = emb ? distanceNotice(game, [...verdicts.values()].filter((v) => !!v)) : null;
       if (away) wrap.append(away);
