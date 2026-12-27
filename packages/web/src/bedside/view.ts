@@ -32,7 +32,7 @@ import {
 } from "three";
 import type { Asked, BodyResponse, BodyState } from "@clinicalcraft/core";
 import { noiseVolume, vesselSheet } from "../laparoscopy/noise.js";
-import { Pacer } from "../laparoscopy/pace.js";
+import { LEAST_DENSITY, Pacer } from "../laparoscopy/pace.js";
 import { BED, createBed, type Bed } from "./bed.js";
 import { gloveHand, type Grip } from "./hand-model.js";
 import type { HumanData } from "./human-data.js";
@@ -145,7 +145,18 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.04, 20);
-  let quality = o.quality ?? "high";
+  /** A machine with no graphics card draws this view in seconds a frame: start it plain, before it has to catch up. */
+  const software = ((): boolean => {
+    try {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+      return /llvmpipe|softpipe|swiftshader|software|mesa offscreen|microsoft basic/i.test(name);
+    } catch {
+      return false;
+    }
+  })();
+  let quality = o.quality ?? (software ? "low" : "high");
   const chain = bedsideCamera(renderer, quality);
   const owned: { dispose(): void }[] = [chain];
 
@@ -636,9 +647,14 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   /* ---------------- drawing ---------------- */
   let time = 0, breath = 0, blinkIn = 2.5, blink = 0, glance = 0;
   const gazeAt = V();
-  let density = Math.min(quality === "high" ? 1.75 : 1.1, typeof devicePixelRatio === "number" ? devicePixelRatio : 1);
+  let density = software ? Math.max(LEAST_DENSITY, 0.5) : Math.min(quality === "high" ? 1.75 : 1.1, typeof devicePixelRatio === "number" ? devicePixelRatio : 1);
   const pacer = new Pacer({ density, plain: quality === "low" });
   let plain = quality === "low";
+  if (software) {
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    room.lights.key.shadow.mapSize.set(1024, 1024);
+  }
   let w = 0, h = 0;
   const resize = (): void => {
     const cw = canvas.clientWidth || canvas.width, ch = canvas.clientHeight || canvas.height;
