@@ -173,8 +173,12 @@ describe("a divided tube", () => {
     expect(onSpecimen(tube, 0.8)).toBe(true);
     expect(onSpecimen(tube, 0.2)).toBe(false);
     expect(onSpecimen({ ...tube, divided: false }, 0.8)).toBe(false);
-    expect(tubeField(tube, 0.8, 0.2, 0.1)).toEqual([1, 0.1]);
-    expect(tubeField(tube, 0.2, 0.2, 0.1)[0]).toBeLessThan(0.2);
+    expect(tubeField(tube, 0.8, 0.2, 0.1, 0.03)).toEqual([1, 0.1]);
+    expect(tubeField(tube, 0.2, 0.2, 0.1, 0.03)[0]).toBeLessThan(0.2);
+    // before it is cut, only its last stretch follows the specimen
+    const whole = { ...tube, divided: false };
+    expect(tubeField(whole, 1, 0.2, 0.1, 0.03)[0]).toBeCloseTo(1, 6);
+    expect(tubeField(whole, 0.5, 0.2, 0.1, 0.03)[0]).toBeCloseTo(0.2, 6);
     expect(reach(tube)[1]).toBeGreaterThan(0.029);
     expect(reach({ ...tube, gone: true })[1]).toBeLessThan(0.015);
   });

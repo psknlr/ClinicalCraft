@@ -49,8 +49,8 @@ vec3 lapMove(vec3 p, float mob, float along) {
     float r = length(p - uGrabC[i].xyz) / uGrabC[i].w;
     d += uGrabV[i].xyz * (mob * exp(-r * r));
   }
-  /* only the specimen comes off (mobility 1): the liver carries its place along the bed for its colour alone */
-  if (along >= 0.0 && mob > 0.5) d += uPeel * smoothstep(0.0, 0.55, uFreed * 1.55 - along);
+  /* only the specimen (mobility 1) comes off, and what is held by it near that end; the liver carries its place along the bed for its colour alone */
+  if (along >= 0.0) d += uPeel * (smoothstep(0.5, 1.0, mob) * smoothstep(0.0, 0.55, uFreed * 1.55 - along));
   return d;
 }
 `;
@@ -72,6 +72,6 @@ export function displacement(u: MotionUniforms, p: Vector3, mob: number, along: 
     out.y += v.y * w;
     out.z += v.z * w;
   }
-  if (along >= 0 && mob > 0.5) out.addScaledVector(u.uPeel.value, smooth(0, 0.55, u.uFreed.value * 1.55 - along));
+  if (along >= 0) out.addScaledVector(u.uPeel.value, smooth(0.5, 1, mob) * smooth(0, 0.55, u.uFreed.value * 1.55 - along));
   return out;
 }

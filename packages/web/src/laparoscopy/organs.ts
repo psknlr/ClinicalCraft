@@ -391,6 +391,25 @@ export function nearestTo(surface: BufferGeometry, cap: number): (p: Vector3) =>
   };
 }
 
+/** Whether a point lies inside a closed surface (or within `skin` m of it): from every `step`-th vertex, up to 3 cm deep. */
+export function within(surface: BufferGeometry, step: number, skin: number): (p: Vector3) => boolean {
+  const pos = surface.getAttribute("position"), nor = surface.getAttribute("normal");
+  const n = Math.floor(pos.count / step);
+  const at = new Float32Array(n * 3), facing = new Float32Array(n * 3);
+  const v = new Vector3();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(pos, i * step).toArray(at, i * 3);
+    v.fromBufferAttribute(nor, i * step).toArray(facing, i * 3);
+  }
+  const few = new BufferGeometry();
+  few.setAttribute("position", new BufferAttribute(at, 3));
+  const near = nearestTo(few, 0.03);
+  return (p) => {
+    const i = near(p).index * 3;
+    return i >= 0 && (p.x - at[i]) * facing[i] + (p.y - at[i + 1]) * facing[i + 1] + (p.z - at[i + 2]) * facing[i + 2] < skin;
+  };
+}
+
 /** The `aField` attribute (mobility, position along the specimen, extra) for a surface. */
 export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) => readonly [number, number, number]): void {
   const pos = g.getAttribute("position");

@@ -44,10 +44,19 @@ export interface TubeSpec {
 /** Whether the piece of a divided tube at `u` is the one left on the specimen. */
 export const onSpecimen = (t: TubeSpec, u: number): boolean => t.divided && t.held != null && (t.held ? u > 0.5 : u < 0.5);
 
-/** How a point of a tube moves (`aField` xy): its own mobility, or the specimen's for the piece left on it. */
-export function tubeField(t: TubeSpec, u: number, mobility: number, along: number): [number, number] {
-  if (!t.divided) return [mobility, -1];
-  return onSpecimen(t, u) ? [1, along] : [mobility * 0.35, -1];
+/** The last stretch of a tube before the specimen (m): it follows the specimen more and more. */
+const FOLLOWS = 0.009;
+
+/**
+ * How a point of a tube moves (`aField` xy): its own mobility, the specimen's for the piece left on it, and from
+ * one to the other over the last stretch before the wall it enters. `length`: the tube's (m).
+ */
+export function tubeField(t: TubeSpec, u: number, mobility: number, along: number, length: number): [number, number] {
+  if (onSpecimen(t, u)) return [1, along];
+  if (t.divided) return [mobility * 0.35, -1];
+  if (t.held == null) return [mobility, -1];
+  const near = 1 - Math.min(1, ((t.held ? 1 - u : u) * length) / FOLLOWS);
+  return [mobility + (1 - mobility) * near * near * (3 - 2 * near), along];
 }
 
 /** The tube's wall (with `aField` from `mobility` and `along`), its stumps closed by a cut face. */
@@ -96,7 +105,7 @@ export function tubeGeometry(t: TubeSpec, mobility: (p: Vector3) => number, alon
         }
       }
       if (cut) r *= 0.42;
-      const [m, l] = tubeField(t, u, mobility(c), along(c));
+      const [m, l] = tubeField(t, u, mobility(c), along(c), length);
       for (let j = 0; j <= SEG; j++) {
         const q = (j / SEG) * Math.PI * 2;
         const cx = Math.cos(q), sx = Math.sin(q);
