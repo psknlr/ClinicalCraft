@@ -222,7 +222,8 @@ export function assess(c: CaseDefinition, s: SessionState): AssessmentReport {
   const p = progress(c, s);
   // Required history asked through a phase twin (`supersedes`) is credited; `asked` counts the questions really asked.
   const history = coverage(c.history, s.asked, creditedHistory(c, s));
-  const exam = coverage(c.exam, s.examined);
+  // typical examinations laid over the case (schema/patterns.ts) are extra: they neither count nor are missed
+  const exam = coverage(c.exam.filter((f) => !f.pattern), s.examined);
   const { rubric, score: raw, criticalMissed } = rubricSummary(c, s);
   const gates = c.safetyGates.length ? gateSummary(c, s) : null;
   const score = gates?.cap != null && raw.percent > gates.cap ? { ...raw, percent: gates.cap, uncapped: raw.percent } : raw;

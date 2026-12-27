@@ -1,0 +1,304 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33716",
+  "caseVersion": "1.1.3",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "29 岁男性，二尖瓣感染性心内膜炎伴重度反流，发热 4 个月：指甲下线状出血、手掌 Janeway 损害、结膜瘀点与 Roth 斑（原病例写明这些体征未记录），心尖搏动左移。",
+    "en": "A 29-year-old man with infection of the mitral valve and severe leak after four months of fever: splinter bleeds, a palm lesion, conjunctival spots and a Roth spot (signs his record says were not noted), and an apex beat pushed to the left."
+  },
+  "sources": [
+    {
+      "id": "endocarditis",
+      "title": "Infective endocarditis. Cardiology Explained, NCBI Bookshelf NBK2208",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK2208/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜略苍白，右下睑结膜有两处针尖样出血点。",
+        "en": "The conjunctivae are a little pale, with two pinpoint bleeds inside the right lower lid."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "ed-record"
+      ],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-fundi",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用检眼镜看眼底",
+        "en": "Look at the backs of the eyes with the ophthalmoscope"
+      },
+      "finding": {
+        "zh-CN": "视盘边界清楚；左眼视盘旁见一处中心苍白的小出血（Roth 斑）。",
+        "en": "The discs are sharp; beside the left one is a small haemorrhage with a pale centre (a Roth spot)."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "scope",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "左手两枚指甲下有细线状出血；左手掌有两处无痛的暗红色小斑。无杵状指。",
+        "en": "Thin dark lines of bleeding under two nails of the left hand, and two small, painless dark red spots on the left palm. No clubbing."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "culture"
+      ],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉不充盈。",
+        "en": "The neck veins are not raised."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-apex",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触诊心尖搏动",
+        "en": "Feel for the apex beat"
+      },
+      "finding": {
+        "zh-CN": "心尖搏动移至左腋前线，有力，可触及收缩期震颤。",
+        "en": "The apex beat has moved out to the left, to the line of the front fold of the armpit; it is forceful, with a thrill as the heart contracts."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "echo",
+        "cardiac"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "apex",
+          "chest-side-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-pupils",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼瞳孔",
+        "en": "Shine a torch into each eye"
+      },
+      "finding": {
+        "zh-CN": "双侧瞳孔等大等圆，对光反射灵敏。",
+        "en": "Both pupils are equal, round and quick to react."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "neuro-event"
+      ],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-neckmove",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "托起头部，轻屈颈部",
+        "en": "Lift the head and bend the neck forward gently"
+      },
+      "finding": {
+        "zh-CN": "颈软，下颌可贴近胸部，无抵抗。",
+        "en": "The neck is supple: the chin comes down to the chest without resistance."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "neuro-event"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "neck"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "双上肢腱反射对称、正常，左下肢腱反射正常；右下肢有外固定架，未查。",
+        "en": "The reflexes are normal and equal in both arms and normal in the left leg; the right leg is not tested, because of its outside frame."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "legs"
+      ],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "elbow-left",
+          "elbow-right",
+          "knee-left"
+        ],
+        "response": "jerk"
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "脊柱无压痛。",
+        "en": "No part of the spine is tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.35,
+      "from": [
+        "typical-conj"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-fundi",
+      "why": "The back of the eye is not drawn; the finding is told."
+    },
+    {
+      "id": "typical-hands",
+      "why": "Marks this small under the nails and on the palm are told, not drawn."
+    }
+  ]
+}

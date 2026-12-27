@@ -1,0 +1,443 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-639083",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "出生 11 小时足月女婴，先天性高胰岛素血症，出生体重 4.05 kg：低血糖时嗜睡、松软、吸吮无力；房间隔缺损与动脉导管未闭（原超声）对应左上胸骨旁柔和杂音；手足青紫为出生首日的正常现象。",
+    "en": "A term girl 11 hours old with congenital hyperinsulinism, born at 4.05 kg: sleepy, a little floppy and weak at sucking when her sugar is low. The soft murmur goes with the septal defect and open duct on her recorded scan. Bluish hands and feet are normal on the first day."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "hyperinsulinism",
+      "title": "Nonsyndromic Genetic Hyperinsulinism Overview. GeneReviews, NCBI Bookshelf NBK1375",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK1375/",
+      "kind": "clinical"
+    },
+    {
+      "id": "termbaby",
+      "title": "Facilitating discharge from hospital of the healthy term infant (its term newborn examination). PMC6242107",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6242107/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 138 次/分，呼吸 46 次/分，血压 66/40 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 138/min, respiratory rate 46/min, blood pressure 66/40 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-face",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看面色与清醒程度",
+        "en": "Look at her colour and how awake she is"
+      },
+      "finding": {
+        "zh-CN": "面色与口唇红润；多睡，触碰后睁眼，很快又入睡。",
+        "en": "Her face and lips are pink. She is sleepy: she opens her eyes when touched and soon drifts off again."
+      },
+      "abnormal": true,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [
+        "bedside-glucose"
+      ],
+      "sources": [
+        "hyperinsulinism"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face"
+        ]
+      }
+    },
+    {
+      "id": "typical-fontanelle",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "触摸前囟",
+        "en": "Feel the soft spot on top of the head"
+      },
+      "finding": {
+        "zh-CN": "前囟平软。",
+        "en": "The soft spot is flat and soft."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [
+        "termbaby"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "scalp"
+        ]
+      }
+    },
+    {
+      "id": "typical-red-reflex",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼，看红光反射",
+        "en": "Shine a light into both eyes for the red glow"
+      },
+      "finding": {
+        "zh-CN": "双侧红光反射均匀，瞳孔等大。",
+        "en": "Both eyes glow an even red and the pupils are equal."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [
+        "termbaby"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-suck",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "戴手套触摸腭部并感受吸吮",
+        "en": "Feel the palate and her suck with a gloved finger"
+      },
+      "finding": {
+        "zh-CN": "腭部完整；吸吮手指的力量弱，很快停下。",
+        "en": "The palate is whole. Her suck on a gloved finger is weak and soon stops."
+      },
+      "abnormal": true,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [
+        "hyperinsulinism",
+        "termbaby"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐；胸骨左缘上段闻及 2/6 级柔和收缩期杂音。",
+        "en": "Regular rhythm; a soft systolic murmur, grade 2/6, at the upper left edge of the breastbone."
+      },
+      "abnormal": true,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [
+        "echo"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "murmur-systolic"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-feet",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸双足动脉搏动",
+        "en": "Feel the pulses in both feet"
+      },
+      "finding": {
+        "zh-CN": "双足背动脉搏动可触及，强弱相同。",
+        "en": "The pulse is felt in both feet and is equal."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软；肝脏肋缘下约 1 cm，柔软，为新生儿正常表现；未触及包块。",
+        "en": "The belly is soft. The liver is about 1 cm below the ribs and soft, normal in a newborn; no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [
+        "pancreas-us"
+      ],
+      "sources": [
+        "termbaby"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hips",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "活动双侧髋关节",
+        "en": "Move both hips"
+      },
+      "finding": {
+        "zh-CN": "双髋稳定，无弹响，外展对称。",
+        "en": "Both hips are stable, do not clunk and open equally."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [],
+      "sources": [
+        "termbaby"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "hip-left",
+          "hip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-tone",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "活动四肢，检查肌张力",
+        "en": "Move the arms and legs to feel their tone"
+      },
+      "finding": {
+        "zh-CN": "四肢肌张力略低，托起时头后垂稍多。",
+        "en": "The limbs are a little floppy, and her head lags more than it should when she is lifted."
+      },
+      "abnormal": true,
+      "phases": [
+        "first-low",
+        "recurrent"
+      ],
+      "fits": [
+        "bedside-glucose"
+      ],
+      "sources": [
+        "hyperinsulinism"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "wrist-left",
+          "wrist-right",
+          "ankle-left",
+          "ankle-right"
+        ],
+        "response": "limp"
+      }
+    },
+    {
+      "id": "typical-hands-feet",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看手足颜色",
+        "en": "Look at the colour of the hands and feet"
+      },
+      "finding": {
+        "zh-CN": "手足略带青紫、稍凉，口唇红润：出生首日的正常现象。",
+        "en": "The hands and feet are bluish and a little cool while the lips are pink: normal on the first day."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-low"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "blue",
+      "place": "foot-left",
+      "size": [
+        0.55,
+        0.5,
+        0.8
+      ],
+      "strength": 0.75,
+      "from": [
+        "typical-hands-feet"
+      ]
+    },
+    {
+      "kind": "blue",
+      "place": "foot-right",
+      "size": [
+        0.55,
+        0.5,
+        0.8
+      ],
+      "strength": 0.75,
+      "from": [
+        "typical-hands-feet"
+      ]
+    },
+    {
+      "kind": "blue",
+      "place": "hand-left",
+      "size": [
+        0.4,
+        0.45,
+        0.5
+      ],
+      "strength": 0.6,
+      "from": [
+        "typical-hands-feet"
+      ]
+    },
+    {
+      "kind": "blue",
+      "place": "hand-right",
+      "size": [
+        0.4,
+        0.45,
+        0.5
+      ],
+      "strength": 0.6,
+      "from": [
+        "typical-hands-feet"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "drowsy",
+      "amount": 0.5,
+      "from": [
+        "typical-face"
+      ]
+    }
+  ],
+  "inWords": []
+}

@@ -9,7 +9,7 @@
 import { blockedChecklistText, doseChallengeText, interventionNameText, rt, type AgentEvent, type AgentRole, type ApprovalDecision, type EventMsg, type Op, type PlanItem, type TurnPhase } from "@clinicalcraft/agent";
 import type { WorldActionResult } from "@clinicalcraft/world";
 import { commandRefusal, learnerText, refusalLead, SPATIAL_CODES } from "./spatial.js";
-import { createSession as createEngineState, historyVoice, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
+import { createSession as createEngineState, historyVoice, PATTERN_NOTE, t, type AssessmentReport, type CaseDefinition, type DomainEvent, type ObjectiveProgress, type SessionState, type VitalsSnapshot } from "@clinicalcraft/core";
 
 export type LogEntry =
   | { kind: "event"; at: number; event: AgentEvent }
@@ -536,7 +536,7 @@ export class SessionStore {
     switch (event.type) {
       case "exam.performed": {
         const f = c.exam.find((x) => x.id === event.findingId);
-        if (f) this.chat.push({ key: this.key("e"), role: "system", agent: "patient", speaker: t(f.maneuver, L), text: t(f.finding, L), grounded: [], streaming: false, tone: "exam", at });
+        if (f) this.chat.push({ key: this.key("e"), role: "system", agent: "patient", speaker: t(f.maneuver, L), text: f.pattern ? `${t(f.finding, L)}\n${t(PATTERN_NOTE, L)}` : t(f.finding, L), grounded: [], streaming: false, tone: "exam", at });
         break;
       }
       case "intervention.applied": {

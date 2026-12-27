@@ -1,0 +1,338 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1551890",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "65 岁女性，前壁心梗后室间隔穿孔，机械通气：胸骨左缘震颤、颈静脉充盈、肺底湿啰音与末梢灌注差；心率取自记录的心电图。",
+    "en": "A 65-year-old woman on a ventilator with a rupture of the septum after an anterior infarct: a thrill at the left edge of the breastbone, full neck veins, wet lungs and cool limbs. The heart rate is the one on her recorded ECG."
+  },
+  "sources": [
+    {
+      "id": "mi",
+      "title": "Acute Myocardial Infarction. StatPearls, NCBI Bookshelf NBK459269",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK459269/",
+      "kind": "clinical"
+    },
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "vsr",
+      "title": "Postmyocardial infarction ventricular septal rupture: when time is the best medicine. PMC7482446",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7482446/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.4 ℃，脉搏 93 次/分，呼吸 16 次/分（呼吸机设定），血压 92/58 mmHg，血氧饱和度 94%（机械通气）。",
+        "en": "Temperature 36.4 °C, pulse 93/min, respiratory rate 16/min (set by the ventilator), blood pressure 92/58 mmHg, SpO₂ 94 % on the ventilator."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "ecg"
+      ],
+      "sources": [
+        "mi",
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-pupils",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼瞳孔",
+        "en": "Shine a torch into each eye"
+      },
+      "finding": {
+        "zh-CN": "双侧瞳孔等大等圆，对光反射灵敏。",
+        "en": "Both pupils are equal, round and quick to react."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "床头抬高 30°，颈静脉明显充盈。",
+        "en": "With the head raised 30 degrees the neck veins are clearly full."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "vsr"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thrill",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "手掌贴在心前区触诊",
+        "en": "Lay a hand flat over the heart"
+      },
+      "finding": {
+        "zh-CN": "胸骨左缘下段触及收缩期震颤。",
+        "en": "A buzzing thrill is felt with each beat, as the heart contracts, at the lower left edge of the breastbone."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "cardiac",
+        "echo"
+      ],
+      "sources": [
+        "vsr"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "tricuspid",
+          "sternum",
+          "apex"
+        ]
+      }
+    },
+    {
+      "id": "typical-expansion",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "触诊两侧胸廓起伏与气管",
+        "en": "Feel both sides of the chest rise, and the windpipe"
+      },
+      "finding": {
+        "zh-CN": "两侧胸廓随呼吸机同步、对称起伏，气管居中。",
+        "en": "Both sides of the chest rise together with the ventilator, and the windpipe is central."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "ventilation"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "chest-side-left",
+          "chest-side-right",
+          "trachea"
+        ]
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺底闻及细湿啰音。",
+        "en": "Fine wet crackles at both lung bases."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "xray"
+      ],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-base-left",
+          "lung-base-right",
+          "lung-mid-left",
+          "lung-mid-right"
+        ],
+        "sound": "crackles"
+      }
+    },
+    {
+      "id": "typical-refill",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压指端，看毛细血管再充盈",
+        "en": "Press a fingertip and time the colour coming back"
+      },
+      "finding": {
+        "zh-CN": "双手发凉，按压指端后约 4 秒恢复颜色。",
+        "en": "The hands are cool, and the colour takes about 4 seconds to come back."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，未触及包块。",
+        "en": "The abdomen is soft and not tender, with no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-feet",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸双足温度与足背动脉",
+        "en": "Feel the warmth and pulses of both feet"
+      },
+      "finding": {
+        "zh-CN": "双足发凉，足背动脉搏动弱而对称。",
+        "en": "Both feet are cool, with weak but equal pulses."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "neck-veins-full",
+      "amount": 0.7,
+      "from": [
+        "typical-veins"
+      ]
+    }
+  ],
+  "inWords": []
+}

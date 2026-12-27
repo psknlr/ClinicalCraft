@@ -1,0 +1,722 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ClinicalCraft typical examinations (clinicalcraft/exam-patterns@1)",
+  "description": "Typical, synthetic examination findings laid over a case whose report records too few (docs/BEDSIDE.md): never facts of the reported patient, and not reviewed by a clinician.",
+  "$ref": "#/definitions/ExamPatterns",
+  "definitions": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "LocalizedText": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        }
+      ]
+    },
+    "LocalizedList": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        }
+      ]
+    },
+    "ExamPatterns": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "clinicalcraft/exam-patterns@1"
+        },
+        "case": {
+          "$ref": "#/definitions/Id"
+        },
+        "caseVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "synthetic": {
+          "type": "boolean",
+          "const": true
+        },
+        "clinicianReviewed": {
+          "type": "boolean",
+          "const": false
+        },
+        "pattern": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 300
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https\\:\\/\\/"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "clinical",
+                  "reference-range",
+                  "synthetic-data"
+                ],
+                "default": "clinical"
+              },
+              "licence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "exam": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Id"
+              },
+              "system": {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "vitals",
+                  "heent",
+                  "neck",
+                  "cardiovascular",
+                  "respiratory",
+                  "abdomen",
+                  "neurological",
+                  "skin",
+                  "musculoskeletal",
+                  "lymphatic",
+                  "genitourinary",
+                  "breast",
+                  "rectal",
+                  "mental-status"
+                ]
+              },
+              "maneuver": {
+                "$ref": "#/definitions/LocalizedText"
+              },
+              "keywords": {
+                "$ref": "#/definitions/LocalizedList",
+                "default": []
+              },
+              "excludeKeywords": {
+                "$ref": "#/definitions/LocalizedList",
+                "default": []
+              },
+              "finding": {
+                "$ref": "#/definitions/LocalizedText"
+              },
+              "abnormal": {
+                "type": "boolean",
+                "default": false
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "default": []
+              },
+              "phases": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "minItems": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 6,
+                "default": []
+              },
+              "fits": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 8,
+                "default": []
+              },
+              "hand": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "enum": [
+                      "look",
+                      "feel",
+                      "percuss",
+                      "listen",
+                      "torch",
+                      "scope",
+                      "hammer",
+                      "fork",
+                      "pin",
+                      "move",
+                      "ask",
+                      "vitals",
+                      "thermometer",
+                      "cuff",
+                      "oximeter",
+                      "tape",
+                      "speak",
+                      "private"
+                    ]
+                  },
+                  "places": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "face",
+                        "forehead",
+                        "mouth",
+                        "nose",
+                        "chin",
+                        "scalp",
+                        "neck",
+                        "trachea",
+                        "thyroid",
+                        "aortic",
+                        "pulmonary",
+                        "tricuspid",
+                        "apex",
+                        "sternum",
+                        "epigastrium",
+                        "umbilical",
+                        "suprapubic",
+                        "back",
+                        "sacrum",
+                        "eye-left",
+                        "eye-right",
+                        "ear-left",
+                        "ear-right",
+                        "cheek-left",
+                        "cheek-right",
+                        "jaw-left",
+                        "jaw-right",
+                        "neck-vein-left",
+                        "neck-vein-right",
+                        "supraclavicular-left",
+                        "supraclavicular-right",
+                        "lung-upper-left",
+                        "lung-upper-right",
+                        "lung-mid-left",
+                        "lung-mid-right",
+                        "lung-base-left",
+                        "lung-base-right",
+                        "chest-side-left",
+                        "chest-side-right",
+                        "upper-belly-left",
+                        "upper-belly-right",
+                        "flank-left",
+                        "flank-right",
+                        "lower-belly-left",
+                        "lower-belly-right",
+                        "groin-left",
+                        "groin-right",
+                        "shoulder-left",
+                        "shoulder-right",
+                        "upper-arm-left",
+                        "upper-arm-right",
+                        "elbow-left",
+                        "elbow-right",
+                        "elbow-crease-left",
+                        "elbow-crease-right",
+                        "forearm-left",
+                        "forearm-right",
+                        "wrist-left",
+                        "wrist-right",
+                        "hand-left",
+                        "hand-right",
+                        "fingertip-left",
+                        "fingertip-right",
+                        "hip-left",
+                        "hip-right",
+                        "thigh-left",
+                        "thigh-right",
+                        "knee-left",
+                        "knee-right",
+                        "shin-left",
+                        "shin-right",
+                        "calf-left",
+                        "calf-right",
+                        "ankle-left",
+                        "ankle-right",
+                        "foot-left",
+                        "foot-right",
+                        "sole-left",
+                        "sole-right",
+                        "toe-left",
+                        "toe-right"
+                      ]
+                    },
+                    "maxItems": 12,
+                    "default": []
+                  },
+                  "ask": {
+                    "type": "string",
+                    "enum": [
+                      "raise-arms",
+                      "raise-legs",
+                      "finger-nose",
+                      "smile",
+                      "follow-finger",
+                      "tongue",
+                      "squeeze",
+                      "sit-up",
+                      "breathe-in",
+                      "cough",
+                      "count",
+                      "walk"
+                    ]
+                  },
+                  "sound": {
+                    "type": "string",
+                    "enum": [
+                      "breath",
+                      "breath-quiet",
+                      "breath-none",
+                      "breath-bronchial",
+                      "crackles",
+                      "wheeze",
+                      "stridor",
+                      "rub",
+                      "heart",
+                      "heart-irregular",
+                      "murmur-systolic",
+                      "murmur-diastolic",
+                      "murmur-continuous",
+                      "gallop",
+                      "heart-muffled",
+                      "bowel",
+                      "bowel-quiet",
+                      "bowel-none",
+                      "bowel-tinkling",
+                      "bruit"
+                    ]
+                  },
+                  "rate": {
+                    "type": "number",
+                    "minimum": 40,
+                    "maximum": 240
+                  },
+                  "response": {
+                    "type": "string",
+                    "enum": [
+                      "wince",
+                      "guard",
+                      "none",
+                      "jerk",
+                      "jerk-brisk",
+                      "jerk-weak",
+                      "jerk-none",
+                      "stiff",
+                      "limp",
+                      "plantar-up",
+                      "plantar-down",
+                      "pupils-react",
+                      "pupils-fixed",
+                      "pupils-unequal",
+                      "weak-left",
+                      "weak-right",
+                      "weak-both",
+                      "paralysed-left",
+                      "paralysed-right",
+                      "paralysed-both",
+                      "droop-left",
+                      "droop-right",
+                      "unsteady",
+                      "cannot"
+                    ]
+                  }
+                },
+                "required": [
+                  "tool"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "system",
+              "maneuver",
+              "finding",
+              "phases",
+              "hand"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "signs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "bruise",
+                  "redness",
+                  "rash",
+                  "purpura",
+                  "wheals",
+                  "wound",
+                  "ulcer",
+                  "necrosis",
+                  "pigment",
+                  "mottling",
+                  "blisters",
+                  "scar",
+                  "pallor",
+                  "crust",
+                  "lump",
+                  "spiders",
+                  "yellow",
+                  "puncture",
+                  "striae",
+                  "blue",
+                  "veins",
+                  "scaling"
+                ]
+              },
+              "place": {
+                "type": "string",
+                "enum": [
+                  "face",
+                  "forehead",
+                  "mouth",
+                  "nose",
+                  "chin",
+                  "scalp",
+                  "neck",
+                  "trachea",
+                  "thyroid",
+                  "aortic",
+                  "pulmonary",
+                  "tricuspid",
+                  "apex",
+                  "sternum",
+                  "epigastrium",
+                  "umbilical",
+                  "suprapubic",
+                  "back",
+                  "sacrum",
+                  "eye-left",
+                  "eye-right",
+                  "ear-left",
+                  "ear-right",
+                  "cheek-left",
+                  "cheek-right",
+                  "jaw-left",
+                  "jaw-right",
+                  "neck-vein-left",
+                  "neck-vein-right",
+                  "supraclavicular-left",
+                  "supraclavicular-right",
+                  "lung-upper-left",
+                  "lung-upper-right",
+                  "lung-mid-left",
+                  "lung-mid-right",
+                  "lung-base-left",
+                  "lung-base-right",
+                  "chest-side-left",
+                  "chest-side-right",
+                  "upper-belly-left",
+                  "upper-belly-right",
+                  "flank-left",
+                  "flank-right",
+                  "lower-belly-left",
+                  "lower-belly-right",
+                  "groin-left",
+                  "groin-right",
+                  "shoulder-left",
+                  "shoulder-right",
+                  "upper-arm-left",
+                  "upper-arm-right",
+                  "elbow-left",
+                  "elbow-right",
+                  "elbow-crease-left",
+                  "elbow-crease-right",
+                  "forearm-left",
+                  "forearm-right",
+                  "wrist-left",
+                  "wrist-right",
+                  "hand-left",
+                  "hand-right",
+                  "fingertip-left",
+                  "fingertip-right",
+                  "hip-left",
+                  "hip-right",
+                  "thigh-left",
+                  "thigh-right",
+                  "knee-left",
+                  "knee-right",
+                  "shin-left",
+                  "shin-right",
+                  "calf-left",
+                  "calf-right",
+                  "ankle-left",
+                  "ankle-right",
+                  "foot-left",
+                  "foot-right",
+                  "sole-left",
+                  "sole-right",
+                  "toe-left",
+                  "toe-right"
+                ]
+              },
+              "at": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "size": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 1,
+                "default": 1
+              },
+              "raised": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 45
+              },
+              "along": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "through": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "kind",
+              "size",
+              "from"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10,
+          "default": []
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "type": "string",
+                "enum": [
+                  "pale",
+                  "flushed",
+                  "blue",
+                  "yellow",
+                  "sweating",
+                  "distended",
+                  "swollen-legs",
+                  "swollen-face",
+                  "in-pain",
+                  "breathless",
+                  "drowsy",
+                  "unconscious",
+                  "eyes-closed",
+                  "droop-left",
+                  "droop-right",
+                  "ptosis-left",
+                  "ptosis-right",
+                  "pupils-large",
+                  "pupils-small",
+                  "pupil-left-large",
+                  "pupil-right-large",
+                  "neck-veins-full",
+                  "lying-still",
+                  "restless",
+                  "red-eyes",
+                  "gaze-left",
+                  "gaze-right",
+                  "convulsing",
+                  "tremor",
+                  "breathing-deep",
+                  "ventilated",
+                  "thin",
+                  "obese"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 1,
+                "default": 0.7
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "through": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "what",
+              "from"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "default": []
+        },
+        "inWords": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Id"
+              },
+              "why": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "id",
+              "why"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20,
+          "default": []
+        }
+      },
+      "required": [
+        "schema",
+        "case",
+        "caseVersion",
+        "synthetic",
+        "clinicianReviewed",
+        "pattern",
+        "sources",
+        "exam"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

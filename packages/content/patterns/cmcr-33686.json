@@ -1,0 +1,374 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33686",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "7 岁男孩，家族性噬血细胞性淋巴组织细胞增生症，EB 病毒触发：高热、苍白、皮肤出血点与颈部淋巴结肿大；颈软，腱反射正常。血红蛋白 71 g/L、血小板 50×10⁹/L 为原记录。",
+    "en": "A seven-year-old boy with familial haemophagocytic lymphohistiocytosis set off by Epstein–Barr virus: high fever, pallor, pinpoint bleeding and enlarged neck nodes, with a supple neck and normal reflexes. His haemoglobin of 71 g/L and platelets of 50 × 10⁹/L are recorded."
+  },
+  "sources": [
+    {
+      "id": "fhl",
+      "title": "Familial Hemophagocytic Lymphohistiocytosis. GeneReviews, NCBI Bookshelf NBK1444",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK1444/",
+      "kind": "clinical"
+    },
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 39.1 ℃，脉搏 132 次/分，呼吸 28 次/分，血压 98/58 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 39.1 °C, pulse 132/min, respiratory rate 28/min, blood pressure 98/58 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "fever-course"
+      ],
+      "sources": [
+        "fhl",
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜明显苍白，巩膜无黄染。",
+        "en": "The conjunctivae are clearly pale; the sclerae are white."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "blood-count"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "双侧颈部触及数枚约 1 cm 的淋巴结，质软、可推动、无压痛；锁骨上未触及。",
+        "en": "Several soft, movable, painless nodes of about 1 cm on both sides of the neck; none above the collarbones."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "ebv-pcr"
+      ],
+      "sources": [
+        "fhl"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "口腔黏膜苍白，牙龈无渗血，咽部轻度发红。",
+        "en": "The mouth is pale, the gums are not bleeding and the throat is slightly red."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "blood-count",
+        "ebv-pcr"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "双小腿有许多针尖样出血点，压之不褪色；左小腿有两处瘀斑。",
+        "en": "Many pinpoint bleeds on both shins that do not fade when pressed, and two bruises on the left one."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "blood-count",
+        "clotting"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "forearm-left",
+          "forearm-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-neckmove",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "托起头部，轻屈颈部",
+        "en": "Lift the head and bend the neck forward gently"
+      },
+      "finding": {
+        "zh-CN": "颈软，下颌可贴近胸部，无抵抗。",
+        "en": "The neck is supple: the chin comes down to the chest without resistance."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "fhl"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "neck"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射正常，两侧对称。",
+        "en": "The reflexes are normal and equal in the arms and legs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "fhl"
+      ],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk"
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "purpura",
+      "place": "shin-left",
+      "size": [
+        0.6,
+        1.2,
+        0.6
+      ],
+      "strength": 0.75,
+      "from": [
+        "typical-skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "shin-right",
+      "size": [
+        0.6,
+        1.2,
+        0.6
+      ],
+      "strength": 0.75,
+      "from": [
+        "typical-skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        1.95,
+        -4.4,
+        0.6
+      ],
+      "size": [
+        0.28,
+        0.34,
+        0.4
+      ],
+      "strength": 0.75,
+      "from": [
+        "typical-skin"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.65,
+      "from": [
+        "typical-conj"
+      ]
+    },
+    {
+      "what": "flushed",
+      "amount": 0.3,
+      "from": [
+        "typical-vitals"
+      ]
+    }
+  ],
+  "inWords": []
+}

@@ -9,9 +9,11 @@ import {
   availableDecisions,
   currentObjective,
   historyVoice,
+  isTypical,
   matchHistory,
   orderStatus,
   parseResultKey,
+  PATTERN_NOTE,
   presentedOptions,
   progress,
   resultFor,
@@ -29,7 +31,7 @@ import {
 } from "@clinicalcraft/core";
 import { getLocale } from "../i18n/index.js";
 import { h, mount, type Child } from "../ui/dom.js";
-import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, Reached, settingOf, shownNow, treatHand, treatmentsBy, type ExamChoice } from "./encounter.js";
+import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, Reached, ratesNow, settingOf, shownNow, treatHand, treatmentsBy, type ExamChoice } from "./encounter.js";
 import type { HumanData } from "./human-data.js";
 import { icon } from "./icons.js";
 import { monitorScreen } from "./monitor.js";
@@ -77,6 +79,8 @@ interface Line {
   text: string;
   kind: "said" | "found" | "note" | "harm";
   title?: string;
+  /** What must be said with it: that it is a typical pattern and no fact of the record. */
+  mark?: { text: string; sources: readonly { title: string; url: string }[] };
 }
 
 export function createDesk(root: HTMLElement, host: DeskHost): Desk {
@@ -192,18 +196,20 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   };
   const found = async (x: ExamChoice): Promise<void> => {
     if (!(await act({ type: "examine", findingId: x.f.id }))) return;
-    line = { kind: "found", title: tx(x.f.maneuver), text: tx(x.f.finding) };
+    line = foundLine(x);
     sound.cue("chime");
   };
-  const rates = (): { heart: number; breaths: number } => {
-    const v = vitalsAt(c, host.state()), known = !v.baselineOnly && v.monitorAttached !== false;
-    return { heart: (known && v.vitals.hr) || 76, breaths: (known && v.vitals.rr) || 15 };
+  const foundLine = (x: ExamChoice): Line => ({ kind: "found", title: tx(x.f.maneuver), text: tx(x.f.finding), ...(x.f.pattern ? { mark: { text: tx(PATTERN_NOTE), sources: x.f.pattern.sources } } : {}) });
+  const rates = (own?: number): { heart: number; breaths: number } => {
+    const r = ratesNow({ c, scene }, host.state());
+    return own ? { ...r, heart: own } : r;
   };
   function touched(place: string | null, h1: HandTool): void {
     if (!place) return sound.listen(null, rates());
     if (giving) return;
     const here = choices().filter((x) => (x.e.places as string[]).includes(place));
-    if (tool === "listen") sound.listen(here.find((x) => x.e.sound)?.e.sound ?? null, rates());
+    const heard = here.find((x) => x.e.sound)?.e;
+    if (tool === "listen") sound.listen(heard?.sound ?? null, rates(heard?.rate));
     if (h1.gesture !== "hold") sound.cue(tool === "percuss" ? "dull" : "tap");
     const r = here.find((x) => x.e.response)?.e.response;
     if (r && h1.gesture === "drag") view?.respond(r, place);
@@ -459,18 +465,20 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     line = null;
   };
 
+  const marked = (m: NonNullable<Line["mark"]>): HTMLElement => h("p", { class: "bd-typical" }, h("b", null, say(TEXT.typical)), " ", m.text, m.sources.length ? [" ", m.sources.map((s, i) => [i ? " · " : "", h("a", { href: s.url, target: "_blank", rel: "noreferrer" }, s.title)])] : null);
+
   function paintWords(): void {
     const kids: Child[] = [];
     if (holding) {
       const v = holding.v, a = scene.treat[v.id]?.act ?? "team";
       kids.push(h("h3", null, tx(v.name)), v.dose ? h("p", null, tx(v.dose)) : null, h("div", { class: "bd-row" }, holdButton(say(TEXT.holdTo, { x: say(ACT[a] ?? ACT.team!) }), () => void given(v)), button(say(TEXT.putDown), () => { holding = null; paint(); })));
     } else {
-      if (line) kids.push(line.title ? h("h3", null, line.title) : null, line.who ? h("h3", null, line.who) : null, h("p", { class: line.kind }, line.text));
+      if (line) kids.push(line.title ? h("h3", null, line.title) : null, line.who ? h("h3", null, line.who) : null, h("p", { class: line.kind }, line.text), line.mark ? marked(line.mark) : null);
       if (giving) kids.push(h("div", { class: "bd-row" }, button(say(TEXT.showMe), () => void showMe()), button(say(TEXT.putDown), () => { demo++; giving = null; line = null; aim(); paint(); })));
       else if (tool) {
         const list = choices(), byWord = !EXAM_HANDS[tool];
         kids.push(
-          h("div", { class: "bd-chips" }, list.map((x) => button([x.done ? "✓ " : "", tx(x.f.maneuver)], () => { if (byWord) asks(x); else { framed = ""; if (x.done) { line = { kind: "found", title: tx(x.f.maneuver), text: tx(x.f.finding) }; paintWords(); } else void showMe(x); } }, { class: x.done ? "done" : "" }))),
+          h("div", { class: "bd-chips" }, list.map((x) => button([x.done ? "✓ " : "", tx(x.f.maneuver)], () => { if (byWord) asks(x); else { framed = ""; if (x.done) { line = foundLine(x); paintWords(); } else void showMe(x); } }, { class: x.done ? "done" : "" }))),
           h("div", { class: "bd-row" }, byWord ? null : button(say(TEXT.showMe), () => void showMe()), tool === "listen" && !hears() ? button(say(TEXT.turnSoundOn), toggleSound) : null, button(say(TEXT.putDown), () => take(tool!)), button(say(TEXT.whole), () => { framed = ""; view?.expose("covered"); view?.frame("whole"); })),
         );
       }
@@ -609,10 +617,10 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         side,
         head(TEXT.chart),
         said.length ? [h("h3", null, say(TEXT.history)), said.map((x) => h("article", null, h("small", null, x.q), h("p", null, `${x.who}: ${x.a}`)))] : null,
-        exams.length ? [h("h3", null, say(TEXT.findings)), exams.map((f) => h("article", null, h("small", null, tx(f.maneuver)), h("p", null, tx(f.finding))))] : null,
+        exams.length ? [h("h3", null, say(TEXT.findings)), exams.map((f) => h("article", null, h("small", null, tx(f.maneuver)), h("p", null, tx(f.finding)), f.pattern ? marked({ text: tx(PATTERN_NOTE), sources: f.pattern.sources }) : null))] : null,
         s.interventions.length ? [h("h3", null, say(TEXT.treatments)), s.interventions.map((r) => h("article", null, h("p", null, tx(c.interventions.find((v) => v.id === r.interventionId)?.name))))] : null,
         !said.length && !exams.length && !s.interventions.length ? h("p", null, say(TEXT.empty)) : null,
-        h("p", { class: "note" }, say(TEXT.look)),
+        h("p", { class: "note" }, say(c.exam.some(isTypical) ? TEXT.lookTypical : TEXT.look)),
         button(say(TEXT.finish), () => void end()),
       );
     } else reviewSheet();

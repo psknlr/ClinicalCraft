@@ -27,6 +27,7 @@ import {
   matchExam,
   matchInterventions,
   matchSpecificity,
+  PATTERN_NOTE,
   type CaseDefinition,
   type ExamFinding,
   type HistoryItem,
@@ -452,7 +453,7 @@ export function conversationPanel(app: App, args: ConversationArgs): () => Panel
                   h("span", { class: "tick" }, done ? tr("exam.done") : missing.length ? tr("exam.needs", { caps: capList(missing) }) : refusedHere ? tr("exam.notHere") : tr("exam.do") + " →"),
                 ),
                 !done && v ? refusalNote(v) : null,
-                done ? h("div", { class: "finding" }, ct(f.finding)) : null,
+                done ? h("div", { class: "finding" }, ct(f.finding), f.pattern ? h("small", { class: "typical" }, ct(PATTERN_NOTE)) : null) : null,
               );
             }),
           ),

@@ -1,0 +1,306 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1074569",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "55 岁女性，乙状结肠癌肝转移，体力状态 0，肝功能与血常规无异常：除已记录的检查外，寻找转移征象，均为阴性。",
+    "en": "A 55-year-old woman, fully active, with sigmoid cancer and liver metastases and normal blood and liver tests: a search for signs of spread beyond what is recorded, all of it negative."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "colon",
+      "title": "Colon Cancer. StatPearls, NCBI Bookshelf NBK470380",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK470380/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.5 ℃，脉搏 74 次/分，呼吸 15 次/分，血压 122/76 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.5 °C, pulse 74/min, respiratory rate 15/min, blood pressure 122/76 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "fbc",
+        "lft-rft"
+      ],
+      "sources": [
+        "colon"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "双手温暖，无杵状指，甲下无出血点。",
+        "en": "The hands are warm; no clubbing, and no bleeding under the nails."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "colon"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-flanks",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "两侧叩诊鼓音，无移动性浊音。",
+        "en": "Both flanks are resonant; there is no shifting dullness."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "abdomen"
+      ],
+      "sources": [
+        "colon"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "脊柱无压痛。",
+        "en": "No part of the spine is tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "colon"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-calves",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊双侧小腿后侧",
+        "en": "Feel both calves"
+      },
+      "finding": {
+        "zh-CN": "双侧小腿柔软，粗细相同，无压痛。",
+        "en": "Both calves are soft, the same size and not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "calf-left",
+          "calf-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

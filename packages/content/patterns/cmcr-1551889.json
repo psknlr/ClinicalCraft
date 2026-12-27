@@ -1,0 +1,355 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1551889",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。",
+    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby’s condition is found by scan and cannot be felt or heard."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "presentation",
+      "title": "Nassar N et al. Diagnostic accuracy of clinical examination for detection of non-cephalic presentation in late pregnancy. BMJ 2006;333:578-80",
+      "url": "https://doi.org/10.1136/bmj.38919.681563.4F",
+      "kind": "clinical"
+    },
+    {
+      "id": "arch",
+      "title": "Vigneswaran TV et al. Postnatal impact of a prenatally diagnosed double aortic arch. Arch Dis Child 2021;106:564-9",
+      "url": "https://doi.org/10.1136/archdischild-2020-318946",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 90 次/分，呼吸 16 次/分，血压 112/70 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.7 °C, pulse 90/min, respiratory rate 16/min, blood pressure 112/70 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜略苍白，巩膜无黄染。",
+        "en": "The conjunctivae are a little pale; the sclerae are white."
+      },
+      "abnormal": true,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [
+        "anaemia",
+        "pmh"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [
+        "pmh"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-fundal-height",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "用软尺测量宫底高度",
+        "en": "Measure the height of the womb with a tape"
+      },
+      "finding": {
+        "zh-CN": "耻骨联合至宫底 32 cm，与孕周相符。",
+        "en": "32 cm from the pubic bone to the top of the womb, as expected for these weeks."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [
+        "growth-heart-scan"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "tape",
+        "places": [
+          "suprapubic",
+          "epigastrium"
+        ]
+      }
+    },
+    {
+      "id": "typical-womb",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "手放在子宫上，感受张力与宫缩",
+        "en": "Rest a hand on the womb to feel its tone"
+      },
+      "finding": {
+        "zh-CN": "子宫软，触诊期间无宫缩，无压痛。",
+        "en": "The womb is soft, does not tighten under the hand and is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [
+        "preterm-labour"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "umbilical"
+        ]
+      }
+    },
+    {
+      "id": "typical-lie",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊子宫两侧，分辨胎背",
+        "en": "Feel each side of the womb for the baby’s back"
+      },
+      "finding": {
+        "zh-CN": "左侧触及平滑的胎背，右侧触及胎儿肢体，为纵产式。",
+        "en": "A long smooth back lies on her left and small limbs on her right: the baby lies lengthways."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [
+        "presentation"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-presenting",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊耻骨上方，分辨先露部",
+        "en": "Feel above the pubic bone for the part that comes first"
+      },
+      "finding": {
+        "zh-CN": "耻骨上方触及圆而硬的胎头，可推动，尚未入盆。",
+        "en": "A round, hard head is felt above the pubic bone; it still moves and has not gone down into the pelvis."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [
+        "presentation"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "suprapubic"
+        ]
+      }
+    },
+    {
+      "id": "typical-fetal-heart",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听胎心",
+        "en": "Listen for the baby’s heart"
+      },
+      "finding": {
+        "zh-CN": "左下腹闻及胎心，约 142 次/分，节律整齐。",
+        "en": "The baby’s heart is heard at the lower left of the womb, regular at about 142 a minute."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [
+        "arch"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lower-belly-left"
+        ],
+        "sound": "heart",
+        "rate": 142
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan",
+        "counselling"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.3,
+      "from": [
+        "typical-conj"
+      ]
+    }
+  ],
+  "inWords": []
+}

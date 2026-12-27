@@ -1,0 +1,394 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33610",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "8 岁 4 个月男孩，克兰费尔特综合征，前上纵隔分泌 hCG 的畸胎瘤致性早熟：喉结突出；无上腔静脉或气道受压征象，视野与眼底正常，无咖啡牛奶斑。原病例未记录这些检查；喉结突出与家长所述相符。",
+    "en": "A boy of 8 years 4 months with Klinefelter syndrome and early puberty from a hormone-making teratoma in the front of the chest: a prominent voice box, but no sign that the mass presses on the great veins or airway, normal visual fields and discs, and no café-au-lait patches. His record does not include these examinations; the prominent voice box fits what his parent reports."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "klinefelter",
+      "title": "Völkl TMK et al. Klinefelter syndrome and mediastinal germ cell tumors. Am J Med Genet A 2006;140:471-81",
+      "url": "https://doi.org/10.1002/ajmg.a.31103",
+      "kind": "clinical"
+    },
+    {
+      "id": "precocious",
+      "title": "Precocious puberty: a comprehensive review of diagnosis and clinical presentation. PMC12189176",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12189176/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 82 次/分，呼吸 18 次/分，血压 102/64 mmHg，血氧饱和度 99%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 82/min, respiratory rate 18/min, blood pressure 102/64 mmHg, SpO₂ 99 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-larynx",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊喉结与气管",
+        "en": "Feel the voice box and windpipe"
+      },
+      "finding": {
+        "zh-CN": "喉结明显突出，与年龄不符；气管居中。",
+        "en": "The voice box stands out, well beyond his age; the windpipe is central."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "puberty-signs",
+        "presenting"
+      ],
+      "sources": [
+        "klinefelter"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "trachea"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉不充盈，面颈部无肿胀。",
+        "en": "The neck veins are not full, and the face and neck are not swollen."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "chest-imaging"
+      ],
+      "sources": [
+        "klinefelter"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无喘鸣及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no stridor or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "chest-imaging"
+      ],
+      "sources": [
+        "klinefelter"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-fundi",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用检眼镜看眼底",
+        "en": "Look at the backs of the eyes with the ophthalmoscope"
+      },
+      "finding": {
+        "zh-CN": "双侧视盘边界清楚，颜色正常，未见出血。",
+        "en": "Both optic discs have sharp edges and a normal colour; no haemorrhage."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "pituitary-mri"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "scope",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-fields",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用手指粗测视野",
+        "en": "Test his visual fields with a finger"
+      },
+      "finding": {
+        "zh-CN": "各方向均能看到手指，视野正常。",
+        "en": "He sees the finger come in from every side: the visual fields are full."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "pituitary-mri"
+      ],
+      "sources": [
+        "precocious"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "follow-finger"
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软，肝脾未触及，无包块。",
+        "en": "The belly is soft; no liver, spleen or mass is felt."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "adrenal-testis-imaging"
+      ],
+      "sources": [
+        "precocious"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "前臂与小腿无咖啡牛奶斑。",
+        "en": "No café-au-lait patches on the forearms or shins."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "precocious"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射正常，两侧对称。",
+        "en": "The reflexes are normal and equal in the arms and legs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": [
+    {
+      "id": "typical-larynx",
+      "why": "The voice box is felt; its size is told, not drawn."
+    },
+    {
+      "id": "typical-fundi",
+      "why": "The back of the eye is not drawn; the finding is told."
+    }
+  ]
+}

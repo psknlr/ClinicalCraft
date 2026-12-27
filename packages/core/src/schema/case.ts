@@ -334,6 +334,11 @@ export const ExamFindingSchema = z
     /** Asset id of an illustration/audio (e.g. a heart sound) */
     media: IdSchema.optional(),
     source: LocalizedTextSchema.optional(),
+    /**
+     * Set by the engine only (`withPatterns`, schema/patterns.ts), never in a published case: this is a typical,
+     * synthetic finding laid over the case, not a fact of the reported patient, and these are its sources.
+     */
+    pattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string() }).strict()) }).strict().optional(),
   })
   .strict();
 export type ExamFinding = z.infer<typeof ExamFindingSchema>;

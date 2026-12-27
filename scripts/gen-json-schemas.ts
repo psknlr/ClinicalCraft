@@ -22,6 +22,7 @@ import {
   AppearanceSchema,
   AssetRefSchema,
   BedsideSceneSchema,
+  ExamPatternsSchema,
   CapabilitySchema,
   CaseSchema,
   ClinicalActionSchema,
@@ -93,6 +94,14 @@ const targets: Target[] = [
     description: "How a case is worked by hand (docs/BEDSIDE.md): how each examination is done and each treatment given, and what of the recorded findings can be seen on the patient.",
     schema: BedsideSceneSchema,
     definitions: { Id: IdSchema },
+  },
+  {
+    file: "patterns.schema.json",
+    name: "ExamPatterns",
+    title: "ClinicalCraft typical examinations (clinicalcraft/exam-patterns@1)",
+    description: "Typical, synthetic examination findings laid over a case whose report records too few (docs/BEDSIDE.md): never facts of the reported patient, and not reviewed by a clinician.",
+    schema: ExamPatternsSchema,
+    definitions: { Id: IdSchema, LocalizedText: LocalizedTextSchema, LocalizedList: LocalizedListSchema },
   },
   {
     file: "facility.schema.json",

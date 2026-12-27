@@ -254,7 +254,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     if (/forearm/.test(place)) return `lowerarm02.${S}`;
     if (/elbow-crease|elbow/.test(place)) return `lowerarm01.${S}`;
     if (/upper-arm/.test(place)) return `upperarm02.${S}`;
-    if (/face|mouth|nose|eye|ear|forehead|cheek|chin|scalp|jaw/.test(place)) return "head";
+    if (/face|mouth|nose|eye|\bear\b|forehead|cheek|chin|scalp|jaw/.test(place)) return "head";
     if (/thigh|groin/.test(place)) return `upperleg02.${S}`;
     if (/knee|shin|calf/.test(place)) return `lowerleg01.${S}`;
     if (/foot|toe|sole|ankle/.test(place)) return `foot.${S}`;

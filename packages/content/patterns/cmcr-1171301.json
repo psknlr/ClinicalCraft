@@ -1,0 +1,346 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1171301",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "11 个月男婴，Lowe 综合征：白内障与青光眼术后，眼球震颤、贫血貌；全身松软、腱反射消失为原记录。未见佝偻病腕部增宽。",
+    "en": "An 11-month-old boy with Lowe syndrome: jerking eyes after surgery for cataract and glaucoma, and pallor from a recorded haemoglobin of 70 g/L. Floppiness and absent reflexes are in his record. His wrists are not widened by rickets."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "lowe",
+      "title": "Lowe Syndrome. GeneReviews, NCBI Bookshelf NBK1480",
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK1480/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 124 次/分，呼吸 36 次/分，血压 84/50 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 124/min, respiratory rate 36/min, blood pressure 84/50 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜明显苍白，巩膜无黄染。",
+        "en": "The conjunctivae are clearly pale; the sclerae are white."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [
+        "haemoglobin"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nystagmus",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "观察双眼注视与活动",
+        "en": "Watch how both eyes hold and move"
+      },
+      "finding": {
+        "zh-CN": "双眼有细小、快速的水平来回跳动，不能持续注视手电光。",
+        "en": "Both eyes make small, quick jerks from side to side, and he does not hold his gaze on the light."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [
+        "eye-history"
+      ],
+      "sources": [
+        "lowe"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-fontanelle",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "触摸前囟",
+        "en": "Feel the soft spot on top of the head"
+      },
+      "finding": {
+        "zh-CN": "前囟未闭，约 1 cm，平软。",
+        "en": "The soft spot is still open, about 1 cm across, flat and soft."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "scalp"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "口腔黏膜湿润，腭部完整，已萌出两枚下切牙。",
+        "en": "The mouth is moist, the palate whole, and two lower front teeth are through."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软；肝脏肋缘下约 1 cm，边缘柔软，为该年龄正常表现；脾未触及。",
+        "en": "The belly is soft. The liver edge is about 1 cm below the ribs and soft, normal at this age; the spleen is not felt."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-wrists",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊双腕骨端",
+        "en": "Feel the ends of the bones at both wrists"
+      },
+      "finding": {
+        "zh-CN": "双腕不增宽，无压痛。",
+        "en": "Neither wrist is widened or tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hips",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "活动双侧髋关节",
+        "en": "Move both hips"
+      },
+      "finding": {
+        "zh-CN": "双髋外展过度而松弛，无弹响，两侧对称。",
+        "en": "Both hips fall open loosely and equally, without a clunk."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [
+        "exam-tone"
+      ],
+      "sources": [
+        "lowe"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "hip-left",
+          "hip-right"
+        ],
+        "response": "limp"
+      }
+    },
+    {
+      "id": "typical-refill",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压指端，看毛细血管再充盈",
+        "en": "Press a fingertip and time the colour coming back"
+      },
+      "finding": {
+        "zh-CN": "2 秒内恢复原有肤色。",
+        "en": "The colour is back within 2 seconds."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "first-results"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "fingertip-left"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "typical-conj"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-nystagmus",
+      "why": "Jerking of the eyes is told, not drawn."
+    }
+  ]
+}

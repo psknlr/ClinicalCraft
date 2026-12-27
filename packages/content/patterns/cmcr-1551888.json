@@ -1,0 +1,429 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1551888",
+  "caseVersion": "1.1.1",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "48 岁男性，三尖瓣生物瓣重度梗阻，左室射血分数正常：右心淤血（颈静脉充盈、肝大、下肢水肿）而肺部清晰。原病例未记录查体。",
+    "en": "A 48-year-old man with a severely obstructed tissue valve in the tricuspid position and a normal left ventricle: the veins, liver and legs are congested while the lungs stay clear. His record holds no examination."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "tricuspid",
+      "title": "A case of stuck mechanical tricuspid valve (raised neck veins, leg oedema, ascites, diastolic rumble). PMC10772442",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10772442/",
+      "kind": "clinical"
+    },
+    {
+      "id": "endocarditis",
+      "title": "Infective endocarditis. Cardiology Explained, NCBI Bookshelf NBK2208",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK2208/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.5 ℃，脉搏 84 次/分，呼吸 18 次/分，血压 108/70 mmHg，血氧饱和度 96%（未吸氧）。",
+        "en": "Temperature 36.5 °C, pulse 84/min, respiratory rate 18/min, blood pressure 108/70 mmHg, SpO₂ 96 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "床头抬高 30°，颈静脉充盈达下颌角。",
+        "en": "With the head raised 30 degrees the neck veins are filled up to the angle of the jaw."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "tte"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-scar",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前胸皮肤",
+        "en": "Look at the front of the chest"
+      },
+      "finding": {
+        "zh-CN": "胸骨正中见一条陈旧的愈合手术瘢痕。",
+        "en": "A long, old, healed surgical scar runs down the middle of the breastbone."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "valve-op",
+        "old-op-record"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "sternum"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐；胸骨左缘下段闻及 2/6 级低调隆隆样舒张期杂音，吸气时增强。",
+        "en": "Regular rhythm; a low rumbling diastolic murmur, grade 2/6, at the lower left edge of the breastbone, louder when he breathes in."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "tte"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "murmur-diastolic"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "tte"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-liver",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊肝脏",
+        "en": "Feel for the liver"
+      },
+      "finding": {
+        "zh-CN": "肝脏肋缘下约 3 cm，边缘光滑，有压痛。",
+        "en": "The liver edge is about 3 cm below the ribs, smooth and tender."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "tte",
+        "presenting"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-right"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-spleen",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊脾脏",
+        "en": "Feel for the spleen"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及脾脏。",
+        "en": "The spleen is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-flanks",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "平卧时两侧腹部叩诊浊音，侧卧后浊音移动，提示腹腔积液。",
+        "en": "Both flanks are dull when he lies flat, and the dullness moves when he turns: free fluid."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "tte"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双小腿与脚踝肿胀至膝下，按压留下深凹陷。",
+        "en": "Both shins and ankles are swollen up to the knees, and pressing leaves a deep pit."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [
+        "presenting"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "双手温暖，无杵状指，甲下无出血点。",
+        "en": "The hands are warm; no clubbing, and no bleeding under the nails."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [],
+      "sources": [
+        "endocarditis"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-feet",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸双足温度与足背动脉",
+        "en": "Feel the warmth and pulses of both feet"
+      },
+      "finding": {
+        "zh-CN": "双足温暖，足背动脉搏动对称。",
+        "en": "Both feet are warm, with equal pulses."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "assessment",
+        "planning"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "neck-veins-full",
+      "amount": 0.85,
+      "from": [
+        "typical-veins"
+      ]
+    },
+    {
+      "what": "swollen-legs",
+      "amount": 0.7,
+      "from": [
+        "typical-legs"
+      ]
+    },
+    {
+      "what": "distended",
+      "amount": 0.25,
+      "from": [
+        "typical-flanks"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-scar",
+      "why": "The scar is under the gown and told."
+    },
+    {
+      "id": "typical-veins",
+      "why": "The full veins are drawn; how high they reach is told."
+    }
+  ]
+}

@@ -1344,6 +1344,11 @@ details.topic .question {
   font-size: 13px;
   line-height: 1.7;
 }
+.exam-row .finding .typical {
+  display: block;
+  margin-top: 6px;
+  color: #6b5a1e;
+}
 .exam-row.abnormal .finding {
   border-left-color: #b9603f;
 }

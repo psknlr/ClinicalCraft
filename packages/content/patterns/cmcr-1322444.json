@@ -1,0 +1,370 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1322444",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "19 岁男性，右侧小脑梗死伴高同型半胱氨酸血症：右侧跟膝胫试验不稳，步态略宽；力量与颅神经正常为原记录；其余寻找动脉与心源性病因，均为阴性。",
+    "en": "A 19-year-old man with a right cerebellar infarct and raised homocysteine: the right heel wavers on the shin and he walks with his feet a little apart. Normal power and cranial nerves are recorded; the rest is a search for a cause in the arteries and heart, which finds none."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "cerebellum",
+      "title": "Edlow JA et al. Diagnosis and initial management of cerebellar infarction. Lancet Neurol 2008;7:951-64",
+      "url": "https://doi.org/10.1016/S1474-4422(08)70216-3",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 76 次/分，呼吸 15 次/分，血压 118/72 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 76/min, respiratory rate 15/min, blood pressure 118/72 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "vascular-risk"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-arms",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "测量双臂血压并比较",
+        "en": "Measure the blood pressure in both arms"
+      },
+      "finding": {
+        "zh-CN": "右臂 118/72 mmHg，左臂 116/70 mmHg，两侧无明显差别。",
+        "en": "Right arm 118/72 mmHg, left arm 116/70 mmHg: no real difference."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "cuff",
+        "places": [
+          "upper-arm-left",
+          "upper-arm-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-pulses",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "同时触摸双侧桡动脉",
+        "en": "Feel both wrist pulses together"
+      },
+      "finding": {
+        "zh-CN": "双侧桡动脉搏动对称、同步，节律整齐。",
+        "en": "The two wrist pulses are equal, in time with each other and regular."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-carotids",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊双侧颈动脉",
+        "en": "Listen over both carotid arteries"
+      },
+      "finding": {
+        "zh-CN": "双侧颈动脉搏动处未闻及杂音，仅闻及传导的心音。",
+        "en": "No bruit over either carotid artery; only the heart sounds carried up."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-fundi",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用检眼镜看眼底",
+        "en": "Look at the backs of the eyes with the ophthalmoscope"
+      },
+      "finding": {
+        "zh-CN": "双侧视盘边界清楚，颜色正常，未见出血。",
+        "en": "Both optic discs have sharp edges and a normal colour; no haemorrhage."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "scope",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-neckmove",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "托起头部，轻屈颈部",
+        "en": "Lift the head and bend the neck forward gently"
+      },
+      "finding": {
+        "zh-CN": "颈软，下颌可贴近胸部，无抵抗。",
+        "en": "The neck is supple: the chin comes down to the chest without resistance."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "cns-infection"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "neck"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射正常，两侧对称。",
+        "en": "The reflexes are normal and equal in the arms and legs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "power"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk"
+      }
+    },
+    {
+      "id": "typical-plantar",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "划足底，查跖反射",
+        "en": "Stroke the soles: plantar responses"
+      },
+      "finding": {
+        "zh-CN": "双侧足趾向下屈曲。",
+        "en": "The toes turn down on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sole-left",
+          "sole-right"
+        ],
+        "response": "plantar-down"
+      }
+    },
+    {
+      "id": "typical-pin",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用针轻触手足，查痛觉",
+        "en": "Test sharp touch on the hands and feet"
+      },
+      "finding": {
+        "zh-CN": "手足痛觉正常，两侧对称。",
+        "en": "Sharp touch is felt normally and equally in the hands and feet."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "pin",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heel-shin",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "扶住脚踝，让他用足跟沿对侧小腿滑下",
+        "en": "Hand at the ankle, have him run each heel down the other shin"
+      },
+      "finding": {
+        "zh-CN": "左足跟沿右小腿平稳滑下；右足跟在左小腿上左右摇摆，多次滑脱。",
+        "en": "The left heel runs straight down the right shin; the right heel wavers from side to side and slips off the left shin."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "coordination",
+        "mri-brain"
+      ],
+      "sources": [
+        "cerebellum"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-gait",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请他走直线、转身",
+        "en": "Ask him to walk a line and turn"
+      },
+      "finding": {
+        "zh-CN": "步基略宽，转身时摇晃，走直线时向右偏。",
+        "en": "He walks with his feet a little apart, sways on turning and drifts to the right on a straight line."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "current"
+      ],
+      "sources": [
+        "cerebellum"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "walk",
+        "response": "unsteady"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": [
+    {
+      "id": "typical-gait",
+      "why": "The figure stays in bed; the walk is told."
+    },
+    {
+      "id": "typical-fundi",
+      "why": "The back of the eye is not drawn; the finding is told."
+    },
+    {
+      "id": "typical-heel-shin",
+      "why": "His own movement is told; the hand only meets the ankles."
+    }
+  ]
+}

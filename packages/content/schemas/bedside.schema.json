@@ -497,6 +497,11 @@
                   "bruit"
                 ]
               },
+              "rate": {
+                "type": "number",
+                "minimum": 40,
+                "maximum": 240
+              },
               "response": {
                 "type": "string",
                 "enum": [

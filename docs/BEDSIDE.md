@@ -8,7 +8,8 @@ act goes through the case engine. It is `packages/web/src/bedside/` (the picture
 
 ## The rules
 
-1. **Nothing new.** A scene adds no fact. Every sign and state names the examination finding it pictures (`from`), and
+1. **Nothing new, unless it says so.** A scene adds no fact; where a report records too little to examine, typical findings may
+   be laid over it from a file of their own, each marked on the screen as synthetic (below). Every sign and state names the examination finding it pictures (`from`), and
    shows only in the phases that finding belongs to. What isn't recorded isn't drawn: no invented rash, posture, sound,
    tenderness, scan or fundus picture. What can't be drawn truly is told (`inWords`).
 2. **The engine decides.** The view reports which place was reached with what. `examine`, `intervene`, `ask`, `order`,
@@ -114,6 +115,28 @@ or specialist procedure, anything the team does while the learner directs), `rai
   `thigh-right`). `infuse` is a bag or a pump through the cannula. Tablets, syrups, chewed or sublingual medicines are
   `swallow` at `mouth`. Creams, dressings touched, a splint loosened, a sting scraped: `apply` or `dress` at the place.
 - Regimens for home, "start", "stop", "withhold", "continue" as a plan are `sign`. A side the case names is the side used.
+
+## Typical examinations
+
+Some reports record almost no examination. For those, `packages/content/patterns/<case id>.json`
+(`clinicalcraft/exam-patterns@1`, `packages/core/src/schema/patterns.ts`) holds the findings that usually go with the
+diagnosis at that stage, age and sex, as **invented patient data written from published clinical sources**. They are not facts
+of the reported patient and no clinician has reviewed them.
+
+- The published `case.json` is never touched. `withPatterns` and `sceneWithPatterns` lay the file over the case when the app or the
+  stand-alone page opens it; the command line, the server, the benchmark and an agent play the case as published.
+- Every finding's id begins with `typical-`, carries `pattern` with its sources once laid over, and is shown with `PATTERN_NOTE`
+  wherever its words are shown. `synthetic: true` and `clinicianReviewed: false` are fixed by the schema. They are never
+  required, never scored and never counted as missed.
+- **The record wins.** `fits` names what in the case a finding follows from or had to agree with; an abnormal finding needs a
+  source or a `fits`. Read the case's `unknowns` too: what it says was not measured is not made up (cmcr-33632, SpO₂).
+- Normal findings a learner would check belong in it as much as abnormal ones. No operation, dose, test result or treatment does.
+- Children's heart and breathing rates follow Fleming et al. (Lancet 2011); a resting adult's vital signs keep to the ranges of the
+  Synthea synthetic patient generator (Apache-2.0; ranges only, no record copied). A stated pulse is also the pulse heard.
+- `phases` is always given. `hand` is a scene's `exam` entry; `signs`, `states` and `inWords` are as in a scene. `rate` on `hand` is a
+  heart that is not the patient's own (a baby's before birth).
+
+`patternIssues` refuses what does not fit; `packages/core/src/engine/patterns.test.ts` and the bedside tests check every file.
 
 ## Bodies, performance, sources
 

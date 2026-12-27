@@ -1,0 +1,400 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1653411",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "68 岁男性，前降支近段次全闭塞所致前壁心梗：出汗、面色苍白、第四心音，尚无心衰与休克；两臂血压相同，不支持主动脉夹层。",
+    "en": "A 68-year-old man with an anterior infarct from a nearly blocked left anterior descending artery: sweating, pale, with a fourth heart sound, but not in heart failure or shock. Equal pressures in both arms speak against a torn aorta."
+  },
+  "sources": [
+    {
+      "id": "mi",
+      "title": "Acute Myocardial Infarction. StatPearls, NCBI Bookshelf NBK459269",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK459269/",
+      "kind": "clinical"
+    },
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-face",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看面色与体型",
+        "en": "Look at the face and build"
+      },
+      "finding": {
+        "zh-CN": "面色苍白，额部出汗，神情痛苦。",
+        "en": "He is pale, with sweat on his forehead, and looks in pain."
+      },
+      "abnormal": true,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [
+        "presenting"
+      ],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 94 次/分，呼吸 20 次/分，血压 138/84 mmHg，血氧饱和度 96%（未吸氧）。",
+        "en": "Temperature 36.7 °C, pulse 94/min, respiratory rate 20/min, blood pressure 138/84 mmHg, SpO₂ 96 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-arms",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "测量双臂血压并比较",
+        "en": "Measure the blood pressure in both arms"
+      },
+      "finding": {
+        "zh-CN": "右臂 138/84 mmHg，左臂 136/82 mmHg，两侧无明显差别。",
+        "en": "Right arm 138/84 mmHg, left arm 136/82 mmHg: no real difference."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "cuff",
+        "places": [
+          "upper-arm-left",
+          "upper-arm-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-pulses",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "同时触摸双侧桡动脉",
+        "en": "Feel both wrist pulses together"
+      },
+      "finding": {
+        "zh-CN": "双侧桡动脉搏动对称、同步，节律整齐。",
+        "en": "The two wrist pulses are equal, in time with each other and regular."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉不充盈。",
+        "en": "The neck veins are not raised."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-apex",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触诊心尖搏动与心前区",
+        "en": "Feel for the apex beat and over the heart"
+      },
+      "finding": {
+        "zh-CN": "心尖搏动在第五肋间锁骨中线内，不弥散，无震颤。",
+        "en": "The apex beat is in its normal place, not spread out, with no thrill."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "apex",
+          "tricuspid"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐；第一心音前可闻及第四心音，第二心音分裂较宽，无杂音。",
+        "en": "Regular rhythm; an extra sound (a fourth heart sound) just before the first, a widely split second sound, and no murmur."
+      },
+      "abnormal": true,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [
+        "ecg"
+      ],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "gallop"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-chestwall",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "按压胸骨与两侧肋骨",
+        "en": "Press the breastbone and the ribs on both sides"
+      },
+      "finding": {
+        "zh-CN": "按压胸壁不诱发、也不加重胸痛。",
+        "en": "Pressing the chest wall neither brings on nor worsens his pain."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sternum",
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-refill",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压指端，看毛细血管再充盈",
+        "en": "Press a fingertip and time the colour coming back"
+      },
+      "finding": {
+        "zh-CN": "双手湿冷，按压指端后 2 秒恢复颜色。",
+        "en": "The hands are cool and damp; the colour is back in 2 seconds."
+      },
+      "abnormal": true,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，未触及包块。",
+        "en": "The abdomen is soft and not tender, with no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "course"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "sweating",
+      "amount": 0.5,
+      "from": [
+        "typical-face"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.4,
+      "from": [
+        "typical-face"
+      ]
+    },
+    {
+      "what": "in-pain",
+      "amount": 0.55,
+      "from": [
+        "typical-face"
+      ]
+    }
+  ],
+  "inWords": []
+}

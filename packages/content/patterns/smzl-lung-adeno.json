@@ -1,0 +1,419 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "smzl-lung-adeno",
+  "caseVersion": "1.2.3",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "74 岁男性，脾边缘区淋巴瘤治疗前：脾脏明显增大、贫血貌、血小板减少所致瘀点瘀斑，浅表淋巴结不明显肿大。原病例未记录诊断阶段的查体，治疗后的查体仍以原记录为准。",
+    "en": "A 74-year-old man with splenic marginal zone lymphoma before treatment: a very large spleen, pallor, and bruises and pinpoint bleeding from low platelets, without obvious surface nodes. The case records no examination at this stage; the one after treatment stays as recorded."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "smzl",
+      "title": "Aggressive variant of splenic marginal zone lymphoma: a case report (spleen enlarged, no superficial nodes). PMC7458248",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7458248/",
+      "kind": "clinical"
+    },
+    {
+      "id": "spleenlymphoma",
+      "title": "Riller Q et al. Splenic lymphoma, diagnosis and treatment. Rev Med Interne 2022;43:608-16",
+      "url": "https://doi.org/10.1016/j.revmed.2022.05.009",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals-pre",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 88 次/分，呼吸 16 次/分，血压 128/74 mmHg，血氧饱和度 96%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 88/min, respiratory rate 16/min, blood pressure 128/74 mmHg, SpO₂ 96 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "pmh-htn"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj-pre",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜苍白，巩膜无黄染。",
+        "en": "The conjunctivae are pale; the sclerae are white."
+      },
+      "abnormal": true,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "cbc"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth-pre",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "牙龈无渗血，扁桃体不大。",
+        "en": "The gums are not bleeding and the tonsils are not enlarged."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "cbc"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes-pre",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "未触及明显肿大的浅表淋巴结。",
+        "en": "No clearly enlarged surface lymph nodes."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "nodeus"
+      ],
+      "sources": [
+        "smzl"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart-pre",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs-pre",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-spleen-pre",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊脾脏",
+        "en": "Feel for the spleen"
+      },
+      "finding": {
+        "zh-CN": "脾脏明显增大，下缘达脐水平，质韧、表面光滑，左上腹轻压痛。",
+        "en": "The spleen is very large and reaches the level of the navel: firm, smooth and mildly tender under the left ribs."
+      },
+      "abnormal": true,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "pain",
+        "spleen",
+        "us"
+      ],
+      "sources": [
+        "smzl",
+        "spleenlymphoma"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "umbilical"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-liver-pre",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊肝脏",
+        "en": "Feel for the liver"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及肝脏。",
+        "en": "The liver is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [],
+      "sources": [
+        "smzl"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-traube",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊左下胸",
+        "en": "Percuss over the lower left ribs"
+      },
+      "finding": {
+        "zh-CN": "左下胸叩诊浊音，提示脾大。",
+        "en": "Dull over the lower left ribs, where it should be resonant: the spleen fills the space."
+      },
+      "abnormal": true,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "us"
+      ],
+      "sources": [
+        "spleenlymphoma"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "chest-side-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin-pre",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "双前臂有数处新旧不一的瘀斑，双小腿有散在针尖样出血点，压之不褪色。",
+        "en": "Several bruises of different ages on the forearms, and scattered pinpoint bleeding on the shins that does not fade when pressed."
+      },
+      "abnormal": true,
+      "phases": [
+        "pre"
+      ],
+      "fits": [
+        "cbc"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs-pre",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "bruise",
+      "at": [
+        3.65,
+        2.95,
+        1.0
+      ],
+      "size": [
+        0.32,
+        0.42,
+        0.5
+      ],
+      "strength": 0.8,
+      "from": [
+        "typical-skin-pre"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        -3.5,
+        3.1,
+        0.9
+      ],
+      "size": [
+        0.25,
+        0.3,
+        0.5
+      ],
+      "strength": 0.65,
+      "from": [
+        "typical-skin-pre"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "shin-left",
+      "size": [
+        0.6,
+        1.1,
+        0.6
+      ],
+      "strength": 0.7,
+      "from": [
+        "typical-skin-pre"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "shin-right",
+      "size": [
+        0.6,
+        1.1,
+        0.6
+      ],
+      "strength": 0.7,
+      "from": [
+        "typical-skin-pre"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.5,
+      "from": [
+        "typical-conj-pre"
+      ]
+    }
+  ],
+  "inWords": []
+}

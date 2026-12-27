@@ -3,10 +3,11 @@
  * is fetched once, and an action of the hand goes through the running session like any other of the learner's —
  * answered when the session has taken it, refused it, or been told no at the approval gate.
  */
-import { BedsideSceneSchema, type BedsideScene, type ClinicalAction } from "@clinicalcraft/core";
+import { BedsideSceneSchema, isTypical, sceneWithPatterns, type CaseDefinition, type BedsideScene, type ClinicalAction } from "@clinicalcraft/core";
 import bodyUrl from "../bedside/human.bin?url";
 import { readHuman, type HumanData } from "../bedside/human-data.js";
 import type { App } from "./context.js";
+import { loadPatterns } from "./patterns.js";
 import type { LogEntry } from "./store.js";
 
 const sceneFiles = import.meta.glob("../../../content/bedside/*.json", { import: "default" }) as Record<string, () => Promise<unknown>>;
@@ -15,12 +16,13 @@ const scenes = new Map(Object.entries(sceneFiles).map(([file, load]) => [file.sl
 /** Whether the case can be worked by hand (it has a bedside scene). */
 export const bedsideOffered = (caseId: string): boolean => scenes.has(caseId);
 
-export async function loadScene(caseId: string): Promise<BedsideScene | null> {
-  const load = scenes.get(caseId);
+/** The scene of the case being played, with its typical examinations if the case was loaded with them. */
+export async function loadScene(c: CaseDefinition): Promise<BedsideScene | null> {
+  const caseId = c.id, load = scenes.get(caseId);
   if (!load) return null;
   const r = BedsideSceneSchema.safeParse(await load());
   if (!r.success) console.warn(`bedside scene of ${caseId} is not valid`, r.error.issues);
-  return r.success ? r.data : null;
+  return r.success ? sceneWithPatterns(r.data, c.exam.some(isTypical) ? await loadPatterns(c) : null) : null;
 }
 
 let body: Promise<HumanData> | null = null;

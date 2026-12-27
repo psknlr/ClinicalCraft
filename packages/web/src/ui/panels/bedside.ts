@@ -37,7 +37,7 @@ export function bedsidePanel(app: App): () => PanelView {
       return missing ? { ok: false, message: missing } : actAndSettle(app, a);
     };
 
-    void Promise.all([import("../../bedside/desk.js"), loadScene(c.id), loadBody(), figures])
+    void Promise.all([import("../../bedside/desk.js"), loadScene(c), loadBody(), figures])
       .then(([{ createDesk }, scene, human]) => {
         if (gone) return;
         if (!scene) return void mount(root, h("p", { class: "bedside-wait" }, tr("bedside.none")));

@@ -3,7 +3,7 @@
  * is seen on them now, what each instrument can still find, how each treatment is given by hand. Pure: no DOM, no
  * WebGL — and no medicine of its own (docs/BEDSIDE.md).
  */
-import { patientPosture, pictured, vitalsAt, type BedsideExam, type BedsideScene, type BedsideTreatment, type BodyPlace, type CaseDefinition, type ExamFinding, type ExamTool, type Intervention, type SessionState, type TreatmentAct } from "@clinicalcraft/core";
+import { patientPosture, pictured, t, vitalsAt, type BedsideExam, type BedsideScene, type BedsideTreatment, type BodyPlace, type CaseDefinition, type ExamFinding, type ExamTool, type Intervention, type SessionState, type TreatmentAct } from "@clinicalcraft/core";
 import type { Exposed, Framing, HandTool, PatientShown } from "./view.js";
 import { own } from "./human-data.js";
 import type { PersonSpec } from "./person.js";
@@ -97,7 +97,31 @@ export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientS
   if (showing) states.distended = Math.max(states.distended ?? 0, showing);
   if (states.ventilated && !worn.some((x) => x.id === "airway")) worn = [...worn.filter((x) => !AIR.has(x.id)), { id: "airway", place: "mouth" }];
   const v = vitalsAt(c, s);
-  return { signs, states, breaths: v.baselineOnly || v.monitorAttached === false ? null : (v.vitals.rr ?? null), worn, drip, raise };
+  return { signs, states, breaths: v.baselineOnly || v.monitorAttached === false ? toldRates(c, s).breaths : (v.vitals.rr ?? null), worn, drip, raise };
+}
+
+/** The pulse and breaths a minute that a vital-signs finding of this phase gives, read from its own words. */
+function toldRates(c: CaseDefinition, s: SessionState): { heart: number | null; breaths: number | null } {
+  let heart: number | null = null, breaths: number | null = null;
+  for (const f of c.exam) {
+    if (f.system !== "vitals" || !findingNow(f, s)) continue;
+    const x = t(f.finding, "en");
+    heart ??= Number(/\b(?:pulse|heart rate)\D{0,12}?(\d{2,3})\b/i.exec(x)?.[1] ?? NaN) || null;
+    breaths ??= Number(/\b(?:respiratory rate|breathing rate|breaths)\D{0,12}?(\d{1,3})\b/i.exec(x)?.[1] ?? NaN) || null;
+  }
+  return { heart, breaths };
+}
+/** Medians by age (years, heart, breaths) of healthy children: Fleming S et al., Lancet 2011;377:1011-8 (birth, one month, two years); a resting adult at eighteen. */
+const BY_AGE = [[0, 127, 44], [0.08, 145, 43], [2, 113, 26], [18, 76, 15]] as const;
+function usualRates(age: number): { heart: number; breaths: number } {
+  const i = Math.max(1, BY_AGE.findIndex((x) => x[0] >= age)), b = age >= 18 ? BY_AGE[3] : BY_AGE[i]!, a = age >= 18 ? b : BY_AGE[i - 1]!;
+  const k = b[0] === a[0] ? 0 : (age - a[0]) / (b[0] - a[0]);
+  return { heart: Math.round(a[1] + (b[1] - a[1]) * k), breaths: Math.round(a[2] + (b[2] - a[2]) * k) };
+}
+/** The rates that are heard: the monitor's, else those a finding gives, else the usual ones of that age. */
+export function ratesNow({ c }: Bedside, s: SessionState): { heart: number; breaths: number } {
+  const v = vitalsAt(c, s), known = !v.baselineOnly && v.monitorAttached !== false, told = toldRates(c, s), usual = usualRates(yearsOf(c));
+  return { heart: (known && v.vitals.hr) || told.heart || usual.heart, breaths: (known && v.vitals.rr) || told.breaths || usual.breaths };
 }
 
 /* ---------------- examining ---------------- */
@@ -190,12 +214,13 @@ export function exposeFor(places: readonly string[], minor: boolean): Exposed {
   return places.some((p) => /thigh|knee|shin|calf|ankle|foot|sole|toe|hip/.test(p)) ? "legs" : "covered";
 }
 export function frameFor(place: string): Framing {
+  // the arms first: "forearm" has an "ear" in it
+  if (/arm|elbow|wrist|hand|finger/.test(place)) return /-left$/.test(place) ? "arm-left" : "arm-right";
   if (/face|forehead|mouth|nose|chin|scalp|eye|ear|cheek|jaw|neck|trachea|thyroid|supraclav/.test(place)) return "face";
   if (/belly|epigast|umbil|suprap|flank|groin/.test(place)) return "belly";
   if (/ankle|foot|sole|toe/.test(place)) return "feet";
   if (/thigh|knee|shin|calf|hip/.test(place)) return "legs";
-  if (/arm|elbow|wrist|hand|finger/.test(place)) return /-left$/.test(place) ? "arm-left" : "arm-right";
-  return /shoulder/.test(place) ? "chest" : "chest";
+  return "chest";
 }
 
 /* ---------------- treating ---------------- */

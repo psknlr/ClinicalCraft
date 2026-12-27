@@ -1,0 +1,408 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1551887",
+  "caseVersion": "1.1.1",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "31 岁女性，致死性家族性失眠：自主神经兴奋（出汗、血压偏高、低热）、锥体束征与共济失调；四肢肌张力正常与双上肢轻度震颤为原记录。",
+    "en": "A 31-year-old woman with fatal familial insomnia: signs of an overactive autonomic system (sweating, raised blood pressure, slight fever), brisk reflexes and unsteady reaching. Normal tone and a mild tremor of the arms are recorded."
+  },
+  "sources": [
+    {
+      "id": "ffi",
+      "title": "Fatal insomnia: the elusive prion disease. PMC8220472",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8220472/",
+      "kind": "clinical"
+    },
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-face",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看面色与体型",
+        "en": "Look at the face and build"
+      },
+      "finding": {
+        "zh-CN": "面颊较消瘦；室内较凉，但额部与上唇仍有汗。",
+        "en": "Her cheeks are thin, and there is sweat on her forehead and upper lip though the room is cool."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "weight-change"
+      ],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 37.5 ℃，脉搏 98 次/分，呼吸 18 次/分，血压 144/90 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 37.5 °C, pulse 98/min, respiratory rate 18/min, blood pressure 144/90 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "ffi",
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-pupils",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼瞳孔",
+        "en": "Shine a torch into each eye"
+      },
+      "finding": {
+        "zh-CN": "双侧瞳孔等大等圆，对光反射灵敏。",
+        "en": "Both pupils are equal, round and quick to react."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-eye-movements",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "让她的眼睛跟随手指",
+        "en": "Have her eyes follow a finger"
+      },
+      "finding": {
+        "zh-CN": "向两侧注视时间断出现复视，眼球活动幅度正常。",
+        "en": "Looking to either side brings on double vision that comes and goes; the eyes move fully."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "vision"
+      ],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "follow-finger"
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射活跃，两侧对称。",
+        "en": "The reflexes are brisk in all four limbs and equal."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk-brisk"
+      }
+    },
+    {
+      "id": "typical-plantar",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "划足底，查跖反射",
+        "en": "Stroke the soles: plantar responses"
+      },
+      "finding": {
+        "zh-CN": "双侧拇趾背伸。",
+        "en": "Both big toes turn up."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sole-left",
+          "sole-right"
+        ],
+        "response": "plantar-up"
+      }
+    },
+    {
+      "id": "typical-finger-nose",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请她做指鼻试验",
+        "en": "Ask her to touch her nose, then your finger"
+      },
+      "finding": {
+        "zh-CN": "双手指鼻均不准，接近目标时晃动加重。",
+        "en": "Both hands miss the target and shake more as they reach it."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "motor"
+      ],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "finger-nose",
+        "response": "unsteady"
+      }
+    },
+    {
+      "id": "typical-pin",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用针轻触手足，查痛觉",
+        "en": "Test sharp touch on the hands and feet"
+      },
+      "finding": {
+        "zh-CN": "手足痛觉正常，两侧对称。",
+        "en": "Sharp touch is felt normally and equally in the hands and feet."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "pin",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-neckmove",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "托起头部，轻屈颈部",
+        "en": "Lift the head and bend the neck forward gently"
+      },
+      "finding": {
+        "zh-CN": "颈软，下颌可贴近胸部，无抵抗。",
+        "en": "The neck is supple: the chin comes down to the chest without resistance."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "csf"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "neck"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "routine"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "routine"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "双手掌潮湿，平伸时可见细微颤动；指甲正常。",
+        "en": "Both palms are damp, and the hands tremble finely when held out; the nails are normal."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "motor"
+      ],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "sweating",
+      "amount": 0.4,
+      "from": [
+        "typical-face"
+      ]
+    },
+    {
+      "what": "thin",
+      "amount": 0.45,
+      "from": [
+        "typical-face"
+      ]
+    }
+  ],
+  "inWords": []
+}

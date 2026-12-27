@@ -298,6 +298,7 @@ function checkInvestigations(c: CaseDefinition, ids: Ids): Issue[] {
     }
   });
   c.exam.forEach((e, i) => {
+    if (e.pattern) issues.push(err(["exam", i, "pattern"], "is set by the engine only: a typical finding belongs in packages/content/patterns, apart from the case (docs/BEDSIDE.md)"));
     if (e.media != null && !ids.assets.has(e.media)) issues.push(err(["exam", i, "media"], `unknown asset "${e.media}"`));
   });
   c.npcs.forEach((npc, i) =>

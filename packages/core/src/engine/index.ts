@@ -180,3 +180,5 @@ export type {
 
 // the bedside scene of a case (docs/BEDSIDE.md)
 export { bedsideIssues, draftBedside, draftExam, draftTreatment, pictured } from "./bedside.js";
+// typical examinations laid over a case (docs/BEDSIDE.md)
+export { isTypical, PATTERN_NOTE, patternIssues, sceneWithPatterns, withPatterns } from "./patterns.js";

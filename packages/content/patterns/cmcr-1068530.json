@@ -1,0 +1,351 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1068530",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "29 岁女性，家族性腺瘤性息肉病，直肠癌术后骨与淋巴结转移：寻找骨瘤、甲状腺结节等肠外表现，并检查脊髓受压体征；后期下肢水肿与原记录一致。",
+    "en": "A 29-year-old woman with familial adenomatous polyposis whose rectal cancer has spread to bone and nodes: a look for signs outside the bowel (bony lumps, thyroid) and for a threatened spinal cord. The later leg swelling is the one her record reports."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "fap",
+      "title": "Groen EJ et al. Extra-intestinal manifestations of familial adenomatous polyposis. Ann Surg Oncol 2008;15:2439-50",
+      "url": "https://doi.org/10.1245/s10434-008-9981-3",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 84 次/分，呼吸 16 次/分，血压 112/72 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.7 °C, pulse 84/min, respiratory rate 16/min, blood pressure 112/72 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-jaw",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊下颌骨与额骨",
+        "en": "Feel along the jaw and the forehead bone"
+      },
+      "finding": {
+        "zh-CN": "左下颌角处有一约 1 cm 的光滑骨性隆起，质硬、不动、无痛，表面皮肤正常；额骨未触及隆起。",
+        "en": "A smooth, bone-hard lump of about 1 cm at the angle of the left jaw, fixed and painless under normal skin; none on the forehead."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [
+        "fap"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [
+        "fap"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射正常，两侧对称。",
+        "en": "The reflexes are normal and equal in the arms and legs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk"
+      }
+    },
+    {
+      "id": "typical-pin",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用针轻触双腿，查痛觉",
+        "en": "Test sharp touch down both legs"
+      },
+      "finding": {
+        "zh-CN": "双侧大腿、小腿与足部痛觉正常，两侧对称，无感觉平面。",
+        "en": "Sharp touch is normal and equal over both thighs, shins and feet; there is no level where it changes."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "treatment"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "pin",
+        "places": [
+          "thigh-left",
+          "thigh-right",
+          "shin-left",
+          "shin-right",
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs-later",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双腿自足至大腿肿胀，按压留下凹陷。",
+        "en": "Both legs are swollen from the foot to the thigh, and pressing leaves a pit."
+      },
+      "abnormal": true,
+      "phases": [
+        "later",
+        "outcome"
+      ],
+      "fits": [
+        "outcome-record",
+        "new-symptoms"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right",
+          "thigh-left",
+          "thigh-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-calves-later",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊双侧小腿后侧",
+        "en": "Feel both calves"
+      },
+      "finding": {
+        "zh-CN": "双侧小腿肿胀，两侧相同，皮温不高，无压痛。",
+        "en": "Both calves are swollen to the same size; they are not hot or tender."
+      },
+      "abnormal": true,
+      "phases": [
+        "later",
+        "outcome"
+      ],
+      "fits": [
+        "outcome-record"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "calf-left",
+          "calf-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "jaw-left",
+      "size": [
+        0.16,
+        0.16,
+        0.2
+      ],
+      "strength": 1,
+      "from": [
+        "typical-jaw"
+      ],
+      "raised": 3.5
+    }
+  ],
+  "states": [
+    {
+      "what": "swollen-legs",
+      "amount": 0.75,
+      "from": [
+        "typical-legs-later"
+      ]
+    }
+  ],
+  "inWords": []
+}

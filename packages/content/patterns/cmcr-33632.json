@@ -1,0 +1,396 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33632",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "12 岁男孩，STAT3 高 IgE 综合征合并右肺血管异常（类型未定）：右下胸血管杂音、高腭弓、乳牙滞留、关节过伸与轻度脊柱侧弯；未见遗传性出血性毛细血管扩张症的皮肤黏膜红点。原记录血氧饱和度未测，此处亦不补写。",
+    "en": "A 12-year-old boy with STAT3 hyper-IgE syndrome and an abnormal vessel in the right lung: a bruit low on the right, a high palate, a milk tooth that has stayed, loose joints and a slight curve of the spine, without the red spots of hereditary telangiectasia. His record says oxygen saturation was not measured, and none is made up here."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "pavf",
+      "title": "Swanson KL et al. Pulmonary arteriovenous fistulas: Mayo Clinic experience, 1982-1997. Mayo Clin Proc 1999;74:671-80",
+      "url": "https://doi.org/10.4065/74.7.671",
+      "kind": "clinical"
+    },
+    {
+      "id": "stat3",
+      "title": "STAT3 Hyper IgE Syndrome. GeneReviews, NCBI Bookshelf NBK25507",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK25507/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 88 次/分，呼吸 18 次/分，血压 104/66 mmHg；血氧饱和度未测。",
+        "en": "Temperature 36.7 °C, pulse 88/min, respiratory rate 18/min, blood pressure 104/66 mmHg. Oxygen saturation was not measured."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "wrist-right",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-bruit",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊右肺底，嘱深吸气",
+        "en": "Listen at the base of the right lung as he breathes in deeply"
+      },
+      "finding": {
+        "zh-CN": "右肺底闻及柔和的吹风样血管杂音，深吸气时增强。",
+        "en": "A soft blowing bruit at the base of the right lung, louder when he breathes in deeply."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [
+        "ct"
+      ],
+      "sources": [
+        "pavf"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-base-right"
+        ],
+        "sound": "bruit"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双上肺与左肺底",
+        "en": "Listen to both upper lungs and the left base"
+      },
+      "finding": {
+        "zh-CN": "双上肺与左肺底呼吸音清，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear in these areas, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [
+        "echo"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "腭弓高；一枚乳牙仍在，后方恒牙已萌出。无出血点。",
+        "en": "The palate is high-arched, and one milk tooth is still in place with the adult tooth behind it. No bleeding point."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [
+        "teeth"
+      ],
+      "sources": [
+        "stat3"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-telangiectasia",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看鼻部、口唇与舌部有无小红点",
+        "en": "Look at the nose, lips and tongue for red spots"
+      },
+      "finding": {
+        "zh-CN": "鼻部、口唇与舌部未见毛细血管扩张所致的小红点。",
+        "en": "No small red vessel spots on the nose, lips or tongue."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [
+        "pavf"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "nose",
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-neck-scar",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "查看并触诊颈部两侧",
+        "en": "Look at and feel both sides of the neck"
+      },
+      "finding": {
+        "zh-CN": "颈部左侧有一条陈旧的手术瘢痕；未触及肿大淋巴结。",
+        "en": "An old surgical scar on the left of the neck; no enlarged lymph nodes."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [
+        "neck-infection"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-joints",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "活动手指与肘关节，查过伸",
+        "en": "Move the fingers and elbows to see how far they bend back"
+      },
+      "finding": {
+        "zh-CN": "手指可被动后伸超过 90°，双肘过伸约 10°。",
+        "en": "The fingers bend back past a right angle, and the elbows go about 10 degrees beyond straight."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [
+        "stat3"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "elbow-left",
+          "elbow-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "胸段脊柱轻度向右侧弯，无压痛。",
+        "en": "The upper spine curves slightly to the right; it is not tender."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [
+        "stat3"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，肝脾未触及。",
+        "en": "The belly is soft and not tender; the liver and spleen are not felt."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "confirmation"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "scar",
+      "at": [
+        0.5,
+        5.95,
+        0.72
+      ],
+      "size": [
+        0.22,
+        0.05,
+        0.25
+      ],
+      "strength": 0.95,
+      "from": [
+        "typical-neck-scar"
+      ],
+      "along": [
+        0.8,
+        0.2,
+        -0.5
+      ]
+    }
+  ],
+  "states": [],
+  "inWords": [
+    {
+      "id": "typical-spine",
+      "why": "The curve is under the gown and told."
+    },
+    {
+      "id": "typical-joints",
+      "why": "How far the joints bend is told; the hand only moves them."
+    }
+  ]
+}

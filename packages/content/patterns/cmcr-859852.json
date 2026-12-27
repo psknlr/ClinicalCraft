@@ -1,0 +1,379 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-859852",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "74 岁女性，类风湿关节炎 15 年未规范治疗，肺内类风湿结节：肘部皮下结节、腕部尺骨头突出、贫血貌；类风湿因子 2010 IU/mL、血红蛋白 95 g/L 为原记录。",
+    "en": "A 74-year-old woman with 15 years of largely untreated rheumatoid arthritis and rheumatoid nodules in the lungs: nodules at the elbows, prominent wrist bones and pallor. Her rheumatoid factor of 2010 IU/mL and haemoglobin of 95 g/L are recorded."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "ranodule",
+      "title": "Extensive Subcutaneous Rheumatoid Nodules Reflecting High Burden of Disease Activity. PMC13305904",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13305904/",
+      "kind": "clinical"
+    },
+    {
+      "id": "rahand",
+      "title": "Rheumatoid Arthritis (hand and wrist). PMC3578374",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3578374/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 37.3 ℃，脉搏 90 次/分，呼吸 20 次/分，血压 126/74 mmHg，血氧饱和度 94%（未吸氧）。",
+        "en": "Temperature 37.3 °C, pulse 90/min, respiratory rate 20/min, blood pressure 126/74 mmHg, SpO₂ 94 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜苍白，巩膜无黄染，眼不红。",
+        "en": "The conjunctivae are pale; the sclerae are white and the eyes are not red."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "fbc-inflammation"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "牙龈与咽部未见出血点：此处未见痰中带血的来源。",
+        "en": "No bleeding point on the gums or in the throat: no source for the blood in her phlegm is seen here."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "bleeding-elsewhere"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-elbows",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊双肘伸侧",
+        "en": "Feel over the points of both elbows"
+      },
+      "finding": {
+        "zh-CN": "双肘伸侧皮下各有一枚无痛、可推动的韧性结节，右侧约 1.5 cm，左侧约 1 cm，皮肤完整。",
+        "en": "A painless, movable, rubbery nodule under the skin over the point of each elbow, about 1.5 cm on the right and 1 cm on the left; the skin is whole."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "rheumatoid",
+        "rheum-serology"
+      ],
+      "sources": [
+        "ranodule"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "elbow-left",
+          "elbow-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-wrists",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊并活动双腕",
+        "en": "Feel and move both wrists"
+      },
+      "finding": {
+        "zh-CN": "双腕背侧尺骨头突出，按之下沉，腕部轻度肿胀、活动受限。",
+        "en": "The end of the ulna stands out on the back of both wrists and gives under the finger; the wrists are a little swollen and stiff."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "rheumatoid",
+        "hands"
+      ],
+      "sources": [
+        "rahand"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ],
+        "response": "stiff"
+      }
+    },
+    {
+      "id": "typical-nails",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看手指末端与指甲",
+        "en": "Look at the fingertips and nails"
+      },
+      "finding": {
+        "zh-CN": "无杵状指，甲下与甲周无出血点及梗死灶。",
+        "en": "No clubbing, and no bleeding or small dead spots around the nails."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-spleen",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊脾脏",
+        "en": "Feel for the spleen"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及脾脏。",
+        "en": "The spleen is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看双小腿皮肤",
+        "en": "Look at the skin of both shins"
+      },
+      "finding": {
+        "zh-CN": "小腿皮肤无紫癜及溃疡。",
+        "en": "No purpura and no ulcer on the shins."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "bleeding-elsewhere"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "elbow-right",
+      "size": [
+        0.26,
+        0.26,
+        0.32
+      ],
+      "strength": 1,
+      "from": [
+        "typical-elbows"
+      ],
+      "raised": 9
+    },
+    {
+      "kind": "lump",
+      "place": "elbow-left",
+      "size": [
+        0.2,
+        0.2,
+        0.26
+      ],
+      "strength": 1,
+      "from": [
+        "typical-elbows"
+      ],
+      "raised": 7
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.45,
+      "from": [
+        "typical-conj"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-elbows",
+      "why": "The nodules are drawn, but the backs of the elbows lie against the bed."
+    }
+  ]
+}

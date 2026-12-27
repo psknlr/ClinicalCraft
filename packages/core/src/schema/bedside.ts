@@ -58,6 +58,8 @@ export const BedsideExamSchema = z
     places: z.array(BodyPlaceSchema).max(12).default([]),
     ask: z.enum(ASKED).optional(),
     sound: z.enum(BODY_SOUNDS).optional(),
+    /** Beats a minute, when the heart heard is not the patient's own (a baby's before birth). */
+    rate: z.number().min(40).max(240).optional(),
     response: z.enum(RESPONSES).optional(),
   })
   .strict();

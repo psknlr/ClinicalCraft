@@ -1,0 +1,348 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1551893",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "40 岁男性，左侧睾旁纤维性假瘤（良性）：阴囊外的检查寻找转移、激素活性与全身性疾病征象，均为阴性。阴囊检查只以文字说明。",
+    "en": "A 40-year-old man with a benign fibrous pseudotumour beside the left testis: away from the scrotum, a search for spread, hormone effects and generalised disease, all of it negative. The scrotum itself is told in words only."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "pseudotumour",
+      "title": "Imaging Appearances of Paratesticular Fibrous Pseudotumor. PMC4720173",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4720173/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.5 ℃，脉搏 72 次/分，呼吸 14 次/分，血压 124/78 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.5 °C, pulse 72/min, respiratory rate 14/min, blood pressure 124/78 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "pseudotumour"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-glands",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "触诊腮腺与颌下腺",
+        "en": "Feel the salivary glands"
+      },
+      "finding": {
+        "zh-CN": "双侧腮腺与颌下腺不大，无压痛。",
+        "en": "The salivary glands in front of the ears and under the jaw are not enlarged or tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "cheek-left",
+          "cheek-right",
+          "jaw-left",
+          "jaw-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-breast",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "触诊双侧胸部，查有无乳腺增生",
+        "en": "Feel both sides of the chest for breast tissue"
+      },
+      "finding": {
+        "zh-CN": "双侧乳晕下未触及腺体增生。",
+        "en": "No breast tissue is felt on either side."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "markers",
+        "hormones"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "private",
+        "places": []
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，未触及包块。",
+        "en": "The abdomen is soft and not tender, with no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-liver",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊肝脏",
+        "en": "Feel for the liver"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及肝脏。",
+        "en": "The liver is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-renal",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩击双侧肾区",
+        "en": "Tap over both kidneys"
+      },
+      "finding": {
+        "zh-CN": "双侧肾区无叩击痛。",
+        "en": "No pain when either kidney angle is tapped."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "脊柱无压痛。",
+        "en": "No part of the spine is tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

@@ -1,0 +1,339 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-44362",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "9 岁男孩，CACP 综合征：关节非炎症性肿胀（不红、不热、不痛，膝关节有积液），髋外展受限；中等量心包积液尚无压塞体征。",
+    "en": "A nine-year-old boy with CACP syndrome: joints swollen without inflammation (not red, hot or painful, with fluid in the knees) and hips that will not open wide. The recorded moderate fluid around the heart is not yet squeezing it."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "cacp",
+      "title": "Singh S et al. Thirteen Indians with camptodactyly-arthropathy-coxa vara-pericarditis syndrome. Clin Dysmorphol 2024;33:152-9",
+      "url": "https://doi.org/10.1097/MCD.0000000000000500",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 92 次/分，呼吸 20 次/分，血压 100/62 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 92/min, respiratory rate 20/min, blood pressure 100/62 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-paradox",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "缓慢放气，比较吸气与呼气时的血压",
+        "en": "Let the cuff down slowly to compare breathing in and out"
+      },
+      "finding": {
+        "zh-CN": "吸气时收缩压下降约 6 mmHg，在正常范围，无奇脉。",
+        "en": "The systolic pressure falls by about 6 mmHg as he breathes in: within normal, so no paradoxical pulse."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "echo",
+        "neck-veins"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "cuff",
+        "places": [
+          "upper-arm-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-knees",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "触诊双膝，查积液与皮温",
+        "en": "Feel both knees for fluid and warmth"
+      },
+      "finding": {
+        "zh-CN": "双膝膨隆，可触及积液波动；皮温不高，不红，无压痛。",
+        "en": "Both knees are full, and fluid shifts under the hand; they are not hot, red or tender."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "joint-imaging",
+        "pain"
+      ],
+      "sources": [
+        "cacp"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "knee-left",
+          "knee-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hips",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "活动双侧髋关节",
+        "en": "Move both hips"
+      },
+      "finding": {
+        "zh-CN": "双髋外展与内旋明显受限，活动时不痛。",
+        "en": "Both hips open and turn inwards much less than they should, without pain."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "diagnosis-record"
+      ],
+      "sources": [
+        "cacp"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "hip-left",
+          "hip-right"
+        ],
+        "response": "stiff"
+      }
+    },
+    {
+      "id": "typical-red-eyes",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼",
+        "en": "Shine a torch into both eyes"
+      },
+      "finding": {
+        "zh-CN": "双眼不红，瞳孔圆，对光反射灵敏。",
+        "en": "The eyes are not red; the pupils are round and react."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "皮肤完整，无瘀斑、出血点及皮疹。",
+        "en": "The skin is unbroken, with no bruises, pinpoint bleeding or rash."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "fever-rash"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，肝脾未触及。",
+        "en": "The belly is soft and not tender; the liver and spleen are not felt."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "echo",
+        "organ-tests"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压小腿与足背，检查水肿",
+        "en": "Press the shins and feet for oedema"
+      },
+      "finding": {
+        "zh-CN": "双小腿与足背无凹陷性水肿；脚踝的肿胀来自关节。",
+        "en": "No pitting of the shins or feet; the swelling at the ankles is of the joints."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "large-joints",
+        "echo"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "foot-left",
+          "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查膝反射",
+        "en": "Test the knee reflexes"
+      },
+      "finding": {
+        "zh-CN": "双膝反射正常、对称。",
+        "en": "The knee reflexes are normal and equal."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right"
+        ],
+        "response": "jerk"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

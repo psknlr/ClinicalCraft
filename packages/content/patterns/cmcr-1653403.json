@@ -1,0 +1,370 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1653403",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "29 岁经产妇，孕 37 周 2 天，臀位，胎动减少，胎母输血：母体血红蛋白 149 g/L，因此无贫血体征；子宫软、无压痛，胎动触不到。",
+    "en": "A 29-year-old at 37 weeks and 2 days with a breech baby that moves less, from bleeding of the baby’s blood into her own. Her haemoglobin is recorded as 149 g/L, so she is not pale; the womb is soft and not tender, and no movement is felt."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "presentation",
+      "title": "Nassar N et al. Diagnostic accuracy of clinical examination for detection of non-cephalic presentation in late pregnancy. BMJ 2006;333:578-80",
+      "url": "https://doi.org/10.1136/bmj.38919.681563.4F",
+      "kind": "clinical"
+    },
+    {
+      "id": "fmh",
+      "title": "Kosasa TS et al. Massive fetomaternal hemorrhage preceded by decreased fetal movement. Obstet Gynecol 1993;82:711-4 (PubMed 8378023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8378023/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 86 次/分，呼吸 16 次/分，血压 116/72 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 86/min, respiratory rate 16/min, blood pressure 116/72 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "maternal-fbc"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-fundal-height",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "用软尺测量宫底高度",
+        "en": "Measure the height of the womb with a tape"
+      },
+      "finding": {
+        "zh-CN": "耻骨联合至宫底 35 cm。",
+        "en": "35 cm from the pubic bone to the top of the womb."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "antenatal-imaging"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "tape",
+        "places": [
+          "suprapubic",
+          "epigastrium"
+        ]
+      }
+    },
+    {
+      "id": "typical-womb",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "手放在子宫上，感受张力",
+        "en": "Rest a hand on the womb to feel its tone"
+      },
+      "finding": {
+        "zh-CN": "子宫软，可完全松弛，无压痛，无板状硬。",
+        "en": "The womb is soft, relaxes fully and is not tender; it is not board-hard."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "umbilical"
+        ]
+      }
+    },
+    {
+      "id": "typical-fundus",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊宫底",
+        "en": "Feel the top of the womb"
+      },
+      "finding": {
+        "zh-CN": "宫底触及圆而硬、可浮动的胎头。",
+        "en": "A round, hard head that bobs between the hands is felt at the top of the womb."
+      },
+      "abnormal": true,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "antenatal-imaging",
+        "recent-scan"
+      ],
+      "sources": [
+        "presentation"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium"
+        ]
+      }
+    },
+    {
+      "id": "typical-presenting",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊耻骨上方，分辨先露部",
+        "en": "Feel above the pubic bone for the part that comes first"
+      },
+      "finding": {
+        "zh-CN": "耻骨上方触及宽而软、不规则的胎臀，未入盆。",
+        "en": "A broad, soft, uneven part is felt above the pubic bone: the baby’s bottom, not yet down in the pelvis."
+      },
+      "abnormal": true,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "antenatal-imaging",
+        "recent-scan"
+      ],
+      "sources": [
+        "presentation"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "suprapubic"
+        ]
+      }
+    },
+    {
+      "id": "typical-movement",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "手放在腹部两侧，感受胎动",
+        "en": "Keep both hands on the womb and wait for the baby to move"
+      },
+      "finding": {
+        "zh-CN": "手放在腹部观察数分钟，未感到胎动。",
+        "en": "With a hand on each side of the womb for several minutes, no movement of the baby is felt."
+      },
+      "abnormal": true,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "presentation"
+      ],
+      "sources": [
+        "fmh"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-fetal-heart",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听胎心",
+        "en": "Listen for the baby’s heart"
+      },
+      "finding": {
+        "zh-CN": "脐上方闻及胎心，约 141 次/分，节律整齐；用耳听不出变异与加速，需看胎心监护。",
+        "en": "The baby’s heart is heard above the navel, regular at about 141 a minute. Variability and accelerations cannot be judged by ear: that needs the CTG."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [
+        "antenatal-imaging",
+        "ctg"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical"
+        ],
+        "sound": "heart",
+        "rate": 141
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-reflex",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查腱反射",
+        "en": "Test the tendon reflexes"
+      },
+      "finding": {
+        "zh-CN": "四肢腱反射正常，两侧对称。",
+        "en": "The reflexes are normal and equal in the arms and legs."
+      },
+      "abnormal": false,
+      "phases": [
+        "antenatal"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right",
+          "elbow-left",
+          "elbow-right"
+        ],
+        "response": "jerk"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

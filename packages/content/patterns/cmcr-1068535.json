@@ -1,0 +1,369 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1068535",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "51 岁男性，局部晚期直肠癌侵犯膀胱并形成瘘：发热、消瘦与耻骨上不适；原记录血常规正常、未见远处转移，故不写贫血、肝大或浅表淋巴结肿大。",
+    "en": "A 51-year-old man with locally advanced rectal cancer that has broken into the bladder: fever, wasting and discomfort above the pubic bone. His blood count is recorded as normal and no distant spread was found, so there is no pallor, large liver or enlarged surface node."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "fistula",
+      "title": "Colovesical Fistulae: The Varying Aetiologies. PMC8649672",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649672/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-face",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看面色与体型",
+        "en": "Look at the face and build"
+      },
+      "finding": {
+        "zh-CN": "颞部与面颊凹陷，体型消瘦；神志清楚，显疲倦。",
+        "en": "He is wasted, hollow at the temples and cheeks; alert but tired."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "weight"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 38.3 ℃，脉搏 102 次/分，呼吸 20 次/分，血压 112/70 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 38.3 °C, pulse 102/min, respiratory rate 20/min, blood pressure 112/70 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "fever"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "blood-count"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "chest-radiograph"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软。耻骨上轻压痛，无肌卫及反跳痛，未触及包块。",
+        "en": "The abdomen is soft. Mild tenderness above the pubic bone, without guarding or rebound; no mass is felt."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "faecaluria"
+      ],
+      "sources": [
+        "fistula"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "suprapubic"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-bowel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部",
+        "en": "Listen to the abdomen"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音活跃，无高调气过水声，未闻及血管杂音。",
+        "en": "Bowel sounds are active but not high-pitched; no bruit."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "stool-frequency"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    },
+    {
+      "id": "typical-liver",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊肝脏",
+        "en": "Feel for the liver"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及肝脏。",
+        "en": "The liver is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "abdominal-ultrasound"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-renal",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩击双侧肾区",
+        "en": "Tap over both kidneys"
+      },
+      "finding": {
+        "zh-CN": "双侧肾区无叩击痛。",
+        "en": "No pain when either kidney angle is tapped."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-groins",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊双侧腹股沟淋巴结",
+        "en": "Feel both groins for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "双侧腹股沟未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in either groin."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "groin-left",
+          "groin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "thin",
+      "amount": 0.6,
+      "from": [
+        "typical-face"
+      ]
+    }
+  ],
+  "inWords": []
+}

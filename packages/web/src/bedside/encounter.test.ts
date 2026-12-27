@@ -3,20 +3,23 @@
  * reaching its places and is then taken by the engine, each treatment has a way to be given, and nobody under
  * eighteen is uncovered at the trunk.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { bedsideIssues, BedsideSceneSchema, BODY_PLACES, createSession, parseCase, reduce, type BedsideScene, type CaseDefinition, type ClinicalAction, type SessionState } from "@clinicalcraft/core";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { bedsideIssues, BedsideSceneSchema, BODY_PLACES, createSession, ExamPatternsSchema, parseCase, patternIssues, reduce, sceneWithPatterns, withPatterns, type BedsideScene, type CaseDefinition, type ClinicalAction, type ExamPatterns, type SessionState } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
-import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, Reached, settingOf, shownNow, treatHand, TRAY_ORDER } from "./encounter.js";
+import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, ratesNow, Reached, settingOf, shownNow, treatHand, TRAY_ORDER } from "./encounter.js";
 import { PLACES } from "./zones.js";
 
 const content = new URL("../../../content/", import.meta.url);
 const ids = readdirSync(new URL("cases/", content), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const json = (path: string): unknown => JSON.parse(readFileSync(new URL(path, content), "utf8"));
 
-function load(id: string): { c: CaseDefinition; scene: BedsideScene } {
+/** The case as published and its own scene; its typical examinations, if any; and both together, as they are played. */
+function load(id: string): { own: { c: CaseDefinition; scene: BedsideScene }; typical: ExamPatterns | null; c: CaseDefinition; scene: BedsideScene } {
   const parsed = parseCase(json(`cases/${id}/case.json`));
   if (!parsed.ok) throw new Error(id);
-  return { c: parsed.value, scene: BedsideSceneSchema.parse(json(`bedside/${id}.json`)) };
+  const own = { c: parsed.value, scene: BedsideSceneSchema.parse(json(`bedside/${id}.json`)) }, file = `patterns/${id}.json`;
+  const typical = existsSync(new URL(file, content)) ? ExamPatternsSchema.parse(json(file)) : null;
+  return { own, typical, c: withPatterns(own.c, typical), scene: sceneWithPatterns(own.scene, typical) };
 }
 
 it("every place of the body a scene may name is on the body", () => {
@@ -24,15 +27,25 @@ it("every place of the body a scene may name is on the body", () => {
   expect(Object.keys(PLACES).filter((p) => !(BODY_PLACES as readonly string[]).includes(p))).toEqual([]);
 });
 
+it("the view turns to the part of the body that is worked on", () => {
+  expect(["forearm-left", "forearm-right", "ear-left", "elbow-crease-right", "forehead", "groin-left", "sole-right", "knee-left", "apex", "chest-side-left"].map(frameFor)).toEqual(["arm-left", "arm-right", "face", "arm-right", "face", "belly", "feet", "legs", "chest", "chest"]);
+});
+
 it("every case has a bedside, and no bedside is without its case", () => {
   expect(readdirSync(new URL("bedside/", content)).map((f) => f.replace(/\.json$/, "")).sort()).toEqual([...ids].sort());
+});
+
+it("no typical examinations are without their case", () => {
+  expect(readdirSync(new URL("patterns/", content)).map((f) => f.replace(/\.json$/, "")).filter((id) => !ids.includes(id))).toEqual([]);
 });
 
 describe.each(ids)("%s", (id) => {
   const bed = load(id), { c, scene } = bed;
 
   it("has a scene that fits it", () => {
+    expect(bedsideIssues(bed.own.c, bed.own.scene)).toEqual([]);
     expect(bedsideIssues(c, scene)).toEqual([]);
+    if (bed.typical) expect(patternIssues(bed.own.c, bed.typical)).toEqual([]);
     expect(scene.caseVersion).toBe(c.version);
     const p = personOf(c, scene);
     expect(p.gown).toBeDefined();
@@ -84,4 +97,25 @@ describe.each(ids)("%s", (id) => {
       if (isMinor(c)) expect(exposeFor([p], true)).not.toBe("belly");
     }
   });
+
+  it("is heard at a believable rate for its age", () => {
+    for (const phase of c.phases) {
+      const r = ratesNow(bed, { ...createSession(c), phase: phase.id });
+      expect(r.heart).toBeGreaterThan(35);
+      expect(r.heart).toBeLessThan(230);
+      expect(r.breaths).toBeGreaterThan(5);
+      expect(r.breaths).toBeLessThan(90);
+    }
+  });
+});
+
+it("the heart is heard as fast as the finding says, and a baby's as a baby's", () => {
+  const at = (id: string, phase: string): { heart: number; breaths: number } => {
+    const bed = load(id);
+    return ratesNow(bed, { ...createSession(bed.c), phase });
+  };
+  expect(at("cmcr-33716", "initial")).toEqual({ heart: 120, breaths: 20 });
+  expect(at("cmcr-639083", "first-low")).toEqual({ heart: 138, breaths: 46 });
+  expect(at("cmcr-639083", "outcome").heart).toBeGreaterThan(115);
+  expect(at("cmcr-1068535", "followup")).toEqual({ heart: 76, breaths: 15 });
 });

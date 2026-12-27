@@ -3,7 +3,7 @@
  * engine in the browser. Built into one file by `scripts/build-bedside-page.mjs`, which embeds the cases, their
  * scenes and the body.
  */
-import { createSession, parseCase, reduce, t, type BedsideScene, type CaseDefinition, type ClinicalAction, type LocalizedText, type SessionState } from "@clinicalcraft/core";
+import { createSession, ExamPatternsSchema, parseCase, reduce, sceneWithPatterns, t, withPatterns, type BedsideScene, type CaseDefinition, type ClinicalAction, type LocalizedText, type SessionState } from "@clinicalcraft/core";
 import { getLocale, initLocale, setLocale } from "../i18n/index.js";
 import { h, mount, prefersReducedMotion } from "../ui/dom.js";
 import { createDesk, type Desk } from "./desk.js";
@@ -13,6 +13,8 @@ import { say, TEXT } from "./text.js";
 export interface PackedCase {
   c: unknown;
   scene: BedsideScene;
+  /** Its typical examinations, when it has them (schema/patterns.ts). */
+  patterns?: unknown;
 }
 export interface Pack {
   title: LocalizedText;
@@ -80,7 +82,7 @@ export function run(root: HTMLElement, pack: Pack, human: HumanData, saved: Save
     if (!found) return list();
     const parsed = parseCase(found.c);
     if (!parsed.ok) throw new Error(`case ${k} does not parse`);
-    const c = parsed.value;
+    const typical = found.patterns ? ExamPatternsSchema.parse(found.patterns) : null, c = withPatterns(parsed.value, typical);
     mount(root, h("p", { class: "wait" }, say(TEXT.loading)));
     // the words show before the body is made
     setTimeout(() => {
@@ -101,7 +103,7 @@ export function run(root: HTMLElement, pack: Pack, human: HumanData, saved: Save
       desk?.dispose();
       desk = createDesk(el, {
         c,
-        scene: found.scene,
+        scene: sceneWithPatterns(found.scene, typical),
         human,
         state: () => s,
         act: send,

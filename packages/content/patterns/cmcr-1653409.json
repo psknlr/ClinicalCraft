@@ -1,0 +1,351 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1653409",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "15 岁女孩，浅表性血管黏液瘤：须排除 Carney 综合征，故检查唇、眼与皮肤色素斑、甲状腺和心脏，均正常；与原记录“其余检查无异常”一致。",
+    "en": "A 15-year-old girl with a superficial angiomyxoma. Carney complex has to be ruled out, so the lips, eyes and skin are searched for spots and the thyroid and heart examined: all normal, in keeping with her record that the rest of the examination was unremarkable."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "angiomyxoma",
+      "title": "Rodríguez-Vázquez M et al. Superficial angiomyxoma. Actas Dermosifiliogr 2005;96:311-4",
+      "url": "https://doi.org/10.1016/s0001-7310(05)75061-4",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 78 次/分，呼吸 16 次/分，血压 108/68 mmHg，血氧饱和度 99%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 78/min, respiratory rate 16/min, blood pressure 108/68 mmHg, SpO₂ 99 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-lips",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看口唇与面部皮肤",
+        "en": "Look at the lips and the skin of the face"
+      },
+      "finding": {
+        "zh-CN": "口唇、眼睑与面部无点状褐色或黑色色素斑。",
+        "en": "No small brown or black spots on the lips, eyelids or face."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "angiomyxoma"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "mouth",
+          "face"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，内眦处无色素斑。",
+        "en": "The conjunctivae are pink, with no pigment at the inner corners."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "angiomyxoma"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "angiomyxoma"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚；坐位与卧位均无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds; no murmur or added sound, sitting or lying."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "angiomyxoma"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-kidbelly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "隔着衣服触诊肝脾",
+        "en": "Feel for the liver and spleen through the gown"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，肝脾未触及。",
+        "en": "The belly is soft and not tender; the liver and spleen are not felt."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "查看并触摸前臂与小腿皮肤",
+        "en": "Look at and feel the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "前臂与小腿无色素斑，未触及其他皮下肿块。",
+        "en": "No pigmented spots on the forearms or shins, and no other lump under the skin."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "angiomyxoma"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "双手大小与身材相称，无杵状指，无色素斑。",
+        "en": "The hands are in proportion to her build, with no clubbing and no spots."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

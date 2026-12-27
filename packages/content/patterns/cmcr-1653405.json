@@ -1,0 +1,391 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1653405",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "69 岁女性，肝血管肉瘤：上腹饱满、肝大，尚无黄疸、腹水征及皮肤瘀斑。原记录否认发热、黄疸和腹痛，超声未提腹水。",
+    "en": "A 69-year-old woman with angiosarcoma of the liver: a full upper abdomen and a large liver, without jaundice, free fluid or bruising. She denies fever, jaundice and pain, and no fluid is mentioned on her scan."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "sinusoid",
+      "title": "Venkatesh SK et al. Hepatic Sinusoidal Disorders (angiosarcoma among them). Radiographics 2024;44:e240006",
+      "url": "https://doi.org/10.1148/rg.240006",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 88 次/分，呼吸 16 次/分，血压 126/76 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 36.6 °C, pulse 88/min, respiratory rate 16/min, blood pressure 126/76 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [
+        "jaundice"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-hands",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "看双手、手指与指甲",
+        "en": "Look at the hands, fingers and nails"
+      },
+      "finding": {
+        "zh-CN": "双手温暖，无肝掌，无杵状指。",
+        "en": "The hands are warm; no red palms and no clubbing."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-belly-look",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "看腹部外形",
+        "en": "Look at the shape of the abdomen"
+      },
+      "finding": {
+        "zh-CN": "上腹饱满，剑突下最明显；脐部不突出，无腹壁静脉曲张。",
+        "en": "The upper abdomen is full, most of all below the breastbone; the navel is not pushed out and no veins stand out."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [
+        "bloating",
+        "abd-us"
+      ],
+      "sources": [
+        "sinusoid"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "epigastrium",
+          "umbilical"
+        ]
+      }
+    },
+    {
+      "id": "typical-spleen",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊脾脏",
+        "en": "Feel for the spleen"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及脾脏。",
+        "en": "The spleen is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [
+        "sinusoid"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-flanks",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "两侧叩诊鼓音，无移动性浊音。",
+        "en": "Both flanks are resonant; there is no shifting dullness."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [
+        "sinusoid"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-bowel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部",
+        "en": "Listen to the abdomen"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音正常，未闻及血管杂音。",
+        "en": "Normal bowel sounds; no bruit."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "皮肤完整，无瘀斑、出血点及皮疹。",
+        "en": "The skin is unbroken, with no bruises, pinpoint bleeding or rash."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "imaging",
+        "diagnosis"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [
+    {
+      "what": "distended",
+      "amount": 0.4,
+      "from": [
+        "typical-belly-look"
+      ]
+    }
+  ],
+  "inWords": []
+}

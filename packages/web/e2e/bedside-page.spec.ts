@@ -1,5 +1,5 @@
 /**
- * The stand-alone bedside page (src/bedside/page.ts) in a real browser: four cases built into one file, opened from
+ * The stand-alone bedside page (src/bedside/page.ts) in a real browser: five cases built into one file, opened from
  * disk. The patient draws, an instrument answers to the pointer and its finding reaches the engine, a treatment is
  * given by hand, and the controls fit a laptop and a phone. And the same bedside inside the app, on its session.
  */
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { enterCase, freshStart, SHOTS, talkToPatient } from "./helpers.js";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CASES = ["acute-appendicitis", "anaphylaxis-garden", "pediatric-asthma", "cmcr-598191"];
+const CASES = ["acute-appendicitis", "anaphylaxis-garden", "pediatric-asthma", "cmcr-598191", "cmcr-1551888"];
 let file = "";
 
 test.beforeAll(() => {
@@ -118,6 +118,21 @@ test("words, tests and treatments work, and the page fits a phone @bedside-phone
   // from one sheet to another, without shutting the first
   await page.locator(".bd-tools.acts button", { hasText: /^Tests/ }).click();
   await expect(page.locator(".bd-sheet article").first()).toBeVisible();
+  expect(wrong).toEqual([]);
+});
+
+test("a typical examination is done by hand and says that it is synthetic, with its source @bedside-settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 720 });
+  const wrong = await open(page);
+  await pick(page, 4);
+  await page.locator(".bd-tools button", { hasText: /^Look/ }).click();
+  await page.locator(".bd-words button", { hasText: /neck veins/ }).click();
+  await expect(page.locator(".bd-words .found")).toContainText("angle of the jaw", { timeout: 240_000 });
+  await expect(page.locator(".bd-words .bd-typical")).toContainText("not reviewed by a clinician");
+  await expect(page.locator(".bd-words .bd-typical a")).toHaveAttribute("href", /^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\//);
+  await picture(page, "typical");
+  await page.locator(".bd-tools.acts button", { hasText: /^Chart/ }).click();
+  await expect(page.locator(".bd-sheet .bd-typical")).toHaveCount(1);
   expect(wrong).toEqual([]);
 });
 

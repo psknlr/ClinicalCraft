@@ -5,7 +5,7 @@
  *   node packages/web/scripts/build-bedside-page.mjs --groups groups.json --out /tmp/bedside.html
  *
  * `groups.json`: { "title", "lead", "groups": [{ "name": {…}, "cases": ["id", …] }] }. Each case is embedded with its
- * bedside scene (packages/content/bedside/<id>.json); a case without one is refused. Figures are not embedded.
+ * bedside scene (packages/content/bedside/<id>.json) and its typical examinations (packages/content/patterns), if any; a case without one is refused. Figures are not embedded.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +27,8 @@ for (const id of plan.groups.flatMap((g) => g.cases)) {
   if (!fs.existsSync(scene)) throw new Error(`${id} has no bedside scene (${scene})`);
   const c = JSON.parse(fs.readFileSync(path.join(content, "cases", id, "case.json"), "utf8"));
   delete c.solution;
-  cases[id] = { c: { ...c, solution: [] }, scene: JSON.parse(fs.readFileSync(scene, "utf8")) };
+  const typical = path.join(content, "patterns", `${id}.json`);
+  cases[id] = { c: { ...c, solution: [] }, scene: JSON.parse(fs.readFileSync(scene, "utf8")), ...(fs.existsSync(typical) ? { patterns: JSON.parse(fs.readFileSync(typical, "utf8")) } : {}) };
 }
 const pack = zlib.gzipSync(JSON.stringify({ ...plan, cases }), { level: 9 }).toString("base64");
 const human = fs.readFileSync(path.join(web, "src/bedside/human.bin")).toString("base64");

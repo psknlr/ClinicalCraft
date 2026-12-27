@@ -1,0 +1,368 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-1423444",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉与痛觉减退，踝阵挛；脾大为乙肝肝硬化所致，原病史已提及。",
+    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep and sharp feeling in the legs, and beats of clonus at the ankles. The large spleen, from hepatitis B cirrhosis, is in his history."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "adefovir",
+      "title": "Adefovir-induced Fanconi syndrome with osteomalacia misdiagnosed as cervical myelopathy: case report and review. PMC12727270",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12727270/",
+      "kind": "clinical"
+    },
+    {
+      "id": "myelopathy",
+      "title": "Degenerative cervical myelopathy: diagnosis and management in primary care. PMC6741789",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6741789/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.5 ℃，脉搏 78 次/分，呼吸 16 次/分，血压 124/76 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 36.5 °C, pulse 78/min, respiratory rate 16/min, blood pressure 124/76 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-chestwall",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "按压胸骨与两侧肋骨",
+        "en": "Press the breastbone and the ribs on both sides"
+      },
+      "finding": {
+        "zh-CN": "双侧数根肋骨按压痛，胸骨轻压痛，无畸形。",
+        "en": "Several ribs on both sides are tender to pressure, and the breastbone slightly so; no deformity."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "chemistry"
+      ],
+      "sources": [
+        "adefovir"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sternum",
+          "chest-side-left",
+          "chest-side-right"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "下胸椎与腰椎压痛，无后凸畸形。",
+        "en": "Pressing hurts over the lower thoracic and lumbar spine; there is no hump."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "back-pain"
+      ],
+      "sources": [
+        "adefovir"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-fork",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用音叉查足趾与踝部振动觉",
+        "en": "Test vibration at the toes and ankles with a tuning fork"
+      },
+      "finding": {
+        "zh-CN": "双侧足趾与内踝均感觉不到振动。",
+        "en": "He cannot feel vibration at the toes or at the ankles."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "neurophysiology"
+      ],
+      "sources": [
+        "myelopathy"
+      ],
+      "hand": {
+        "tool": "fork",
+        "places": [
+          "toe-left",
+          "toe-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-position",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "活动足趾，查位置觉",
+        "en": "Move the big toes to test position sense"
+      },
+      "finding": {
+        "zh-CN": "闭眼时分不清足趾被向上还是向下活动。",
+        "en": "With his eyes shut he cannot tell whether a toe is moved up or down."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "neurophysiology",
+        "presenting"
+      ],
+      "sources": [
+        "myelopathy"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "toe-left",
+          "toe-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-pin",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用针自足向上查痛觉",
+        "en": "Test sharp touch from the feet upwards"
+      },
+      "finding": {
+        "zh-CN": "双下肢至下腹部痛觉减退，左侧较重；上肢正常。",
+        "en": "Sharp touch is dulled over both legs up to the lower abdomen, more on the left; the arms are normal."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "numbness-spread",
+        "presenting"
+      ],
+      "sources": [
+        "adefovir"
+      ],
+      "hand": {
+        "tool": "pin",
+        "places": [
+          "foot-left",
+          "foot-right",
+          "shin-left",
+          "shin-right",
+          "thigh-left",
+          "thigh-right",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-clonus",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "快速背屈足部，查踝阵挛",
+        "en": "Push each foot up quickly to look for clonus"
+      },
+      "finding": {
+        "zh-CN": "快速背屈足部后，双侧踝关节出现 3～4 次节律性抽动。",
+        "en": "A quick push up on each foot sets off three or four rhythmic beats at the ankle."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "leg-tone",
+        "knee-reflexes"
+      ],
+      "sources": [
+        "myelopathy"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "foot-left",
+          "foot-right"
+        ],
+        "response": "stiff"
+      }
+    },
+    {
+      "id": "typical-spleen",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊脾脏",
+        "en": "Feel for the spleen"
+      },
+      "finding": {
+        "zh-CN": "脾脏肋缘下约 3 cm，质韧，无压痛。",
+        "en": "The spleen is felt about 3 cm below the ribs, firm and not tender."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "liver"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-flanks",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "两侧叩诊鼓音，无移动性浊音。",
+        "en": "Both flanks are resonant; there is no shifting dullness."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢无水肿。",
+        "en": "No oedema of either leg."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

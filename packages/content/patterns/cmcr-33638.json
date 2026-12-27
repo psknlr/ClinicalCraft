@@ -1,0 +1,308 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33638",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "2 个月男婴，希特林蛋白缺乏症合并胆道闭锁：黄疸、肝脾大为原记录；尽管凝血时间延长，皮肤与脐部未见出血；眼与心脏无其他综合征线索。",
+    "en": "A two-month-old boy with citrin deficiency and biliary atresia. Jaundice and a large liver and spleen are recorded. No bleeding is seen on the skin or at the navel despite slow clotting, and his eyes and heart give no clue to another syndrome."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "citrin",
+      "title": "Citrin Deficiency. GeneReviews, NCBI Bookshelf NBK1181",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK1181/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-vitals",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 142 次/分，呼吸 42 次/分，血压 80/46 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.7 °C, pulse 142/min, respiratory rate 42/min, blood pressure 80/46 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-fontanelle",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "触摸前囟",
+        "en": "Feel the soft spot on top of the head"
+      },
+      "finding": {
+        "zh-CN": "前囟平软。",
+        "en": "The soft spot is flat and soft."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "scalp"
+        ]
+      }
+    },
+    {
+      "id": "typical-red-reflex",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电照双眼，看瞳孔与红光反射",
+        "en": "Shine a light into both eyes for the pupils and red glow"
+      },
+      "finding": {
+        "zh-CN": "双侧瞳孔对光反射灵敏，红光反射均匀，晶状体透明。",
+        "en": "Both pupils react and glow an even red; the lenses are clear."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-bleeding",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看四肢皮肤有无出血",
+        "en": "Look over the limbs for bleeding under the skin"
+      },
+      "finding": {
+        "zh-CN": "皮肤黄染，无瘀斑及针尖样出血点。",
+        "en": "The skin is yellow, without bruises or pinpoint bleeding."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [
+        "skin-eyes"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-navel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "查看并触摸脐部",
+        "en": "Look at and feel the navel"
+      },
+      "finding": {
+        "zh-CN": "脐部干净、干燥，无渗血，无脐疝。",
+        "en": "The navel is clean and dry, with no oozing and no hernia."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "umbilical"
+        ]
+      }
+    },
+    {
+      "id": "typical-flanks",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "两侧叩诊鼓音，无移动性浊音。",
+        "en": "Both flanks are resonant; there is no shifting dullness."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [
+        "citrin"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-tone",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "活动四肢，检查肌张力",
+        "en": "Move the arms and legs to feel their tone"
+      },
+      "finding": {
+        "zh-CN": "四肢肌张力正常。",
+        "en": "Tone is normal in all four limbs."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "wrist-left",
+          "wrist-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "双下肢与足背无水肿。",
+        "en": "No swelling of the legs or feet."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}
