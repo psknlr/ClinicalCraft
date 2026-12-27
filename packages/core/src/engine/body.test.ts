@@ -40,7 +40,22 @@ describe.each(files)("the typical body of %s", (id) => {
     expect(hasTypicalBody(c)).toBe(false);
     expect(hasTypicalBody(all)).toBe(true);
     expect(all.bodyPattern?.sources.length).toBe(m.sources.length);
-    expect({ ...all, clock: c.clock, physiology: undefined, interventions: c.interventions, bodyPattern: undefined }).toEqual({ ...c, physiology: undefined, bodyPattern: undefined });
+    expect({ ...all, clock: c.clock, investigations: c.investigations, studies: c.studies, physiology: undefined, interventions: c.interventions, bodyPattern: undefined }).toEqual({ ...c, physiology: undefined, bodyPattern: undefined });
+  });
+
+  it("keeps the reports coming as soon as they are asked for, as they did before the minutes ran", () => {
+    const waiting = all.clock.mode === "simulated" && c.clock.mode === "static";
+    for (const [i, inv] of all.investigations.entries()) expect({ ...inv, turnaroundMinutes: 0 }, inv.id).toEqual({ ...c.investigations[i]!, turnaroundMinutes: 0 });
+    if (waiting) {
+      expect(all.investigations.every((i) => i.turnaroundMinutes === 0)).toBe(true);
+      expect(all.studies.every((p) => p.turnaroundMinutes === 0)).toBe(true);
+    } else {
+      expect(all.investigations.map((i) => i.turnaroundMinutes)).toEqual(c.investigations.map((i) => i.turnaroundMinutes));
+    }
+    // the case plays out as it was written: its own path still reaches the end
+    let s = createSession(all);
+    for (const step of all.solution) s = reduce(all, s, step as never).state;
+    expect(s.finished, "the recorded path finishes").toBe(true);
   });
 
   it("holds the numbers the report states, and moves them only within life", () => {

@@ -69,5 +69,10 @@ export function withBody(c: CaseDefinition, m: BodyModel | null): CaseDefinition
   });
   // the body answers over time, so a case that counted no minutes now counts them
   const clock = c.clock.mode === "static" && m.minutesPerAction != null ? { ...c.clock, mode: "simulated" as const, actionCosts: { ...c.clock.actionCosts, examine: m.minutesPerAction, intervene: m.minutesPerAction, ask: m.minutesPerAction / 2, order: m.minutesPerAction / 2, read: m.minutesPerAction / 2 } } : c.clock;
-  return { ...c, clock, physiology, interventions, bodyPattern: { sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })), ...(m.stable ? { stable: true } : {}) } };
+  // the case was written with its reports in hand the moment they are ordered: the model only lets the minutes pass,
+  // so the waiting a simulated clock would add is not part of what was recorded
+  const waited = clock !== c.clock;
+  const investigations = waited ? c.investigations.map((i) => (i.turnaroundMinutes ? { ...i, turnaroundMinutes: 0 } : i)) : c.investigations;
+  const studies = waited ? c.studies.map((p) => (p.turnaroundMinutes ? { ...p, turnaroundMinutes: 0 } : p)) : c.studies;
+  return { ...c, clock, investigations, studies, physiology, interventions, bodyPattern: { sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })), ...(m.stable ? { stable: true } : {}) } };
 }

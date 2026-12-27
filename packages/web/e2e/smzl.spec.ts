@@ -38,7 +38,8 @@ test("SMZL (zh-CN): talk, order, read, decide, debrief", async ({ page }) => {
   await enterCase(page, "smzl-lung-adeno");
   await expect(page.locator("#quest-title")).not.toBeEmpty();
   await expect(page.locator("#phase-label")).toContainText("诊断期");
-  await expect(page.locator("#vitals-strip")).toBeHidden();
+  // the case carries a typical body, so the monitor strip is there to open from the first minute
+  await expect(page.locator("#vitals-strip")).toBeVisible();
   await shot(page, "hud");
 
   // conversation: a suggested (canonical) question gets the authored answer
