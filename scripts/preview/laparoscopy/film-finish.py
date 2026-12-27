@@ -51,7 +51,7 @@ for f,p2,p3 in tr:
     t=f/FPS
     for h,p,name,dx,dy in (('T2',p2,'cystic duct',150,96),('T3',p3,'cystic artery',-120,-150)):
         if not p: continue
-        x,y=p; x*=K; y*=K; lx,ly=x+dx,y+dy; txt=f"{h}  {name}" if t>=nm[h] else h
+        x,y=p; x=x*K-(46 if h=='T3' else 0); y*=K; lx,ly=x+dx,y+dy; txt=f"{h}  {name}" if t>=nm[h] else h
         line(t,t+1/FPS,f"{{\\pos(0,0)\\an7\\1c&HF5F9EE&\\bord0\\shad0\\p1}}m {x-1.5:.0f} {y:.0f} l {x+1.5:.0f} {y:.0f} l {lx+1.5:.0f} {ly:.0f} l {lx-1.5:.0f} {ly:.0f}",'Body',2)
         line(t,t+1/FPS,f"{{\\pos({lx:.1f},{ly+(8 if dy>0 else -8):.1f})\\an{8 if dy>0 else 2}}}{txt}",'Label',3)
 # closing card
@@ -87,7 +87,7 @@ on=[e['t'] for e in L if e['k']=='cautery-on']; off=[e['t'] for e in L if e['k']
 for s,x in zip(on,off):
     k=int((x-s+.25)*SR); t=np.arange(k)/SR; env=np.minimum(1,t/.06)*np.minimum(1,np.maximum(0,(x-s+.2-t)/.2)); i=int(s*SR)
     a[i:i+k]+=.06*env*(.4*np.sin(2*np.pi*480*t)+band(rng.uniform(-1,1,k),4200,.8))
-a=np.clip(a*2.2,-1,1); import wave
+a=np.clip(a*6.5,-.9,.9); import wave
 w=wave.open(f'{O}/film.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a[:int(TOTAL*SR)]*32767).astype('<i2').tobytes()); w.close()
 size=subprocess.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','csv=p=0',raw],capture_output=True,text=True).stdout.strip().split(',')
 vf=f"trim=duration={END},setpts=PTS-STARTPTS,fade=t=in:d=0.6,fade=t=out:st={END-.45}:d=0.45,tpad=stop_mode=add:stop_duration={CARD}:color=black,scale=1920:1080:flags=lanczos,ass={O}/film.ass,format=yuv420p"
