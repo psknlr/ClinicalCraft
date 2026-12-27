@@ -103,6 +103,9 @@ interface Tool {
   heat: number;
   /** How long it has been in the field (s): it comes in gently. */
   age: number;
+  /** Where its last step was, and for how long nothing has been asked of it since (s). */
+  to: Vector3;
+  idle: number;
 }
 
 interface Grab {
@@ -421,6 +424,36 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     }
     return points;
   };
+  /** A duct or vessel the case stops short of the organ it comes from is drawn on into it, not left ending in mid air. */
+  const intoOrgan = (sp: LapSceneSpec, handle: string, points: Vector3[], radius: number): Vector3[] => {
+    const out = [...points];
+    for (const last of [false, true]) {
+      const n = points.length;
+      if (n < 2) break;
+      const end = points[last ? n - 1 : 0];
+      if (sp.tubes.some((o) => o.handle !== handle && restOf(sp, o.handle).some((q) => q.distanceTo(end) < o.radius + 0.003))) continue;
+      const heading = end.clone().sub(points[last ? n - 2 : 1]).normalize();
+      let best: Vector3 | null = null, far = 0, score = 0;
+      for (const lean of [0.4, 0.8, 1.4, 2.4]) {
+        const way = heading.clone().addScaledVector(view.dir, lean).normalize();
+        let d = 0;
+        while (d < 0.022 && !insideSolid(tmpA.copy(end).addScaledVector(way, d))) d += 0.001;
+        // the way that is soonest in and stays in
+        let kept = 0;
+        for (let k = 0.002; k < 0.013; k += 0.002) kept += insideSolid(tmpA.copy(end).addScaledVector(way, d + k)) ? 1 : 0;
+        if (d < 0.022 && kept - d * 200 > score) {
+          score = kept - d * 200;
+          far = d;
+          best = way;
+        }
+      }
+      if (!best) continue;
+      const on = [end.clone().addScaledVector(heading, far * 0.3).addScaledVector(best, far * 0.4 + radius), end.clone().addScaledVector(best, far + radius * 2.5), end.clone().addScaledVector(best, far + radius * 5)];
+      if (last) out.push(...on);
+      else out.unshift(...on.reverse());
+    }
+    return out;
+  };
   /** A vessel that ends just short of the specimen is drawn into its wall. */
   const drawnTube = (sp: LapSceneSpec, t: LapSceneSpec["tubes"][number]): TubeSpec => {
     const points = intoWall(restOf(sp, t.handle));
@@ -435,7 +468,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const held = Number.isFinite(Math.min(enters[0].d, enters[1].d)) ? (enters[1].d <= enters[0].d ? 1 : 0) : null;
     const wall = held === null || enters[held].d < t.radius ? null : enters[held].wall;
     if (wall) held ? points.push(wall) : points.unshift(wall);
-    return { points, radius: t.radius, clips: t.clips, divided: t.divided, held, gone: !!sp.specimen && sp.specimen.state !== "in-situ" && sp.specimen.state !== "detached" };
+    return { points: held === null && !t.divided ? intoOrgan(sp, t.handle, points, t.radius) : points, radius: t.radius, clips: t.clips, divided: t.divided, held, gone: !!sp.specimen && sp.specimen.state !== "in-situ" && sp.specimen.state !== "detached" };
   };
   const bareTubes = (sp: LapSceneSpec) => sp.tubes.map((t) => ({ points: centreline(restOf(sp, t.handle)).getSpacedPoints(14), radius: t.radius, isolated: t.isolated }));
 
@@ -556,8 +589,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
 
   /** Where an idle instrument waits: back along its shaft from `to`, out of every organ. */
   function resting(to: Vector3, from: Vector3): Vector3 {
-    let t = 0.2;
-    while (t < 0.7 && (insideSolid(tmpA.copy(to).lerp(from, t)) || inSpecimen(tmpA))) t += 0.06;
+    let t = 0.36; // at the edge of the field, not over what is being looked at
+    while (t < 0.8 && (insideSolid(tmpA.copy(to).lerp(from, t)) || inSpecimen(tmpA))) t += 0.06;
     return to.clone().lerp(from, t);
   }
 
@@ -605,17 +638,25 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const from = clearLine(v3(s.from), to, s.instrument === "grasper");
         // it comes in along its own axis
         const rest = resting(to, from);
-        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0, age: 0 };
+        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0, age: 0, to: new Vector3(), idle: 0 };
         toolset.set(s.port, t);
       }
       const worked = !(Math.abs(to.x - home.target.x) + Math.abs(to.y - home.target.y) + Math.abs(to.z - home.target.z) < 1e-9);
-      if (hand?.host.port() !== s.port || !pointer.inside) t.goal.copy(worked ? to.clone().addScaledVector(view.dir, -0.004) : resting(to, t.from));
+      if (t.to.distanceToSquared(to) < 1e-12) continue; // nothing new for this one
+      t.to.copy(to);
+      if (hand?.host.port() === s.port && pointer.inside) continue;
+      t.idle = worked ? -1.6 : 0; // time to be seen at its work
+      t.goal.copy(worked ? to.clone().addScaledVector(view.dir, -0.004) : resting(to, t.from));
     }
   }
 
   function placeTools(dt: number): void {
     for (const [port, t] of toolset) {
       const g = grabs.get(port);
+      const before = t.idle;
+      t.idle = g || !spec?.live || (hand?.host.port() === port && (pointer.inside || hand.core.working)) ? Math.min(0, t.idle) : t.idle + dt;
+      // left alone, it draws back to the edge so that nothing is hidden behind it
+      if (before < 0.4 && t.idle >= 0.4) t.goal.copy(resting(home.target, t.from));
       if (g) {
         now(g.at, t.goal, fieldOf(g));
         t.goal.addScaledVector(view.dir, 0.0015);
