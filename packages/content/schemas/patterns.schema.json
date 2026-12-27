@@ -402,8 +402,320 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 1,
-          "maxItems": 24
+          "maxItems": 24,
+          "default": []
+        },
+        "treat": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Id"
+              },
+              "name": {
+                "$ref": "#/definitions/LocalizedText"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "medication",
+                  "oxygen",
+                  "fluid",
+                  "procedure",
+                  "positioning",
+                  "monitoring",
+                  "consult",
+                  "disposition",
+                  "airway",
+                  "other"
+                ]
+              },
+              "aliases": {
+                "$ref": "#/definitions/LocalizedList",
+                "default": []
+              },
+              "excludeKeywords": {
+                "$ref": "#/definitions/LocalizedList",
+                "default": []
+              },
+              "dose": {
+                "$ref": "#/definitions/LocalizedText"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "default": []
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "nursing",
+                  "medical"
+                ]
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "standing",
+                  "sitting",
+                  "lying"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "enum": [
+                  "nasal-cannula",
+                  "high-flow-nasal-cannula",
+                  "simple-mask",
+                  "non-rebreather-mask",
+                  "venturi-mask",
+                  "nebuliser-mask"
+                ]
+              },
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "low"
+                ],
+                "default": "low"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "vital": {
+                      "type": "string",
+                      "enum": [
+                        "hr",
+                        "sbp",
+                        "dbp",
+                        "rr",
+                        "spo2",
+                        "temp",
+                        "gcs",
+                        "glucose",
+                        "etco2",
+                        "pain"
+                      ]
+                    },
+                    "delta": {
+                      "type": "number"
+                    },
+                    "target": {
+                      "type": "number"
+                    },
+                    "onsetMinutes": {
+                      "type": "number",
+                      "minimum": 0,
+                      "default": 0
+                    },
+                    "rampMinutes": {
+                      "type": "number",
+                      "minimum": 0,
+                      "default": 1
+                    },
+                    "durationMinutes": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "vital"
+                  ],
+                  "additionalProperties": false
+                },
+                "default": []
+              },
+              "response": {
+                "$ref": "#/definitions/LocalizedText"
+              },
+              "phases": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "minItems": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "minItems": 1,
+                "maxItems": 6
+              },
+              "fits": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 8,
+                "default": []
+              },
+              "safeBecause": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "hand": {
+                "type": "object",
+                "properties": {
+                  "act": {
+                    "type": "string",
+                    "enum": [
+                      "cannula",
+                      "inject",
+                      "infuse",
+                      "swallow",
+                      "inhale",
+                      "mask",
+                      "cannula-nose",
+                      "airway",
+                      "ventilator",
+                      "monitor",
+                      "electrodes",
+                      "raise-bed",
+                      "lie-flat",
+                      "turn",
+                      "dress",
+                      "press",
+                      "compress-chest",
+                      "shock",
+                      "tube-nose",
+                      "catheter",
+                      "drain",
+                      "needle",
+                      "sample",
+                      "warm",
+                      "cool",
+                      "splint",
+                      "wash",
+                      "apply",
+                      "call",
+                      "sign",
+                      "tell",
+                      "team",
+                      "private"
+                    ]
+                  },
+                  "places": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "face",
+                        "forehead",
+                        "mouth",
+                        "nose",
+                        "chin",
+                        "scalp",
+                        "neck",
+                        "trachea",
+                        "thyroid",
+                        "aortic",
+                        "pulmonary",
+                        "tricuspid",
+                        "apex",
+                        "sternum",
+                        "epigastrium",
+                        "umbilical",
+                        "suprapubic",
+                        "back",
+                        "sacrum",
+                        "eye-left",
+                        "eye-right",
+                        "ear-left",
+                        "ear-right",
+                        "cheek-left",
+                        "cheek-right",
+                        "jaw-left",
+                        "jaw-right",
+                        "neck-vein-left",
+                        "neck-vein-right",
+                        "supraclavicular-left",
+                        "supraclavicular-right",
+                        "lung-upper-left",
+                        "lung-upper-right",
+                        "lung-mid-left",
+                        "lung-mid-right",
+                        "lung-base-left",
+                        "lung-base-right",
+                        "chest-side-left",
+                        "chest-side-right",
+                        "upper-belly-left",
+                        "upper-belly-right",
+                        "flank-left",
+                        "flank-right",
+                        "lower-belly-left",
+                        "lower-belly-right",
+                        "groin-left",
+                        "groin-right",
+                        "shoulder-left",
+                        "shoulder-right",
+                        "upper-arm-left",
+                        "upper-arm-right",
+                        "elbow-left",
+                        "elbow-right",
+                        "elbow-crease-left",
+                        "elbow-crease-right",
+                        "forearm-left",
+                        "forearm-right",
+                        "wrist-left",
+                        "wrist-right",
+                        "hand-left",
+                        "hand-right",
+                        "fingertip-left",
+                        "fingertip-right",
+                        "hip-left",
+                        "hip-right",
+                        "thigh-left",
+                        "thigh-right",
+                        "knee-left",
+                        "knee-right",
+                        "shin-left",
+                        "shin-right",
+                        "calf-left",
+                        "calf-right",
+                        "ankle-left",
+                        "ankle-right",
+                        "foot-left",
+                        "foot-right",
+                        "sole-left",
+                        "sole-right",
+                        "toe-left",
+                        "toe-right"
+                      ]
+                    },
+                    "maxItems": 8,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "act"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "phases",
+              "sources",
+              "safeBecause",
+              "hand"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 12,
+          "default": []
         },
         "signs": {
           "type": "array",
@@ -713,8 +1025,7 @@
         "synthetic",
         "clinicianReviewed",
         "pattern",
-        "sources",
-        "exam"
+        "sources"
       ],
       "additionalProperties": false
     }

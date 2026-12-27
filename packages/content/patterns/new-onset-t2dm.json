@@ -1,0 +1,126 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "new-onset-t2dm",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与该阶段相符的常规床旁处理，均为合成数据。",
+    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage, all synthetic."
+  },
+  "sources": [
+    {
+      "id": "bts",
+      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
+      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
+    },
+    {
+      "id": "pivc",
+      "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
+      "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [],
+  "treat": [
+    {
+      "id": "typical-iv-line",
+      "phases": [
+        "initial",
+        "review"
+      ],
+      "sources": [
+        "pivc"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "建立外周静脉通路（留置针）",
+        "en": "Put in a peripheral IV cannula"
+      },
+      "response": {
+        "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
+        "en": "The cannula goes in, blood flashes back, and it is taped down."
+      },
+      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "hand": {
+        "act": "cannula",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "initial",
+        "review"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "inv-fpg",
+        "inv-hba1c",
+        "inv-urinalysis"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-oxygen",
+      "phases": [
+        "initial",
+        "review"
+      ],
+      "sources": [
+        "bts"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "oxygen",
+      "scope": "nursing",
+      "device": "simple-mask",
+      "name": {
+        "zh-CN": "面罩吸氧",
+        "en": "Oxygen by face mask"
+      },
+      "response": {
+        "zh-CN": "开始吸氧，监测血氧。",
+        "en": "The oxygen is running, and the saturation is watched."
+      },
+      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "hand": {
+        "act": "mask",
+        "places": [
+          "mouth"
+        ]
+      }
+    }
+  ]
+}

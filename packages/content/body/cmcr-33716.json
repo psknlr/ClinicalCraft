@@ -101,6 +101,20 @@
           "rampMinutes": 22
         }
       ]
+    },
+    {
+      "intervention": "typical-oxygen",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -2.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ]
     }
   ],
   "revealedBy": {},

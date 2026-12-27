@@ -1,0 +1,91 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "dka-adult",
+  "caseVersion": "1.1.4",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与该阶段相符的常规床旁处理，均为合成数据。",
+    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage, all synthetic."
+  },
+  "sources": [
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
+    },
+    {
+      "id": "warmth",
+      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
+      "kind": "teaching-model"
+    }
+  ],
+  "exam": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "resus",
+        "k-replete",
+        "glucose-lt14"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "vbg",
+        "chemistry",
+        "cbc"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-warm",
+      "phases": [
+        "resus",
+        "k-replete",
+        "glucose-lt14"
+      ],
+      "sources": [
+        "warmth"
+      ],
+      "fits": [],
+      "risk": "none",
+      "kind": "other",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "保暖（加盖毛毯）",
+        "en": "Keep the patient warm"
+      },
+      "response": {
+        "zh-CN": "已加盖毛毯保暖。",
+        "en": "A blanket goes over them."
+      },
+      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "hand": {
+        "act": "warm",
+        "places": [
+          "sternum"
+        ]
+      }
+    }
+  ]
+}

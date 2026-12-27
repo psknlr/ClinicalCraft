@@ -26,6 +26,12 @@
       "title": "Facilitating discharge from hospital of the healthy term infant (its term newborn examination). PMC6242107",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6242107/",
       "kind": "clinical"
+    },
+    {
+      "id": "bts",
+      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
+      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -439,5 +445,38 @@
       ]
     }
   ],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-oxygen",
+      "phases": [
+        "first-low",
+        "recurrent",
+        "medical"
+      ],
+      "sources": [
+        "bts"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "oxygen",
+      "scope": "nursing",
+      "device": "nasal-cannula",
+      "name": {
+        "zh-CN": "鼻导管吸氧",
+        "en": "Oxygen by nasal cannulae"
+      },
+      "response": {
+        "zh-CN": "开始吸氧，监测血氧。",
+        "en": "The oxygen is running, and the saturation is watched."
+      },
+      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "hand": {
+        "act": "cannula-nose",
+        "places": [
+          "nose"
+        ]
+      }
+    }
+  ]
 }

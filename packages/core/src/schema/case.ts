@@ -582,6 +582,11 @@ export const InterventionSchema = z
     harm: LocalizedTextSchema.optional(),
     /** Narrative shown after giving it. */
     response: LocalizedTextSchema.optional(),
+    /**
+     * Set by the engine only (`withPatterns`, schema/patterns.ts), never in a published case: this is a typical,
+     * synthetic treatment laid over the case, not one the reported patient was given, and these are its sources.
+     */
+    pattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) }).strict().optional(),
   })
   .strict();
 export type Intervention = z.infer<typeof InterventionSchema>;

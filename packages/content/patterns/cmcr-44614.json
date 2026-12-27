@@ -14,6 +14,12 @@
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -237,5 +243,41 @@
   ],
   "signs": [],
   "states": [],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "admission",
+        "diagnosis",
+        "outcome"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "fbc",
+        "fbc-repeat",
+        "tls-bloods"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    }
+  ]
 }

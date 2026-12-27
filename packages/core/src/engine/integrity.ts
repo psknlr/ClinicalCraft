@@ -205,6 +205,9 @@ function checkAllConditions(c: CaseDefinition, ids: Ids): Issue[] {
   });
   c.decisions.forEach((d, i) => issues.push(...checkCondition(c, ids, d.requires, ["decisions", i, "requires"])));
   c.interventions.forEach((iv, i) => {
+    if (iv.pattern) issues.push(err(["interventions", i, "pattern"], "is set by the engine only: a typical treatment belongs in packages/content/patterns, apart from the case (docs/BEDSIDE.md)"));
+  });
+  c.interventions.forEach((iv, i) => {
     issues.push(...checkCondition(c, ids, iv.indicatedWhen, ["interventions", i, "indicatedWhen"]));
     issues.push(...checkCondition(c, ids, iv.contraindicatedWhen, ["interventions", i, "contraindicatedWhen"]));
   });
@@ -300,6 +303,7 @@ function checkInvestigations(c: CaseDefinition, ids: Ids): Issue[] {
   if (c.bodyPattern) issues.push(err(["bodyPattern"], "is set by the engine only: a typical body model belongs in packages/content/body, apart from the case (docs/BEDSIDE.md)"));
   c.exam.forEach((e, i) => {
     if (e.pattern) issues.push(err(["exam", i, "pattern"], "is set by the engine only: a typical finding belongs in packages/content/patterns, apart from the case (docs/BEDSIDE.md)"));
+
     if (e.media != null && !ids.assets.has(e.media)) issues.push(err(["exam", i, "media"], `unknown asset "${e.media}"`));
   });
   c.npcs.forEach((npc, i) =>

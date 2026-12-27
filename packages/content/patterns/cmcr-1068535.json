@@ -21,6 +21,12 @@
       "title": "Colovesical Fistulae: The Varying Aetiologies. PMC8649672",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649672/",
       "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -365,5 +371,41 @@
       ]
     }
   ],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "admission",
+        "diversion",
+        "restaging"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "blood-count",
+        "chemistry",
+        "tumour-markers"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    }
+  ]
 }

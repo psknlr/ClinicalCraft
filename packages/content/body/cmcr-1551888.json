@@ -44,8 +44,36 @@
   "trends": [],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "typical-oxygen",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 2.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ]
+    },
+    {
+      "intervention": "typical-warm",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": 0.3,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

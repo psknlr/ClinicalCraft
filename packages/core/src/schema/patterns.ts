@@ -5,9 +5,9 @@
  * patient, no clinician has reviewed it, and wherever it is shown it says so.
  */
 import { z } from "zod";
-import { ExamFindingSchema } from "./case.js";
+import { ExamFindingSchema, InterventionSchema } from "./case.js";
 import { IdSchema, LocalizedTextSchema } from "./common.js";
-import { BedsideExamSchema, BedsideSignSchema, BedsideStateSchema } from "./bedside.js";
+import { BedsideExamSchema, BedsideSignSchema, BedsideStateSchema, BedsideTreatmentSchema } from "./bedside.js";
 
 export const EXAM_PATTERNS_SCHEMA_ID = "clinicalcraft/exam-patterns@1";
 
@@ -47,6 +47,42 @@ export const TypicalExamSchema = ExamFindingSchema.omit({ required: true, source
   .strict();
 export type TypicalExam = z.infer<typeof TypicalExamSchema>;
 
+/**
+ * A treatment that usually goes with the case at this stage and that the record leaves out, so that there is
+ * something to do by hand. Nothing that commits the patient: no dose to decide, no safety gate, nothing that can
+ * be contraindicated — the parts of an intervention that score or harm are not here at all.
+ */
+export const TypicalTreatmentSchema = InterventionSchema.omit({
+  pattern: true,
+  critical: true,
+  contraindicatedWhen: true,
+  indicatedWhen: true,
+  harm: true,
+  checklist: true,
+  destination: true,
+  maxDoses: true,
+  doseSpec: true,
+  setFlags: true,
+  reports: true,
+  mitigates: true,
+})
+  .extend({
+    id: IdSchema.refine((x) => x.startsWith(PATTERN_PREFIX), { message: `a typical treatment's id begins with "${PATTERN_PREFIX}"` }),
+    /** The phases of the case it holds in. */
+    phases: z.array(IdSchema).min(1),
+    /** Which of the file's sources it comes from. */
+    sources: z.array(IdSchema).min(1).max(6),
+    /** What the case itself records that it follows from or must agree with. */
+    fits: z.array(IdSchema).max(8).default([]),
+    /** Why it is safe for this patient in a line: what was looked for in the record and not found. */
+    safeBecause: z.string().min(10).max(300),
+    /** How it is done by hand. */
+    hand: BedsideTreatmentSchema,
+    risk: z.enum(["none", "low"]).default("low"),
+  })
+  .strict();
+export type TypicalTreatment = z.infer<typeof TypicalTreatmentSchema>;
+
 export const ExamPatternsSchema = z
   .object({
     schema: z.literal(EXAM_PATTERNS_SCHEMA_ID),
@@ -59,11 +95,14 @@ export const ExamPatternsSchema = z
     /** The pattern in a sentence or two: whose, at what stage, and what of it the record rules out. */
     pattern: LocalizedTextSchema,
     sources: z.array(PatternSourceSchema).min(1).max(12),
-    exam: z.array(TypicalExamSchema).min(1).max(24),
+    exam: z.array(TypicalExamSchema).max(24).default([]),
+    /** Typical treatments, for a record that holds too few things to do by hand. */
+    treat: z.array(TypicalTreatmentSchema).max(12).default([]),
     /** What of these findings shows on the patient, as in a bedside scene (`from` may also name the case's own findings). */
     signs: z.array(BedsideSignSchema).max(10).default([]),
     states: z.array(BedsideStateSchema).max(8).default([]),
     inWords: z.array(z.object({ id: IdSchema, why: z.string().min(3).max(200) }).strict()).max(20).default([]),
   })
-  .strict();
+  .strict()
+  .refine((p) => p.exam.length > 0 || p.treat.length > 0, { message: "a patterns file holds at least one typical examination or treatment" });
 export type ExamPatterns = z.infer<typeof ExamPatternsSchema>;

@@ -2,7 +2,15 @@
  * How near a case stands to the standard set by Case 126, on the three counts the standard is made of
  * (docs/BEDSIDE.md): what the learner does with their hands, what the case looks and sounds like, and whether the
  * body answers. Pure, and judged on the case as it is played — with its typical examinations and body model, if it
- * has them — so that the same rule can judge any case, Case 126 included.
+ * has them.
+ *
+ * This rule judges a case played at the bedside. It does not judge an operation: two of its three counts ask what
+ * the patient looks like, sounds like and answers, and a patient under anaesthesia does none of that. Case 126 is
+ * an operation and has no bedside scene, so it is not scored here. What it sets is the bar for the hands: its own
+ * reference path, in engine/procedure/procedure.test.ts, takes about forty separate acts from the first port to
+ * closing. The thresholds below are not read off that number — they are the floor set for a bedside case, where
+ * ten examinations by hand is a full examination of a system or two and fifteen acts in all leaves room for the
+ * treatments and their steps. A case well past the floor is not thereby as rich as the operation.
  */
 import type { BedsideScene, TreatmentAct } from "../schema/bedside.js";
 import type { CaseDefinition } from "../schema/case.js";

@@ -48,6 +48,9 @@ import { MeshStandardMaterial } from "three";
 
 /** How the instrument in the hand is used. */
 export type Gesture = "hold" | "tap" | "tap-twice" | "drag";
+/** The part of a patient's look that changes while you watch. */
+type SkinColour = { pallor: number; flush: number; cyanosis: number; jaundice: number; sweat: number };
+
 export interface HandTool {
   id: string;
   held: HeldId | null;
@@ -455,9 +458,37 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   let bagShown: Group | null = null;
 
   /* ---------------- how they look ---------------- */
+  /**
+   * Skin colour does not switch: it settles. How fast depends on what it is — sweat and a flush come and go in
+   * seconds, pallor over half a minute, yellow over minutes, because bilirubin leaves the skin slowly. These are
+   * the speeds the picture eases at, not a claim about how long any of it takes in a patient.
+   */
+  const SETTLE: Record<keyof SkinColour, number> = { pallor: 0.12, flush: 0.3, cyanosis: 0.45, jaundice: 0.02, sweat: 0.25 };
+  let drawnLook: SkinColour | null = null, wantLook: SkinColour = { pallor: 0, flush: 0, cyanosis: 0, jaundice: 0, sweat: 0 };
+  const settleSkin = (dt: number): void => {
+    if (!drawnLook) return;
+    let moved = false;
+    for (const k of Object.keys(SETTLE) as (keyof SkinColour)[]) {
+      const want = wantLook[k], have = drawnLook[k];
+      if (Math.abs(want - have) < 0.002) {
+        if (have !== want) {
+          drawnLook[k] = want;
+          moved = true;
+        }
+        continue;
+      }
+      drawnLook[k] = have + (want - have) * (1 - Math.exp(-SETTLE[k] * dt));
+      moved = true;
+    }
+    if (moved) person.skin.look({ ...o.person.look, ...drawnLook });
+  };
+
   const look = (): void => {
     const s = shown.states;
-    const l: SkinLook = { ...o.person.look, pallor: s.pale ?? 0, flush: s.flushed ?? 0, cyanosis: s.blue ?? 0, jaundice: s.yellow ?? 0, sweat: s.sweating ?? 0 };
+    wantLook = { pallor: s.pale ?? 0, flush: s.flushed ?? 0, cyanosis: s.blue ?? 0, jaundice: s.yellow ?? 0, sweat: s.sweating ?? 0 };
+    // the first look, and a view that asks for no movement, is drawn as it is
+    if (!drawnLook || o.reducedMotion()) drawnLook = { ...wantLook };
+    const l: SkinLook = { ...o.person.look, ...drawnLook };
     person.skin.look(l);
     const belly = (s.distended ?? 0) * 0.055 * scale;
     // the bedclothes go over it too
@@ -672,6 +703,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
 
   const step = (dt: number): void => {
     time += dt;
+    settleSkin(dt);
     person.body.uTime.value = time;
     const still = o.reducedMotion();
     /* the bed's back */

@@ -14,6 +14,18 @@
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
+    },
+    {
+      "id": "bts",
+      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
+      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -183,5 +195,72 @@
   ],
   "signs": [],
   "states": [],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "admission",
+        "localisation",
+        "after-surgery"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "cbc",
+        "stool-ob",
+        "coagulation"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-oxygen",
+      "phases": [
+        "admission",
+        "localisation",
+        "after-surgery"
+      ],
+      "sources": [
+        "bts"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "oxygen",
+      "scope": "nursing",
+      "device": "simple-mask",
+      "name": {
+        "zh-CN": "面罩吸氧",
+        "en": "Oxygen by face mask"
+      },
+      "response": {
+        "zh-CN": "开始吸氧，监测血氧。",
+        "en": "The oxygen is running, and the saturation is watched."
+      },
+      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "hand": {
+        "act": "mask",
+        "places": [
+          "mouth"
+        ]
+      }
+    }
+  ]
 }

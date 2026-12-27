@@ -20,6 +20,17 @@
       "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-18",
       "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
       "kind": "reference-range"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
+    },
+    {
+      "id": "warmth",
+      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
+      "kind": "teaching-model"
     }
   ],
   "exam": [
@@ -492,5 +503,71 @@
   ],
   "signs": [],
   "states": [],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "admission",
+        "reaction",
+        "recovery"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "admission-labs",
+        "blood-gas",
+        "tryptase"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-warm",
+      "phases": [
+        "admission",
+        "reaction",
+        "recovery"
+      ],
+      "sources": [
+        "warmth"
+      ],
+      "fits": [],
+      "risk": "none",
+      "kind": "other",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "保暖（加盖毛毯）",
+        "en": "Keep the patient warm"
+      },
+      "response": {
+        "zh-CN": "已加盖毛毯保暖。",
+        "en": "A blanket goes over them."
+      },
+      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "hand": {
+        "act": "warm",
+        "places": [
+          "sternum"
+        ]
+      }
+    }
+  ]
 }

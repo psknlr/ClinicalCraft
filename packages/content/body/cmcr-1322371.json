@@ -17,6 +17,12 @@
       "licence": "Apache-2.0"
     },
     {
+      "id": "fluid",
+      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
+      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
+      "kind": "clinical"
+    },
+    {
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
@@ -44,8 +50,23 @@
   "trends": [],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "typical-fluids",
+      "sources": [
+        "fluid",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -8.0,
+          "onsetMinutes": 3,
+          "rampMinutes": 12
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

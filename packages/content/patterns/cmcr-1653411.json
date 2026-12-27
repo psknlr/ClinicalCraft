@@ -27,6 +27,18 @@
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
+    },
+    {
+      "id": "fluid",
+      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
+      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -427,5 +439,71 @@
       ]
     }
   ],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "arrival",
+        "course",
+        "cath-week"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "markers",
+        "renal-electrolytes",
+        "cbc"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
+      },
+      "response": {
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
+      },
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-fluids",
+      "phases": [
+        "arrival",
+        "course",
+        "cath-week"
+      ],
+      "sources": [
+        "fluid"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "fluid",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "静脉输注晶体液",
+        "en": "Run intravenous crystalloid"
+      },
+      "response": {
+        "zh-CN": "开始静脉补液。",
+        "en": "The fluid is running."
+      },
+      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
+      "hand": {
+        "act": "infuse",
+        "places": [
+          "forearm-right"
+        ]
+      }
+    }
+  ]
 }

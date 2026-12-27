@@ -93,6 +93,34 @@
           "rampMinutes": 22
         }
       ]
+    },
+    {
+      "intervention": "typical-oxygen",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -2.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ]
+    },
+    {
+      "intervention": "typical-warm",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": 0.3,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        }
+      ]
     }
   ],
   "revealedBy": {},

@@ -75,7 +75,7 @@ interface Giving {
   way: NonNullable<ReturnType<typeof treatHand>>;
   left: Map<string, number>;
   /** A procedure done step by step: every step, and which one is being done now. */
-  steps?: { all: NonNullable<ReturnType<typeof procedure>>; at: number };
+  steps?: { all: NonNullable<ReturnType<typeof procedure>>; at: number; tries?: number };
 }
 interface Line {
   who?: string;
@@ -136,6 +136,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       onProgress(p) {
         ring.hidden = !p || !p.place || p.progress <= 0;
         if (p) ring.style.cssText = `left:${p.x}px;top:${p.y}px;--p:${p.progress}`;
+        slipped(p);
       },
     });
   } catch {
@@ -334,11 +335,31 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     paint();
   };
   /** Which step of the procedure is being done, and what to do in it. */
-  const stepLine = (v: Intervention): Line | null => {
+  const stepLine = (v: Intervention, slipped = false): Line | null => {
     const st = giving?.steps;
     if (!st) return null;
     const now = st.all[st.at]!;
-    return { kind: "note", title: `${tx(v.name)} · ${say(STEP.step, { n: st.at + 1, total: st.all.length })}`, text: say(STEP[now.id] ?? TEXT.hint) };
+    const tries = st.tries ?? 1;
+    const what = say(STEP[now.id] ?? TEXT.hint);
+    const title = `${tx(v.name)} · ${say(STEP.step, { n: st.at + 1, total: st.all.length })}${tries > 1 ? ` · ${say(STEP.again, { n: tries })}` : ""}`;
+    return slipped ? { kind: "harm", title, text: say(STEP.slipped, { what }) } : { kind: "note", title, text: what };
+  };
+
+  /**
+   * A step that is let go of part way is a slip: the patient feels it, the step starts again, and the line says
+   * so. Nothing of the case changes — what is recorded of this patient is untouched either way.
+   */
+  let held = 0;
+  const slipped = (p: { place: string | null; progress: number } | null): void => {
+    const st = giving?.steps;
+    const was = held;
+    held = p?.progress ?? 0;
+    if (!st || !giving || was < 0.3 || held > 0.02) return;
+    st.tries = (st.tries ?? 1) + 1;
+    sound.cue("dull");
+    if (p?.place || giving.way.places[0]) view?.respond("wince", p?.place ?? giving.way.places[0]!);
+    line = stepLine(giving.v, true);
+    paint();
   };
 
   function gave(place: string): void {
@@ -353,6 +374,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     }
     if (g.steps && g.steps.at + 1 < g.steps.all.length) {
       const next = g.steps.all[++g.steps.at]!;
+      g.steps.tries = 1;
       g.way = { ...g.way, ...next };
       g.left = new Map(next.places.map((p) => [p, next.times]));
       line = stepLine(g.v);
@@ -369,7 +391,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     if (await act({ type: "intervene", interventionId: v.id })) {
       const s = host.state(), last = s.interventions[s.interventions.length - 1];
       const bad = s.interventions.length > before && last && (last.appropriateness === "contraindicated");
-      line = bad && v.harm ? { kind: "harm", title: tx(v.name), text: tx(v.harm) } : { kind: "found", title: tx(v.name), text: tx(v.response) || tx(v.dose) };
+      const mark = v.pattern ? { mark: { text: tx(PATTERN_NOTE), sources: v.pattern.sources } } : {};
+      line = bad && v.harm ? { kind: "harm", title: tx(v.name), text: tx(v.harm) } : { kind: "found", title: tx(v.name), text: tx(v.response) || tx(v.dose), ...mark };
     }
     hand = null;
     view?.setTool(null);
@@ -587,7 +610,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         [...treatmentsBy(c)].map(([kind, list]) => {
           const some = list.filter((v) => fits(tx(v.name), tx(v.dose)));
           return some.length
-            ? [h("h3", null, say(KIND[kind] ?? KIND.other!)), h("div", { class: "bd-list" }, some.map((v) => { const n = s.interventions.filter((r) => r.interventionId === v.id).length; return button([h("span", null, tx(v.name), v.dose ? h("small", null, tx(v.dose)) : null), n ? h("small", { class: "tick" }, say(TEXT.given, { n })) : null], () => start(v)); }))]
+            ? [h("h3", null, say(KIND[kind] ?? KIND.other!)), h("div", { class: "bd-list" }, some.map((v) => { const n = s.interventions.filter((r) => r.interventionId === v.id).length; return button([h("span", null, tx(v.name), v.dose ? h("small", null, tx(v.dose)) : null), v.pattern ? h("small", { class: "bd-typical" }, say(TEXT.typical)) : null, n ? h("small", { class: "tick" }, say(TEXT.given, { n })) : null], () => start(v)); }))]
             : null;
         }),
       );

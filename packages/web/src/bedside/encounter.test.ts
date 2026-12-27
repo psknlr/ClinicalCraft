@@ -150,3 +150,54 @@ describe("a treatment done step by step", () => {
     expect(procedure({ act: "needle", places: ["sternum"] })?.map((s) => s.id)).toEqual(["clean", "numb", "aspirate", "secure"]);
   });
 });
+
+describe("marks on the skin that outlast the stage they were found in", () => {
+  it("keeps a bruise, fainter, once the case has moved on, and lets a rash go with the record", () => {
+    const { c, scene } = load("cmcr-1067457");
+    const bruises = scene.signs.filter((x) => x.kind === "bruise");
+    expect(bruises.length, "the case has bruises to follow").toBeGreaterThan(0);
+    const first = createSession(c), later = { ...first, phase: c.phases[c.phases.length - 1]!.id };
+    const at = (s: SessionState, kind: string): { where: string; strength: number }[] =>
+      shownNow({ c, scene }, s).signs.filter((x) => x.kind === kind).map((x) => ({ where: x.at.join(","), strength: x.strength }));
+    const early = at(first, "bruise"), late = at(later, "bruise");
+    for (const b of early) {
+      const still = late.find((x) => x.where === b.where);
+      expect(still, "the bruise is still there").toBeTruthy();
+      expect(still!.strength, "fainter than it was").toBeLessThan(b.strength);
+      expect(still!.strength, "still visible").toBeGreaterThan(0.1);
+    }
+  });
+
+  it("keeps a scar as it is, and leaves what the record shows alone while it shows it", () => {
+    for (const id of ["cmcr-33632", "cmcr-860885"]) {
+      const { c, scene } = load(id);
+      const first = createSession(c), last = { ...first, phase: c.phases[c.phases.length - 1]!.id };
+      const now = shownNow({ c, scene }, first).signs, then = shownNow({ c, scene }, last).signs;
+      for (const kind of ["scar", "necrosis"]) {
+        const a = now.filter((x) => x.kind === kind), b = then.filter((x) => x.kind === kind);
+        if (!a.length) continue;
+        expect(b.length, `${id} keeps its ${kind}`).toBe(a.length);
+        if (kind === "scar") expect(b.map((x) => x.strength)).toEqual(a.map((x) => x.strength));
+      }
+    }
+  });
+});
+
+it("every typical treatment is something the learner can do with their hands", () => {
+  const files = readdirSync(new URL("patterns/", content)).map((f) => f.replace(/\.json$/, ""));
+  let n = 0;
+  for (const id of files) {
+    const p = ExamPatternsSchema.parse(json(`patterns/${id}.json`));
+    const { c, scene } = load(id);
+    for (const t of p.treat) {
+      const hand = treatHand(t.hand);
+      expect(hand, `${id} ${t.id}`).toBeTruthy();
+      for (const place of hand!.places) expect(PLACES[place], `${id} ${t.id} ${place}`).toBeTruthy();
+      const v = c.interventions.find((x) => x.id === t.id);
+      expect(v?.pattern?.sources.length, `${id} ${t.id} says it is typical`).toBeGreaterThan(0);
+      expect(scene.treat[t.id], `${id} ${t.id} is in the scene`).toBeTruthy();
+      n++;
+    }
+  }
+  expect(n, "there are typical treatments to check").toBeGreaterThan(100);
+});

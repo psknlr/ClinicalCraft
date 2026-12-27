@@ -160,6 +160,8 @@ export const STEP: Readonly<Record<string, LocalizedText>> = {
   clear: w("确认所有人离开病人，然后按住放电。", "See that everyone is clear of the patient, then hold to shock."),
   blood: w("在光圈处采血，按住。", "Take the blood at the ring and hold."),
   step: w("第 {n} 步，共 {total} 步", "Step {n} of {total}"),
+  again: w("第 {n} 次尝试", "try {n}"),
+  slipped: w("手松开了，这一步没有做完：{what}", "Your hand came away before that step was done: {what}"),
 };
 
 export const KIND: Readonly<Record<string, LocalizedText>> = {

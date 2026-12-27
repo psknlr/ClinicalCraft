@@ -72,10 +72,40 @@ export interface Bedside {
 }
 
 /** The patient as the session has them. `extra`: put on in an examination (a cuff, a probe). */
+/**
+ * Marks on the skin that do not go when the stage does. A scar stays; a wound, a dead patch or a lump is still
+ * there days later, fainter; a bruise fades away. How fast is this simulation's convention, not a measurement:
+ * each stage the case has passed takes the mark down by the amount below, no further than its floor.
+ */
+const HEALS: Partial<Record<SkinSign["kind"], { each: number; floor: number }>> = {
+  scar: { each: 1, floor: 1 },
+  striae: { each: 1, floor: 1 },
+  pigment: { each: 0.9, floor: 0.6 },
+  wound: { each: 0.75, floor: 0.35 },
+  ulcer: { each: 0.8, floor: 0.4 },
+  necrosis: { each: 0.9, floor: 0.6 },
+  crust: { each: 0.7, floor: 0.3 },
+  lump: { each: 0.85, floor: 0.4 },
+  bruise: { each: 0.55, floor: 0.15 },
+  purpura: { each: 0.5, floor: 0.12 },
+};
+
 export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientShown["worn"] = []): PatientShown {
+  const order = c.phases.map((p) => p.id);
+  const now = order.indexOf(s.phase);
+  /** How much of a mark is left: 1 while the record still shows it, less for each stage since, 0 once it is gone. */
+  const left = (x: (typeof scene.signs)[number]): number => {
+    if (pictured(c, s, x.from, x.through)) return 1;
+    const heals = HEALS[x.kind];
+    if (!heals || now < 0) return 0;
+    const was = order.findIndex((ph) => pictured(c, { ...s, phase: ph }, x.from, x.through));
+    if (was < 0 || was >= now) return 0;
+    return Math.max(heals.floor, Math.pow(heals.each, now - was));
+  };
   const signs: SkinSign[] = scene.signs
-    .filter((x) => pictured(c, s, x.from, x.through))
-    .map((x) => ({ kind: x.kind, at: x.at ?? PLACES[x.place!]!.at, size: x.size, strength: x.strength, ...(x.raised !== undefined ? { raised: x.raised / 1000 } : {}), ...(x.along ? { along: x.along } : {}) }));
+    .map((x) => ({ x, k: left(x) }))
+    .filter(({ k }) => k > 0)
+    .map(({ x, k }) => ({ kind: x.kind, at: x.at ?? PLACES[x.place!]!.at, size: x.size, strength: x.strength * k, ...(x.raised !== undefined ? { raised: (x.raised / 1000) * k } : {}), ...(x.along ? { along: x.along } : {}) }));
   const states: PatientShown["states"] = {};
   for (const x of scene.states) if (pictured(c, s, x.from, x.through)) states[x.what] = Math.max(states[x.what] ?? 0, x.amount);
   let worn = [...extra], drip = false, raise = patientPosture(c, s) === "lying" ? scene.raise : Math.max(scene.raise, 45);

@@ -20,6 +20,12 @@
       "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-18",
       "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
       "kind": "reference-range"
+    },
+    {
+      "id": "bts",
+      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
+      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -198,5 +204,38 @@
   ],
   "signs": [],
   "states": [],
-  "inWords": []
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-oxygen",
+      "phases": [
+        "initial",
+        "workup",
+        "discharge"
+      ],
+      "sources": [
+        "bts"
+      ],
+      "fits": [],
+      "risk": "low",
+      "kind": "oxygen",
+      "scope": "nursing",
+      "device": "nasal-cannula",
+      "name": {
+        "zh-CN": "鼻导管吸氧",
+        "en": "Oxygen by nasal cannulae"
+      },
+      "response": {
+        "zh-CN": "开始吸氧，监测血氧。",
+        "en": "The oxygen is running, and the saturation is watched."
+      },
+      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "hand": {
+        "act": "cannula-nose",
+        "places": [
+          "nose"
+        ]
+      }
+    }
+  ]
 }
