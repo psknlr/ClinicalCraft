@@ -50,6 +50,7 @@ import { Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, surfaceOf, undersurface, type Sight } from "./organs.js";
+import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
 import { Picker, type Hit } from "./pick.js";
 import { cameraChain } from "./post.js";
@@ -64,8 +65,6 @@ const SCOPE_RANGE = [0.18, 0.62] as const;
 /** Orbit limit about the scope's own view (radians). */
 const ORBIT = 0.3;
 const FOV = 58;
-/** Drawn pixels per CSS pixel on the slowest machine. */
-const LEAST_DENSITY = 0.5;
 /** Reach of a pull through tissue still attached, and once the specimen is free (m). */
 const PULL_REACH = 0.026;
 const PULL_REACH_FREE = 0.06;
@@ -964,29 +963,16 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   ro?.observe(canvas);
   resize();
-  /**
-   * A slow machine gets fewer pixels, then a plainer picture (no crevice shading, no thrown shadows), before it gets
-   * fewer frames; one without a graphics card gets both at once. A single hitch (another tab, a shader being
-   * prepared) does not count.
-   */
-  const pace = { sum: 0, n: 0, late: 0 };
+  const pacer = new Pacer({ density, plain: quality === "low" });
   function keepPace(raw: number): void {
-    pace.late = raw >= 0.5 ? pace.late + 1 : 0;
-    if (raw >= 3 || pace.late === 1) return;
-    pace.sum += raw;
-    pace.n++;
-    if (pace.n < 4 || (pace.n < 50 && pace.sum < 2.5)) return;
-    const mean = pace.sum / pace.n;
-    pace.sum = pace.n = 0;
-    if (mean < 0.03) return;
-    if (mean > 0.12 || (mean > 0.04 && density <= 0.6)) {
+    const next = pacer.frame(raw);
+    if (!next) return;
+    density = next.density;
+    if (next.plain) {
       chain.setQuality("low");
       lamp.castShadow = false;
     }
-    if (density > LEAST_DENSITY) {
-      density = Math.max(LEAST_DENSITY, density * (mean > 0.12 ? 0.6 : 0.82));
-      resize();
-    }
+    resize();
   }
 
   /* ---------------- update ---------------- */

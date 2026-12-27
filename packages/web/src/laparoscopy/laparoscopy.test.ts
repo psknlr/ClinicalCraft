@@ -10,6 +10,7 @@ import { Cover, type CoverRegion } from "./cover.js";
 import { displacement, motionUniforms } from "./deform.js";
 import { FORCE_AT, give, Hand, HOLD_S, pullForce } from "./hands.js";
 import { netBuffers, surfaceNets } from "./nets.js";
+import { LEAST_DENSITY, Pacer } from "./pace.js";
 import type { Hit, Target } from "./pick.js";
 import { clipPositions, onSpecimen, tubeField, tubeGeometry, type TubeSpec } from "./vessels.js";
 
@@ -197,5 +198,27 @@ describe("the moving field", () => {
     m.uFreed.value = 1;
     expect(displacement(m, new Vector3(1, 0, 0), 1, 0.2, new Vector3()).z).toBeCloseTo(0.01, 6);
     expect(displacement(m, new Vector3(1, 0, 0), 0.1, 0.2, new Vector3()).z).toBe(0); // the liver stays
+  });
+});
+
+describe("the pace", () => {
+  const feed = (p: Pacer, s: number, n: number) => Array.from({ length: n }, () => p.frame(s)).filter((x) => x !== null);
+
+  it("leaves a fast machine and a single hitch alone", () => {
+    const p = new Pacer({ density: 1.5, plain: false });
+    expect(feed(p, 1 / 60, 400)).toEqual([]);
+    expect(p.frame(6)).toBeNull(); // back from another tab
+    expect(feed(p, 1 / 60, 400)).toEqual([]);
+  });
+
+  it("takes pixels first, then the finer shading, from a slow one", () => {
+    const steps = feed(new Pacer({ density: 1.5, plain: false }), 0.045, 1000);
+    expect(steps[0]).toMatchObject({ plain: false });
+    expect(steps[0]!.density).toBeLessThan(1.5);
+    expect(steps[steps.length - 1]).toEqual({ density: LEAST_DENSITY, plain: true });
+  });
+
+  it("draws as lightly as it can within a few frames without a graphics card", () => {
+    expect(feed(new Pacer({ density: 1, plain: false }), 4.4, 3)).toEqual([{ density: LEAST_DENSITY, plain: true }]);
   });
 });
