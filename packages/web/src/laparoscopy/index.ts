@@ -106,6 +106,10 @@ interface Tool {
   /** Where its last step was, and for how long nothing has been asked of it since (s). */
   to: Vector3;
   idle: number;
+  /** How far its shaft and its tip are held aside to pass a holding grasper (m), and on which side of it: 1 in front, -1 behind. */
+  over: Vector3;
+  lift: Vector3;
+  side: number;
 }
 
 interface Grab {
@@ -558,8 +562,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
    * grasper it would otherwise go through (a grasper may touch what it holds). `last`: where it came from until now, kept while it will do.
    */
   function clearLine(port: Vector3, tip: Vector3, holds: boolean, last?: Vector3): Vector3 {
-    // what another instrument holds is not moved out of the way: a free one goes round it
-    const others = holds ? [] : [...toolset.values()].filter((o) => o.port.distanceToSquared(port) > 1e-10 && o.id === "grasper");
     const best = port.clone();
     let cost = Infinity;
     for (let i = 0; i <= 15; i += 3)
@@ -570,7 +572,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           tmpA.copy(tip).lerp(tmpC, t);
           if (insideSolid(tmpA)) c += 12;
           if (!(holds && t < 0.3) && inSpecimen(tmpA)) c += 10;
-          for (const o of others) if (offLine(tmpA, o.tip, o.from) < 0.0085) c += 25;
         }
         if (c < cost) {
           cost = c;
@@ -578,13 +579,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         }
       }
     return best;
-  }
-
-  /** Distance of a point from the line a–b. */
-  function offLine(p: Vector3, a: Vector3, b: Vector3): number {
-    const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
-    const t = clamp(((p.x - a.x) * abx + (p.y - a.y) * aby + (p.z - a.z) * abz) / (abx * abx + aby * aby + abz * abz || 1), 0, 1);
-    return Math.hypot(p.x - a.x - abx * t, p.y - a.y - aby * t, p.z - a.z - abz * t);
   }
 
   /** Where an idle instrument waits: back along its shaft from `to`, out of every organ. */
@@ -638,7 +632,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const from = clearLine(v3(s.from), to, s.instrument === "grasper");
         // it comes in along its own axis
         const rest = resting(to, from);
-        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0, age: 0, to: new Vector3(), idle: 0 };
+        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0, age: 0, to: new Vector3(), idle: 0, over: new Vector3(), lift: new Vector3(), side: 0 };
         toolset.set(s.port, t);
       }
       const worked = !(Math.abs(to.x - home.target.x) + Math.abs(to.y - home.target.y) + Math.abs(to.z - home.target.z) < 1e-9);
@@ -648,6 +642,61 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       t.idle = worked ? -1.6 : 0; // time to be seen at its work
       t.goal.copy(worked ? to.clone().addScaledVector(view.dir, -0.004) : resting(to, t.from));
     }
+  }
+
+  /**
+   * Two instruments never share a place. A free one that crosses a grasper holding tissue goes in front of it, or
+   * behind where it already is well behind, and keeps that side until they part: its tip and its shaft are moved
+   * square to the two axes by what is missing.
+   */
+  function passBy(port: string, t: Tool, dt: number): void {
+    const over = new Vector3(), lift = new Vector3();
+    let near = false;
+    if (!grabs.has(port))
+      for (const [p, o] of toolset) {
+        if (o === t || !grabs.has(p)) continue;
+        const need = t.radius + o.radius + 0.0012;
+        const along = o.from.clone().sub(o.tip), long = along.length();
+        along.divideScalar(long || 1);
+        const shaft = t.from.clone().sub(t.tip), reach = shaft.length();
+        shaft.divideScalar(reach || 1);
+        const r = t.tip.clone().sub(o.tip);
+        // the tip against the other's shaft: `front` is square to that shaft, on the scope's side
+        const front = view.dir.clone().negate().addScaledVector(along, view.dir.dot(along)).normalize();
+        const v = r.dot(along), depth = r.dot(front), aside = r.dot(tmpC.copy(front).cross(along));
+        const past = v < 0 ? v : 0;
+        const tipNear = v < long && Math.hypot(aside, past) < need;
+        // the two axes where they come closest
+        const n = shaft.clone().cross(along), square = n.lengthSq();
+        const cos = shaft.dot(along);
+        const s = square > 1e-4 ? (cos * v - r.dot(shaft)) / square : -1, u = v + cos * s;
+        const beyond = Math.max(0, -u);
+        const crossing = s > 0 && s < reach && u < long && beyond < need;
+        if (!tipNear && !crossing) continue;
+        n.normalize();
+        if (n.dot(front) < 0) n.negate();
+        const gap = r.dot(n);
+        near = true;
+        // in front, unless it is clear behind as it is; a little give before it changes over
+        const natural = crossing ? gap : depth;
+        t.side = natural < -need * (t.side < 0 ? 0.4 : 1.1) ? -1 : 1;
+        if (tipNear) {
+          const want = Math.sqrt(need * need - aside * aside - past * past);
+          if (depth * t.side < want) lift.addScaledVector(front, t.side * want - depth);
+        }
+        if (crossing) {
+          const want = Math.sqrt(need * need - beyond * beyond);
+          const have = gap + lift.dot(n) * (1 - s / reach);
+          if (have * t.side < want) over.addScaledVector(n, clamp((t.side * want - have) / Math.max(0.06, s / reach), -0.03, 0.12));
+        }
+      }
+    if (!near) t.side = 0;
+    over.clampLength(0, 0.12);
+    lift.clampLength(0, 0.014);
+    // aside in good time, back again slowly
+    const pace = ease(over.lengthSq() > t.over.lengthSq() ? 14 : 2, dt);
+    t.over.add(over.sub(t.over).multiplyScalar(pace).clampLength(0, 0.3 * dt)); // never a swing
+    t.lift.lerp(lift, ease(lift.lengthSq() > t.lift.lengthSq() ? 24 : 6, dt));
   }
 
   function placeTools(dt: number): void {
@@ -669,8 +718,9 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       t.from.lerp(t.fromGoal, ease(6, dt));
       t.age += dt;
       t.tip.lerp(t.goal, ease(g ? 30 : 3 + 13 * smooth(0.1, 0.7, t.age), dt));
-      t.root.position.copy(t.tip);
-      const back = tmpA.copy(t.from).sub(t.tip);
+      passBy(port, t, dt);
+      t.root.position.copy(t.tip).add(t.lift);
+      const back = tmpA.copy(t.from).add(t.over).sub(t.root.position);
       aim(t.root, tmpB.copy(back).negate(), view.up);
       t.shaft.position.z = -t.model.neck - Math.max(0.01, back.length());
       t.shaft.scale.z = Math.max(0.01, back.length());
