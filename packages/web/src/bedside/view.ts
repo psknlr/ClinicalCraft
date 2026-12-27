@@ -147,6 +147,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   const camera = new PerspectiveCamera(32, 1, 0.04, 20);
   /** A machine with no graphics card draws this view in seconds a frame: start it plain, before it has to catch up. */
   const software = ((): boolean => {
+    if (o.quality) return false; // the caller says how it should be drawn
     try {
       const gl = renderer.getContext();
       const ext = gl.getExtension("WEBGL_debug_renderer_info");

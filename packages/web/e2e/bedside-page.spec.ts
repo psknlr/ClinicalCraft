@@ -133,6 +133,20 @@ test("a typical examination is done by hand and says that it is synthetic, with 
   await picture(page, "typical");
   await page.locator(".bd-tools.acts button", { hasText: /^Notes/ }).click();
   await expect(page.locator(".bd-sheet .bd-typical")).toHaveCount(1);
+
+  // the monitor runs on the typical body model, and says so
+  await expect(page.locator(".bd-vitals")).toContainText(/HR/);
+  await expect(page.locator(".bd-vitals .bd-typical")).toContainText("synthetic");
+
+  // a cannula is a procedure: clean the skin, enter the vein, secure it — in that order
+  await page.locator(".bd-tools.acts button", { hasText: /^Treat/ }).click();
+  await page.locator(".bd-sheet .bd-list button", { hasText: /cannula/i }).first().click();
+  for (const step of ["Clean the skin", "Enter at the ring", "Hold the dressing"]) {
+    await expect(page.locator(".bd-words"), step).toContainText(step, { timeout: 240_000 });
+    await page.locator(".bd-words button", { hasText: /^Show me/ }).click();
+    await expect(page.locator(".bd-words"), `${step} done`).not.toContainText(step, { timeout: 240_000 });
+  }
+  await picture(page, "steps");
   expect(wrong).toEqual([]);
 });
 
