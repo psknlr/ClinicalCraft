@@ -131,7 +131,7 @@ test("a typical examination is done by hand and says that it is synthetic, with 
   await expect(page.locator(".bd-words .bd-typical")).toContainText("not reviewed by a clinician");
   await expect(page.locator(".bd-words .bd-typical a")).toHaveAttribute("href", /^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\//);
   await picture(page, "typical");
-  await page.locator(".bd-tools.acts button", { hasText: /^Chart/ }).click();
+  await page.locator(".bd-tools.acts button", { hasText: /^Notes/ }).click();
   await expect(page.locator(".bd-sheet .bd-typical")).toHaveCount(1);
   expect(wrong).toEqual([]);
 });
