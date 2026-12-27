@@ -139,8 +139,12 @@ void main() {
   }
   if (uAoOn > 0.5) {
     float ao = 0.0;
-    for (int i = 0; i < 4; i++) ao += texture2D(tAo, uv + vec2(float(i) - 1.5, mod(float(i), 2.0) * 2.0 - 1.0) * uAoPx).r;
-    ao *= 0.25;
+    // nine smooth taps, close to a tent: wide enough that the sampling pattern does not show
+    for (int i = 0; i < 9; i++) {
+      vec2 o = vec2(mod(float(i), 3.0) - 1.0, floor(float(i) / 3.0) - 1.0);
+      ao += texture2D(tAo, uv + o * 1.6 * uAoPx).r * (2.0 - abs(o.x)) * (2.0 - abs(o.y));
+    }
+    ao /= 16.0;
     /* what light is left in a crevice is red: it came through tissue */
     c *= mix(vec3(ao * ao * 0.9 + 0.02, ao * ao * ao, ao * ao * ao), vec3(1.0), ao);
   }
