@@ -99,7 +99,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   const said: { q: string; a: string; who: string }[] = [];
   const put: PatientShown["worn"][number][] = [];
   let view: BedsideView | null = null;
-  let demo = 0, landed = 0, speakTimer: ReturnType<typeof setTimeout> | null = null, dead = false;
+  let demo = 0, landed = 0, finds = 0, speakTimer: ReturnType<typeof setTimeout> | null = null, dead = false;
   const bed = { c, scene };
 
   /* ---------------- the page ---------------- */
@@ -221,6 +221,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       view?.show(shownNow(bed, host.state(), put));
     }
     const done = reached.mark(all, place);
+    finds += done.length;
     for (const x of done) await found(x);
     if (dead) return;
     if (!done.length) {
@@ -260,8 +261,16 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       const place = left[0];
       if (!place || !hand || (only && host.state().examined.includes(only.f.id) && !only.done)) break;
       go(place, [place]);
-      await pause(framed && turn ? 450 : 1100);
-      const at = view.where(place);
+      await pause(turn ? 250 : 500);
+      // the hand waits for the view to get there, however long this machine takes
+      for (let i = 0; i < 600 && me === demo && !dead && !view.settled(); i++) await pause(50);
+      let at = view.where(place);
+      if (!at && me === demo) {
+        view.frame(frameFor(place), place);
+        await pause(300);
+        for (let i = 0; i < 600 && me === demo && !dead && !view.settled(); i++) await pause(50);
+        at = view.where(place);
+      }
       if (!at || me !== demo) break;
       const from = { x: canvas.clientWidth * 0.72, y: canvas.clientHeight * 0.8 };
       if (!turn) for (let i = 0; i <= 18 && me === demo; i++) {
@@ -269,7 +278,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         view.point("move", from.x + (at.x - from.x) * e, from.y + (at.y - from.y) * e);
         await pause(20);
       }
-      const h1 = hand, times = h1.gesture === "tap-twice" ? 2 : 1;
+      const h1 = hand, known = finds, n = landed, times = h1.gesture === "tap-twice" ? 2 : 1;
       view.point("move", at.x, at.y);
       await pause(160);
       for (let i = 0; i < times && me === demo; i++) {
@@ -279,12 +288,13 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
           await pause(22);
         }
         // held until it counts: on a slow machine that takes longer than the clock says
-        const n = landed;
         await pause(h1.gesture === "hold" ? h1.seconds * 1000 + 350 : 230);
-        for (let late = 0; h1.gesture === "hold" && landed === n && late < 100 && me === demo && !dead; late++) await pause(100);
+        for (let late = 0; (h1.gesture === "hold" || h1.gesture === "drag") && landed === n && late < 600 && me === demo && !dead; late++) await pause(100);
         view.point("up", at.x, at.y);
         await pause(h1.id === "compress" ? 300 : 160);
       }
+      // what was found stays to be read; the next is shown when it is asked for
+      if (finds > known) break;
     }
   };
 
@@ -345,6 +355,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     const companion = voice === "companion" && c.patient.persona.companion;
     const name = tx(companion ? c.patient.persona.companion!.name : c.patient.displayName);
     speak(tx(item.answer), name, !companion && voice !== "none");
+    // on a phone the sheet would lie over the answer and the one who gives it
+    if (root.clientWidth < 720) sheet = null;
     said.push({ q: tx(item.question), a: tx(item.answer), who: name });
     query = "";
     framed = "";
@@ -524,6 +536,8 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   function paintSheet(): void {
     side.hidden = !sheet;
     root.classList.toggle("bd-open", !!sheet);
+    // on a narrow screen the sheet stands on the tray, so that another can be opened from it
+    side.style.bottom = sheet && root.clientWidth < 900 ? `${tray.offsetHeight + 12}px` : "";
     if (!sheet) return;
     const s = host.state(), at = side.scrollTop;
     const head = (x: LocalizedText): Child => h("header", null, h("h2", null, say(x)), button("×", () => { sheet = null; paint(); }, { class: "x", "aria-label": say(TEXT.close) }));

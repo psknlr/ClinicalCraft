@@ -92,9 +92,9 @@ test("a patient is examined and treated by hand @bedside-hand", async ({ page })
   await expect(page.locator(".bd-ring")).toBeHidden({ timeout: 60_000 });
   await page.mouse.up();
 
-  // the rest is shown: every finding of this tool arrives
+  // the rest is shown, up to the next finding
   await page.locator(".bd-words button", { hasText: /^Show me/ }).click();
-  await expect(page.locator(".bd-words .found")).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator(".bd-words .found")).toBeVisible({ timeout: 240_000 });
   await picture(page, "found");
   expect(wrong).toEqual([]);
 });
@@ -111,8 +111,13 @@ test("words, tests and treatments work, and the page fits a phone @bedside-phone
   await picture(page, "phone-talk");
   await page.locator(".bd-sheet .bd-list button").first().click();
   await expect(page.locator(".bd-words .said")).toBeVisible();
+  await expect(page.locator(".bd-sheet")).toBeHidden(); // it would lie over the answer
+  await picture(page, "phone-said");
   await page.locator(".bd-tools.acts button", { hasText: /^Treat/ }).click();
   await expect(page.locator(".bd-sheet .bd-list button").first()).toBeVisible();
+  // from one sheet to another, without shutting the first
+  await page.locator(".bd-tools.acts button", { hasText: /^Tests/ }).click();
+  await expect(page.locator(".bd-sheet article").first()).toBeVisible();
   expect(wrong).toEqual([]);
 });
 
@@ -145,7 +150,7 @@ test.describe("in the app", () => {
     await picture(page, "app");
     await win.locator(".bd-tools:not(.acts) button").first().click();
     await win.locator(".bd-words button", { hasText: /^Show me/ }).click();
-    await expect(win.locator(".bd-words .found")).toBeVisible({ timeout: 120_000 });
+    await expect(win.locator(".bd-words .found")).toBeVisible({ timeout: 240_000 });
     expect(await page.evaluate(() => (window as any).__QA__.game.session.session.state.examined.length)).toBeGreaterThan(0);
     await picture(page, "app-found");
     expect(wrong).toEqual([]);

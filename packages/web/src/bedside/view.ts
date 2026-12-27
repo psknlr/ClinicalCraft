@@ -117,6 +117,8 @@ export interface BedsideView {
   tick(dt: number): void;
   /** Where a place is on the canvas (CSS pixels; null: behind or out of the picture). */
   where(place: string): { x: number; y: number } | null;
+  /** Whether the view has come to rest where it was sent. */
+  settled(): boolean;
   /** The pointer, for a caller that has its own (a demonstration, a test). */
   point(kind: "move" | "down" | "up", x: number, y: number): void;
   dispose(): void;
@@ -982,7 +984,8 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     if (Math.abs(cw * density - w) > 1 || Math.abs(ch * density - h) > 1) resize();
     const dt = last ? (now - last) / 1000 : 0.016;
     last = now;
-    step(Math.min(0.08, dt));
+    // (every movement here is good for long steps: a slow machine shows fewer pictures, not a slower patient)
+    step(Math.min(0.5, dt));
     render();
     const next = pacer.frame(dt);
     if (next) {
@@ -1084,6 +1087,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       if (v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null;
       return { x: ((v.x + 1) / 2) * canvas.clientWidth, y: ((1 - v.y) / 2) * canvas.clientHeight };
     },
+    settled: () => eye.target.distanceTo(goal.target) < 0.006 && Math.abs(eye.yaw - goal.yaw) < 0.012 && Math.abs(eye.pitch - goal.pitch) < 0.012 && Math.abs(eye.dist - goal.dist) < 0.012 && Math.abs(raise - raiseTo) <= 0.05,
     point,
     dispose() {
       running = false;
