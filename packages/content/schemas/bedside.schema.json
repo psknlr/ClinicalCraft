@@ -243,6 +243,13 @@
                 },
                 "minItems": 1,
                 "maxItems": 12
+              },
+              "through": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 6
               }
             },
             "required": [
@@ -311,6 +318,13 @@
                 },
                 "minItems": 1,
                 "maxItems": 12
+              },
+              "through": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Id"
+                },
+                "maxItems": 6
               }
             },
             "required": [

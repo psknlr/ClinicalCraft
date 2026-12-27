@@ -74,10 +74,10 @@ export interface Bedside {
 /** The patient as the session has them. `extra`: put on in an examination (a cuff, a probe). */
 export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientShown["worn"] = []): PatientShown {
   const signs: SkinSign[] = scene.signs
-    .filter((x) => pictured(c, s, x.from))
+    .filter((x) => pictured(c, s, x.from, x.through))
     .map((x) => ({ kind: x.kind, at: x.at ?? PLACES[x.place!]!.at, size: x.size, strength: x.strength, ...(x.raised !== undefined ? { raised: x.raised / 1000 } : {}), ...(x.along ? { along: x.along } : {}) }));
   const states: PatientShown["states"] = {};
-  for (const x of scene.states) if (pictured(c, s, x.from)) states[x.what] = Math.max(states[x.what] ?? 0, x.amount);
+  for (const x of scene.states) if (pictured(c, s, x.from, x.through)) states[x.what] = Math.max(states[x.what] ?? 0, x.amount);
   let worn = [...extra], drip = false, raise = patientPosture(c, s) === "lying" ? scene.raise : Math.max(scene.raise, 45);
   for (const r of s.interventions) {
     const t = scene.treat[r.interventionId];

@@ -11,6 +11,9 @@
       "from": [
         "skin",
         "reassess-2h"
+      ],
+      "through": [
+        "results"
       ]
     },
     {

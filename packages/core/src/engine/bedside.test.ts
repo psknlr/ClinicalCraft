@@ -1,7 +1,8 @@
 /** Drafted bedside scenes: how an examination is done and a treatment given, read from the case's own words. */
 import { describe, expect, it } from "vitest";
 import type { ExamFinding, Intervention } from "../schema/index.js";
-import { draftExam, draftTreatment } from "./bedside.js";
+import { bedsideIssues, draftBedside, draftExam, draftTreatment, pictured } from "./bedside.js";
+import type { CaseDefinition } from "../schema/index.js";
 
 const both = (en: string) => ({ en, "zh-CN": en });
 const finding = (system: ExamFinding["system"], maneuver: string, text: string): ExamFinding => ({ id: "x", system, maneuver: both(maneuver), finding: both(text) }) as ExamFinding;
@@ -29,5 +30,19 @@ describe("drafted treatments", () => {
     expect(draftTreatment(treatment("medication", "Aspirin", "300 mg oral"))).toEqual({ act: "swallow", places: ["mouth"] });
     expect(draftTreatment(treatment("oxygen", "Nasal cannula", "2 L/min")).act).toBe("cannula-nose");
     expect(draftTreatment(treatment("consult", "Call the surgeon")).act).toBe("call");
+  });
+});
+
+describe("a sign the record leaves out between two findings of it", () => {
+  const found = (id: string, phase: string): ExamFinding => ({ ...finding("skin", "Look at the skin", "Yellow."), id, phases: [phase] });
+  const c = { id: "x", phases: [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }], patient: { posture: "lying" }, exam: [found("first", "a"), found("later", "c")], interventions: [] } as unknown as CaseDefinition;
+  const scene = (through: string[]) => ({ ...draftBedside(c), states: [{ what: "yellow" as const, amount: 0.6, from: ["first", "later"], through }] });
+  it("is still seen there", () => {
+    expect(["a", "b", "c", "d"].map((phase) => pictured(c, { phase }, ["first", "later"], ["b"]))).toEqual([true, true, true, false]);
+    expect(bedsideIssues(c, scene(["b"])).filter((x) => /carried/.test(x))).toEqual([]);
+  });
+  it("is never carried past the last finding of it", () => {
+    expect(bedsideIssues(c, scene(["d"])).join()).toMatch(/does not lie between/);
+    expect(bedsideIssues(c, scene(["nowhere"])).join()).toMatch(/does not lie between/);
   });
 });

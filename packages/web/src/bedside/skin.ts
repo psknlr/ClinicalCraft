@@ -231,6 +231,8 @@ vec3 skinColour() {
   mel += 0.75 * (1.0 - smoothstep(0.018, 0.030, mole.x));
   col *= mix(vec3(1.0), vec3(0.58, 0.43, 0.34), clamp(mel, 0.0, 1.0));
   col *= mix(vec3(1.06, 1.055, 1.04), vec3(1.00, 0.70, 0.66), clamp(blood, 0.0, 1.0));
+  /* old skin is thinner and paler, its colour less even and less warm */
+  col = mix(col, vec3(dot(col, vec3(0.35, 0.50, 0.15))) * vec3(1.10, 1.0, 0.90), 0.34 * uAge.x * uAge.x);
   /* the hollow of the eye is darker and bluer */
   float socket = exp(-pow(length((vec2(ax, c.y) - vec2(0.33, 7.17)) * vec2(0.8, 1.5)), 2.0) * 26.0) * smoothstep(0.9, 1.15, c.z);
   col *= mix(vec3(1.0), vec3(0.80, 0.72, 0.74), socket * (0.35 + 0.35 * uAge.x));

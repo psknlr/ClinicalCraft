@@ -11,6 +11,9 @@
       "from": [
         "skin-eyes",
         "skin-review"
+      ],
+      "through": [
+        "workup"
       ]
     },
     {

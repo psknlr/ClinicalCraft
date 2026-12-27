@@ -26,6 +26,7 @@ act goes through the case engine. It is `packages/web/src/bedside/` (the picture
 | `signs[]` | Something on the skin: `kind`, `place` or `at`, `size`, `strength`, `raised` (mm), `along`, `from`. |
 | `pregnant` | A pregnancy that shows: `weeks` and the `phases` it shows in. |
 | `without` | A limb the case says was lost. |
+| `through` | (on a sign or state) phases that lie between two of its `from` findings: it is still there, though the record doesn't repeat it. Checked. |
 | `states[]` | Something about the whole patient: `what`, `amount` 0–1, `from`. |
 | `exam{}` | Each finding: `tool`, `places` (all of them must be reached), and `ask`, `sound`, `response`. |
 | `treat{}` | Each treatment: `act` and `places`. |

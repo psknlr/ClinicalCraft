@@ -173,13 +173,19 @@ export function bedsideIssues(c: CaseDefinition, s: BedsideScene): string[] {
     if (!["ask", "speak", "private"].includes(e.tool) && !e.places.length) out.push(`examination "${id}" has no place`);
   }
   for (const [i, x] of [...s.signs, ...s.states].entries()) for (const id of x.from) if (!findings.has(id)) out.push(`sign ${i + 1} comes from "${id}", which the case does not record`);
+  // carried on only between two findings that both have it: a gap in the notes, never a guess at what came after
+  const order = c.phases.map((p) => p.id);
+  for (const [i, x] of [...s.signs, ...s.states].entries()) for (const p of x.through ?? []) {
+    const at = order.indexOf(p), seen = x.from.flatMap((id) => findings.get(id)?.phases ?? []).map((q) => order.indexOf(q));
+    if (at < 0 || !seen.some((q) => q < at) || !seen.some((q) => q > at)) out.push(`sign ${i + 1} is carried through "${p}", which does not lie between two findings of it`);
+  }
   for (const p of s.pregnant?.phases ?? []) if (!c.phases.some((x) => x.id === p)) out.push(`no phase "${p}" in the case`);
   return out;
 }
 
 /** Whether something that pictures these findings can be seen in the session's phase now. */
-export function pictured(c: CaseDefinition, state: Pick<SessionState, "phase">, from: readonly string[]): boolean {
-  return from.some((id) => {
+export function pictured(c: CaseDefinition, state: Pick<SessionState, "phase">, from: readonly string[], through: readonly string[] = []): boolean {
+  return through.includes(state.phase) || from.some((id) => {
     const f = c.exam.find((x) => x.id === id);
     return !!f && (!f.phases?.length || f.phases.includes(state.phase));
   });

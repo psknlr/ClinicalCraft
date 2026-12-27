@@ -80,12 +80,14 @@ export const BedsideSignSchema = z
     along: Point.optional(),
     /** The examination findings of the case it pictures: shown only in phases that have one of them. */
     from: FromSchema,
+    /** Phases between two of those findings, where it is still there though nobody writes it down again. */
+    through: z.array(IdSchema).max(6).optional(),
   })
   .strict()
   .refine((s) => (s.place === undefined) !== (s.at === undefined), { message: "a sign has a place or a point, not both" });
 export type BedsideSign = z.infer<typeof BedsideSignSchema>;
 
-export const BedsideStateSchema = z.object({ what: z.enum(BODY_STATES), amount: z.number().min(0.05).max(1).default(0.7), from: FromSchema }).strict();
+export const BedsideStateSchema = z.object({ what: z.enum(BODY_STATES), amount: z.number().min(0.05).max(1).default(0.7), from: FromSchema, /** As for a sign. */ through: z.array(IdSchema).max(6).optional() }).strict();
 
 export const BedsideSceneSchema = z
   .object({

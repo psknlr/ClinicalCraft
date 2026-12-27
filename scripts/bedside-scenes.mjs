@@ -36,7 +36,7 @@ for (const [id, n] of Object.entries(JSON.parse(fs.readFileSync(file, "utf8"))))
   if (n.pregnant !== undefined) s.pregnant = n.pregnant;
   if (n.without !== undefined) s.without = n.without;
   s.signs = n.signs ?? [];
-  s.states = (n.states ?? []).map(([what, amount, from]) => ({ what, amount, from }));
+  s.states = (n.states ?? []).map(([what, amount, from, through]) => ({ what, amount, from, ...(through ? { through } : {}) }));
   for (const [k, [tool, places = [], more = {}]] of Object.entries(n.exam ?? {})) {
     if (!s.exam[k]) issues.push(`no examination "${k}"`);
     const keep = s.exam[k]?.tool === tool ? { sound: s.exam[k].sound, response: s.exam[k].response } : {};
