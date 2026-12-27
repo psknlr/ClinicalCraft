@@ -1,0 +1,162 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653404",
+  "caseVersion": "1.1.2",
+  "raise": 25,
+  "signs": [
+    {
+      "kind": "necrosis",
+      "at": [
+        -2.49,
+        -7.92,
+        1.42
+      ],
+      "size": [
+        0.05,
+        0.12,
+        0.05
+      ],
+      "strength": 1,
+      "from": [
+        "foot"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -1.95,
+        -5.6,
+        0
+      ],
+      "size": [
+        0.85,
+        2,
+        0.9
+      ],
+      "strength": 1,
+      "raised": 5,
+      "from": [
+        "foot"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "ankle-right",
+      "size": [
+        0.5,
+        0.55,
+        0.6
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "foot"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -2.2,
+        -7.7,
+        0.85
+      ],
+      "size": [
+        0.55,
+        0.4,
+        0.85
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "foot"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "foot": {
+      "tool": "feel",
+      "places": [
+        "toe-right",
+        "foot-right",
+        "ankle-right",
+        "calf-right"
+      ],
+      "response": "wince"
+    },
+    "other-lesions": {
+      "tool": "private",
+      "places": []
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "vancomycin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "directed-abx": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "immunology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "ivig-replacement": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "vaccine-plan": {
+      "act": "tell",
+      "places": []
+    },
+    "steroid-eczema": {
+      "act": "sign",
+      "places": []
+    },
+    "hsct-now": {
+      "act": "call",
+      "places": []
+    },
+    "live-vaccine": {
+      "act": "sign",
+      "places": []
+    },
+    "stop-at-discharge": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "other-lesions",
+      "why": "The ulcers are over the pubic area and the buttocks, which are never uncovered."
+    }
+  ]
+}

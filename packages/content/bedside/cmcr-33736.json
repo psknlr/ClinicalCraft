@@ -1,0 +1,185 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33736",
+  "caseVersion": "1.1.1",
+  "raise": 20,
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "calf-right",
+      "size": [
+        0.75,
+        1.3,
+        0.75
+      ],
+      "strength": 1,
+      "raised": 5,
+      "from": [
+        "leg-look"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -1.78,
+        -5,
+        0.05
+      ],
+      "size": [
+        0.95,
+        1.7,
+        1.05
+      ],
+      "strength": 1,
+      "from": [
+        "leg-look"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.6,
+      "from": [
+        "leg-feel"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "leg-look": {
+      "tool": "look",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "calf-left",
+        "calf-right"
+      ]
+    },
+    "leg-feel": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right"
+      ],
+      "response": "wince"
+    },
+    "pulses": {
+      "tool": "feel",
+      "places": [
+        "groin-left",
+        "groin-right",
+        "knee-left",
+        "knee-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "groin": {
+      "tool": "feel",
+      "places": [
+        "groin-left",
+        "groin-right"
+      ],
+      "response": "wince"
+    },
+    "leg-movement": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-legs",
+      "response": "weak-right"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "analgesia": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "vascular-surgeon": {
+      "act": "call",
+      "places": []
+    },
+    "beta-blocker": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "emergency-surgery": {
+      "act": "call",
+      "places": []
+    },
+    "fasciotomy": {
+      "act": "team",
+      "places": []
+    },
+    "limb-flow-check": {
+      "act": "team",
+      "places": []
+    },
+    "reperfusion-watch": {
+      "act": "sign",
+      "places": []
+    },
+    "follow-up-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "genetics-referral": {
+      "act": "call",
+      "places": []
+    },
+    "thrombolysis": {
+      "act": "team",
+      "places": []
+    },
+    "heparin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "blind-embolectomy": {
+      "act": "team",
+      "places": []
+    },
+    "delay-48h": {
+      "act": "sign",
+      "places": []
+    },
+    "stent-graft-instead": {
+      "act": "team",
+      "places": []
+    },
+    "icu-observation": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

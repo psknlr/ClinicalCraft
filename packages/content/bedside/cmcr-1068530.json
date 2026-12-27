@@ -1,0 +1,149 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1068530",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "supraclavicular-left",
+      "size": [
+        0.07,
+        0.07,
+        0.2
+      ],
+      "strength": 1,
+      "raised": 3.5,
+      "from": [
+        "node-exam"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "node-exam": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "abdomen-exam": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "hip-spine-exam": {
+      "tool": "feel",
+      "places": [
+        "hip-right"
+      ],
+      "response": "wince"
+    },
+    "legs-exam": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    }
+  },
+  "treat": {
+    "analgesia": {
+      "act": "sign",
+      "places": []
+    },
+    "palliative-rt": {
+      "act": "call",
+      "places": []
+    },
+    "dental-review": {
+      "act": "call",
+      "places": []
+    },
+    "bone-agent": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oncology-review": {
+      "act": "call",
+      "places": []
+    },
+    "palliative-care": {
+      "act": "call",
+      "places": []
+    },
+    "genetics-referral": {
+      "act": "call",
+      "places": []
+    },
+    "mscc-advice": {
+      "act": "tell",
+      "places": []
+    },
+    "advise-admission": {
+      "act": "tell",
+      "places": []
+    },
+    "mscc-referral": {
+      "act": "call",
+      "places": []
+    },
+    "dexamethasone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "capacity-discussion": {
+      "act": "tell",
+      "places": []
+    },
+    "rt-summary": {
+      "act": "call",
+      "places": []
+    },
+    "adrenal-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "routine-review": {
+      "act": "sign",
+      "places": []
+    },
+    "diuretic": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "admit-against-will": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge-from-care": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "abdomen-exam",
+      "why": "What the stoma looks like and where the scars run are not recorded, and there is no sign for a stoma; both are told."
+    },
+    {
+      "id": "hip-spine-exam",
+      "why": "The lumbar spine lies against the bed, so its tenderness is told; the hip is pressed."
+    }
+  ]
+}

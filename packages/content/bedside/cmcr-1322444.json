@@ -1,0 +1,89 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1322444",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "consciousness-speech": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "cranial-nerves": {
+      "tool": "ask",
+      "places": [],
+      "ask": "follow-finger"
+    },
+    "power": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    },
+    "coordination": {
+      "tool": "ask",
+      "places": [],
+      "ask": "finger-nose",
+      "response": "unsteady"
+    }
+  },
+  "treat": {
+    "aspirin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "clopidogrel": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "neurovascular-mdt": {
+      "act": "call",
+      "places": []
+    },
+    "physiotherapy": {
+      "act": "call",
+      "places": []
+    },
+    "risk-factor-advice": {
+      "act": "tell",
+      "places": []
+    },
+    "urgent-neuro-review": {
+      "act": "call",
+      "places": []
+    },
+    "b-vitamins": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "alteplase": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "endovascular-recanalisation": {
+      "act": "team",
+      "places": []
+    },
+    "heparin-anticoagulation": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "neurointerventional-embolisation": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": []
+}

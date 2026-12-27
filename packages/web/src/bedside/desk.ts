@@ -295,7 +295,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
       paint();
       return;
     }
-    const worn = shownNow(bed, host.state(), put).worn.find((x) => x.id === "cannula");
+    const worn = shownNow(bed, host.state(), put).worn.filter((x) => x.id === "cannula").sort((a, b) => Number(/wrist/.test(a.place)) - Number(/wrist/.test(b.place)))[0];
     // into a vein: by the cannula that is there
     const t1 = scene.treat[v.id]!;
     const places = (t1.act === "inject" || t1.act === "infuse") && worn && way.places.every((p) => /forearm|elbow|hand|wrist/.test(p)) ? [worn.place] : way.places;

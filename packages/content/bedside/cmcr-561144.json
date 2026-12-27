@@ -1,0 +1,202 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-561144",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "responsiveness"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.75,
+      "from": [
+        "breathing"
+      ]
+    },
+    {
+      "what": "convulsing",
+      "amount": 0.9,
+      "from": [
+        "convulsions"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "icu-support"
+      ]
+    }
+  ],
+  "exam": {
+    "responsiveness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "epigastrium"
+      ]
+    },
+    "convulsions": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-left",
+        "hand-right"
+      ]
+    },
+    "central-pulse": {
+      "tool": "feel",
+      "places": [
+        "neck-vein-left"
+      ]
+    },
+    "pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    },
+    "line-site": {
+      "tool": "look",
+      "places": [
+        "neck-vein-right"
+      ]
+    },
+    "icu-support": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    }
+  },
+  "treat": {
+    "remove-line": {
+      "act": "dress",
+      "places": [
+        "neck-vein-right"
+      ]
+    },
+    "head-down-tilt": {
+      "act": "lie-flat",
+      "places": []
+    },
+    "lie-flat": {
+      "act": "lie-flat",
+      "places": []
+    },
+    "sit-up": {
+      "act": "raise-bed",
+      "places": []
+    },
+    "call-help": {
+      "act": "call",
+      "places": []
+    },
+    "seal-site": {
+      "act": "press",
+      "places": [
+        "neck-vein-right"
+      ]
+    },
+    "oxygen-nrb": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "benzodiazepine": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "intubation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "icu-transfer": {
+      "act": "sign",
+      "places": []
+    },
+    "hyperbaric-consult": {
+      "act": "call",
+      "places": []
+    },
+    "hbot": {
+      "act": "sign",
+      "places": []
+    },
+    "alteplase": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "heparin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "incident-report": {
+      "act": "sign",
+      "places": []
+    },
+    "rehab-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "convulsions",
+      "why": "The jerking of a convulsion is not drawn: told."
+    },
+    {
+      "id": "pupils",
+      "why": "The pupils are drawn equal; the right one's sluggish reaction is told."
+    },
+    {
+      "id": "line-site",
+      "why": "The puncture is hidden under ordinary tape, so no wound is drawn: told."
+    },
+    {
+      "id": "icu-support",
+      "why": "The breathing tube and the ventilator are told."
+    }
+  ]
+}

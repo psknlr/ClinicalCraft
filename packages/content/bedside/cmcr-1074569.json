@@ -1,0 +1,89 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1074569",
+  "caseVersion": "1.1.2",
+  "raise": 50,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "performance-status": {
+      "tool": "speak",
+      "places": []
+    },
+    "lymph-nodes": {
+      "tool": "feel",
+      "places": [
+        "neck",
+        "supraclavicular-left",
+        "supraclavicular-right",
+        "groin-left",
+        "groin-right"
+      ]
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "epigastrium",
+        "umbilical"
+      ]
+    }
+  },
+  "treat": {
+    "mdt-referral": {
+      "act": "call",
+      "places": []
+    },
+    "refer-primary-resection": {
+      "act": "call",
+      "places": []
+    },
+    "conversion-chemo": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "palliative-capecitabine": {
+      "act": "sign",
+      "places": []
+    },
+    "simultaneous-resection": {
+      "act": "call",
+      "places": []
+    },
+    "refer-hepatectomy": {
+      "act": "call",
+      "places": []
+    },
+    "continue-until-cr": {
+      "act": "sign",
+      "places": []
+    },
+    "post-hepatectomy-chemo": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abandon-surgery-chemo": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "post-recurrence-chemo": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "lymph-nodes",
+      "why": "The armpits lie under the gown; nothing was felt there either, and that is told."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1423434",
+  "caseVersion": "1.1.2",
+  "raise": 35,
+  "signs": [],
+  "states": [
+    {
+      "what": "neck-veins-full",
+      "amount": 0.6,
+      "from": [
+        "neck"
+      ]
+    },
+    {
+      "what": "swollen-legs",
+      "amount": 0.3,
+      "from": [
+        "legs"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right",
+        "forehead"
+      ]
+    },
+    "neck": {
+      "tool": "feel",
+      "places": [
+        "neck-vein-right",
+        "upper-belly-right"
+      ]
+    },
+    "chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "cardiac": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "murmur-systolic"
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "urine-look": {
+      "tool": "private",
+      "places": []
+    },
+    "urine-look-followup": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "amiodarone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "warfarin-reduce": {
+      "act": "sign",
+      "places": []
+    },
+    "warfarin-continue": {
+      "act": "sign",
+      "places": []
+    },
+    "digoxin-reduce": {
+      "act": "sign",
+      "places": []
+    },
+    "inr-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "pharmacist": {
+      "act": "call",
+      "places": []
+    },
+    "hold-warfarin": {
+      "act": "sign",
+      "places": []
+    },
+    "vitk-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "vitk-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "pcc": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "restart-warfarin": {
+      "act": "sign",
+      "places": []
+    },
+    "stop-amiodarone": {
+      "act": "sign",
+      "places": []
+    },
+    "bleeding-education": {
+      "act": "tell",
+      "places": []
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "urine-look",
+      "why": "It is the urine that is looked at, not the body; its colour is told."
+    },
+    {
+      "id": "urine-look-followup",
+      "why": "It is the urine that is looked at, not the body; its colour is told."
+    }
+  ]
+}

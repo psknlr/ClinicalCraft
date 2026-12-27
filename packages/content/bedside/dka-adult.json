@@ -65,6 +65,13 @@
       "from": [
         "ex-general"
       ]
+    },
+    {
+      "what": "breathing-deep",
+      "amount": 0.9,
+      "from": [
+        "ex-breathing-pattern"
+      ]
     }
   ],
   "exam": {

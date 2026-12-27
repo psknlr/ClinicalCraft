@@ -1,0 +1,198 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1067495",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "distended",
+      "amount": 0.91,
+      "from": [
+        "fetal-heart"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.7,
+      "from": [
+        "postpartum-consciousness"
+      ]
+    },
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "icu-consciousness"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "icu-inspection"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-left",
+        "forearm-right",
+        "umbilical"
+      ]
+    },
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "forehead"
+      ]
+    },
+    "fetal-heart": {
+      "tool": "listen",
+      "places": [
+        "umbilical"
+      ]
+    },
+    "postpartum-consciousness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "icu-inspection": {
+      "tool": "look",
+      "places": [
+        "mouth"
+      ]
+    },
+    "icu-consciousness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "haematology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "tpe": {
+      "act": "team",
+      "places": []
+    },
+    "methylprednisolone": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "magnesium-sulfate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "labetalol": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "platelet-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ffp-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "red-cell-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "anaesthesia-review": {
+      "act": "call",
+      "places": []
+    },
+    "neuraxial-block": {
+      "act": "team",
+      "places": []
+    },
+    "caesarean-section": {
+      "act": "team",
+      "places": []
+    },
+    "neonatal-team": {
+      "act": "call",
+      "places": []
+    },
+    "critical-care-transfer": {
+      "act": "sign",
+      "places": []
+    },
+    "rituximab": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "alteplase": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "noradrenaline": {
+      "act": "infuse",
+      "places": [
+        "neck-vein-right"
+      ]
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "fetal-heart",
+      "why": "The baby's heart is not what the stethoscope's sound plays (that goes at the mother's own rate); its rate is told."
+    },
+    {
+      "id": "icu-inspection",
+      "why": "The breathing tube and the vasopressor pump are equipment, not signs on her body; they are told."
+    },
+    {
+      "id": "postpartum-consciousness",
+      "why": "The episodes come and go; the picture shows one dulled state and the words say that they recur."
+    }
+  ]
+}

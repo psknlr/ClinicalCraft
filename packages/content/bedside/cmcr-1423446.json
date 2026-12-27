@@ -1,0 +1,146 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1423446",
+  "caseVersion": "1.1.2",
+  "raise": 35,
+  "signs": [],
+  "states": [
+    {
+      "what": "sweating",
+      "amount": 1,
+      "from": [
+        "reaction-signs"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.85,
+      "from": [
+        "reaction-signs"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.35,
+      "from": [
+        "reaction-signs"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "reaction-signs": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "recovered-signs": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "followup-signs": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    }
+  },
+  "treat": {
+    "potassium-replacement": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "iv-rehydration": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "withhold-repaglinide": {
+      "act": "sign",
+      "places": []
+    },
+    "glucose-monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "omeprazole-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "levofloxacin-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "stop-levofloxacin": {
+      "act": "apply",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iv-dextrose": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "glucose-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-sugar": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oral-meal": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "glucagon-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "adrenaline-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "restart-levofloxacin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adr-report": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44614",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [
+    {
+      "kind": "purpura",
+      "place": "shin-left",
+      "size": [
+        0.9,
+        1.7,
+        0.9
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "shin-right",
+      "size": [
+        0.9,
+        1.7,
+        0.9
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "forearm-left",
+      "size": [
+        0.6,
+        0.9,
+        0.7
+      ],
+      "strength": 0.35,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "forearm-right",
+      "size": [
+        0.6,
+        0.9,
+        0.7
+      ],
+      "strength": 0.35,
+      "from": [
+        "skin"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "general-look"
+      ]
+    }
+  ],
+  "exam": {
+    "temperature": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "general-look": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "liver": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-right"
+      ]
+    },
+    "spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left"
+      ]
+    },
+    "gait": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk",
+      "response": "cannot"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ibuprofen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hydration": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "allopurinol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "red-cells": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "platelets": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "steroid-now": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ewing-relapse-chemo": {
+      "act": "sign",
+      "places": []
+    },
+    "pathology-review": {
+      "act": "call",
+      "places": []
+    },
+    "haem-onc-referral": {
+      "act": "call",
+      "places": []
+    },
+    "lp-intrathecal": {
+      "act": "team",
+      "places": []
+    },
+    "all-induction": {
+      "act": "sign",
+      "places": []
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "liver",
+      "why": "The liver is under the gown a child keeps on; it is felt through the cloth and told."
+    },
+    {
+      "id": "spleen",
+      "why": "The spleen is under the gown a child keeps on; it is felt through the cloth and told."
+    }
+  ]
+}

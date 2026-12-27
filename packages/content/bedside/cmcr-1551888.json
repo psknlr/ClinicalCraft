@@ -1,0 +1,70 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551888",
+  "caseVersion": "1.1.1",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {},
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "iv-loop-diuretic": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "daily-weights": {
+      "act": "sign",
+      "places": []
+    },
+    "heart-team-referral": {
+      "act": "call",
+      "places": []
+    },
+    "hepatology-review": {
+      "act": "call",
+      "places": []
+    },
+    "addiction-support": {
+      "act": "call",
+      "places": []
+    },
+    "consent-surgery": {
+      "act": "tell",
+      "places": []
+    },
+    "warfarin-postop": {
+      "act": "sign",
+      "places": []
+    },
+    "ie-prevention": {
+      "act": "tell",
+      "places": []
+    },
+    "discharge-diuretics": {
+      "act": "sign",
+      "places": []
+    },
+    "empirical-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "balloon-dilation": {
+      "act": "call",
+      "places": []
+    },
+    "warfarin-aspirin": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

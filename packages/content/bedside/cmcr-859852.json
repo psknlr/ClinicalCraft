@@ -1,0 +1,81 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-859852",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "chest-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    },
+    "hands": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right"
+      ]
+    }
+  },
+  "treat": {
+    "airborne-isolation": {
+      "act": "sign",
+      "places": []
+    },
+    "empirical-antibacterial": {
+      "act": "sign",
+      "places": []
+    },
+    "anti-tb-trial": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "biopsy-referral": {
+      "act": "call",
+      "places": []
+    },
+    "glucocorticoid": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "pulse-methylprednisolone": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "steroid-prophylaxis": {
+      "act": "sign",
+      "places": []
+    },
+    "rheumatology-dmard": {
+      "act": "call",
+      "places": []
+    },
+    "antibiotic-change": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "hands",
+      "why": "The fingers' drift towards the little-finger side changes the shape of the joints, which can't be drawn; it is told."
+    }
+  ]
+}

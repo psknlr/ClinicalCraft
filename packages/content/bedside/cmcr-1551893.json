@@ -1,0 +1,69 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551893",
+  "caseVersion": "1.1.2",
+  "raise": 58,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "inspection": {
+      "tool": "private",
+      "places": []
+    },
+    "mass": {
+      "tool": "private",
+      "places": []
+    },
+    "nodes": {
+      "tool": "feel",
+      "places": [
+        "groin-left",
+        "groin-right"
+      ]
+    }
+  },
+  "treat": {
+    "sperm-banking": {
+      "act": "tell",
+      "places": []
+    },
+    "inguinal-exploration-fs": {
+      "act": "team",
+      "places": []
+    },
+    "radical-orchidectomy": {
+      "act": "team",
+      "places": []
+    },
+    "trans-scrotal-biopsy": {
+      "act": "private",
+      "places": []
+    },
+    "observation": {
+      "act": "sign",
+      "places": []
+    },
+    "steroids-igg4": {
+      "act": "sign",
+      "places": []
+    },
+    "adjuvant-chemo": {
+      "act": "sign",
+      "places": []
+    },
+    "follow-up-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "inspection",
+      "why": "An intimate examination: never drawn, only told."
+    },
+    {
+      "id": "mass",
+      "why": "An intimate examination: never drawn, only told."
+    }
+  ]
+}

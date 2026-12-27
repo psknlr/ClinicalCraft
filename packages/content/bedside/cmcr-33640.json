@@ -1,0 +1,133 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33640",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.6,
+      "from": [
+        "appearance"
+      ]
+    }
+  ],
+  "exam": {
+    "appearance": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "heart-rate": {
+      "tool": "feel",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "apex"
+      ],
+      "sound": "murmur-systolic"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "observations": {
+      "act": "sign",
+      "places": []
+    },
+    "transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ppi": {
+      "act": "sign",
+      "places": []
+    },
+    "tranexamic-acid": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ffp": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ibuprofen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "laparotomy": {
+      "act": "team",
+      "places": []
+    },
+    "gi-review": {
+      "act": "call",
+      "places": []
+    },
+    "dae-plan": {
+      "act": "call",
+      "places": []
+    },
+    "oral-iron": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "follow-up-plan": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "spleen",
+      "why": "The spleen is under the gown a child keeps on; it is felt through the cloth and told."
+    }
+  ]
+}

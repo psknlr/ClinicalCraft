@@ -1,0 +1,126 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33666",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "face"
+      ]
+    },
+    "alertness": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "skin": {
+      "tool": "torch",
+      "places": [
+        "mouth",
+        "forearm-left",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "abdomen-palpation": {
+      "tool": "feel",
+      "places": [
+        "umbilical"
+      ],
+      "response": "wince"
+    },
+    "rebound": {
+      "tool": "feel",
+      "places": [
+        "umbilical",
+        "lower-belly-left",
+        "lower-belly-right"
+      ]
+    },
+    "spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "haematology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "withhold-antiplatelets": {
+      "act": "sign",
+      "places": []
+    },
+    "aspirin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "heparin": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "peg-interferon": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "hydroxyurea": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "plateletpheresis": {
+      "act": "team",
+      "places": []
+    },
+    "family-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "seizure-first-aid": {
+      "act": "turn",
+      "places": []
+    },
+    "neurology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "levetiracetam-load": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "spleen",
+      "why": "The spleen is under the gown a child keeps on; it is felt through the cloth and told."
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653406",
+  "caseVersion": "1.1.2",
+  "raise": 10,
+  "signs": [],
+  "states": [
+    {
+      "what": "distended",
+      "amount": 1,
+      "from": [
+        "fetal-heart-entry",
+        "fetal-heart-recheck"
+      ]
+    },
+    {
+      "what": "blue",
+      "amount": 1,
+      "from": [
+        "collapse"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "handover-vitals"
+      ]
+    }
+  ],
+  "exam": {
+    "entry-vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    },
+    "fetal-heart-entry": {
+      "tool": "listen",
+      "places": [
+        "umbilical"
+      ]
+    },
+    "vomitus": {
+      "tool": "private",
+      "places": []
+    },
+    "vitals-after-supine": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    },
+    "fetal-heart-recheck": {
+      "tool": "listen",
+      "places": [
+        "umbilical"
+      ]
+    },
+    "collapse": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    },
+    "pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-react"
+    },
+    "handover-vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    },
+    "discharge-exam": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "supine-lud": {
+      "act": "lie-flat",
+      "places": []
+    },
+    "facemask-o2": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ga-rsi": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "category-1-cs": {
+      "act": "call",
+      "places": []
+    },
+    "call-met": {
+      "act": "call",
+      "places": []
+    },
+    "ecmo-standby": {
+      "act": "call",
+      "places": []
+    },
+    "ventilate-100": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "noradrenaline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adrenaline": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dopamine": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dobutamine": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hydrocortisone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rapid-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "bicarbonate": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "art-line": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "cvc": {
+      "act": "team",
+      "places": []
+    },
+    "mtp": {
+      "act": "call",
+      "places": []
+    },
+    "cryoprecipitate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ffp": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "platelets": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "red-cells": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "heparin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "transfer-icu": {
+      "act": "sign",
+      "places": []
+    },
+    "icu-ventilation": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ppi": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "fetal-heart-entry",
+      "why": "The baby's heart is not what the stethoscope's sound plays (that goes at the mother's own rate); its rate is told."
+    },
+    {
+      "id": "fetal-heart-recheck",
+      "why": "The baby's heart is not what the stethoscope's sound plays (that goes at the mother's own rate); its rate is told."
+    },
+    {
+      "id": "vomitus",
+      "why": "What she has brought up is not on her body; the amount is told."
+    },
+    {
+      "id": "handover-vitals",
+      "why": "Intubated and ventilated: equipment, not a sign on her body; it is told."
+    },
+    {
+      "id": "discharge-exam",
+      "why": "The operation wound lies under the sheet and its line is not recorded; that it is clean is told."
+    }
+  ]
+}

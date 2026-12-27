@@ -1,0 +1,129 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-77850",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "general": {
+      "tool": "speak",
+      "places": []
+    },
+    "hearing": {
+      "tool": "speak",
+      "places": []
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    }
+  },
+  "treat": {
+    "monitor-defib": {
+      "act": "shock",
+      "places": [
+        "shoulder-right",
+        "chest-side-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "magnesium-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "potassium": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "propranolol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "qt-drug-review": {
+      "act": "sign",
+      "places": []
+    },
+    "admit-monitored": {
+      "act": "sign",
+      "places": []
+    },
+    "defibrillation": {
+      "act": "shock",
+      "places": [
+        "shoulder-right",
+        "chest-side-left"
+      ]
+    },
+    "arrhythmia-team": {
+      "act": "call",
+      "places": []
+    },
+    "ondansetron": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "amiodarone": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "isoprenaline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "discharge-holter": {
+      "act": "sign",
+      "places": []
+    },
+    "icd-referral": {
+      "act": "call",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "family-screening": {
+      "act": "tell",
+      "places": []
+    },
+    "discharge-education": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": []
+}

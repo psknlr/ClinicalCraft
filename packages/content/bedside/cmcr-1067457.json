@@ -152,6 +152,13 @@
       "from": [
         "general-deterioration"
       ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "general-deterioration"
+      ]
     }
   ],
   "exam": {

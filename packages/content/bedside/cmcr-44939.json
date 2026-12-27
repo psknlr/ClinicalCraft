@@ -1,0 +1,189 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44939",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "ankle-left",
+      "size": [
+        0.45,
+        0.45,
+        0.5
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "ankles-feet"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "ankle-right",
+      "size": [
+        0.45,
+        0.45,
+        0.5
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "ankles-feet"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        2.2,
+        -7.7,
+        0.85
+      ],
+      "size": [
+        0.5,
+        0.4,
+        0.75
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "ankles-feet"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -2.2,
+        -7.7,
+        0.85
+      ],
+      "size": [
+        0.5,
+        0.4,
+        0.75
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "ankles-feet"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "pallor"
+      ]
+    }
+  ],
+  "exam": {
+    "pallor": {
+      "tool": "look",
+      "places": [
+        "face",
+        "mouth"
+      ]
+    },
+    "lymph-nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-left",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "ankles-feet": {
+      "tool": "feel",
+      "places": [
+        "ankle-left",
+        "ankle-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "figure-four": {
+      "tool": "move",
+      "places": [
+        "knee-left",
+        "knee-right"
+      ]
+    },
+    "power-tone": {
+      "tool": "move",
+      "places": [
+        "wrist-left",
+        "wrist-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    }
+  },
+  "treat": {
+    "oncology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "planned-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "rbc-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "fertility-consult": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-oncology": {
+      "act": "sign",
+      "places": []
+    },
+    "methylpred-pulse": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "il-blockade": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "open-excision": {
+      "act": "team",
+      "places": []
+    },
+    "empirical-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "figure-four",
+      "why": "The legs are moved by the knees; the record says only that the test is positive, so no sign of pain is shown."
+    }
+  ]
+}

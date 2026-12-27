@@ -1,0 +1,138 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1423444",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "leg-tone": {
+      "tool": "move",
+      "places": [
+        "ankle-left",
+        "ankle-right"
+      ],
+      "response": "stiff"
+    },
+    "knee-reflexes": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right"
+      ],
+      "response": "jerk-brisk"
+    },
+    "plantars": {
+      "tool": "feel",
+      "places": [
+        "sole-left",
+        "sole-right"
+      ],
+      "response": "plantar-up"
+    },
+    "hoffmann": {
+      "tool": "feel",
+      "places": [
+        "fingertip-left",
+        "fingertip-right"
+      ]
+    },
+    "power": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-legs"
+    },
+    "gait": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk",
+      "response": "unsteady"
+    }
+  },
+  "treat": {
+    "switch-to-entecavir": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "switch-to-taf": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "phosphate-vitd": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "neurology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "hepatology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "nephrology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "pharmacist-review": {
+      "act": "call",
+      "places": []
+    },
+    "falls-prevention": {
+      "act": "team",
+      "places": []
+    },
+    "explain-plan": {
+      "act": "tell",
+      "places": []
+    },
+    "adr-report": {
+      "act": "sign",
+      "places": []
+    },
+    "stop-all-antivirals": {
+      "act": "sign",
+      "places": []
+    },
+    "switch-to-tdf": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "continue-adefovir": {
+      "act": "sign",
+      "places": []
+    },
+    "nsaid": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "spinal-manipulation": {
+      "act": "team",
+      "places": []
+    },
+    "epidural-injection": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "hoffmann",
+      "why": "The flick of the thumb and fingers is too small a movement for the picture; the finding is told."
+    },
+    {
+      "id": "gait",
+      "why": "He stays in the bed in the picture; the wide-based, supported walk is told."
+    }
+  ]
+}

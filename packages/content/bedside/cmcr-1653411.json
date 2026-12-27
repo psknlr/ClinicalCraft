@@ -1,0 +1,81 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653411",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {},
+  "treat": {
+    "cardiac-monitoring": {
+      "act": "shock",
+      "places": [
+        "shoulder-right",
+        "chest-side-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "aspirin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "p2y12": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ufh": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "activate-cath-lab": {
+      "act": "call",
+      "places": []
+    },
+    "gtn": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "fibrinolysis": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "ct-first": {
+      "act": "sign",
+      "places": []
+    },
+    "defer-angiography": {
+      "act": "sign",
+      "places": []
+    },
+    "pacing-referral": {
+      "act": "call",
+      "places": []
+    },
+    "discharge-prevention": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

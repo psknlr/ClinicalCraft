@@ -48,6 +48,13 @@
         "ex-crit-general",
         "ex-crit-mental"
       ]
+    },
+    {
+      "what": "tremor",
+      "amount": 0.35,
+      "from": [
+        "ex-reassess-general"
+      ]
     }
   ],
   "exam": {

@@ -1,0 +1,152 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-51617",
+  "caseVersion": "1.1.2",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "drowsy",
+      "amount": 0.6,
+      "from": [
+        "general"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "fontanelle": {
+      "tool": "feel",
+      "places": [
+        "scalp",
+        "neck"
+      ]
+    },
+    "mucosa": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right",
+        "mouth",
+        "neck"
+      ]
+    },
+    "cardiorespiratory": {
+      "tool": "listen",
+      "places": [
+        "pulmonary",
+        "apex",
+        "lung-upper-left",
+        "lung-upper-right"
+      ],
+      "sound": "breath"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "calf-left",
+        "calf-right"
+      ]
+    },
+    "extremities": {
+      "tool": "look",
+      "places": [
+        "fingertip-left",
+        "fingertip-right",
+        "toe-left",
+        "toe-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ivig": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aspirin-acute": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "z-score": {
+      "act": "sign",
+      "places": []
+    },
+    "cardiology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "steroid-adjunct": {
+      "act": "sign",
+      "places": []
+    },
+    "mannitol": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ibuprofen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "aspirin-low": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "anticoagulation": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "discharge-teaching": {
+      "act": "tell",
+      "places": []
+    },
+    "echo-follow-up": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "general",
+      "why": "Drowsiness is drawn; the weight and her poor general condition are told."
+    },
+    {
+      "id": "fontanelle",
+      "why": "The raised tension is felt, not seen, and the neck stiffness is only equivocal; both are told."
+    },
+    {
+      "id": "cardiorespiratory",
+      "why": "One sound plays, the breath; its coarseness and the regular heart without a murmur are told."
+    }
+  ]
+}

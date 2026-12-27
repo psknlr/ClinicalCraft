@@ -1,0 +1,65 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653409",
+  "caseVersion": "1.1.2",
+  "raise": 55,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "mass": {
+      "tool": "private",
+      "places": []
+    },
+    "other-exam": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    }
+  },
+  "treat": {
+    "excision": {
+      "act": "team",
+      "places": []
+    },
+    "incisional-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "observe": {
+      "act": "sign",
+      "places": []
+    },
+    "wide-excision": {
+      "act": "team",
+      "places": []
+    },
+    "sarcoma-referral": {
+      "act": "call",
+      "places": []
+    },
+    "carney-evaluation": {
+      "act": "call",
+      "places": []
+    },
+    "pathology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "follow-up": {
+      "act": "sign",
+      "places": []
+    },
+    "adjuvant-rt": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "mass",
+      "why": "She is 15 and the lump is just above the pubic bone: the gown stays down, and its size, edge and tenderness are told."
+    }
+  ]
+}

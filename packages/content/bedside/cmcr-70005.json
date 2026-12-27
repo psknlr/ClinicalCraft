@@ -1,0 +1,288 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-70005",
+  "caseVersion": "1.1.1",
+  "raise": 20,
+  "signs": [
+    {
+      "kind": "blue",
+      "place": "mouth",
+      "size": [
+        0.42,
+        0.3,
+        0.35
+      ],
+      "strength": 0.6,
+      "from": [
+        "seizure"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.6,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.5,
+      "from": [
+        "day3-general"
+      ]
+    },
+    {
+      "what": "restless",
+      "amount": 0.7,
+      "from": [
+        "shock-signs"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.9,
+      "from": [
+        "shock-signs"
+      ]
+    },
+    {
+      "what": "convulsing",
+      "amount": 0.9,
+      "from": [
+        "seizure"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "groin": {
+      "tool": "feel",
+      "places": [
+        "groin-right"
+      ],
+      "response": "wince"
+    },
+    "throat": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "neck": {
+      "tool": "move",
+      "places": [
+        "neck"
+      ]
+    },
+    "chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right"
+      ]
+    },
+    "legs": {
+      "tool": "move",
+      "places": [
+        "knee-right"
+      ],
+      "response": "stiff"
+    },
+    "neuro": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    },
+    "day3-general": {
+      "tool": "look",
+      "places": [
+        "face"
+      ]
+    },
+    "groin-day3": {
+      "tool": "feel",
+      "places": [
+        "groin-right"
+      ]
+    },
+    "shock-signs": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "seizure": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "vancomycin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "meropenem": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ceftriaxone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "incision-drainage": {
+      "act": "call",
+      "places": []
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "albumin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "vasoactive": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "anticonvulsant": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "admit-ward": {
+      "act": "sign",
+      "places": []
+    },
+    "transfer-picu": {
+      "act": "sign",
+      "places": []
+    },
+    "intubation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "blood-products": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ivig": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "blood-purification": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "groin",
+      "why": "A child's groin stays covered: the lump is felt through the cloth; its size, redness and heat are told."
+    },
+    {
+      "id": "groin-day3",
+      "why": "A child's groin stays covered; that the lump has grown is told."
+    },
+    {
+      "id": "throat",
+      "why": "The slight redness inside the throat cannot be drawn; it is told."
+    },
+    {
+      "id": "abdomen",
+      "why": "The liver and spleen are under the gown a child keeps on; they are felt through the cloth and told."
+    },
+    {
+      "id": "legs",
+      "why": "The right leg gives only part of the way; that neither leg is swollen is told."
+    },
+    {
+      "id": "day3-general",
+      "why": "The chills and the fever are told."
+    },
+    {
+      "id": "seizure",
+      "why": "The convulsion, fixed gaze, froth and loss of consciousness cannot be drawn; only the blue round his mouth shows."
+    }
+  ]
+}

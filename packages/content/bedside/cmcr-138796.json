@@ -1,0 +1,135 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-138796",
+  "caseVersion": "1.1.1",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.3,
+      "from": [
+        "general"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "general": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right",
+        "mouth"
+      ]
+    },
+    "cardioresp": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "apex",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "heart"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "umbilical",
+        "lower-belly-left",
+        "lower-belly-right"
+      ]
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "neuro": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "haemodialysis": {
+      "act": "call",
+      "places": []
+    },
+    "mp-pulse": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "mp-40": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "prednisone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "cyclophosphamide": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rituximab": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "plasma-exchange": {
+      "act": "call",
+      "places": []
+    },
+    "co-trimoxazole": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "azathioprine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "defer-immunosuppression": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "abdomen",
+      "why": "The binder and the clean, dry wound dressing are told; the wound under them is not seen, so none is drawn."
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33632",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [
+    {
+      "kind": "scar",
+      "at": [
+        -0.3,
+        7.62,
+        1.36
+      ],
+      "size": [
+        0.1,
+        0.02,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        0.5,
+        6.9,
+        1.15
+      ],
+      "size": [
+        0.02,
+        0.1,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        -0.52,
+        6.75,
+        1.1
+      ],
+      "size": [
+        0.08,
+        0.02,
+        0.25
+      ],
+      "strength": 0.8,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        3.55,
+        3.15,
+        0.9
+      ],
+      "size": [
+        0.2,
+        0.28,
+        0.4
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -3.45,
+        3.2,
+        0.85
+      ],
+      "size": [
+        0.18,
+        0.22,
+        0.4
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -3.85,
+        2.75,
+        1.2
+      ],
+      "size": [
+        0.22,
+        0.2,
+        0.4
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "skin": {
+      "tool": "look",
+      "places": [
+        "face",
+        "scalp",
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "clubbing": {
+      "tool": "look",
+      "places": [
+        "fingertip-left",
+        "fingertip-right"
+      ]
+    },
+    "lips": {
+      "tool": "look",
+      "places": [
+        "mouth"
+      ]
+    },
+    "breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "umbilical"
+      ]
+    }
+  },
+  "treat": {
+    "bleed-plan": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "iv-air-care": {
+      "act": "team",
+      "places": []
+    },
+    "immunology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "ir-referral": {
+      "act": "call",
+      "places": []
+    },
+    "cotrimoxazole": {
+      "act": "sign",
+      "places": []
+    },
+    "dental-cover": {
+      "act": "sign",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "discharge-plan": {
+      "act": "tell",
+      "places": []
+    },
+    "social-work": {
+      "act": "call",
+      "places": []
+    },
+    "lung-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "lobectomy": {
+      "act": "team",
+      "places": []
+    },
+    "discharge-no-follow-up": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "skin",
+      "why": "The small patches of hair loss cannot be drawn. The scars and pale areas stand for scattered ones; their exact places are not recorded."
+    },
+    {
+      "id": "clubbing",
+      "why": "The changed shape of the fingertips and nails cannot be drawn; it is told."
+    }
+  ]
+}

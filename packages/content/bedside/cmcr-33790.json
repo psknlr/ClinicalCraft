@@ -1,0 +1,155 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33790",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "sweating",
+      "amount": 1,
+      "from": [
+        "general"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right"
+      ]
+    },
+    "general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    }
+  },
+  "treat": {
+    "cardiac-monitoring": {
+      "act": "shock",
+      "places": [
+        "shoulder-right",
+        "chest-side-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "aspirin-load": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "clopidogrel-load": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ufh-pci": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "activate-cath-lab": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-cath-lab": {
+      "act": "sign",
+      "places": []
+    },
+    "fluid-challenge": {
+      "act": "infuse",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "hold-antihypertensives": {
+      "act": "sign",
+      "places": []
+    },
+    "gtn-sublingual": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "furosemide-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "metoprolol-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "fibrinolysis": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "thrombus-aspiration": {
+      "act": "team",
+      "places": []
+    },
+    "stent-implant": {
+      "act": "team",
+      "places": []
+    },
+    "doac-start": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "warfarin-heparin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "dapt-instead-of-oac": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "triple-therapy": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

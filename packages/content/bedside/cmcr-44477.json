@@ -1,0 +1,177 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44477",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [
+    {
+      "what": "thin",
+      "amount": 0.95,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "breathing-deep",
+      "amount": 0.8,
+      "from": [
+        "breathing"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right"
+      ]
+    },
+    "hydration": {
+      "tool": "feel",
+      "places": [
+        "forearm-right",
+        "mouth"
+      ]
+    },
+    "breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "umbilical"
+      ]
+    },
+    "perfusion": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "weight": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    },
+    "fundoscopy": {
+      "tool": "scope",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "cardiac-monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "deficit-fluids-k": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "insulin-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "insulin-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "sodium-bicarbonate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hdu-care": {
+      "act": "sign",
+      "places": []
+    },
+    "neuro-obs-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "fluid-restriction": {
+      "act": "sign",
+      "places": []
+    },
+    "desmopressin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hydrochlorothiazide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "bladder-urology": {
+      "act": "call",
+      "places": []
+    },
+    "water-access-plan": {
+      "act": "tell",
+      "places": []
+    },
+    "insulin-education": {
+      "act": "tell",
+      "places": []
+    },
+    "specialist-referrals": {
+      "act": "call",
+      "places": []
+    },
+    "genetics-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "breathing",
+      "why": "There is no state for deep, long breaths without a struggle; their depth is told."
+    },
+    {
+      "id": "fundoscopy",
+      "why": "No picture of the fundus is made up; the finding is told."
+    }
+  ]
+}

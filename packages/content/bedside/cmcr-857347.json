@@ -1,0 +1,184 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-857347",
+  "caseVersion": "1.1.0",
+  "raise": 45,
+  "signs": [],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 0.5,
+      "from": [
+        "breathing"
+      ]
+    },
+    {
+      "what": "breathing-deep",
+      "amount": 0.9,
+      "from": [
+        "breathing"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "umbilical"
+      ]
+    },
+    "neck-palpation": {
+      "tool": "feel",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ]
+    },
+    "chest-wall-palpation": {
+      "tool": "feel",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "umbilical"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath-quiet"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "cardiac-monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "isotonic-fluid": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "friii": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "potassium-replacement": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitoring-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "hdu-referral": {
+      "act": "call",
+      "places": []
+    },
+    "nil-by-mouth": {
+      "act": "sign",
+      "places": []
+    },
+    "thoracic-surgery-consult": {
+      "act": "call",
+      "places": []
+    },
+    "gastric-decompression": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "cervical-drainage": {
+      "act": "team",
+      "places": []
+    },
+    "ppi-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "sodium-bicarbonate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "half-normal-saline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "niv": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "rsi-intubation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "sc-basal-insulin": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "diabetes-education": {
+      "act": "tell",
+      "places": []
+    },
+    "metformin-only": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "neck-palpation",
+      "why": "The crackling is felt under the fingers, not seen; no swelling is recorded, so none is drawn."
+    },
+    {
+      "id": "chest-wall-palpation",
+      "why": "The crackling is felt under the fingers, not seen, and the chest stays under the gown."
+    }
+  ]
+}

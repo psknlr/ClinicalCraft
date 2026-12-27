@@ -1,0 +1,123 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-639083",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "size": {
+      "tool": "tape",
+      "places": [
+        "scalp",
+        "foot-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dextrose-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dextrose-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "glucose-checks": {
+      "act": "sample",
+      "places": [
+        "sole-right"
+      ]
+    },
+    "feeds": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "glucagon": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "diazoxide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "thiazide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "octreotide": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "send-genetics": {
+      "act": "sign",
+      "places": []
+    },
+    "refer-specialist-centre": {
+      "act": "call",
+      "places": []
+    },
+    "partial-pancreatectomy": {
+      "act": "team",
+      "places": []
+    },
+    "supervised-fast": {
+      "act": "team",
+      "places": []
+    },
+    "aftercare-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "concentrated-glucose-push": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hydrocortisone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "home-fast": {
+      "act": "tell",
+      "places": []
+    },
+    "near-total-pancreatectomy": {
+      "act": "team",
+      "places": []
+    },
+    "discharge-home": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "size",
+      "why": "Her birth weight and that she was born at term come from the record; they are told."
+    }
+  ]
+}

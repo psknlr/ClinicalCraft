@@ -1,0 +1,118 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33610",
+  "caseVersion": "1.1.0",
+  "raise": 60,
+  "signs": [
+    {
+      "kind": "rash",
+      "place": "forehead",
+      "size": [
+        0.5,
+        0.25,
+        0.4
+      ],
+      "strength": 0.5,
+      "from": [
+        "pubertal-signs"
+      ]
+    },
+    {
+      "kind": "rash",
+      "place": "cheek-left",
+      "size": [
+        0.3,
+        0.35,
+        0.4
+      ],
+      "strength": 0.55,
+      "from": [
+        "pubertal-signs"
+      ]
+    },
+    {
+      "kind": "rash",
+      "place": "cheek-right",
+      "size": [
+        0.3,
+        0.35,
+        0.4
+      ],
+      "strength": 0.55,
+      "from": [
+        "pubertal-signs"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "pubertal-signs": {
+      "tool": "private",
+      "places": []
+    },
+    "genital": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "chaperone-consent": {
+      "act": "tell",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "learning-support": {
+      "act": "call",
+      "places": []
+    },
+    "mdt-referral": {
+      "act": "call",
+      "places": []
+    },
+    "airway-assessment": {
+      "act": "call",
+      "places": []
+    },
+    "resection": {
+      "act": "team",
+      "places": []
+    },
+    "surveillance-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "sedation": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "gnrha": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "chemo-now": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge-now": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "pubertal-signs",
+      "why": "Hair and puberty stage are private and never drawn. Only the acne on his face shows; that on the chest and back is under the gown. His height is told."
+    },
+    {
+      "id": "genital",
+      "why": "An intimate examination of a child is never drawn; the measurements are told."
+    }
+  ]
+}

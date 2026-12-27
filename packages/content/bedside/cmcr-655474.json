@@ -1,0 +1,123 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-655474",
+  "caseVersion": "1.1.0",
+  "raise": 55,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "posture": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    },
+    "gait": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    },
+    "sacrum-tenderness": {
+      "tool": "private",
+      "places": []
+    },
+    "faber": {
+      "tool": "move",
+      "places": [
+        "hip-left",
+        "hip-right"
+      ]
+    },
+    "local-inflammation": {
+      "tool": "feel",
+      "places": [
+        "knee-left",
+        "knee-right",
+        "hip-left"
+      ]
+    },
+    "limb-neuro": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right",
+        "elbow-left",
+        "elbow-right"
+      ],
+      "response": "jerk"
+    }
+  },
+  "treat": {
+    "analgesia": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "refer-haem-onc": {
+      "act": "call",
+      "places": []
+    },
+    "spine-review": {
+      "act": "call",
+      "places": []
+    },
+    "request-biopsy": {
+      "act": "call",
+      "places": []
+    },
+    "prednisolone-trial": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "lch-chemo-now": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "empirical-anti-tb": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "discharge-reassure": {
+      "act": "sign",
+      "places": []
+    },
+    "vemurafenib-now": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "follow-up-plan": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "posture",
+      "why": "She is drawn in bed; the tilt of her trunk and pelvis when she stands is told."
+    },
+    {
+      "id": "gait",
+      "why": "The figure cannot walk; the limp is told."
+    },
+    {
+      "id": "sacrum-tenderness",
+      "why": "The base of the spine lies between a child's buttocks and against the bed: not drawn, only told."
+    },
+    {
+      "id": "faber",
+      "why": "The leg is moved by hand; the figure-of-four position itself and its positive result on the left are told."
+    }
+  ]
+}

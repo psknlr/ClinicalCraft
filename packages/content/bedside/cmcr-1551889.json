@@ -1,0 +1,63 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551889",
+  "caseVersion": "1.1.0",
+  "raise": 60,
+  "pregnant": {
+    "weeks": 32,
+    "phases": [
+      "scan",
+      "counselling"
+    ]
+  },
+  "signs": [],
+  "states": [],
+  "exam": {},
+  "treat": {
+    "fetal-cardiology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "perinatal-plan": {
+      "act": "call",
+      "places": []
+    },
+    "safety-netting": {
+      "act": "tell",
+      "places": []
+    },
+    "maternal-review": {
+      "act": "call",
+      "places": []
+    },
+    "routine-reassurance": {
+      "act": "tell",
+      "places": []
+    },
+    "early-caesarean": {
+      "act": "sign",
+      "places": []
+    },
+    "newborn-genetic-test": {
+      "act": "sign",
+      "places": []
+    },
+    "irradiated-components": {
+      "act": "call",
+      "places": []
+    },
+    "cardiothoracic-referral": {
+      "act": "call",
+      "places": []
+    },
+    "wait-and-see": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

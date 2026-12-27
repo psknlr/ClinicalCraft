@@ -386,7 +386,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     person.skin.look(l);
     person.body.uBelly.value = (s.distended ?? 0) * 0.055 * scale;
     person.body.uDraw.value = Math.max(0, (s.breathless ?? 0) - 0.25);
-    person.body.uDepth.value = (0.005 + 0.006 * (s.breathless ?? 0)) * scale;
+    person.body.uDepth.value = (0.005 + 0.006 * Math.max(s.breathless ?? 0, 1.3 * (s["breathing-deep"] ?? 0))) * scale;
     const extra: SkinSign[] = [];
     if (s["swollen-legs"]) for (const x of [1.95, -1.95]) extra.push({ kind: "lump", at: [x, -6.3, 0.2], size: [0.9, 1.9, 0.95], strength: 1, raised: 0.011 * s["swollen-legs"]! });
     if (s["swollen-face"]) for (const x of [0.36, -0.36]) extra.push({ kind: "lump", at: [x, 7.12, 1.3], size: [0.34, 0.24, 0.3], strength: 1, raised: 0.0042 * s["swollen-face"]! });
@@ -512,7 +512,9 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   };
   const perform = (a: Asked, r?: BodyResponse): void => {
     const b = base;
-    const weakL = r === "weak-left" || r === "weak-both", weakR = r === "weak-right" || r === "weak-both";
+    const gone = /^paralysed/.test(r ?? "") ? 0 : 1;
+    const weakL = /-(left|both)$/.test(r ?? "") && /^(weak|paralysed)/.test(r!), weakR = /-(right|both)$/.test(r ?? "") && /^(weak|paralysed)/.test(r!);
+    const shakes = shown.states.tremor ?? 0;
     const hold = (t: number): number => ease(clamp(t / 0.22, 0, 1)) * (1 - ease(clamp((t - 0.82) / 0.18, 0, 1)));
     if (r === "cannot") return void acts.push({ age: 0, length: 2, face: (t) => ({ pain: 0.4 * hold(t) }) });
     if (a === "raise-arms" || a === "squeeze") {
@@ -522,13 +524,15 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
         length: 5,
         pose: (t) => {
           const k = hold(t), fall = ease(clamp((t - 0.28) / 0.4, 0, 1));
-          const arm = (side: BodyPose["armL"], weak: boolean): BodyPose["armL"] => between(posed(b, { armL: side }), posed(b, { armL: up }), weak ? k * (0.62 - 0.42 * fall) : k).armL;
-          return posed(b, { armL: arm(b.armL, weakL), armR: arm(b.armR, weakR) });
+          const arm = (side: BodyPose["armL"], weak: boolean): BodyPose["armL"] => between(posed(b, { armL: side }), posed(b, { armL: up }), weak ? gone * k * (0.62 - 0.42 * fall) : k).armL;
+          const m = { armL: arm(b.armL, weakL), armR: arm(b.armR, weakR) }, j = 0.035 * shakes * k * Math.sin(t * 5 * 2 * Math.PI * 5);
+          if (j) for (const x of [m.armL, m.armR]) (x.lower = [x.lower[0], x.lower[1], x.lower[2] + j]), (x.hand = [x.hand[0], x.hand[1], x.hand[2] - 2 * j]);
+          return posed(b, m);
         },
       });
     } else if (a === "raise-legs") {
       const up = { upper: [0.05, -0.86, 0.50], lower: [0.03, -0.87, 0.49], foot: [0.12, -0.2, 0.95], out: 8 } as const;
-      acts.push({ age: 0, length: 5, pose: (t) => { const k = hold(t); const leg = (side: BodyPose["legL"], w: boolean): BodyPose["legL"] => between(posed(b, { legL: side }), posed(b, { legL: up }), w ? k * 0.22 : k).legL; return posed(b, { legL: t < 0.5 ? leg(b.legL, weakL) : b.legL, legR: t >= 0.5 ? leg(b.legR, weakR) : b.legR }); } });
+      acts.push({ age: 0, length: 5, pose: (t) => { const k = hold(t); const leg = (side: BodyPose["legL"], w: boolean): BodyPose["legL"] => between(posed(b, { legL: side }), posed(b, { legL: up }), w ? gone * k * 0.22 : k).legL; return posed(b, { legL: t < 0.5 ? leg(b.legL, weakL) : b.legL, legR: t >= 0.5 ? leg(b.legR, weakR) : b.legR }); } });
     } else if (a === "finger-nose") {
       const out = { upper: [0.42, -0.35, 0.84], lower: [0.30, -0.2, 0.93], hand: [0.2, -0.1, 0.97], turn: 60, curl: 0.45 } as const;
       const inn = { upper: [0.52, -0.52, 0.68], lower: [-0.62, 0.62, 0.48], hand: [-0.55, 0.62, 0.40], turn: 70, curl: 0.55 } as const;
@@ -605,6 +609,8 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     const busy = acts.length > 0;
     for (let i = acts.length - 1; i >= 0; i--) if (acts[i]!.age >= acts[i]!.length) acts.splice(i, 1);
     if (passive) p = passive(base);
+    const fit = shown.states.convulsing ?? 0, restless = shown.states.restless ?? 0;
+    if ((fit || restless) && !still && !busy && !passive) p = stirred(base, fit, restless, time);
     if (p !== current || poseDirty) {
       current = p;
       person.pose(p);
@@ -779,6 +785,13 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       }
     }
     o.onProgress?.({ place: now ?? place, progress: spent ? 1 : progress, x: pointer.x, y: pointer.y });
+  };
+  /** A fit's jerks, or someone who can't lie still. */
+  const stirred = (b: BodyPose, fit: number, restless: number, t: number): BodyPose => {
+    const beat = fit * Math.pow(Math.abs(Math.sin(t * 8.2)), 3), slow = restless * Math.sin(t * 1.3), other = restless * Math.sin(t * 0.9 + 2);
+    const arm = (a: BodyPose["armL"], k: number, s1: number): BodyPose["armL"] => ({ ...a, upper: [a.upper[0], a.upper[1], a.upper[2] + 0.05 * beat + 0.03 * s1], lower: [a.lower[0], a.lower[1] + 0.05 * k * beat, a.lower[2] + 0.24 * beat + 0.10 * Math.max(0, s1)], curl: Math.min(1, (a.curl ?? 0.2) + 0.5 * fit) });
+    const leg = (a: BodyPose["legL"], s1: number): BodyPose["legL"] => ({ ...a, lower: [a.lower[0] + 0.04 * s1, a.lower[1], a.lower[2] + 0.05 * beat] });
+    return posed(b, { armL: arm(b.armL, 1, slow), armR: arm(b.armR, -1, other), legL: leg(b.legL, other), legR: leg(b.legR, slow), head: { nod: b.head.nod - 5 * beat, turn: b.head.turn + 12 * slow } });
   };
   let stiff: BodyResponse | null = null, lastLimb = "";
   /** A limb or the neck moved by the learner's hand, as far as it goes. */
@@ -1010,7 +1023,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     point,
     dispose() {
       running = false;
-      cancelAnimationFrame?.(raf);
+      if (!o.manual) cancelAnimationFrame(raf);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);

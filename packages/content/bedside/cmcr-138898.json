@@ -1,0 +1,377 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-138898",
+  "caseVersion": "1.1.2",
+  "raise": 30,
+  "signs": [
+    {
+      "kind": "purpura",
+      "at": [
+        0,
+        1.95,
+        1.35
+      ],
+      "size": [
+        1.25,
+        1.1,
+        0.9
+      ],
+      "strength": 0.8,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "at": [
+        0.9,
+        0.75,
+        1.1
+      ],
+      "size": [
+        0.45,
+        0.35,
+        0.5
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "at": [
+        -0.9,
+        0.75,
+        1.1
+      ],
+      "size": [
+        0.45,
+        0.35,
+        0.5
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        0.72,
+        2.4,
+        1.35
+      ],
+      "size": [
+        0.24,
+        0.2,
+        0.3
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        -0.5,
+        1.55,
+        1.42
+      ],
+      "size": [
+        0.2,
+        0.23,
+        0.3
+      ],
+      "strength": 0.8,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        -1.02,
+        2.3,
+        1
+      ],
+      "size": [
+        0.22,
+        0.26,
+        0.3
+      ],
+      "strength": 0.8,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        0.4,
+        1.25,
+        1.4
+      ],
+      "size": [
+        0.16,
+        0.14,
+        0.3
+      ],
+      "strength": 0.7,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        0.95,
+        0.78,
+        1.1
+      ],
+      "size": [
+        0.2,
+        0.15,
+        0.3
+      ],
+      "strength": 0.85,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "at": [
+        -1,
+        0.8,
+        1.1
+      ],
+      "size": [
+        0.17,
+        0.16,
+        0.3
+      ],
+      "strength": 0.85,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        0.75,
+        0.62,
+        1.18
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.25
+      ],
+      "strength": 1,
+      "raised": 3,
+      "from": [
+        "nodes"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -0.78,
+        0.63,
+        1.18
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.25
+      ],
+      "strength": 1,
+      "raised": 3,
+      "from": [
+        "nodes"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.7,
+      "from": [
+        "distress-day5"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "general": {
+      "tool": "speak",
+      "places": []
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "umbilical",
+        "lower-belly-left",
+        "lower-belly-right",
+        "groin-left",
+        "groin-right"
+      ]
+    },
+    "nodes": {
+      "tool": "feel",
+      "places": [
+        "groin-left",
+        "groin-right"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "upper-belly-right",
+        "umbilical",
+        "flank-left"
+      ],
+      "response": "wince"
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "neuro": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right",
+        "elbow-left",
+        "elbow-right"
+      ],
+      "response": "jerk"
+    },
+    "distress-day5": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "lungs-day5": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "transfusion-support": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "nutrition-support": {
+      "act": "sign",
+      "places": []
+    },
+    "sodium-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "hypertonic-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rapid-correction": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aml-induction": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "pancreatitis-nbm": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "transfer-oncology": {
+      "act": "sign",
+      "places": []
+    },
+    "o2-reservoir": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "meropenem": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "goals-of-care": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": []
+}

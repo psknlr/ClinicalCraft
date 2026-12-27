@@ -1,0 +1,139 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-70094",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "blue",
+      "amount": 0.8,
+      "from": [
+        "colour"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 1,
+      "from": [
+        "work-of-breathing"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.8,
+      "from": [
+        "responsiveness"
+      ]
+    }
+  ],
+  "exam": {
+    "colour": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "fingertip-right",
+        "toe-right"
+      ]
+    },
+    "work-of-breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "neck"
+      ]
+    },
+    "responsiveness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    }
+  },
+  "treat": {
+    "stop-picc-infusion": {
+      "act": "apply",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "resp-support": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "call-senior": {
+      "act": "call",
+      "places": []
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "thoracentesis": {
+      "act": "team",
+      "places": []
+    },
+    "remove-picc": {
+      "act": "apply",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "family-update": {
+      "act": "tell",
+      "places": []
+    },
+    "continue-picc-infusion": {
+      "act": "sign",
+      "places": []
+    },
+    "flush-picc": {
+      "act": "inject",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "advance-picc": {
+      "act": "dress",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "extra-surfactant": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "furosemide": {
+      "act": "inject",
+      "places": [
+        "forearm-left"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "work-of-breathing",
+      "why": "The chest stays under the gown, so its drawing-in is told; only the hard breathing shows."
+    }
+  ]
+}

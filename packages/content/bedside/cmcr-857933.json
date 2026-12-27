@@ -1,0 +1,119 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-857933",
+  "caseVersion": "1.1.0",
+  "raise": 35,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "chest-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "chest-percussion": {
+      "tool": "percuss",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ]
+    },
+    "trachea": {
+      "tool": "feel",
+      "places": [
+        "trachea"
+      ]
+    },
+    "clubbing": {
+      "tool": "look",
+      "places": [
+        "fingertip-left",
+        "fingertip-right"
+      ]
+    },
+    "leg-oedema": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "lymph-nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    }
+  },
+  "treat": {
+    "ip-bronchoscopy": {
+      "act": "call",
+      "places": []
+    },
+    "flexible-sedation-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "empirical-anti-tb": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ics-formoterol": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "cardiology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "haematology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "rigid-recanalisation": {
+      "act": "team",
+      "places": []
+    },
+    "tracheostomy": {
+      "act": "team",
+      "places": []
+    },
+    "ebrt-referral": {
+      "act": "call",
+      "places": []
+    },
+    "systemic-chemotherapy": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "metal-stents": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": []
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-634927",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "consciousness"
+      ]
+    }
+  ],
+  "exam": {
+    "consciousness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "pulse": {
+      "tool": "feel",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "bp": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "awake-ward": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    }
+  },
+  "treat": {
+    "airway": {
+      "act": "turn",
+      "places": []
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "monitor": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "saline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "potassium": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "lmwh": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "senior-hdu": {
+      "act": "sign",
+      "places": []
+    },
+    "insulin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rapid-hypotonic": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "free-water": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "water-deprivation": {
+      "act": "sign",
+      "places": []
+    },
+    "fluid-restriction": {
+      "act": "sign",
+      "places": []
+    },
+    "desmopressin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "endocrine": {
+      "act": "call",
+      "places": []
+    },
+    "education": {
+      "act": "tell",
+      "places": []
+    },
+    "desmopressin-adjust": {
+      "act": "sign",
+      "places": []
+    },
+    "hypertonic": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": []
+}

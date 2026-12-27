@@ -1,0 +1,187 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33555",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "yellow",
+      "amount": 0.85,
+      "from": [
+        "jaundice"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.9,
+      "from": [
+        "consciousness"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "consciousness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "cry": {
+      "tool": "speak",
+      "places": []
+    },
+    "tone": {
+      "tool": "move",
+      "places": [
+        "wrist-left",
+        "wrist-right",
+        "ankle-left",
+        "ankle-right"
+      ],
+      "response": "stiff"
+    },
+    "mouth": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "jaundice": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "neurobehaviour": {
+      "tool": "speak",
+      "places": []
+    }
+  },
+  "treat": {
+    "airway-support": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ceftriaxone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aciclovir": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "intensive-phototherapy": {
+      "act": "team",
+      "places": []
+    },
+    "exchange-transfusion": {
+      "act": "team",
+      "places": []
+    },
+    "repeat-exchange": {
+      "act": "team",
+      "places": []
+    },
+    "lumbar-puncture": {
+      "act": "team",
+      "places": []
+    },
+    "phenobarbital": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "sedation": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "gastric-lavage": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "activated-charcoal": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "nutrition": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "safeguarding-referral": {
+      "act": "call",
+      "places": []
+    },
+    "maternal-liaison": {
+      "act": "call",
+      "places": []
+    },
+    "follow-up-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "cry",
+      "why": "No cry is made up; the high pitch and the groaning are told."
+    },
+    {
+      "id": "mouth",
+      "why": "Froth cannot be drawn; it is told."
+    },
+    {
+      "id": "jaundice",
+      "why": "The trunk stays under the gown; the yellow is seen on the face, arms and legs."
+    },
+    {
+      "id": "neurobehaviour",
+      "why": "A score, not something seen on the body."
+    }
+  ]
+}

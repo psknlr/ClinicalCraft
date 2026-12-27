@@ -1,0 +1,78 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "smzl-lung-adeno",
+  "caseVersion": "1.2.3",
+  "raise": 50,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "exam-vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "exam-general": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "exam-nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "exam-heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "exam-lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "exam-abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "lower-belly-left",
+        "lower-belly-right"
+      ]
+    },
+    "exam-neuro": {
+      "tool": "pin",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    }
+  },
+  "treat": {},
+  "inWords": [
+    {
+      "id": "exam-neuro",
+      "why": "The normal power and tone and the reflexes are told; the hand tests the touch that is reduced."
+    }
+  ]
+}

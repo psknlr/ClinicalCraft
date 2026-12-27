@@ -1,0 +1,138 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653413",
+  "caseVersion": "1.1.2",
+  "raise": 62,
+  "signs": [],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 0.8,
+      "from": [
+        "vitals"
+      ]
+    },
+    {
+      "what": "in-pain",
+      "amount": 0.4,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 1,
+      "from": [
+        "vitals-5h"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "speak",
+      "places": []
+    },
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right",
+        "forehead"
+      ]
+    },
+    "respiratory": {
+      "tool": "listen",
+      "places": [
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    },
+    "cardiovascular": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "tcm": {
+      "tool": "ask",
+      "places": [],
+      "ask": "tongue"
+    },
+    "vitals-5h": {
+      "tool": "vitals",
+      "places": [
+        "wrist-right",
+        "fingertip-left"
+      ]
+    }
+  },
+  "treat": {
+    "niv-continue": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "intubate": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "controlled-oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "steroid-escalation": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antimicrobials": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "nebulised-bronchodilator": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "mucolytic": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "tcm-decoction-aconite": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "goals-of-care": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "tcm",
+      "why": "The colour and coating of the tongue can't be drawn, and the quality of the pulse can't be felt here; both are told."
+    },
+    {
+      "id": "vitals-5h",
+      "why": "The blood-streaked sputum and what he sees in his hallucinations are told, not drawn."
+    }
+  ]
+}

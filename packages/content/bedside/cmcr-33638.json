@@ -1,0 +1,136 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33638",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "yellow",
+      "amount": 0.65,
+      "from": [
+        "skin-eyes",
+        "skin-review"
+      ]
+    },
+    {
+      "what": "distended",
+      "amount": 0.3,
+      "from": [
+        "abdomen-look"
+      ]
+    }
+  ],
+  "exam": {
+    "skin-eyes": {
+      "tool": "look",
+      "places": [
+        "eye-left",
+        "eye-right",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "responsiveness": {
+      "tool": "speak",
+      "places": []
+    },
+    "weight": {
+      "tool": "tape",
+      "places": [
+        "scalp",
+        "foot-right"
+      ]
+    },
+    "abdomen-look": {
+      "tool": "look",
+      "places": [
+        "epigastrium",
+        "umbilical"
+      ]
+    },
+    "liver-spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right"
+      ]
+    },
+    "skin-review": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-right",
+        "shin-right"
+      ]
+    }
+  },
+  "treat": {
+    "vitamin-k-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "surgery-referral": {
+      "act": "call",
+      "places": []
+    },
+    "niccd-formula": {
+      "act": "sign",
+      "places": []
+    },
+    "fat-soluble-vitamins": {
+      "act": "sign",
+      "places": []
+    },
+    "metabolic-consult": {
+      "act": "call",
+      "places": []
+    },
+    "stool-card": {
+      "act": "private",
+      "places": []
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "phototherapy": {
+      "act": "team",
+      "places": []
+    },
+    "ward-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "discharge-review": {
+      "act": "sign",
+      "places": []
+    },
+    "ucd-regimen": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "weight",
+      "why": "Weighed on scales, which aren't in the picture; the number is told."
+    },
+    {
+      "id": "abdomen-look",
+      "why": "The belly stays under the gown; only its outline shows how full it is."
+    },
+    {
+      "id": "liver-spleen",
+      "why": "Felt through the gown; how far down the liver and spleen come is told."
+    }
+  ]
+}

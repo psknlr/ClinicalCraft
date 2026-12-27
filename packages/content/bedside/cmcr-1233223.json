@@ -1,0 +1,94 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1233223",
+  "caseVersion": "1.1.0",
+  "raise": 60,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "vitals-first": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "forehead"
+      ]
+    },
+    "neuro-exam": {
+      "tool": "ask",
+      "places": [],
+      "ask": "finger-nose"
+    },
+    "edss-first": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    },
+    "neuro-exam-second": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    },
+    "mental-state-third": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    }
+  },
+  "treat": {
+    "follow-up-plan": {
+      "act": "tell",
+      "places": []
+    },
+    "discharge-no-follow-up": {
+      "act": "sign",
+      "places": []
+    },
+    "start-dmt": {
+      "act": "sign",
+      "places": []
+    },
+    "methylprednisolone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "prednisolone-low-dose": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "steroid-standby-supply": {
+      "act": "sign",
+      "places": []
+    },
+    "biopsy-referral": {
+      "act": "call",
+      "places": []
+    },
+    "eye-hearing-referral": {
+      "act": "call",
+      "places": []
+    },
+    "mood-assessment": {
+      "act": "tell",
+      "places": []
+    },
+    "mri-monitoring-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "neuro-exam-second",
+      "why": "Only the score is recorded, not which signs made it up, so none is drawn."
+    },
+    {
+      "id": "mental-state-third",
+      "why": "Low mood is not put on his face; the finding is told."
+    }
+  ]
+}

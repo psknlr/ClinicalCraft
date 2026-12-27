@@ -1,0 +1,60 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653403",
+  "caseVersion": "1.1.2",
+  "raise": 50,
+  "pregnant": {
+    "weeks": 37,
+    "phases": [
+      "antenatal"
+    ]
+  },
+  "signs": [],
+  "states": [],
+  "exam": {
+    "maternal-postop": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    }
+  },
+  "treat": {
+    "obstetric-senior": {
+      "act": "call",
+      "places": []
+    },
+    "neonatal-team": {
+      "act": "call",
+      "places": []
+    },
+    "emergency-blood": {
+      "act": "call",
+      "places": []
+    },
+    "emergency-cs": {
+      "act": "team",
+      "places": []
+    },
+    "reassure-home": {
+      "act": "sign",
+      "places": []
+    },
+    "ecv": {
+      "act": "team",
+      "places": []
+    },
+    "induction": {
+      "act": "team",
+      "places": []
+    },
+    "anti-d": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    }
+  },
+  "inWords": []
+}

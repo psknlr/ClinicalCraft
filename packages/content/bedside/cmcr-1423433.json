@@ -1,0 +1,164 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1423433",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [
+    {
+      "kind": "bruise",
+      "at": [
+        1.2,
+        1.9,
+        0.55
+      ],
+      "size": [
+        0.6,
+        0.8,
+        0.8
+      ],
+      "strength": 1,
+      "from": [
+        "bruising"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "bruising": {
+      "tool": "look",
+      "places": [
+        "flank-left"
+      ]
+    },
+    "mass": {
+      "tool": "private",
+      "places": []
+    },
+    "warmth": {
+      "tool": "private",
+      "places": []
+    },
+    "bruising-review": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hold-warfarin": {
+      "act": "sign",
+      "places": []
+    },
+    "vitk-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "pcc": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ffp": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "vitk-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "bedside-aspiration": {
+      "act": "private",
+      "places": []
+    },
+    "surgical-drainage": {
+      "act": "call",
+      "places": []
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "im-nsaid": {
+      "act": "private",
+      "places": []
+    },
+    "rbc-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rapid-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "stop-transfusion": {
+      "act": "sign",
+      "places": []
+    },
+    "oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "furosemide-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "restart-anticoag": {
+      "act": "sign",
+      "places": []
+    },
+    "doac-switch": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "anticoag-education": {
+      "act": "tell",
+      "places": []
+    },
+    "pharmacist-review": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "bruising",
+      "why": "Only the bruise on the left side of the waist is drawn; the buttocks stay covered and are told."
+    },
+    {
+      "id": "mass",
+      "why": "The mass is in the buttock, which is never uncovered: told."
+    },
+    {
+      "id": "warmth",
+      "why": "Warmth is felt, not seen, and the buttock is never uncovered: told."
+    },
+    {
+      "id": "bruising-review",
+      "why": "The buttocks are never uncovered: that the bruising has gone is told."
+    }
+  ]
+}

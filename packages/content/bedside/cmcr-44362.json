@@ -1,0 +1,232 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44362",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "elbow-left",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "elbow-right",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "wrist-left",
+      "size": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "strength": 1,
+      "raised": 3.5,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "wrist-right",
+      "size": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "strength": 1,
+      "raised": 3.5,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "knee-left",
+      "size": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "strength": 1,
+      "raised": 6,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "knee-right",
+      "size": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "strength": 1,
+      "raised": 6,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "ankle-left",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "strength": 1,
+      "raised": 4.5,
+      "from": [
+        "large-joints"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "ankle-right",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "strength": 1,
+      "raised": 4.5,
+      "from": [
+        "large-joints"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "digits": {
+      "tool": "look",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "toe-left",
+        "toe-right"
+      ]
+    },
+    "large-joints": {
+      "tool": "move",
+      "places": [
+        "elbow-left",
+        "elbow-right",
+        "knee-left",
+        "knee-right"
+      ],
+      "response": "stiff"
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "rub"
+    },
+    "neck-veins": {
+      "tool": "look",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ]
+    }
+  },
+  "treat": {
+    "tamponade-check": {
+      "act": "sign",
+      "places": []
+    },
+    "cardiology-review": {
+      "act": "call",
+      "places": []
+    },
+    "physiotherapy": {
+      "act": "call",
+      "places": []
+    },
+    "genetics-referral": {
+      "act": "call",
+      "places": []
+    },
+    "orthopaedic-review": {
+      "act": "call",
+      "places": []
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "pericardiocentesis": {
+      "act": "team",
+      "places": []
+    },
+    "prednisolone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "methotrexate": {
+      "act": "sign",
+      "places": []
+    },
+    "tnf-inhibitor": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "intra-articular-steroid": {
+      "act": "inject",
+      "places": [
+        "knee-left",
+        "knee-right"
+      ]
+    },
+    "nsaid-colchicine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "digits",
+      "why": "The bent fingers and toes cannot be posed on the figure; they are told."
+    },
+    {
+      "id": "large-joints",
+      "why": "The swelling is drawn; the deformity of the joints is not described further and is told."
+    },
+    {
+      "id": "heart",
+      "why": "The rub is played; that the heart sounds are also slightly muffled is told."
+    }
+  ]
+}

@@ -24,6 +24,8 @@ act goes through the case engine. It is `packages/web/src/bedside/` (the picture
 |---|---|
 | `raise` | How far the bed's back is up at first, degrees (lying flat 10–20, propped 30–45, sitting 55–66). |
 | `signs[]` | Something on the skin: `kind`, `place` or `at`, `size`, `strength`, `raised` (mm), `along`, `from`. |
+| `pregnant` | A pregnancy that shows: `weeks` and the `phases` it shows in. |
+| `without` | A limb the case says was lost. |
 | `states[]` | Something about the whole patient: `what`, `amount` 0–1, `from`. |
 | `exam{}` | Each finding: `tool`, `places` (all of them must be reached), and `ask`, `sound`, `response`. |
 | `treat{}` | Each treatment: `act` and `places`. |
@@ -56,7 +58,7 @@ the third part is needed only for `ask`, `sound` or `response`.
   `vitals` cuff, probe and thermometer in turn (places `upper-arm-right`, `fingertip-left`, `forehead`); `cuff`,
   `oximeter`, `thermometer` alone; `ask` the patient does something (needs `ask`: `raise-arms`, `raise-legs`,
   `finger-nose`, `smile`, `follow-finger`, `tongue`, `squeeze`, `sit-up`, `breathe-in`, `cough`, `count`, `walk`; the
-  response may be `weak-left|right|both`, `droop-left|right`, `unsteady`, `cannot`); `speak` consciousness, orientation,
+  response may be `weak-left|right|both`, `paralysed-left|right|both`, `droop-left|right`, `unsteady`, `cannot`); `speak` consciousness, orientation,
   mood, behaviour (response `cannot` when they can't answer); `private` never drawn, also for things that are not on the
   body (a bag searched, a chart read, a growth curve).
 - Two to four places are usually enough: those the finding speaks of, sound side and sick side. More is a chore.
@@ -78,7 +80,7 @@ can't be reached with the hand, so use `flank`, `chest-side` or `lung-base` for 
 ### Signs
 
 `bruise redness rash purpura wheals wound ulcer necrosis pigment mottling blisters scar pallor crust lump spiders yellow
-puncture striae blue`. A `lump` only raises the surface (a swelling, a node, a mass, oedema of one part); put a colour over
+puncture striae blue veins scaling`. A `lump` only raises the surface (a swelling, a node, a mass, oedema of one part); put a colour over
 it with a second sign.
 
 `size` is three half-lengths (across, along the body, front to back) in **decimetres of the body's own rest frame**, the
@@ -95,7 +97,7 @@ big mass 15–30. What lies under the gown or the sheet (chest, pelvis, back; a 
 
 `pale flushed blue yellow sweating distended swollen-legs swollen-face in-pain breathless drowsy unconscious eyes-closed
 droop-left droop-right ptosis-left ptosis-right pupils-large pupils-small pupil-left-large pupil-right-large neck-veins-full
-lying-still restless red-eyes gaze-left gaze-right thin obese`. Mild 0.3, clear 0.6, marked 0.9. `drowsy` 0.35 heavy lids,
+lying-still restless red-eyes gaze-left gaze-right convulsing tremor breathing-deep ventilated thin obese`. Mild 0.3, clear 0.6, marked 0.9. `drowsy` 0.35 heavy lids,
 0.9 nearly shut; `unconscious` 1. `blue` and `yellow` colour lips, nails and eyes first. A pregnancy or ascites that shows is
 `distended` with its amount (term 1).
 

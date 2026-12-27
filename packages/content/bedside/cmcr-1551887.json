@@ -1,0 +1,77 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551887",
+  "caseVersion": "1.1.1",
+  "raise": 60,
+  "signs": [],
+  "states": [
+    {
+      "what": "tremor",
+      "amount": 0.5,
+      "from": [
+        "motor"
+      ]
+    }
+  ],
+  "exam": {
+    "cognition": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "motor": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    }
+  },
+  "treat": {
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "palliative-acp": {
+      "act": "call",
+      "places": []
+    },
+    "tse-precautions": {
+      "act": "call",
+      "places": []
+    },
+    "isolation": {
+      "act": "sign",
+      "places": []
+    },
+    "hypnotic-escalation": {
+      "act": "sign",
+      "places": []
+    },
+    "stop-ocp": {
+      "act": "sign",
+      "places": []
+    },
+    "swallow-screen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ng-tube": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "cognition",
+      "why": "Tenseness, memory and calculation are heard in talking to her, not drawn."
+    },
+    {
+      "id": "motor",
+      "why": "The mild tremor of both arms can't be drawn truly; it is told."
+    }
+  ]
+}

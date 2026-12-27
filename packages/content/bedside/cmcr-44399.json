@@ -1,0 +1,177 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44399",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [],
+  "states": [
+    {
+      "what": "sweating",
+      "amount": 0.6,
+      "from": [
+        "skin",
+        "reassess-2h"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.3,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "in-pain",
+      "amount": 0.5,
+      "from": [
+        "reassess-2h"
+      ]
+    },
+    {
+      "what": "convulsing",
+      "amount": 0.22,
+      "from": [
+        "neuromuscular"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "skin": {
+      "tool": "feel",
+      "places": [
+        "forehead",
+        "forearm-right",
+        "hand-right"
+      ]
+    },
+    "neuromuscular": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk",
+      "response": "cannot"
+    },
+    "pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-react"
+    },
+    "heart-rate": {
+      "tool": "feel",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "abdomen": {
+      "tool": "listen",
+      "places": [
+        "umbilical",
+        "lower-belly-right"
+      ],
+      "sound": "bowel"
+    },
+    "reassess-2h": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "umbilical",
+        "forearm-right"
+      ]
+    }
+  },
+  "treat": {
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "toxicology-advice": {
+      "act": "call",
+      "places": []
+    },
+    "atropine": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitored-admission": {
+      "act": "sign",
+      "places": []
+    },
+    "isotonic-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "stop-neostigmine": {
+      "act": "sign",
+      "places": []
+    },
+    "error-disclosure": {
+      "act": "tell",
+      "places": []
+    },
+    "discharge-teaching": {
+      "act": "tell",
+      "places": []
+    },
+    "repeat-lavage": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "activated-charcoal": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hypotonic-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "early-discharge": {
+      "act": "sign",
+      "places": []
+    },
+    "neostigmine-dose": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "neuromuscular",
+      "why": "The twitching of his limb muscles cannot be drawn; it is told."
+    },
+    {
+      "id": "abdomen",
+      "why": "Bowel sounds are played; that they are increased is told."
+    }
+  ]
+}

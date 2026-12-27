@@ -1,0 +1,162 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-639115",
+  "caseVersion": "1.1.0",
+  "raise": 40,
+  "signs": [],
+  "states": [
+    {
+      "what": "thin",
+      "amount": 0.8,
+      "from": [
+        "general-inspection"
+      ]
+    },
+    {
+      "what": "swollen-legs",
+      "amount": 1,
+      "from": [
+        "oedema"
+      ]
+    }
+  ],
+  "exam": {
+    "general-inspection": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-right"
+      ]
+    },
+    "tongue": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "neck-nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "neck"
+      ]
+    },
+    "oedema": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart-muffled"
+    },
+    "sensation": {
+      "tool": "fork",
+      "places": [
+        "toe-left",
+        "toe-right"
+      ]
+    },
+    "blood-pressure": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "loop-diuretic": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "diuresis-monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "bp-lowering": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "glucose-lowering": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "haematology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "cardiology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "nutrition-referral": {
+      "act": "call",
+      "places": []
+    },
+    "dara-vcd": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "melphalan-prednisone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "transplant-plan": {
+      "act": "team",
+      "places": []
+    },
+    "observe-until-crab": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "tongue",
+      "why": "The size of the tongue can't be drawn truly; it is told."
+    },
+    {
+      "id": "neck-nodes",
+      "why": "The nodes are felt, not described as seen, and their side isn't recorded; they are told."
+    },
+    {
+      "id": "oedema",
+      "why": "The scrotum is never drawn; its swelling is told. The pit left by a finger is told too."
+    },
+    {
+      "id": "heart",
+      "why": "The muffled sounds are heard; the murmur's timing isn't recorded, so the murmur is told."
+    },
+    {
+      "id": "sensation",
+      "why": "The tuning fork is used for vibration, which he feels; the lost temperature sense is told."
+    }
+  ]
+}

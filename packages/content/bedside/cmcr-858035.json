@@ -1,0 +1,131 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-858035",
+  "caseVersion": "1.1.0",
+  "raise": 35,
+  "signs": [],
+  "states": [
+    {
+      "what": "swollen-legs",
+      "amount": 0.35,
+      "from": [
+        "legs-exam"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "mouth"
+      ]
+    },
+    "chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "legs-exam": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "bp": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "lmwh": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "ufh": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "warfarin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "systemic-lysis": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ivc-filter": {
+      "act": "team",
+      "places": []
+    },
+    "platelet-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "prednisone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "rivaroxaban": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "combined-pill": {
+      "act": "sign",
+      "places": []
+    },
+    "contraception-advice": {
+      "act": "tell",
+      "places": []
+    },
+    "specialist-referral": {
+      "act": "call",
+      "places": []
+    },
+    "repeat-tests-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "platelet-monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    }
+  },
+  "inWords": []
+}

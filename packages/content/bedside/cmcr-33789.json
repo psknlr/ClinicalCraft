@@ -1,0 +1,249 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33789",
+  "caseVersion": "1.1.1",
+  "raise": 15,
+  "signs": [
+    {
+      "kind": "blue",
+      "at": [
+        4.55,
+        1.85,
+        2.5
+      ],
+      "size": [
+        0.7,
+        0.95,
+        1.25
+      ],
+      "strength": 0.75,
+      "from": [
+        "limbs"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        -4.55,
+        1.85,
+        2.5
+      ],
+      "size": [
+        0.7,
+        0.95,
+        1.25
+      ],
+      "strength": 0.75,
+      "from": [
+        "limbs"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        2.15,
+        -7.9,
+        1.1
+      ],
+      "size": [
+        0.65,
+        0.75,
+        1.3
+      ],
+      "strength": 0.75,
+      "from": [
+        "limbs"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        -2.15,
+        -7.9,
+        1.1
+      ],
+      "size": [
+        0.65,
+        0.75,
+        1.3
+      ],
+      "strength": 0.75,
+      "from": [
+        "limbs"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "responsiveness"
+      ]
+    },
+    {
+      "what": "pupils-large",
+      "amount": 1,
+      "from": [
+        "pupils"
+      ]
+    }
+  ],
+  "exam": {
+    "responsiveness": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "umbilical"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-fixed"
+    },
+    "limbs": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "apex": {
+      "tool": "feel",
+      "places": [
+        "apex",
+        "lung-mid-right"
+      ]
+    },
+    "heart-sounds": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart-muffled"
+    },
+    "urine-output": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "intubation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "cardiac-monitoring": {
+      "act": "shock",
+      "places": [
+        "shoulder-right",
+        "chest-side-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "temperature-control": {
+      "act": "team",
+      "places": []
+    },
+    "aspirin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ufh": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "activate-cath-lab": {
+      "act": "call",
+      "places": []
+    },
+    "amiodarone": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "fibrinolysis": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "defer-angiography": {
+      "act": "sign",
+      "places": []
+    },
+    "withhold-on-pupils": {
+      "act": "tell",
+      "places": []
+    },
+    "pci-culprit": {
+      "act": "team",
+      "places": []
+    },
+    "multivessel-pci": {
+      "act": "team",
+      "places": []
+    },
+    "iabp": {
+      "act": "team",
+      "places": []
+    },
+    "renal-support": {
+      "act": "call",
+      "places": []
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "apex",
+      "why": "The beat is felt under the gown on the right side; it is told, not drawn."
+    },
+    {
+      "id": "urine-output",
+      "why": "The urine passed is measured, not something seen on the body."
+    },
+    {
+      "id": "lungs",
+      "why": "One sound can be played: the wheeze is heard; the crackles and the reduced breath sounds are told."
+    }
+  ]
+}

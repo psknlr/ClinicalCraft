@@ -1,0 +1,101 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1322371",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "without": "lower-leg-right",
+  "signs": [],
+  "states": [],
+  "exam": {
+    "right-hemiscrotum": {
+      "tool": "private",
+      "places": []
+    },
+    "perineal-inspection": {
+      "tool": "private",
+      "places": []
+    },
+    "perineal-palpation": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "chaperone-consent": {
+      "act": "tell",
+      "places": []
+    },
+    "tertiary-survey": {
+      "act": "team",
+      "places": []
+    },
+    "book-exploration": {
+      "act": "sign",
+      "places": []
+    },
+    "ortho-anaesthesia-liaison": {
+      "act": "call",
+      "places": []
+    },
+    "defer-repair": {
+      "act": "sign",
+      "places": []
+    },
+    "bedside-closed-reduction": {
+      "act": "private",
+      "places": []
+    },
+    "aspirate-mass": {
+      "act": "private",
+      "places": []
+    },
+    "incise-drain-mass": {
+      "act": "private",
+      "places": []
+    },
+    "excise-perineal-mass": {
+      "act": "team",
+      "places": []
+    },
+    "open-reduction-fixation": {
+      "act": "team",
+      "places": []
+    },
+    "testicular-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "fertility-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "repeat-semen-analysis": {
+      "act": "sign",
+      "places": []
+    },
+    "cabergoline": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "icsi-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "right-hemiscrotum",
+      "why": "An intimate examination: never drawn, only told."
+    },
+    {
+      "id": "perineal-inspection",
+      "why": "The bruise is beside the anus, an intimate place: never drawn, only told."
+    },
+    {
+      "id": "perineal-palpation",
+      "why": "The mass is in the perineum, an intimate place: never drawn, only told."
+    }
+  ]
+}

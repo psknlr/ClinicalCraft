@@ -1,0 +1,148 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33729",
+  "caseVersion": "1.1.0",
+  "raise": 62,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "pallor"
+      ]
+    },
+    {
+      "what": "neck-veins-full",
+      "amount": 0.9,
+      "from": [
+        "neck-veins"
+      ]
+    }
+  ],
+  "exam": {
+    "pallor": {
+      "tool": "torch",
+      "places": [
+        "face",
+        "mouth",
+        "eye-right"
+      ]
+    },
+    "neck-veins": {
+      "tool": "look",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "murmur-diastolic"
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "iv-furosemide": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "vancomycin-gentamicin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "benzylpenicillin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-clindamycin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "allergy-clarification": {
+      "act": "tell",
+      "places": []
+    },
+    "endocarditis-team": {
+      "act": "call",
+      "places": []
+    },
+    "urgent-valve-surgery": {
+      "act": "call",
+      "places": []
+    },
+    "defer-surgery": {
+      "act": "sign",
+      "places": []
+    },
+    "dental-review": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-handover": {
+      "act": "call",
+      "places": []
+    },
+    "stop-antibiotics": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "heart",
+      "why": "Only one murmur can be played at a time: the blowing diastolic one is heard, the systolic one at the apex is told."
+    }
+  ]
+}

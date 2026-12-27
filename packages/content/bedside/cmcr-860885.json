@@ -1,0 +1,397 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-860885",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [
+    {
+      "kind": "necrosis",
+      "at": [
+        -3.94,
+        2.13,
+        2.72
+      ],
+      "size": [
+        0.08,
+        0.2,
+        0.14
+      ],
+      "strength": 1,
+      "from": [
+        "thumb"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        2.46,
+        -7.98,
+        1.56
+      ],
+      "size": [
+        0.1,
+        0.22,
+        0.24
+      ],
+      "strength": 1,
+      "from": [
+        "toe"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        4.72,
+        1.42,
+        2.8
+      ],
+      "size": [
+        0.45,
+        0.5,
+        0.75
+      ],
+      "strength": 0.85,
+      "from": [
+        "nail-beds"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -4.72,
+        1.42,
+        2.8
+      ],
+      "size": [
+        0.45,
+        0.5,
+        0.75
+      ],
+      "strength": 0.85,
+      "from": [
+        "nail-beds"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        1.55,
+        -3.75,
+        0.84
+      ],
+      "size": [
+        0.24,
+        0.2,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 2.5,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -1.6,
+        -3.68,
+        0.84
+      ],
+      "size": [
+        0.22,
+        0.24,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 2.5,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        3.24,
+        3.38,
+        -0.06
+      ],
+      "size": [
+        0.2,
+        0.22,
+        0.22
+      ],
+      "strength": 1,
+      "raised": 2.5,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -3.24,
+        3.38,
+        -0.06
+      ],
+      "size": [
+        0.2,
+        0.22,
+        0.22
+      ],
+      "strength": 1,
+      "raised": 2.5,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        4.53,
+        1.93,
+        2.87
+      ],
+      "size": [
+        0.13,
+        0.14,
+        0.2
+      ],
+      "strength": 1,
+      "raised": 2,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -4.53,
+        1.93,
+        2.87
+      ],
+      "size": [
+        0.13,
+        0.14,
+        0.2
+      ],
+      "strength": 1,
+      "raised": 2,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        4.73,
+        1.71,
+        2.71
+      ],
+      "size": [
+        0.13,
+        0.14,
+        0.2
+      ],
+      "strength": 1,
+      "raised": 2,
+      "from": [
+        "calcinosis"
+      ]
+    },
+    {
+      "kind": "pallor",
+      "at": [
+        -4.73,
+        1.71,
+        2.71
+      ],
+      "size": [
+        0.13,
+        0.14,
+        0.2
+      ],
+      "strength": 1,
+      "raised": 2,
+      "from": [
+        "calcinosis"
+      ]
+    }
+  ],
+  "states": [],
+  "exam": {
+    "hand-skin": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right"
+      ]
+    },
+    "raynaud": {
+      "tool": "look",
+      "places": [
+        "fingertip-left",
+        "fingertip-right"
+      ]
+    },
+    "nail-beds": {
+      "tool": "look",
+      "places": [
+        "fingertip-left",
+        "fingertip-right"
+      ]
+    },
+    "thumb": {
+      "tool": "look",
+      "places": [
+        "hand-right"
+      ]
+    },
+    "toe": {
+      "tool": "look",
+      "places": [
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "joints": {
+      "tool": "move",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "elbow-left",
+        "elbow-right"
+      ],
+      "response": "stiff"
+    },
+    "calcinosis": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "elbow-left",
+        "elbow-right",
+        "knee-left",
+        "knee-right"
+      ]
+    }
+  },
+  "treat": {
+    "keep-warm-protect": {
+      "act": "warm",
+      "places": [
+        "hand-left",
+        "hand-right"
+      ]
+    },
+    "iv-iloprost": {
+      "act": "infuse",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "sildenafil": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "nifedipine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hand-surgery-review": {
+      "act": "call",
+      "places": []
+    },
+    "amputation-now": {
+      "act": "team",
+      "places": []
+    },
+    "discharge-gloves": {
+      "act": "sign",
+      "places": []
+    },
+    "bp-renal-monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "contraception-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "glucocorticoid-short": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "methotrexate": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "steroid-escalation": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ivig": {
+      "act": "infuse",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "cyclophosphamide": {
+      "act": "infuse",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "inactivated-vaccines": {
+      "act": "inject",
+      "places": [
+        "upper-arm-left"
+      ]
+    },
+    "live-vaccine": {
+      "act": "inject",
+      "places": [
+        "upper-arm-left"
+      ]
+    },
+    "rituximab": {
+      "act": "infuse",
+      "places": [
+        "forearm-left"
+      ]
+    },
+    "mycophenolate": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "hand-skin",
+      "why": "Tight, firm skin is felt, not seen: told."
+    },
+    {
+      "id": "raynaud",
+      "why": "The record says only \"positive\" and names no colour, so none is drawn: told."
+    },
+    {
+      "id": "joints",
+      "why": "The fingers' and elbows' limited straightening is shown when they are moved; no bent rest position is made up."
+    },
+    {
+      "id": "calcinosis",
+      "why": "Drawn as small raised, paler patches at finger joints, elbows and knees; no sizes are recorded."
+    }
+  ]
+}

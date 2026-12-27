@@ -36,6 +36,7 @@ export interface PersonSpec extends Physique {
   /** The belly may be uncovered (never for a minor). */
   belly?: boolean;
   gown?: { colour: string; print?: string };
+  without?: "lower-leg-left" | "lower-leg-right";
   /** 0–1. */
   detail?: number;
 }
@@ -100,9 +101,34 @@ const smoothstep = (a: number, b: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUniforms = bodyUniforms()): Person {
-  const { refined, zones, canon } = commonTo(data);
-  const { positions: low, joints } = shaped(data, shapeOf(spec));
+/** The body of someone who has lost a lower leg: what lay below the cut is drawn in to a rounded stump. */
+function stump(d: HumanData, low: Float32Array, left: boolean): HumanData {
+  const s = left ? 1 : -1, cut = -4.7, bone = d.bones.findIndex((b) => b.name === `lowerleg01.${left ? "L" : "R"}`);
+  const index = d.boneIndex.slice(), weight = d.boneWeight.slice(), count = d.parts[0]!.vertices[1];
+  const mine = (v: number): boolean => d.base[v * 3]! * s > 0.4;
+  const mid = [0, 0, 0];
+  let n = 0;
+  for (let v = 0; v < count; v++) if (mine(v) && Math.abs(d.base[v * 3 + 1]! - cut) < 0.25) {
+    for (let a = 0; a < 3; a++) mid[a]! += low[v * 3 + a]!;
+    n++;
+  }
+  for (let a = 0; a < 3; a++) mid[a]! /= n || 1;
+  for (let v = 0; v < count; v++) {
+    const past = cut - d.base[v * 3 + 1]!;
+    if (!mine(v) || past < 0) continue;
+    const t = Math.min(1, past / 0.5), r = Math.sqrt(Math.max(0, 1 - t * t));
+    low[v * 3] = mid[0]! + (low[v * 3]! - mid[0]!) * r * (past < 0.5 ? 1 : 0);
+    low[v * 3 + 2] = mid[2]! + (low[v * 3 + 2]! - mid[2]!) * r * (past < 0.5 ? 1 : 0);
+    low[v * 3 + 1] = mid[1]! - 0.028 * t;
+    for (let k = 0; k < 4; k++) (index[v * 4 + k] = k ? 0 : bone), (weight[v * 4 + k] = k ? 0 : 255);
+  }
+  return { ...d, boneIndex: index, boneWeight: weight };
+}
+
+export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUniforms = bodyUniforms()): Person {
+  const { refined, zones, canon } = commonTo(whole);
+  const { positions: low, joints } = shaped(whole, shapeOf(spec));
+  const data = spec.without ? stump(whole, low, spec.without === "lower-leg-left") : whole;
   // lying down the chest's soft parts settle back and to the sides
   if (spec.lying !== false && spec.age >= 14)
     for (let v = 0; v < data.parts[0]!.vertices[1]; v++) {

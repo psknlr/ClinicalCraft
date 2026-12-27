@@ -1,0 +1,149 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-859819",
+  "caseVersion": "1.1.1",
+  "raise": 45,
+  "pregnant": {
+    "weeks": 22,
+    "phases": [
+      "initial",
+      "workup"
+    ]
+  },
+  "signs": [],
+  "states": [
+    {
+      "what": "flushed",
+      "amount": 0.8,
+      "from": [
+        "appearance"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 1,
+      "from": [
+        "distress"
+      ]
+    }
+  ],
+  "exam": {
+    "appearance": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forehead"
+      ]
+    },
+    "temperature": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "distress": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum",
+        "neck"
+      ]
+    },
+    "later-lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    }
+  },
+  "treat": {
+    "oxygen-mask": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "niv": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "intubate-lpv": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "prone": {
+      "act": "turn",
+      "places": []
+    },
+    "recruitment": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oseltamivir": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "isolate-notify": {
+      "act": "call",
+      "places": []
+    },
+    "ivig": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "thymosin": {
+      "act": "sign",
+      "places": []
+    },
+    "high-dose-steroid": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "conservative-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "enteral-nutrition": {
+      "act": "team",
+      "places": []
+    },
+    "obstetric-consult": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "distress",
+      "why": "Her move to intensive care and the breathing tube put in there are told, not drawn."
+    }
+  ]
+}

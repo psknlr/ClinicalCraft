@@ -1,0 +1,122 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1069544",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "abdomen-palpation": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "umbilical"
+      ],
+      "response": "guard"
+    },
+    "rebound": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "umbilical"
+      ]
+    },
+    "murphy": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-right"
+      ]
+    },
+    "neck": {
+      "tool": "feel",
+      "places": [
+        "neck"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "ringer-lactate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "analgesia": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "early-feeding": {
+      "act": "sign",
+      "places": []
+    },
+    "nil-by-mouth": {
+      "act": "sign",
+      "places": []
+    },
+    "prophylactic-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aggressive-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "urgent-ercp": {
+      "act": "team",
+      "places": []
+    },
+    "calcium-follow-up": {
+      "act": "sign",
+      "places": []
+    },
+    "routine-discharge": {
+      "act": "sign",
+      "places": []
+    },
+    "lab-query-repeat": {
+      "act": "call",
+      "places": []
+    },
+    "surgical-referral": {
+      "act": "call",
+      "places": []
+    },
+    "needle-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "cinacalcet": {
+      "act": "sign",
+      "places": []
+    },
+    "iv-calcium-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-calcium": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "follow-up-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

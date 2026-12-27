@@ -1,0 +1,421 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-598191",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [
+    {
+      "kind": "redness",
+      "at": [
+        0,
+        6.95,
+        1.2
+      ],
+      "size": [
+        1,
+        1.2,
+        0.95
+      ],
+      "strength": 0.9,
+      "from": [
+        "face"
+      ]
+    },
+    {
+      "kind": "scaling",
+      "at": [
+        0,
+        6.95,
+        1.25
+      ],
+      "size": [
+        0.8,
+        0.95,
+        0.8
+      ],
+      "strength": 0.75,
+      "from": [
+        "face"
+      ]
+    },
+    {
+      "kind": "crust",
+      "place": "mouth",
+      "size": [
+        0.42,
+        0.17,
+        0.3
+      ],
+      "strength": 0.95,
+      "from": [
+        "mouth"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        0.5,
+        6.42,
+        0.9
+      ],
+      "size": [
+        0.2,
+        0.15,
+        0.25
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "lymph-nodes"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -0.5,
+        6.42,
+        0.9
+      ],
+      "size": [
+        0.2,
+        0.15,
+        0.25
+      ],
+      "strength": 1,
+      "raised": 4,
+      "from": [
+        "lymph-nodes"
+      ]
+    },
+    {
+      "kind": "rash",
+      "at": [
+        3.4,
+        3.2,
+        0.95
+      ],
+      "size": [
+        1.6,
+        2.1,
+        1.9
+      ],
+      "strength": 0.65,
+      "from": [
+        "trunk-limbs",
+        "day5-skin"
+      ]
+    },
+    {
+      "kind": "rash",
+      "at": [
+        -3.4,
+        3.2,
+        0.95
+      ],
+      "size": [
+        1.6,
+        2.1,
+        1.9
+      ],
+      "strength": 0.65,
+      "from": [
+        "trunk-limbs",
+        "day5-skin"
+      ]
+    },
+    {
+      "kind": "rash",
+      "at": [
+        0,
+        -4.6,
+        0.2
+      ],
+      "size": [
+        3.3,
+        3.9,
+        1.9
+      ],
+      "strength": 0.65,
+      "from": [
+        "trunk-limbs",
+        "day5-skin"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        3.4,
+        3.2,
+        0.95
+      ],
+      "size": [
+        1.6,
+        2.1,
+        1.9
+      ],
+      "strength": 0.55,
+      "from": [
+        "trunk-limbs"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        -3.4,
+        3.2,
+        0.95
+      ],
+      "size": [
+        1.6,
+        2.1,
+        1.9
+      ],
+      "strength": 0.55,
+      "from": [
+        "trunk-limbs"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        0,
+        -4.6,
+        0.2
+      ],
+      "size": [
+        3.3,
+        3.9,
+        1.9
+      ],
+      "strength": 0.55,
+      "from": [
+        "trunk-limbs"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "swollen-face",
+      "amount": 0.7,
+      "from": [
+        "face"
+      ]
+    },
+    {
+      "what": "yellow",
+      "amount": 0.4,
+      "from": [
+        "eyes",
+        "day25-eyes"
+      ]
+    },
+    {
+      "what": "swollen-legs",
+      "amount": 0.3,
+      "from": [
+        "legs"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "face": {
+      "tool": "look",
+      "places": [
+        "face"
+      ]
+    },
+    "trunk-limbs": {
+      "tool": "look",
+      "places": [
+        "umbilical",
+        "forearm-left",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "mouth": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "eyes": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    },
+    "lymph-nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right"
+      ],
+      "response": "wince"
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "day5-temperature": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "day5-skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "day25-temperature": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "day25-eyes": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "keep-drugs-stopped": {
+      "act": "sign",
+      "places": []
+    },
+    "allergy-alert": {
+      "act": "sign",
+      "places": []
+    },
+    "physical-cooling": {
+      "act": "cool",
+      "places": [
+        "forehead"
+      ]
+    },
+    "nsaid-analgesic": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oral-ibuprofen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "systemic-corticosteroid": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "topical-steroid-emollient": {
+      "act": "apply",
+      "places": [
+        "face",
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "empirical-beta-lactam": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dermatology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "hepatology-consult": {
+      "act": "call",
+      "places": []
+    },
+    "neuro-glucose-obs": {
+      "act": "sign",
+      "places": []
+    },
+    "liver-unit-referral": {
+      "act": "call",
+      "places": []
+    },
+    "acetylcysteine-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "stop-corticosteroid": {
+      "act": "sign",
+      "places": []
+    },
+    "liver-protective-combination": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "early-discharge": {
+      "act": "sign",
+      "places": []
+    },
+    "steroid-re-escalation": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "allergy-clinic-referral": {
+      "act": "call",
+      "places": []
+    },
+    "follow-up-tests": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "face",
+      "why": "The redness and swelling of the face are drawn; the fine scaling is told."
+    },
+    {
+      "id": "trunk-limbs",
+      "why": "The rash on the limbs is drawn; the peeling skin of the trunk is told, and the chest stays under the gown."
+    },
+    {
+      "id": "mouth",
+      "why": "The dark crusts on the lips are drawn; the ulcers inside the mouth are told."
+    }
+  ]
+}

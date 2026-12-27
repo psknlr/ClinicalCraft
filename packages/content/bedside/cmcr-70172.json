@@ -1,0 +1,190 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-70172",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [],
+  "states": [
+    {
+      "what": "drowsy",
+      "amount": 0.5,
+      "from": [
+        "ex-alertness"
+      ]
+    },
+    {
+      "what": "ptosis-left",
+      "amount": 0.7,
+      "from": [
+        "ex-eyelids"
+      ]
+    },
+    {
+      "what": "ptosis-right",
+      "amount": 0.7,
+      "from": [
+        "ex-eyelids"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-alertness": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "ex-eyelids": {
+      "tool": "look",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    },
+    "ex-eye-movements": {
+      "tool": "ask",
+      "places": [],
+      "ask": "follow-finger"
+    },
+    "ex-eye-movements-week1": {
+      "tool": "ask",
+      "places": [],
+      "ask": "follow-finger"
+    },
+    "ex-leg-power": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-legs",
+      "response": "weak-both"
+    },
+    "ex-leg-power-month1": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-legs"
+    },
+    "ex-reflexes": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right"
+      ],
+      "response": "jerk-none"
+    },
+    "ex-calves": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right"
+      ],
+      "response": "wince"
+    },
+    "ex-gag": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-coordination": {
+      "tool": "ask",
+      "places": [],
+      "ask": "finger-nose"
+    },
+    "ex-gait": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk",
+      "response": "cannot"
+    },
+    "ex-gait-week1": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "thiamine-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "thiamine-oral": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "glucose-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "saline-fluid": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "mannitol": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aciclovir": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ivig": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "swallow-screen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "dietitian": {
+      "act": "call",
+      "places": []
+    },
+    "neuro-obs": {
+      "act": "sign",
+      "places": []
+    },
+    "gi-surgical-review": {
+      "act": "call",
+      "places": []
+    },
+    "neuro-follow-up": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "ex-eye-movements",
+      "why": "The limited side-to-side movement and the nystagmus can't be drawn truly; go by the words, not by how the eyes move here."
+    },
+    {
+      "id": "ex-eye-movements-week1",
+      "why": "How far the eyes now move isn't recorded; the improvement is told."
+    },
+    {
+      "id": "ex-gag",
+      "why": "The gag isn't acted out; that it is slightly weak is told."
+    }
+  ]
+}

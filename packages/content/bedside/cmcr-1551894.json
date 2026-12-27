@@ -1,0 +1,408 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551894",
+  "caseVersion": "1.1.2",
+  "raise": 58,
+  "signs": [
+    {
+      "kind": "rash",
+      "at": [
+        0,
+        0,
+        0.5
+      ],
+      "size": [
+        7,
+        11,
+        5
+      ],
+      "strength": 0.75,
+      "from": [
+        "skin-rash"
+      ]
+    },
+    {
+      "kind": "pigment",
+      "at": [
+        2.02,
+        -6.4,
+        0.1
+      ],
+      "size": [
+        0.65,
+        0.85,
+        0.7
+      ],
+      "strength": 0.9,
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "pigment",
+      "at": [
+        -2.02,
+        -6.4,
+        0.1
+      ],
+      "size": [
+        0.65,
+        0.85,
+        0.7
+      ],
+      "strength": 0.9,
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        1.92,
+        -6.05,
+        0.42
+      ],
+      "size": [
+        0.06,
+        0.13,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        0.25,
+        1,
+        0
+      ],
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        2.16,
+        -6.6,
+        0.36
+      ],
+      "size": [
+        0.1,
+        0.05,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        1,
+        0.3,
+        0
+      ],
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        -1.95,
+        -6.2,
+        0.42
+      ],
+      "size": [
+        0.05,
+        0.12,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        0.2,
+        1,
+        0
+      ],
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        -2.2,
+        -6.75,
+        0.34
+      ],
+      "size": [
+        0.09,
+        0.05,
+        0.25
+      ],
+      "strength": 0.9,
+      "along": [
+        1,
+        -0.35,
+        0
+      ],
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        0.95,
+        2.35,
+        1.15
+      ],
+      "size": [
+        0.65,
+        0.95,
+        0.7
+      ],
+      "strength": 1,
+      "raised": 8,
+      "from": [
+        "abdomen"
+      ]
+    },
+    {
+      "kind": "veins",
+      "at": [
+        0.45,
+        2,
+        1.35
+      ],
+      "size": [
+        0.75,
+        1.15,
+        0.6
+      ],
+      "strength": 1,
+      "raised": 1.2,
+      "along": [
+        0.12,
+        1,
+        0
+      ],
+      "from": [
+        "veins"
+      ]
+    },
+    {
+      "kind": "veins",
+      "at": [
+        -0.6,
+        2,
+        1.3
+      ],
+      "size": [
+        0.75,
+        1.1,
+        0.6
+      ],
+      "strength": 1,
+      "raised": 1.2,
+      "along": [
+        -0.1,
+        1,
+        0
+      ],
+      "from": [
+        "veins"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.6,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "thin",
+      "amount": 0.8,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "distended",
+      "amount": 0.2,
+      "from": [
+        "abdomen"
+      ]
+    },
+    {
+      "what": "swollen-legs",
+      "amount": 0.6,
+      "from": [
+        "legs"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "tcm-tongue": {
+      "tool": "ask",
+      "places": [],
+      "ask": "tongue"
+    },
+    "tcm-pulse": {
+      "tool": "feel",
+      "places": [
+        "wrist-left",
+        "wrist-right"
+      ]
+    },
+    "skin-rash": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-left",
+        "forearm-right",
+        "umbilical"
+      ]
+    },
+    "veins": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-right",
+        "upper-belly-left",
+        "umbilical",
+        "lower-belly-left"
+      ]
+    },
+    "ascites": {
+      "tool": "percuss",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "ankle-left",
+        "ankle-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "veins-after": {
+      "tool": "look",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "rash-after": {
+      "tool": "look",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "legs-after": {
+      "tool": "feel",
+      "places": [
+        "ankle-left",
+        "ankle-right",
+        "shin-left",
+        "shin-right"
+      ]
+    }
+  },
+  "treat": {
+    "mdt": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-ir": {
+      "act": "sign",
+      "places": []
+    },
+    "angioplasty-stent": {
+      "act": "team",
+      "places": []
+    },
+    "anticoagulation": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "decoction": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "pharmacist-review": {
+      "act": "call",
+      "places": []
+    },
+    "diuretic-only": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "tips": {
+      "act": "team",
+      "places": []
+    },
+    "transplant-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "general",
+      "why": "Paleness and a thin build are drawn; no eye or face change is made up for the hyperthyroid look, which is told."
+    },
+    {
+      "id": "tcm-tongue",
+      "why": "She puts her tongue out; its red colour and scant coating are told."
+    },
+    {
+      "id": "skin-rash",
+      "why": "The rash is drawn where the skin can be seen; her back, where it is most marked, lies against the bed and is told."
+    },
+    {
+      "id": "veins",
+      "why": "The belly's veins are drawn as raised lines; those of the chest stay under the gown, and the upward flow is told."
+    },
+    {
+      "id": "abdomen",
+      "why": "The full belly and the big spleen are drawn as a gentle swelling; the liver's edge is felt, not seen: told."
+    },
+    {
+      "id": "veins-after",
+      "why": "No veins stand out now; the chest stays under the gown and is told."
+    },
+    {
+      "id": "rash-after",
+      "why": "Her back lies against the bed and can't be reached: that the rash has largely cleared is told."
+    },
+    {
+      "id": "legs-after",
+      "why": "The swelling is gone; whether the brown colour remains is not said, so it is not drawn."
+    }
+  ]
+}

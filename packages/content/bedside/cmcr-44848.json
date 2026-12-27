@@ -1,0 +1,249 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44848",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [
+    {
+      "kind": "yellow",
+      "at": [
+        0,
+        7,
+        0.9
+      ],
+      "size": [
+        1.1,
+        1.3,
+        1.1
+      ],
+      "strength": 0.7,
+      "from": [
+        "jaundice"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "forearm-left",
+      "size": [
+        0.8,
+        1.1,
+        0.8
+      ],
+      "strength": 0.6,
+      "from": [
+        "petechiae"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "place": "forearm-right",
+      "size": [
+        0.8,
+        1.1,
+        0.8
+      ],
+      "strength": 0.6,
+      "from": [
+        "petechiae"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "at": [
+        1.8,
+        -5,
+        0.3
+      ],
+      "size": [
+        0.8,
+        1.5,
+        0.8
+      ],
+      "strength": 0.6,
+      "from": [
+        "petechiae"
+      ]
+    },
+    {
+      "kind": "purpura",
+      "at": [
+        -1.8,
+        -5,
+        0.3
+      ],
+      "size": [
+        0.8,
+        1.5,
+        0.8
+      ],
+      "strength": 0.6,
+      "from": [
+        "petechiae"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "swollen-legs",
+      "amount": 0.3,
+      "from": [
+        "oedema"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "tone-reflexes": {
+      "tool": "move",
+      "places": [
+        "wrist-left",
+        "wrist-right",
+        "ankle-left",
+        "ankle-right"
+      ],
+      "response": "stiff"
+    },
+    "fontanelle": {
+      "tool": "feel",
+      "places": [
+        "scalp"
+      ]
+    },
+    "jaundice": {
+      "tool": "look",
+      "places": [
+        "forehead",
+        "cheek-left",
+        "cheek-right"
+      ]
+    },
+    "petechiae": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "oedema": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "foot-left",
+        "foot-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "lumbar-puncture": {
+      "act": "team",
+      "places": []
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "phenobarbital-load": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "diazepam-push": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-morphine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "calcium-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "feeds": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "phototherapy": {
+      "act": "team",
+      "places": []
+    },
+    "vitamin-k": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "maternal-review": {
+      "act": "call",
+      "places": []
+    },
+    "stop-maternal-medicines": {
+      "act": "tell",
+      "places": []
+    },
+    "encourage-breastfeeding": {
+      "act": "tell",
+      "places": []
+    },
+    "discharge-plan": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "vitals",
+      "why": "The thermometer is placed; that his breathing is steady is told with it."
+    },
+    {
+      "id": "tone-reflexes",
+      "why": "The limbs are moved by hand; his irritability and the weak suck and Moro reflexes are told."
+    },
+    {
+      "id": "jaundice",
+      "why": "Yellow is drawn on the face only; the trunk stays under the gown and is told."
+    },
+    {
+      "id": "petechiae",
+      "why": "Drawn on the arms and legs; the chest stays under the gown and is told."
+    },
+    {
+      "id": "oedema",
+      "why": "The mild swelling is drawn; the pit a thumb leaves is told."
+    }
+  ]
+}

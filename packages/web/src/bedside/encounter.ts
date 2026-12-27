@@ -39,6 +39,7 @@ export function personOf(c: CaseDefinition, scene: BedsideScene): PersonSpec {
     hairStyle: style,
     grey: Math.max(0, Math.min(0.9, (age - 42) / 38)),
     belly: age >= 18,
+    ...(scene.without ? { without: scene.without } : {}),
     look: { tone: said ? a.skin : pick(TONES, "tone"), hair: a.hair !== "#3b3027" ? a.hair : pick(HAIR, "hair"), age, beard: sex === "male" && age > 17 ? 0.25 + 0.45 * own(seed, "beard") : 0 },
     // out of doors they wear their own shirt
     gown: c.setting === "community" ? { colour: a.shirt } : { colour: gown[0], print: gown[1] },
@@ -90,8 +91,11 @@ export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientS
       for (const place of w.place ? [w.place] : t.places.length ? t.places : ["forearm-right"]) if (!worn.some((x) => x.id === w.id && x.place === place)) worn.push({ id: w.id, place });
     }
     // what is given into a vein needs a way into it
-    if ((t.act === "infuse" || t.act === "inject") && t.places.some((p) => /forearm|elbow|hand|wrist/.test(p)) && !worn.some((x) => x.id === "cannula")) worn.push({ id: "cannula", place: "forearm-right" });
+    if ((t.act === "infuse" || t.act === "inject") && t.places.some((p) => /forearm|elbow|hand|wrist/.test(p)) && !worn.some((x) => x.id === "cannula")) worn.push({ id: "cannula", place: t.places.find((p) => /forearm|elbow|hand|wrist/.test(p))! });
   }
+  const showing = scene.pregnant && scene.pregnant.phases.includes(s.phase) ? Math.min(1, Math.max(0.15, (scene.pregnant.weeks - 12) / 27)) : 0;
+  if (showing) states.distended = Math.max(states.distended ?? 0, showing);
+  if (states.ventilated && !worn.some((x) => x.id === "airway")) worn = [...worn.filter((x) => !AIR.has(x.id)), { id: "airway", place: "mouth" }];
   const v = vitalsAt(c, s);
   return { signs, states, breaths: v.baselineOnly || v.monitorAttached === false ? null : (v.vitals.rr ?? null), worn, drip, raise };
 }

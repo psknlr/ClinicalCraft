@@ -4,7 +4,7 @@
  *
  *   node scripts/bedside-scenes.mjs notes.json [--dry]
  *
- * notes.json: { "<case id>": { "raise": 30, "pregnant": 34,
+ * notes.json: { "<case id>": { "raise": 30, "pregnant": { "weeks": 34, "phases": [] }, "without": "lower-leg-left",
  *   "signs": [{ "kind", "place" | "at", "size", "strength", "raised", "along", "from" }],
  *   "states": [["pale", 0.7, ["finding-id"]]],
  *   "exam": { "finding-id": ["feel", ["calf-right"], { "response": "wince" }] },
@@ -34,6 +34,7 @@ for (const [id, n] of Object.entries(JSON.parse(fs.readFileSync(file, "utf8"))))
   const s = draftBedside(p.value), issues = [];
   if (n.raise !== undefined) s.raise = n.raise;
   if (n.pregnant !== undefined) s.pregnant = n.pregnant;
+  if (n.without !== undefined) s.without = n.without;
   s.signs = n.signs ?? [];
   s.states = (n.states ?? []).map(([what, amount, from]) => ({ what, amount, from }));
   for (const [k, [tool, places = [], more = {}]] of Object.entries(n.exam ?? {})) {

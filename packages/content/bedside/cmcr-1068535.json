@@ -1,0 +1,86 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1068535",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "dre": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "antibiotics-after-cultures": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "defunctioning-colostomy": {
+      "act": "call",
+      "places": []
+    },
+    "neoadjuvant-crt": {
+      "act": "call",
+      "places": []
+    },
+    "rectal-stent": {
+      "act": "call",
+      "places": []
+    },
+    "pelvic-exenteration": {
+      "act": "call",
+      "places": []
+    },
+    "bladder-sparing-resection": {
+      "act": "call",
+      "places": []
+    },
+    "watch-and-wait": {
+      "act": "sign",
+      "places": []
+    },
+    "mdt-referral": {
+      "act": "call",
+      "places": []
+    },
+    "stoma-education": {
+      "act": "call",
+      "places": []
+    },
+    "nutrition-support": {
+      "act": "call",
+      "places": []
+    },
+    "pd1-blockade": {
+      "act": "call",
+      "places": []
+    },
+    "adjuvant-discussion": {
+      "act": "tell",
+      "places": []
+    },
+    "surveillance-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge-oral-antibiotics": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "dre",
+      "why": "An intimate examination: never drawn, the finding is told."
+    }
+  ]
+}

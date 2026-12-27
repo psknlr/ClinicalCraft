@@ -1,0 +1,196 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-655458",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.3,
+      "from": [
+        "general-look"
+      ]
+    },
+    {
+      "what": "distended",
+      "amount": 0.6,
+      "from": [
+        "abdomen-look"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.35,
+      "from": [
+        "general-course"
+      ]
+    }
+  ],
+  "exam": {
+    "vitals-admission": {
+      "tool": "vitals",
+      "places": [
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "general-look": {
+      "tool": "speak",
+      "places": []
+    },
+    "skin-admission": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-right",
+        "shin-left",
+        "foot-right"
+      ]
+    },
+    "nodes": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "abdomen-look": {
+      "tool": "look",
+      "places": [
+        "epigastrium",
+        "umbilical"
+      ]
+    },
+    "liver-spleen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "upper-belly-left",
+        "upper-belly-right"
+      ]
+    },
+    "skin-course": {
+      "tool": "look",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "temperature-course": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "general-course": {
+      "tool": "speak",
+      "places": []
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hyperhydration": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "allopurinol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "rasburicase": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "tls-chart": {
+      "act": "sign",
+      "places": []
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "oncology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "family-meeting": {
+      "act": "tell",
+      "places": []
+    },
+    "palliative-referral": {
+      "act": "call",
+      "places": []
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "platelets": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "exchange-transfusion": {
+      "act": "team",
+      "places": []
+    },
+    "rbc-top-up": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "prednisolone-now": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "restrict-furosemide": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "routine-discharge": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "abdomen-look",
+      "why": "The belly stays under the gown; only its outline shows the distension."
+    },
+    {
+      "id": "liver-spleen",
+      "why": "Felt through the gown; the size, firmness and blunt edges are told."
+    },
+    {
+      "id": "skin-course",
+      "why": "The record doesn't say where the petechiae lay, and the nodule is over the lower back, under the sheet; both are told."
+    }
+  ]
+}

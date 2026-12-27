@@ -1,0 +1,222 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-857041",
+  "caseVersion": "1.1.0",
+  "raise": 45,
+  "signs": [
+    {
+      "kind": "lump",
+      "at": [
+        -1.8,
+        -4.9,
+        0.1
+      ],
+      "size": [
+        0.85,
+        1.7,
+        0.95
+      ],
+      "strength": 1,
+      "raised": 5,
+      "from": [
+        "legs"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "ankle-right",
+      "size": [
+        0.5,
+        0.6,
+        0.55
+      ],
+      "strength": 1,
+      "raised": 5,
+      "from": [
+        "legs"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 1,
+      "from": [
+        "general-look"
+      ]
+    },
+    {
+      "what": "blue",
+      "amount": 0.6,
+      "from": [
+        "general-look"
+      ]
+    },
+    {
+      "what": "neck-veins-full",
+      "amount": 0.9,
+      "from": [
+        "neck-veins"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "general-icu"
+      ]
+    }
+  ],
+  "exam": {
+    "general-look": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    },
+    "vitals-onset": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right",
+        "fingertip-left"
+      ]
+    },
+    "neck-veins": {
+      "tool": "look",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ]
+    },
+    "chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "general-icu": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    },
+    "vitals-icu": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-right"
+      ]
+    }
+  },
+  "treat": {
+    "oxygen-mask": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left",
+        "elbow-crease-right"
+      ]
+    },
+    "ufh": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "lmwh": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "noradrenaline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antiplatelet-load": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "call-team": {
+      "act": "call",
+      "places": []
+    },
+    "inform-spine-team": {
+      "act": "call",
+      "places": []
+    },
+    "systemic-lysis": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "catheter-reperfusion": {
+      "act": "team",
+      "places": []
+    },
+    "ivc-filter": {
+      "act": "team",
+      "places": []
+    },
+    "ventilation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "post-arrest-care": {
+      "act": "team",
+      "places": []
+    },
+    "neuro-checks": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "general-icu",
+      "why": "The breathing tube, ventilator and running infusion are told; only what is put on during the case is drawn."
+    }
+  ]
+}

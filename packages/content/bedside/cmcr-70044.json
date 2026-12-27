@@ -1,0 +1,310 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-70044",
+  "caseVersion": "1.1.2",
+  "raise": 60,
+  "signs": [
+    {
+      "kind": "wheals",
+      "at": [
+        0,
+        7,
+        1.2
+      ],
+      "size": [
+        0.75,
+        0.8,
+        0.6
+      ],
+      "strength": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        0,
+        5.8,
+        0.7
+      ],
+      "size": [
+        0.7,
+        0.4,
+        0.7
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        3.5,
+        3.05,
+        0.9
+      ],
+      "size": [
+        0.9,
+        1.2,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        -3.5,
+        3.05,
+        0.9
+      ],
+      "size": [
+        0.9,
+        1.2,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "place": "shin-left",
+      "size": [
+        0.9,
+        1.7,
+        0.9
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "place": "shin-right",
+      "size": [
+        0.9,
+        1.7,
+        0.9
+      ],
+      "strength": 1,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "kind": "blue",
+      "place": "mouth",
+      "size": [
+        0.42,
+        0.3,
+        0.35
+      ],
+      "strength": 0.6,
+      "from": [
+        "airway"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.6,
+      "from": [
+        "consciousness"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.5,
+      "from": [
+        "consciousness"
+      ]
+    },
+    {
+      "what": "sweating",
+      "amount": 0.9,
+      "from": [
+        "skin"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.85,
+      "from": [
+        "airway"
+      ]
+    }
+  ],
+  "exam": {
+    "admission-exam": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "consciousness": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "skin": {
+      "tool": "look",
+      "places": [
+        "face",
+        "forearm-left",
+        "forearm-right",
+        "shin-right"
+      ]
+    },
+    "airway": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "perfusion": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "fingertip-right",
+        "foot-right"
+      ]
+    },
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    },
+    "recovery-status": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left"
+      ]
+    }
+  },
+  "treat": {
+    "stop-infusion": {
+      "act": "apply",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "call-help": {
+      "act": "call",
+      "places": []
+    },
+    "adrenaline-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "position-flat": {
+      "act": "lie-flat",
+      "places": []
+    },
+    "oxygen-high": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oxygen-nasal": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "dexamethasone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adrenaline-iv-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adrenaline-iv-1mg": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adrenaline-im-dilute": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "antihistamine": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aftercare-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "restart-infusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "skin",
+      "why": "The rash is over his whole body; on the trunk it is under the gown a child keeps on and is told."
+    },
+    {
+      "id": "airway",
+      "why": "The froth at his mouth cannot be drawn; it is told."
+    }
+  ]
+}

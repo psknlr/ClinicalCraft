@@ -8,7 +8,7 @@
 import { Color, MeshPhysicalMaterial, ShaderChunk, Vector3, Vector4, type Data3DTexture, type IUniform, type Texture } from "three";
 
 /** What a sign looks like. `lump` raises the surface without a colour of its own. */
-export const SIGN_KINDS = ["bruise", "redness", "rash", "purpura", "wheals", "wound", "ulcer", "necrosis", "pigment", "mottling", "blisters", "scar", "pallor", "crust", "lump", "spiders", "yellow", "puncture", "striae", "blue"] as const;
+export const SIGN_KINDS = ["bruise", "redness", "rash", "purpura", "wheals", "wound", "ulcer", "necrosis", "pigment", "mottling", "blisters", "scar", "pallor", "crust", "lump", "spiders", "yellow", "puncture", "striae", "blue", "veins", "scaling"] as const;
 export type SignKind = (typeof SIGN_KINDS)[number];
 
 /** One visible sign on the skin. */
@@ -334,6 +334,24 @@ vec3 skinColour() {
       float m = (1.0 - smoothstep(0.07, 0.2, abs(fract(s) - 0.5))) * smoothstep(-0.1, 0.25, noiseAt(mm * 0.06 + 2.0).a) * in1 * k;
       col *= mix(vec3(1.0), vec3(0.86, 0.50, 0.56), m);
     } else if (kind == 19) { col *= mix(vec3(1.0), vec3(0.60, 0.66, 0.92), in1 * k); }
+    else if (kind == 20) { /* full, winding veins under the skin */
+      vec3 ax3 = uSignAlong[i].xyz;
+      float s = dot(o, ax3), w = dot(cross(ax3, vRestN), o);
+      float wind = 0.09 * noiseAt(vec3(s * 9.0, float(i), 1.0)).a + 0.05 * noiseAt(vec3(s * 26.0, float(i), 4.0)).a;
+      float d1 = abs(w + wind), d2 = abs(w - 0.30 + wind * 1.7 - 0.25 * s), d3 = abs(w + 0.32 - wind * 1.4 + 0.2 * s);
+      float d = min(d1, min(d2, d3));
+      float on = (1.0 - smoothstep(0.7, 1.05, r)) * k;
+      float v = (1.0 - smoothstep(0.018, 0.045, d)) * on;
+      col *= mix(vec3(1.0), vec3(0.62, 0.70, 0.86), v * 0.8);
+      float side1 = d == d1 ? sign(w + wind) : d == d2 ? sign(w - 0.30 + wind * 1.7 - 0.25 * s) : sign(w + 0.32 - wind * 1.4 + 0.2 * s);
+      skinBump -= cross(ax3, vRestN) * side1 * on * 0.55 * smoothstep(0.0, 0.02, d) * (1.0 - smoothstep(0.025, 0.055, d));
+    } else if (kind == 21) { /* dry flakes lifting off */
+      float m = smoothstep(-0.05, 0.3, mid.a + 0.6 * small.a) * in1 * k;
+      float edge = m * (1.0 - smoothstep(0.02, 0.16, abs(small.a)));
+      col = mix(col, uTone * vec3(1.35, 1.32, 1.28), clamp(m * 0.28 + edge * 0.7, 0.0, 0.85));
+      skinBump += (small.xyz * 0.5 + fine.xyz * 0.5) * m;
+      skinRough = mix(skinRough, 0.85, m);
+    }
   }
   return max(col, vec3(0.002));
 }

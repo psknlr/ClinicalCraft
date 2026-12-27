@@ -1,0 +1,106 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33686",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "liver": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-right"
+      ]
+    },
+    "spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "dexamethasone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "etoposide": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "cotrimoxazole": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "transfusion-support": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ganciclovir-ebv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "discharge-viral": {
+      "act": "sign",
+      "places": []
+    },
+    "family-discussion": {
+      "act": "tell",
+      "places": []
+    },
+    "hsct-referral": {
+      "act": "call",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "methylprednisolone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "withdraw-immunosuppression": {
+      "act": "sign",
+      "places": []
+    },
+    "hhv6-antiviral": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "stool-chart": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "liver",
+      "why": "The liver is under the gown a child keeps on; it is felt through the cloth and told. No size is recorded."
+    },
+    {
+      "id": "spleen",
+      "why": "The spleen is under the gown a child keeps on; it is felt through the cloth and told. No size is recorded."
+    }
+  ]
+}

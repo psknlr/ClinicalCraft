@@ -1,0 +1,144 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-44344",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.95,
+      "from": [
+        "appearance"
+      ]
+    }
+  ],
+  "exam": {
+    "heart-rate": {
+      "tool": "feel",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "appearance": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "murmur-systolic"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "liver-spleen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right"
+      ]
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "transfusion-observations": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "rbc-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "rapid-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-iron": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "iv-iron": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ppi-infusion": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "discharge-home": {
+      "act": "sign",
+      "places": []
+    },
+    "consent": {
+      "act": "tell",
+      "places": []
+    },
+    "surgical-consult": {
+      "act": "call",
+      "places": []
+    },
+    "segmental-resection": {
+      "act": "call",
+      "places": []
+    },
+    "radiotherapy": {
+      "act": "team",
+      "places": []
+    },
+    "propranolol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "follow-up-plan": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": []
+}

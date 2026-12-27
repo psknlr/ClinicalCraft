@@ -1,0 +1,103 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33716",
+  "caseVersion": "1.1.3",
+  "raise": 45,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right",
+        "forehead"
+      ]
+    },
+    "general": {
+      "tool": "speak",
+      "places": []
+    },
+    "chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "cardiac": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "murmur-systolic"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "upper-belly-left",
+        "upper-belly-right",
+        "umbilical",
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "legs": {
+      "tool": "feel",
+      "places": [
+        "shin-left",
+        "shin-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "transfer-cardiology": {
+      "act": "sign",
+      "places": []
+    },
+    "iv-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hap-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "endocarditis-team": {
+      "act": "call",
+      "places": []
+    },
+    "book-surgery": {
+      "act": "call",
+      "places": []
+    },
+    "defer-surgery": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "legs",
+      "why": "The metal external fixator on his right leg can't be drawn; it is told."
+    }
+  ]
+}

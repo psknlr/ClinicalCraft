@@ -1,0 +1,131 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1171301",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "exam-responsiveness": {
+      "tool": "speak",
+      "places": []
+    },
+    "exam-standing": {
+      "tool": "feel",
+      "places": [
+        "sole-left",
+        "sole-right"
+      ]
+    },
+    "exam-hands": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right"
+      ]
+    },
+    "exam-tone": {
+      "tool": "move",
+      "places": [
+        "wrist-left",
+        "wrist-right",
+        "ankle-left",
+        "ankle-right"
+      ],
+      "response": "limp"
+    },
+    "exam-reflexes": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right",
+        "elbow-left",
+        "elbow-right"
+      ],
+      "response": "jerk-none"
+    },
+    "exam-eyes": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    }
+  },
+  "treat": {
+    "oral-alkali": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "iv-bicarbonate-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "phosphate-calcitriol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "nephrology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "genetic-testing": {
+      "act": "tell",
+      "places": []
+    },
+    "genetic-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "ophthalmology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "audiology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "early-intervention": {
+      "act": "call",
+      "places": []
+    },
+    "prednisolone-nephrotic": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "zero-risk-reassurance": {
+      "act": "tell",
+      "places": []
+    },
+    "routine-discharge": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "exam-responsiveness",
+      "why": "How slowly he answers is told; the picture has no measure of it."
+    },
+    {
+      "id": "exam-standing",
+      "why": "He is not lifted out of bed; the hand meets his soles, and that he cannot stand when held is told."
+    },
+    {
+      "id": "exam-hands",
+      "why": "No toy is drawn; that he cannot grasp or pass things across is told."
+    },
+    {
+      "id": "exam-eyes",
+      "why": "The white patch and the slit-like post-operative look are in the eye itself, where nothing can be drawn; they are told."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-857953",
+  "caseVersion": "1.1.0",
+  "raise": 45,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "temperature": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "blood-pressure": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "chest-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-right",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    }
+  },
+  "treat": {
+    "airborne-precautions": {
+      "act": "sign",
+      "places": []
+    },
+    "allergy-assessment": {
+      "act": "call",
+      "places": []
+    },
+    "glycaemic-review": {
+      "act": "sign",
+      "places": []
+    },
+    "pathology-discussion": {
+      "act": "call",
+      "places": []
+    },
+    "doxycycline": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "minocycline": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "macrolide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ct-follow-up": {
+      "act": "sign",
+      "places": []
+    },
+    "moxifloxacin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "empirical-tb-treatment": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "benzylpenicillin": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ceftriaxone": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "metronidazole": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "surgical-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "chest-auscultation",
+      "why": "One sound is played for a finding: the rhonchi on the right are heard as a wheeze, and the clear left lung is told."
+    }
+  ]
+}

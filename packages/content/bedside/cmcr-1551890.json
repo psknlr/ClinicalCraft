@@ -1,0 +1,113 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1551890",
+  "caseVersion": "1.1.2",
+  "raise": 30,
+  "signs": [],
+  "states": [
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "general-bridge"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    },
+    "cardiac": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "murmur-systolic"
+    },
+    "general-bridge": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    }
+  },
+  "treat": {
+    "ventilation": {
+      "act": "ventilator",
+      "places": [
+        "mouth"
+      ]
+    },
+    "vasoactive": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iabp": {
+      "act": "team",
+      "places": []
+    },
+    "va-ecmo": {
+      "act": "team",
+      "places": []
+    },
+    "crrt": {
+      "act": "team",
+      "places": []
+    },
+    "consult-cardiac-surgery": {
+      "act": "call",
+      "places": []
+    },
+    "consult-cardiology": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-back": {
+      "act": "sign",
+      "places": []
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "repeat-lysis": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "request-multivessel-pci": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "general",
+      "why": "The breathing tube, ventilator and lines she already has are told; only what is put on during the case is drawn."
+    },
+    {
+      "id": "general-bridge",
+      "why": "The ventilator, balloon pump, ECMO and kidney machine are told; no machine is drawn from a finding."
+    }
+  ]
+}

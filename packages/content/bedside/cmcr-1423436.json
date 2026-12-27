@@ -1,0 +1,121 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1423436",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [
+    {
+      "what": "distended",
+      "amount": 0.6,
+      "from": [
+        "abdomen-palpation"
+      ]
+    }
+  ],
+  "exam": {
+    "abdomen-palpation": {
+      "tool": "feel",
+      "places": [
+        "epigastrium"
+      ],
+      "response": "wince"
+    },
+    "bowel-sounds": {
+      "tool": "listen",
+      "places": [
+        "umbilical",
+        "lower-belly-right"
+      ],
+      "sound": "bowel-quiet"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "obs-monitoring": {
+      "act": "team",
+      "places": []
+    },
+    "iv-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "opioid-analgesia": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "stop-celecoxib": {
+      "act": "sign",
+      "places": []
+    },
+    "pharmacist-review": {
+      "act": "call",
+      "places": []
+    },
+    "early-feeding": {
+      "act": "sign",
+      "places": []
+    },
+    "adr-report": {
+      "act": "sign",
+      "places": []
+    },
+    "drug-counselling": {
+      "act": "tell",
+      "places": []
+    },
+    "celecoxib-again": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "iv-nsaid": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "prophylactic-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "nbm-until-normal": {
+      "act": "sign",
+      "places": []
+    },
+    "aggressive-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "urgent-ercp": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "bowel-sounds",
+      "why": "The sound played is sparse, but not timed at one a minute; the count is told."
+    }
+  ]
+}

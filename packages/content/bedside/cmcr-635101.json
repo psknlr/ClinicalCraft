@@ -1,0 +1,174 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-635101",
+  "caseVersion": "1.1.1",
+  "raise": 35,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "ex-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-vitals": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "fingertip-left",
+        "forehead"
+      ]
+    },
+    "ex-hydration": {
+      "tool": "feel",
+      "places": [
+        "forearm-right",
+        "hand-right"
+      ]
+    },
+    "ex-breath": {
+      "tool": "speak",
+      "places": []
+    },
+    "ex-heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "ex-bmi": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "cardiac-monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "isotonic-fluid": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "friii": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "monitoring-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "hdu-referral": {
+      "act": "call",
+      "places": []
+    },
+    "kcl-added": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "sodium-bicarbonate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "half-normal-saline": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "sc-insulin-ward": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "sc-basal-insulin": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "stop-friii": {
+      "act": "sign",
+      "places": []
+    },
+    "csii-start": {
+      "act": "apply",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "correction-only-insulin": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "oral-agent": {
+      "act": "sign",
+      "places": []
+    },
+    "oral-iron": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "genetic-counselling": {
+      "act": "call",
+      "places": []
+    },
+    "diabetes-education": {
+      "act": "tell",
+      "places": []
+    },
+    "cgm": {
+      "act": "apply",
+      "places": [
+        "upper-arm-left"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "ex-breath",
+      "why": "A smell, or its absence, cannot be drawn."
+    }
+  ]
+}

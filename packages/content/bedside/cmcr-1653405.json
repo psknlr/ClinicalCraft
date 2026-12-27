@@ -1,0 +1,91 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1653405",
+  "caseVersion": "1.1.0",
+  "raise": 40,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "liver-edge": {
+      "tool": "feel",
+      "places": [
+        "epigastrium"
+      ]
+    },
+    "liver-texture": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "upper-belly-right"
+      ],
+      "response": "wince"
+    }
+  },
+  "treat": {
+    "core-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "repeat-biopsy": {
+      "act": "team",
+      "places": []
+    },
+    "lmwh-prophylaxis": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "blind-ffp": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "transplant-referral": {
+      "act": "call",
+      "places": []
+    },
+    "hpb-mdt": {
+      "act": "call",
+      "places": []
+    },
+    "ir-bleed-plan": {
+      "act": "call",
+      "places": []
+    },
+    "post-biopsy-obs": {
+      "act": "team",
+      "places": []
+    },
+    "mechanical-vte": {
+      "act": "apply",
+      "places": [
+        "calf-left",
+        "calf-right"
+      ]
+    },
+    "oncology-referral": {
+      "act": "call",
+      "places": []
+    },
+    "palliative-referral": {
+      "act": "call",
+      "places": []
+    },
+    "goals-of-care": {
+      "act": "tell",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "liver-edge",
+      "why": "The liver's edge is felt under the hand; no swelling that can be seen is recorded."
+    },
+    {
+      "id": "liver-texture",
+      "why": "Hardness and an uneven surface are felt, not seen; they are told."
+    }
+  ]
+}

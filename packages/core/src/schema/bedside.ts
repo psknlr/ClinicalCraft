@@ -34,14 +34,14 @@ export const BODY_SOUNDS = ["breath", "breath-quiet", "breath-none", "breath-bro
 export type BodySound = (typeof BODY_SOUNDS)[number];
 
 /** How the patient answers a touch. */
-export const RESPONSES = ["wince", "guard", "none", "jerk", "jerk-brisk", "jerk-weak", "jerk-none", "stiff", "limp", "plantar-up", "plantar-down", "pupils-react", "pupils-fixed", "pupils-unequal", "weak-left", "weak-right", "weak-both", "droop-left", "droop-right", "unsteady", "cannot"] as const;
+export const RESPONSES = ["wince", "guard", "none", "jerk", "jerk-brisk", "jerk-weak", "jerk-none", "stiff", "limp", "plantar-up", "plantar-down", "pupils-react", "pupils-fixed", "pupils-unequal", "weak-left", "weak-right", "weak-both", "paralysed-left", "paralysed-right", "paralysed-both", "droop-left", "droop-right", "unsteady", "cannot"] as const;
 export type BodyResponse = (typeof RESPONSES)[number];
 
-export const SKIN_SIGNS = ["bruise", "redness", "rash", "purpura", "wheals", "wound", "ulcer", "necrosis", "pigment", "mottling", "blisters", "scar", "pallor", "crust", "lump", "spiders", "yellow", "puncture", "striae", "blue"] as const;
+export const SKIN_SIGNS = ["bruise", "redness", "rash", "purpura", "wheals", "wound", "ulcer", "necrosis", "pigment", "mottling", "blisters", "scar", "pallor", "crust", "lump", "spiders", "yellow", "puncture", "striae", "blue", "veins", "scaling"] as const;
 export type SkinSignKind = (typeof SKIN_SIGNS)[number];
 
 /** Something about the whole patient. */
-export const BODY_STATES = ["pale", "flushed", "blue", "yellow", "sweating", "distended", "swollen-legs", "swollen-face", "in-pain", "breathless", "drowsy", "unconscious", "eyes-closed", "droop-left", "droop-right", "ptosis-left", "ptosis-right", "pupils-large", "pupils-small", "pupil-left-large", "pupil-right-large", "neck-veins-full", "lying-still", "restless", "red-eyes", "gaze-left", "gaze-right", "thin", "obese"] as const;
+export const BODY_STATES = ["pale", "flushed", "blue", "yellow", "sweating", "distended", "swollen-legs", "swollen-face", "in-pain", "breathless", "drowsy", "unconscious", "eyes-closed", "droop-left", "droop-right", "ptosis-left", "ptosis-right", "pupils-large", "pupils-small", "pupil-left-large", "pupil-right-large", "neck-veins-full", "lying-still", "restless", "red-eyes", "gaze-left", "gaze-right", "convulsing", "tremor", "breathing-deep", "ventilated", "thin", "obese"] as const;
 export type BodyState = (typeof BODY_STATES)[number];
 
 /** How a treatment is given with the hands. `call`: said to a colleague; `sign`: written or agreed; `apply`: something put on, scraped off, loosened or looked at with the gloved hand at a place; `team`: done by the team while the learner directs; `private`: not drawn. */
@@ -95,8 +95,10 @@ export const BedsideSceneSchema = z
     caseVersion: z.string().min(1),
     /** How far the bed's back is raised to begin with (degrees). */
     raise: z.number().min(0).max(80).default(25),
-    /** Weeks of a pregnancy that shows, as the case records it. */
-    pregnant: z.number().min(0).max(42).optional(),
+    /** A pregnancy that shows, as the case records it (its history or title counts), and the phases it shows in. */
+    pregnant: z.object({ weeks: z.number().min(12).max(43), phases: z.array(IdSchema).min(1) }).strict().optional(),
+    /** A limb the patient has lost, as the case records it (its history or treatments count). */
+    without: z.enum(["lower-leg-left", "lower-leg-right"]).optional(),
     signs: z.array(BedsideSignSchema).max(12).default([]),
     states: z.array(BedsideStateSchema).max(12).default([]),
     /** By examination finding id: every one of the case's. */

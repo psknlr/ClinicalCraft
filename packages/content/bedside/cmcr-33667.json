@@ -1,0 +1,146 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-33667",
+  "caseVersion": "1.1.0",
+  "raise": 15,
+  "signs": [],
+  "states": [],
+  "exam": {
+    "visual-behaviour": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-fixed"
+    },
+    "pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-fixed"
+    },
+    "tone": {
+      "tool": "move",
+      "places": [
+        "wrist-left",
+        "wrist-right",
+        "ankle-left",
+        "ankle-right"
+      ],
+      "response": "limp"
+    },
+    "motor-exam": {
+      "tool": "move",
+      "places": [
+        "neck",
+        "wrist-left",
+        "wrist-right"
+      ],
+      "response": "limp"
+    },
+    "hearing": {
+      "tool": "speak",
+      "places": []
+    },
+    "genitalia": {
+      "tool": "private",
+      "places": []
+    },
+    "weight": {
+      "tool": "tape",
+      "places": [
+        "scalp",
+        "foot-right"
+      ]
+    }
+  },
+  "treat": {
+    "free-water-io": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "prefeed-glucose": {
+      "act": "sample",
+      "places": [
+        "sole-right"
+      ]
+    },
+    "endocrine-review": {
+      "act": "call",
+      "places": []
+    },
+    "adrenal-safety-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "vision-referral": {
+      "act": "call",
+      "places": []
+    },
+    "early-intervention": {
+      "act": "call",
+      "places": []
+    },
+    "defer-gh": {
+      "act": "sign",
+      "places": []
+    },
+    "gh-start": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "levothyroxine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "desmopressin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "fluid-restriction-home": {
+      "act": "tell",
+      "places": []
+    },
+    "water-deprivation-ward": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "visual-behaviour",
+      "why": "The figure's eyes always turn to the viewer and blink; that he does not fix, follow or blink to light is told."
+    },
+    {
+      "id": "pupils",
+      "why": "3 mm on the left and 4 mm on the right: finer than the picture's one enlarged pupil, so the sizes are told."
+    },
+    {
+      "id": "motor-exam",
+      "why": "He stays on his back in the picture; rolling and sitting are told."
+    },
+    {
+      "id": "hearing",
+      "why": "Whether he turns to the sound is told."
+    },
+    {
+      "id": "genitalia",
+      "why": "An intimate examination is never drawn."
+    },
+    {
+      "id": "weight",
+      "why": "Weighed on scales, which aren't in the picture; the number is told."
+    }
+  ]
+}

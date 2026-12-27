@@ -1,0 +1,139 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-138892",
+  "caseVersion": "1.1.0",
+  "raise": 25,
+  "signs": [],
+  "states": [
+    {
+      "what": "distended",
+      "amount": 0.6,
+      "from": [
+        "abdomen-inspect"
+      ]
+    }
+  ],
+  "exam": {
+    "abdomen-inspect": {
+      "tool": "look",
+      "places": [
+        "umbilical",
+        "epigastrium"
+      ]
+    },
+    "abdomen-tenderness": {
+      "tool": "feel",
+      "places": [
+        "lower-belly-left"
+      ],
+      "response": "wince"
+    },
+    "abdomen-rebound": {
+      "tool": "feel",
+      "places": [
+        "lower-belly-left"
+      ],
+      "response": "wince"
+    },
+    "abdomen-guarding": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "abdomen-mass": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "renal-angle": {
+      "tool": "percuss",
+      "places": [
+        "flank-left"
+      ],
+      "response": "wince"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "news2-obs": {
+      "act": "team",
+      "places": []
+    },
+    "iv-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "surgical-review": {
+      "act": "call",
+      "places": []
+    },
+    "haematology-review": {
+      "act": "call",
+      "places": []
+    },
+    "mdt-referral": {
+      "act": "call",
+      "places": []
+    },
+    "antibiotic-review": {
+      "act": "sign",
+      "places": []
+    },
+    "palliative-care": {
+      "act": "call",
+      "places": []
+    },
+    "goals-of-care": {
+      "act": "tell",
+      "places": []
+    },
+    "dexamethasone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "radical-resection": {
+      "act": "team",
+      "places": []
+    },
+    "hydroxycarbamide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "broad-escalation": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "discharge-oral": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

@@ -173,6 +173,7 @@ export function bedsideIssues(c: CaseDefinition, s: BedsideScene): string[] {
     if (!["ask", "speak", "private"].includes(e.tool) && !e.places.length) out.push(`examination "${id}" has no place`);
   }
   for (const [i, x] of [...s.signs, ...s.states].entries()) for (const id of x.from) if (!findings.has(id)) out.push(`sign ${i + 1} comes from "${id}", which the case does not record`);
+  for (const p of s.pregnant?.phases ?? []) if (!c.phases.some((x) => x.id === p)) out.push(`no phase "${p}" in the case`);
   return out;
 }
 

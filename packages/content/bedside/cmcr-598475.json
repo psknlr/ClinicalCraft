@@ -1,0 +1,160 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-598475",
+  "caseVersion": "1.1.0",
+  "raise": 30,
+  "signs": [],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.4,
+      "from": [
+        "abdomen"
+      ]
+    }
+  ],
+  "exam": {
+    "conscious-level": {
+      "tool": "speak",
+      "places": []
+    },
+    "neuro-exam": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms"
+    },
+    "abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "umbilical",
+        "lower-belly-left",
+        "lower-belly-right"
+      ],
+      "response": "wince"
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iv-methylprednisolone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iv-hydrocortisone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oral-prednisone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "azathioprine": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "lmwh-prophylaxis": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "mechanical-prophylaxis": {
+      "act": "apply",
+      "places": [
+        "calf-left",
+        "calf-right"
+      ]
+    },
+    "colorectal-surgery-review": {
+      "act": "call",
+      "places": []
+    },
+    "neurology-review": {
+      "act": "call",
+      "places": []
+    },
+    "stool-chart": {
+      "act": "sign",
+      "places": []
+    },
+    "paracetamol": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "loperamide": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "opioid-analgesia": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "nsaid-analgesia": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "bowel-preparation": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "therapeutic-anticoagulation": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "red-cell-transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "infliximab": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iv-antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hyoscine-butylbromide": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    }
+  },
+  "inWords": [
+    {
+      "id": "abdomen",
+      "why": "The mass only \"may be palpable\", so none is drawn: told."
+    }
+  ]
+}

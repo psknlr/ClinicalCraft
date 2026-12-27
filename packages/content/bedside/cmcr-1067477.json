@@ -1,0 +1,162 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "cmcr-1067477",
+  "caseVersion": "1.1.0",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.85,
+      "from": [
+        "general-third"
+      ]
+    }
+  ],
+  "exam": {
+    "obs-transfer": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "fundus": {
+      "tool": "feel",
+      "places": [
+        "umbilical",
+        "suprapubic"
+      ]
+    },
+    "obs-after-evac": {
+      "tool": "thermometer",
+      "places": [
+        "forehead"
+      ]
+    },
+    "obs-third": {
+      "tool": "vitals",
+      "places": [
+        "upper-arm-right",
+        "wrist-right"
+      ]
+    },
+    "general-third": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "speculum-third": {
+      "tool": "private",
+      "places": []
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left",
+        "elbow-crease-right"
+      ]
+    },
+    "iv-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "broad-spectrum-antibiotics": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oxytocin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "evacuation": {
+      "act": "team",
+      "places": []
+    },
+    "hysteroscopic-separation": {
+      "act": "team",
+      "places": []
+    },
+    "uae": {
+      "act": "team",
+      "places": []
+    },
+    "major-haemorrhage-call": {
+      "act": "call",
+      "places": []
+    },
+    "transfusion": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "crystalloid": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "txa": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "remove-cervical-tissue": {
+      "act": "private",
+      "places": []
+    },
+    "hysterectomy": {
+      "act": "team",
+      "places": []
+    },
+    "wedge-resection": {
+      "act": "team",
+      "places": []
+    },
+    "consent-talk": {
+      "act": "tell",
+      "places": []
+    },
+    "icu-admission": {
+      "act": "sign",
+      "places": []
+    },
+    "lmwh": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "psych-support": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "speculum-third",
+      "why": "An intimate examination: never drawn, the finding is told."
+    },
+    {
+      "id": "fundus",
+      "why": "The height and firmness of the womb are felt under the hand; no change in the belly's shape is recorded."
+    },
+    {
+      "id": "general-third",
+      "why": "Cold is felt, not seen; the picture shows only that she is pale."
+    }
+  ]
+}
