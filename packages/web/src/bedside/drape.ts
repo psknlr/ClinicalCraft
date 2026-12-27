@@ -103,6 +103,8 @@ export function drape(o: DrapeSpec): Draped {
       // drawn folds running from the body to the edge
       y += 0.006 * Math.sin(z * 34 + broad * 9 + s * 5) * Math.min(1, Math.abs(s) / 0.3) * (1 - 0.6 * held);
       let px = x;
+      // no fold ever dips below what it lies on
+      y = Math.max(y, at(Math.max(-bed.half, Math.min(bed.half, s)), z) + 0.002, bed.top(z) + 0.006);
       if (over > 0) {
         y -= Math.max(0, over - 0.012);
         px += Math.sign(s) * (0.020 * Math.sin(z * 24 + 5 * broad) + 0.014 * wave) * Math.min(1, over / 0.12);

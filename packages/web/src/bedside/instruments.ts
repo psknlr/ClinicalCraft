@@ -11,16 +11,22 @@ import {
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
+  DataTexture,
   DoubleSide,
   Group,
   LatheGeometry,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  RGBAFormat,
+  RepeatWrapping,
   SphereGeometry,
   TorusGeometry,
   TubeGeometry,
+  UnsignedByteType,
   Vector2,
   Vector3,
   type Material,
@@ -293,9 +299,11 @@ export function worn(id: WornId): Group {
       put(new BoxGeometry(0.014, 0.024, 0.0008), once("tape", () => new MeshStandardMaterial({ color: "#eef0ee", roughness: 0.9 })), g, [0.004, 0.022, 0.012], [-0.5, 0, 0]);
       break;
     case "airway":
-      put(tube([[0.012, 0, -0.03], [0.012, 0, 0.012], [0.014, -0.006, 0.055]], 0.0050, 24), clear("#e4eef0", 0.5), g);
+      // the tube comes out at the corner of the mouth; the tape along the lips is made to the face that wears it
+      put(tube([[0.012, -0.002, -0.03], [0.012, -0.002, 0.012], [0.014, -0.006, 0.055]], 0.0050, 24), clear("#e4eef0", 0.5), g);
+      put(tube([[0.012, -0.002, 0.004], [0.0122, -0.0025, 0.012], [0.0126, -0.0034, 0.022]], 0.0057, 16), once("tape", () => new MeshStandardMaterial({ map: tapeWeave(), color: "#e9e2d2", roughness: 0.92, side: DoubleSide })), g);
+      put(tube([[0.0165, 0.001, 0.02], [0.018, -0.002, 0.054]], 0.0008, 12), once("cufflet", () => new MeshStandardMaterial({ color: "#5d8fc4", roughness: 0.5 })), g);
       put(new CylinderGeometry(0.0085, 0.0075, 0.02, 24), plastic("#3f86c0"), g, [0.014, -0.008, 0.064], [Math.PI / 2 - 0.15, 0, 0]);
-      put(new RoundedBoxGeometry(0.085, 0.016, 0.004, 3, 0.0015), once("tape", () => new MeshStandardMaterial({ color: "#eef0ee", roughness: 0.9 })), g, [0.002, 0.004, 0.006]);
       put(tube([[0.014, -0.010, 0.075], [0.03, -0.03, 0.14], [0.14, -0.10, 0.17], [0.32, -0.10, 0.10], [0.5, -0.02, -0.04]], 0.0095, 60), clear("#d5e6ee", 0.4), g);
       break;
   }
@@ -350,4 +358,23 @@ export function cuffGeometry(rings: readonly (readonly Vector3[])[]): BufferGeom
   g.setIndex(ix);
   g.computeVertexNormals();
   return g;
+}
+
+let weave: DataTexture | null = null;
+/** The weave of cloth tape: fine crossed threads, a little uneven. */
+export function tapeWeave(): DataTexture {
+  if (weave) return weave;
+  const n = 64, px = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const t = 226 + 14 * Math.sin((x / n) * Math.PI * 32) + 12 * Math.sin((y / n) * Math.PI * 32) - ((x * 7 + y * 13) % 11);
+    px.set([t, t, t, 255], (y * n + x) * 4);
+  }
+  weave = new DataTexture(px, n, n, RGBAFormat, UnsignedByteType);
+  weave.wrapS = weave.wrapT = RepeatWrapping;
+  weave.generateMipmaps = true;
+  weave.minFilter = LinearMipmapLinearFilter;
+  weave.magFilter = LinearFilter;
+  weave.anisotropy = 4;
+  weave.needsUpdate = true;
+  return weave;
 }

@@ -127,6 +127,7 @@ const AGES = ["baby", "child", "young", "old"];
 for (const sex of ["female", "male"])
   for (const age of AGES) {
     target(`face:${sex}-${age}`, `macrodetails/asian-${sex}-${age}.target`);
+    target(`face2:${sex}-${age}`, `macrodetails/caucasian-${sex}-${age}.target`);
     for (const w of ["min", "average", "max"]) target(`body:${sex}-${age}-${w}`, `macrodetails/universal-${sex}-${age}-averagemuscle-${w}weight.target`);
     target(`thin:${sex}-${age}`, `macrodetails/universal-${sex}-${age}-minmuscle-minweight.target`);
   }
@@ -135,11 +136,14 @@ const FACE = {
   "nose-wide": "nose/nose-scale-horiz-incr", "nose-narrow": "nose/nose-scale-horiz-decr", "nose-long": "nose/nose-scale-vert-incr", "nose-short": "nose/nose-scale-vert-decr", "nose-hump": "nose/nose-hump-incr", "nose-up": "nose/nose-point-up",
   "mouth-wide": "mouth/mouth-scale-horiz-incr", "mouth-small": "mouth/mouth-scale-horiz-decr", "lip-full": "mouth/mouth-lowerlip-volume-incr", "lip-thin": "mouth/mouth-lowerlip-volume-decr", "laugh-lines": "mouth/mouth-laugh-lines-in",
   "chin-wide": "chin/chin-width-incr", "chin-narrow": "chin/chin-width-decr", "chin-long": "chin/chin-height-incr", "jaw-wide": "chin/chin-bones-incr", "brow-low": "eyebrows/eyebrows-trans-down", "brow-heavy": "eyebrows/eyebrows-trans-forward",
-  "upperlip-full": "mouth/mouth-upperlip-volume-incr", pregnant: "stomach/stomach-pregnant-incr", "belly+": "stomach/stomach-tone-decr", "neck-double": "neck/neck-double-incr",
+  "upperlip-full": "mouth/mouth-upperlip-volume-incr", "upperlip-thin": "mouth/mouth-upperlip-volume-decr", "mouth-low": "mouth/mouth-scale-vert-decr", "mouth-tall": "mouth/mouth-scale-vert-incr", "mouth-up": "mouth/mouth-trans-up", "mouth-down": "mouth/mouth-trans-down", "corners-up": "mouth/mouth-angles-up", "corners-down": "mouth/mouth-angles-down", "bow": "mouth/mouth-cupidsbow-incr",
+  "nose-base-up": "nose/nose-base-up", "nose-base-down": "nose/nose-base-down", "nose-tip-wide": "nose/nose-point-width-incr", "nose-tip-narrow": "nose/nose-point-width-decr", "nose-flare": "nose/nose-flaring-incr", "nose-deep": "nose/nose-scale-depth-incr", "nose-flat": "nose/nose-scale-depth-decr", "nose-bridge": "nose/nose-width1-incr", "nose-bridge-narrow": "nose/nose-width1-decr", "nose-low": "nose/nose-trans-down", "nose-high": "nose/nose-trans-up",
+  "chin-short": "chin/chin-height-decr", "chin-out": "chin/chin-prominent-incr", "chin-in": "chin/chin-prominent-decr", "jaw-narrow": "chin/chin-bones-decr", "jaw-low": "chin/chin-jaw-drop-incr",
+  "forehead-low": "forehead/forehead-scale-vert-decr", "forehead-high": "forehead/forehead-scale-vert-incr", "temple-in": "forehead/forehead-temple-decr", "temple-out": "forehead/forehead-temple-incr", "brow-back": "eyebrows/eyebrows-trans-backward", "brow-up": "eyebrows/eyebrows-trans-up", pregnant: "stomach/stomach-pregnant-incr", "belly+": "stomach/stomach-tone-decr", "neck-double": "neck/neck-double-incr",
 };
 for (const [k, f] of Object.entries(FACE)) target(`trait:${k}`, `${f}.target`);
-for (const k of ["cheek-volume-incr", "cheek-volume-decr", "cheek-bones-incr"]) for (const s of "lr") target(`trait:${s}-${k}`, `cheek/${s}-${k}.target`);
-for (const k of ["eye-bag-incr", "eye-scale-incr", "eye-scale-decr", "eye-eyefold-down", "eye-height2-decr"]) for (const s of "lr") target(`trait:${s}-${k}`, `eyes/${s}-${k}.target`);
+for (const k of ["cheek-volume-incr", "cheek-volume-decr", "cheek-bones-incr", "cheek-inner-decr", "cheek-inner-incr"]) for (const s of "lr") target(`trait:${s}-${k}`, `cheek/${s}-${k}.target`);
+for (const k of ["eye-bag-incr", "eye-scale-incr", "eye-scale-decr", "eye-eyefold-down", "eye-height2-decr", "eye-height2-incr", "eye-corner2-up", "eye-corner2-down", "eye-trans-in", "eye-trans-out", "eye-epicanthus-in", "eye-epicanthus-out", "eye-eyefold-up", "eye-eyefold-convex", "eye-eyefold-concave", "eye-push1-in", "eye-push1-out"]) for (const s of "lr") target(`trait:${s}-${k}`, `eyes/${s}-${k}.target`);
 for (const f of fs.readdirSync(path.join(args.data, "targets/expression/units/asian")).sort()) if (f.endsWith(".target")) target(`move:${f.slice(0, -7)}`, `expression/units/asian/${f}`);
 
 /* ---------------- write ---------------- */

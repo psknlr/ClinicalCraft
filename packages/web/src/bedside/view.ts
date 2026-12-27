@@ -6,6 +6,8 @@
  * to it (docs/BEDSIDE.md).
  */
 import {
+  BufferAttribute,
+  BufferGeometry,
   DoubleSide,
   AdditiveBlending,
   CanvasTexture,
@@ -40,6 +42,7 @@ import { bedsideCamera } from "./post.js";
 import { between, LYING, posed, type BodyPose } from "./rig.js";
 import { createRoom, type Room, type Setting } from "./room.js";
 import type { SkinLook, SkinSign } from "./skin.js";
+import { tapeWeave } from "./instruments.js";
 import { placeAt, PLACES } from "./zones.js";
 import { MeshStandardMaterial } from "three";
 
@@ -309,11 +312,62 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     g.add(m);
     return g;
   };
+  /** Cloth tape that holds a breathing tube: stuck along the cheeks and lips, following them, and wrapped once round the tube. */
+  const tubeTape = (): Object3D => {
+    const { positions: s, normals: ns, canon: c, triangles } = person.surface(), near: number[] = [];
+    for (let t = 0; t < triangles.length; t += 3) {
+      const v = triangles[t]!;
+      if (Math.abs(c[v * 3]!) < 1.0 && c[v * 3 + 1]! > 6.0 && c[v * 3 + 1]! < 7.2 && c[v * 3 + 2]! > 0.4) near.push(t);
+    }
+    /** The outermost skin at a place on the face seen from the front. */
+    const skinAt = (x: number, y: number, out: number): Vector3 => {
+      let high = -9;
+      const p = V(), n = V();
+      for (const t of near) {
+        const [a, b, d] = [triangles[t]! * 3, triangles[t + 1]! * 3, triangles[t + 2]! * 3];
+        const area = (c[b]! - c[a]!) * (c[d + 1]! - c[a + 1]!) - (c[d]! - c[a]!) * (c[b + 1]! - c[a + 1]!);
+        if (area < 1e-7) continue;
+        const u = ((c[b]! - x) * (c[d + 1]! - y) - (c[d]! - x) * (c[b + 1]! - y)) / area, w = ((c[d]! - x) * (c[a + 1]! - y) - (c[a]! - x) * (c[d + 1]! - y)) / area, q = 1 - u - w;
+        if (u < -1e-4 || w < -1e-4 || q < -1e-4) continue;
+        const z = u * c[a + 2]! + w * c[b + 2]! + q * c[d + 2]!;
+        if (z < high) continue;
+        high = z;
+        for (const [to, from] of [[p, s], [n, ns]] as const) to.set(u * from[a]! + w * from[b]! + q * from[d]!, u * from[a + 1]! + w * from[b + 1]! + q * from[d + 1]!, u * from[a + 2]! + w * from[b + 2]! + q * from[d + 2]!);
+      }
+      return p.addScaledVector(n.normalize(), out);
+    };
+    const g = new Group(), cloth = new MeshStandardMaterial({ map: tapeWeave(), color: "#e9e2d2", roughness: 0.92, side: DoubleSide });
+    // one along the upper lip, one below the lower, each running out over both cheeks
+    for (const [y0, rise, wide, reach] of [[6.762, 0.17, 0.092, 0.70], [6.40, 0.30, 0.10, 0.56]] as const) {
+      const nx = 48, ny = 6, at: number[] = [], uv: number[] = [], ix: number[] = [];
+      for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
+        const t = (i / nx) * 2 - 1, ragged = (Math.abs(t) === 1 ? 0.012 * Math.sin(j * 5.1 + y0) : 0);
+        const x = t * reach + ragged, y = y0 + rise * t * t + (j / ny - 0.5) * wide * (1 + 0.04 * Math.sin(i * 0.9 + y0));
+        const p = skinAt(x, y, (0.0012 + 0.0002 * Math.sin(i * 1.3 + j)) * Math.max(0.6, scale));
+        at.push(p.x, p.y, p.z);
+        uv.push(t * 6, j / ny);
+        if (i < nx && j < ny) {
+          const a = i * (ny + 1) + j, b = a + ny + 1;
+          ix.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      const geo = new BufferGeometry();
+      geo.setAttribute("position", new BufferAttribute(Float32Array.from(at), 3));
+      geo.setAttribute("uv", new BufferAttribute(Float32Array.from(uv), 2));
+      geo.setIndex(ix);
+      geo.computeVertexNormals();
+      const m = new Mesh(geo, cloth);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    }
+    g.name = "worn-tape";
+    return g;
+  };
   const ports = { right: V(), left: V(), any: false };
   const dressPatient = (): void => {
     for (const x of wornNow.values()) {
       x.removeFromParent();
-      x.traverse((k) => (k as Mesh).isMesh && x.name === "worn-cuff" && (k as Mesh).geometry.dispose());
+      x.traverse((k) => (k as Mesh).isMesh && (x.name === "worn-cuff" || x.name === "worn-tape") && (k as Mesh).geometry.dispose());
     }
     wornNow.clear();
     for (const l of lines.splice(0)) {
@@ -350,6 +404,11 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
         const nose = person.locate([0, w.id === "airway" ? 6.6 : w.id === "mask" ? 6.72 : 6.86, 1.62]).at;
         const m = new Matrix4().setPosition(nose);
         const hq = person.bone("head").getWorldQuaternion(new Quaternion()).premultiply(person.root.getWorldQuaternion(new Quaternion()).invert());
+        if (w.id === "airway") {
+          const strips = tubeTape();
+          attach(strips, "head", new Matrix4());
+          wornNow.set(`${key}-tape`, strips);
+        }
         attach(obj, "head", new Matrix4().compose(nose, hq, V(1, 1, 1).multiplyScalar(clamp(scale * 1.25, 0.6, 1.04))).premultiply(new Matrix4()));
         void m;
       } else {

@@ -17,6 +17,10 @@ import {
   HemisphereLight,
   LinearFilter,
   Mesh,
+  Euler,
+  InstancedMesh,
+  Matrix4,
+  Quaternion,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -131,29 +135,158 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
     far.receiveShadow = false;
     view.repeat.set(3, 1);
     view.wrapS = MirroredRepeatWrapping;
-    const grass = keep(new PlaneGeometry(11, 11, 150, 150)), p = grass.getAttribute("position"), tint: number[] = [];
+    /* the lawn: uneven ground, and the grass itself standing on it */
+    const rise = (x: number, z: number): number => 0.022 * fbm3(x * 2.2 + seed, -z * 2.2, 1, 3);
+    const shade = (x: number, z: number): number => 0.86 + 0.34 * fbm3(x * 1.1 + seed, z * 1.1, 4, 3);
+    const ground = keep(new PlaneGeometry(11, 11, 110, 110)), p = ground.getAttribute("position"), tint: number[] = [];
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), n = fbm3(x * 2.2 + seed, y * 2.2, 1, 3), fine = fbm3(x * 26, y * 26, seed, 2);
-      p.setZ(i, 0.025 * n + 0.018 * fine);
-      const l = 0.72 + 0.32 * n + 0.42 * fine;
-      tint.push(0.135 * l, 0.235 * l, 0.052 * l);
+      const x = p.getX(i), y = p.getY(i), l = shade(x, -y) * (0.75 + 0.5 * fbm3(x * 17, y * 17, seed, 2));
+      p.setZ(i, rise(x, -y));
+      tint.push(0.19 * l, 0.29 * l, 0.065 * l);
     }
-    grass.setAttribute("color", new Float32BufferAttribute(tint, 3));
-    grass.computeVertexNormals();
-    add(grass, keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })), [0, 0, 0], [-Math.PI / 2, 0, 0]);
-    const stone = paint("#b5ab98", 0.9);
-    for (let i = 0; i < 9; i++) add(new CylinderGeometry(0.23, 0.25, 0.05, 9), stone, [1.55 + 0.16 * Math.sin(i * 2.1), 0.015, -2.6 + i * 0.62], [0, i, 0]);
-    const leaf = paint("#3f5f2c", 0.9);
-    for (let i = 0; i < 26; i++) {
-      const g = new SphereGeometry(0.34 + 0.12 * fbm3(i, seed, 1, 2), 18, 12), q = g.getAttribute("position");
-      for (let k = 0; k < q.count; k++) {
-        const d = 1 + 0.22 * fbm3(q.getX(k) * 9 + i, q.getY(k) * 9, q.getZ(k) * 9, 3);
-        q.setXYZ(k, q.getX(k) * d, q.getY(k) * d * 1.15, q.getZ(k) * d);
+    ground.setAttribute("color", new Float32BufferAttribute(tint, 3));
+    ground.computeVertexNormals();
+    add(ground, keep(new MeshStandardMaterial({ vertexColors: true, roughness: 1 })), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+    let turn = seed * 7919 + 13;
+    const dice = (): number => {
+      turn = (turn + 0x6d2b79f5) | 0;
+      let t = Math.imul(turn ^ (turn >>> 15), 1 | turn);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const stones: [number, number, number][] = [];
+    for (let i = 0; i < 9; i++) stones.push([1.55 + 0.16 * Math.sin(i * 2.1), -2.6 + i * 0.62, 0.235 + 0.03 * Math.sin(i * 3.7)]);
+    const m = new Matrix4(), q = new Quaternion(), e = new Euler(), c = new Color();
+    /* a tuft is a few bent blades; thousands of them are one draw */
+    const blades: number[] = [], bladeTint: number[] = [], bladeAt: number[] = [];
+    for (let b = 0; b < 7; b++) {
+      const a = b * 2.4, lean = 0.012 + 0.014 * ((b * 0.37) % 1), tall = 0.042 + 0.034 * ((b * 0.61) % 1), w = 0.0036;
+      const ox = 0.017 * Math.cos(a * 1.7), oz = 0.017 * Math.sin(a * 1.7), dx = Math.cos(a), dz = Math.sin(a);
+      const ring = [0, 0.5, 1].map((t) => [ox + dx * lean * t * t, tall * t * (1 - 0.12 * t), oz + dz * lean * t * t, w * (1 - t * 0.92)] as const);
+      for (let k = 0; k < 2; k++) {
+        const [lo, hi] = [ring[k]!, ring[k + 1]!];
+        const at = (r: readonly [number, number, number, number], s: number): number[] => [r[0] - dz * r[3] * s, r[1], r[2] + dx * r[3] * s];
+        for (const [r, s] of (k ? [[lo, -1], [lo, 1], [hi, 0]] : [[lo, -1], [lo, 1], [hi, 1], [lo, -1], [hi, 1], [hi, -1]]) as [typeof lo, number][]) {
+          blades.push(...at(r, s));
+          bladeAt.push(dx * 0.3, 0.95, dz * 0.3);
+          const l = 0.32 + 0.9 * (r[1] / 0.07);
+          bladeTint.push(l, l, l * 0.85);
+        }
       }
-      g.computeVertexNormals();
-      const a = -2.6 + (i / 25) * 4.4;
-      add(g, leaf, [Math.sin(a + Math.PI) * -3.1, 0.38, Math.cos(a + Math.PI) * 3.1], [0, i, 0], true);
     }
+    const tuft = keep(new BufferGeometry());
+    tuft.setAttribute("position", new Float32BufferAttribute(blades, 3));
+    tuft.setAttribute("normal", new Float32BufferAttribute(bladeAt, 3));
+    tuft.setAttribute("color", new Float32BufferAttribute(bladeTint, 3));
+    const N = 15000, lawn = new InstancedMesh(tuft, keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: DoubleSide })), N);
+    let n = 0;
+    for (let tries = 0; n < N && tries < N * 3; tries++) {
+      // close to the bed it is thick, and thins out where the eye no longer finds the blades
+      const a = dice() * Math.PI * 2, r = 0.25 + 3.1 * Math.pow(dice(), 0.72), x = Math.cos(a) * r + 0.3, z = Math.sin(a) * r;
+      if (Math.abs(x) < 0.38 && Math.abs(z) < 0.95) continue;
+      if (stones.some(([sx, sz, sr]) => Math.hypot(x - sx, z - sz) < sr * 0.97)) continue;
+      const k = 0.75 + 0.55 * dice();
+      m.compose(new Vector3(x, rise(x, z) - 0.002, z), q.setFromEuler(e.set((dice() - 0.5) * 0.35, dice() * 6.283, (dice() - 0.5) * 0.35)), new Vector3(k * 1.25, k, k * 1.25));
+      lawn.setMatrixAt(n, m);
+      const l = shade(x, z) * (0.82 + 0.36 * dice()), dry = dice() < 0.06 ? 1 : 0;
+      lawn.setColorAt(n++, c.setRGB((0.36 + 0.34 * dry) * l, (0.62 - 0.04 * dry) * l, 0.125 * l));
+    }
+    lawn.count = n;
+    lawn.receiveShadow = true;
+    lawn.frustumCulled = false;
+    owned.push(lawn);
+    root.add(lawn);
+
+    /* daisies, here and there */
+    const petal: number[] = [], petalTint: number[] = [];
+    for (let k = 0; k < 11; k++) {
+      const a = (k / 11) * 6.283, d = 0.19, R = 0.0105, r = 0.003;
+      for (const [ang, rad, y] of [[a, r, 0], [a - d, R, 0.0012], [a + d, R, 0.0012]] as const) {
+        petal.push(Math.cos(ang) * rad, 0.052 + y, Math.sin(ang) * rad);
+        petalTint.push(0.82, 0.82, 0.78);
+      }
+      for (const [ang, rad, y] of [[0, 0, 0.0025], [a, 0.0038, 0.0014], [a + 0.5712, 0.0038, 0.0014]] as const) {
+        petal.push(Math.cos(ang) * rad, 0.052 + y, Math.sin(ang) * rad);
+        petalTint.push(0.75, 0.48, 0.03);
+      }
+    }
+    const daisy = keep(new BufferGeometry());
+    daisy.setAttribute("position", new Float32BufferAttribute(petal, 3));
+    daisy.setAttribute("normal", new Float32BufferAttribute(petal.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    daisy.setAttribute("color", new Float32BufferAttribute(petalTint, 3));
+    const daisies = new InstancedMesh(daisy, keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: DoubleSide })), 90);
+    for (let i = 0; i < 90; i++) {
+      const g = i % 9, x = 0.75 + 0.5 * Math.sin(g * 4.1) + 0.22 * (dice() - 0.5) + (g > 5 ? 1.5 : 0), z = -1.9 + g * 0.42 + 0.5 * (dice() - 0.5);
+      const on = stones.some(([sx, sz, sr]) => Math.hypot(x - sx, z - sz) < sr + 0.02) || Math.abs(x) < 0.45;
+      daisies.setMatrixAt(i, m.compose(new Vector3(x, rise(x, z), z), q.setFromEuler(e.set((dice() - 0.5) * 0.7, dice() * 6, (dice() - 0.5) * 0.7)), new Vector3().setScalar(on ? 0 : 0.9 + 0.5 * dice())));
+    }
+    daisies.receiveShadow = true;
+    daisies.frustumCulled = false;
+    owned.push(daisies);
+    root.add(daisies);
+
+    /* stepping stones: split, worn at the edge, lichen on them and moss creeping in */
+    const slab = keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }));
+    stones.forEach(([sx, sz, sr], i) => {
+      const rings = 22, around = 64, at: number[] = [], col: number[] = [], ix: number[] = [];
+      for (let r = 0; r <= rings; r++) for (let k = 0; k < around; k++) {
+        const a = (k / around) * 6.283, t = r / rings;
+        const edge = 1 + 0.16 * fbm3(Math.cos(a) * 1.3 + i * 5, Math.sin(a) * 1.3, seed, 3) + 0.05 * fbm3(Math.cos(a) * 6 + i, Math.sin(a) * 6, 2, 2);
+        const x = Math.cos(a) * sr * edge * Math.min(1, t * 1.06), z = Math.sin(a) * sr * edge * Math.min(1, t * 1.06), over = Math.max(0, (t - 0.88) / 0.12);
+        const grain = fbm3(x * 45, z * 45, i, 3), layer = Math.round(3 * fbm3(x * 6 + i * 3, z * 6, seed, 3)) * 0.0022;
+        at.push(x, 0.034 + layer + 0.0022 * grain - 0.045 * over * over, z);
+        const mould = Math.max(0, fbm3(x * 19 + 7, z * 19, i, 3) - 0.18) * 2.2, moss = Math.max(0, over * 0.9 + 0.5 * fbm3(x * 30, z * 30, i, 2) - 0.25);
+        const l = (0.78 + 0.45 * grain + 0.28 * fbm3(x * 9, z * 9, i, 3) + layer * 40) * (1 - 0.35 * over);
+        const mix = (stone: number, lichen: number, green: number): number => { const b = stone * l * (1 - Math.min(1, mould)) + lichen * Math.min(1, mould); return b + (green - b) * Math.min(0.85, moss); };
+        col.push(mix(0.56, 0.66, 0.16), mix(0.52, 0.65, 0.25), mix(0.44, 0.52, 0.07));
+        if (r < rings) {
+          const b = r * around + k, d = r * around + ((k + 1) % around);
+          ix.push(b, d, b + around, d, d + around, b + around);
+        }
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(at, 3));
+      g.setAttribute("color", new Float32BufferAttribute(col, 3));
+      g.setIndex(ix);
+      g.computeVertexNormals();
+      add(g, slab, [sx, rise(sx, sz), sz], [0, 0, 0], true);
+    });
+
+    /* the hedge: a dark inside, and leaves all over it */
+    const dark = paint("#3f6129", 1);
+    const leafShape = keep(new BufferGeometry());
+    leafShape.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0.011, 0.014, 0.003, 0, 0.016, -0.002, 0, 0.016, -0.002, 0.011, 0.014, 0.003, 0, 0.040, 0.004, 0, 0, 0, 0, 0.016, -0.002, -0.011, 0.014, 0.003, 0, 0.016, -0.002, 0, 0.040, 0.004, -0.011, 0.014, 0.003], 3));
+    leafShape.computeVertexNormals();
+    const H = 15000, leaves = new InstancedMesh(leafShape, keep(new MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45, side: DoubleSide })), H);
+    const along = (t: number): [number, number] => { const a = -2.6 + t * 4.4 + Math.PI; return [Math.sin(a) * -3.1, Math.cos(a) * 3.1]; };
+    const deep = 0.27, high = 1.02;
+    const core = new BufferGeometry(), cp: number[] = [], ci: number[] = [];
+    for (let i = 0; i <= 60; i++) for (let k = 0; k <= 12; k++) {
+      const [x, z] = along(i / 60), l = Math.hypot(x, z), b = (k / 12) * Math.PI, side = Math.cos(b) * deep * 0.86;
+      cp.push(x + (x / l) * side, Math.pow(Math.sin(b), 0.45) * high * 0.95, z + (z / l) * side);
+      if (i < 60 && k < 12) { const v = i * 13 + k; ci.push(v, v + 13, v + 1, v + 1, v + 13, v + 14); }
+    }
+    core.setAttribute("position", new Float32BufferAttribute(cp, 3));
+    core.setIndex(ci);
+    core.computeVertexNormals();
+    dark.side = DoubleSide;
+    add(core, dark, [0, 0, 0], [0, 0, 0], true);
+    const out = new Vector3(), up = new Vector3(0, 1, 0);
+    for (let i = 0; i < H; i++) {
+      // only the side that is seen, and the top
+      const [x, z] = along(dice()), l = Math.hypot(x, z), b = Math.PI * (0.30 + 0.70 * Math.pow(dice(), 0.8));
+      const lump = 1 + 0.10 * fbm3(x * 2.4, Math.sin(b) * 3, z * 2.4, 3), side = Math.cos(b) * deep * lump, y = Math.pow(Math.sin(b), 0.45) * high * lump;
+      out.set((x / l) * Math.cos(b), 0.35 + Math.sin(b) * 0.6, (z / l) * Math.cos(b)).add(new Vector3(dice() - 0.5, dice() - 0.5, dice() - 0.5).multiplyScalar(1.5)).normalize();
+      const inside = dice() * 0.05, k = 0.8 + 0.7 * dice();
+      m.compose(new Vector3(x + (x / l) * side - out.x * inside, Math.max(0.02, y - inside), z + (z / l) * side - out.z * inside), q.setFromUnitVectors(up, out), new Vector3(k, k, k));
+      leaves.setMatrixAt(i, m);
+      const light = (0.55 + 0.75 * dice()) * (1 - inside * 9) * (0.7 + 0.4 * y), young = dice() < 0.12 ? 1.5 : 1;
+      leaves.setColorAt(i, c.setRGB(0.30 * light * young, 0.56 * light * young, 0.12 * light));
+    }
+    leaves.receiveShadow = true;
+    leaves.frustumCulled = false;
+    owned.push(leaves);
+    root.add(leaves);
   };
   if (setting === "garden") outdoors();
   else indoors();

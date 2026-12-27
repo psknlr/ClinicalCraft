@@ -19,7 +19,7 @@ import {
 } from "three";
 import { fbm3 } from "../laparoscopy/noise.js";
 import { clothMaterial, type ClothMaterial } from "./cloth.js";
-import { growHair, hairMaterial, scalpDensity, type HairStyle } from "./hair.js";
+import { growHair, growLashes, hairMaterial, scalpDensity, type HairStyle } from "./hair.js";
 import { moved, own, shapeOf, shaped, type HumanData, type Physique } from "./human-data.js";
 import { jointsAt, LYING, rigOf, rotations, skin, type BodyPose, type Rig } from "./rig.js";
 import { bodyUniforms, setSigns, skinMaterial, type BodyUniforms, type SkinLook, type SkinMaterial, type SkinSign } from "./skin.js";
@@ -125,6 +125,20 @@ function stump(d: HumanData, low: Float32Array, left: boolean): HumanData {
   return { ...d, boneIndex: index, boneWeight: weight };
 }
 
+/** The polynomial of `n` terms that lies closest to these points. */
+function fitted(points: (readonly [number, number])[], n: number): number[] {
+  const m = Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => points.reduce((sum, [x, y]) => sum + x ** i * (j < n ? x ** j : y), i === j ? 1e-6 : 0)));
+  for (let i = 0; i < n; i++) {
+    const best = m.slice(i).reduce((had, row, k) => (Math.abs(row[i]!) > Math.abs(m[had]![i]!) ? i + k : had), i);
+    [m[i], m[best]] = [m[best]!, m[i]!];
+    for (let k = 0; k < n; k++) if (k !== i) {
+      const f = m[k]![i]! / m[i]![i]!;
+      for (let j = i; j <= n; j++) m[k]![j]! -= f * m[i]![j]!;
+    }
+  }
+  return m.map((row, i) => row[n]! / row[i]!);
+}
+
 export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUniforms = bodyUniforms()): Person {
   const { refined, zones, canon } = commonTo(whole);
   const { positions: low, joints } = shaped(whole, shapeOf(spec));
@@ -173,6 +187,21 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     c3.z = canon[v * 3 + 2]!;
     zone[v * 4 + 2] = c3.y > 6.5 ? scalpDensity(c3) : 0;
   }
+  // the edge of each lid is where the skin meets the ball (kept as a negative nail)
+  const balls = (["L", "R"] as const).map((side) => {
+    const part = data.parts.find((x) => x.name === `eye${side}`)!, lo = [9, 9, 9], hi = [-9, -9, -9];
+    for (let i = part.vertices[0]; i < part.vertices[0] + part.vertices[1]; i++) for (let a = 0; a < 3; a++) (lo[a] = Math.min(lo[a]!, low[i * 3 + a]!)), (hi[a] = Math.max(hi[a]!, low[i * 3 + a]!));
+    return { at: lo.map((x, a) => (x + hi[a]!) / 2), r: (hi[1]! - lo[1]!) / 2 };
+  });
+  for (let v = 0; v < refined.count; v++) {
+    if (canon[v * 3 + 1]! < 6.9 || canon[v * 3 + 1]! > 7.6 || canon[v * 3 + 2]! < 0.9) continue;
+    for (const b of balls) {
+      const dx = p[v * 3]! - b.at[0]!, dy = p[v * 3 + 1]! - b.at[1]!, dz = p[v * 3 + 2]! - b.at[2]!;
+      const off = (Math.hypot(dx, dy, dz) - b.r) / b.r;
+      // the narrow ledge between the ball and the lid's front: it faces the opening
+      if (dz > 0 && off < 0.36) zone[v * 4 + 1] = Math.min(zone[v * 4 + 1]!, -smoothstep(0.05, 0.6, n[v * 3 + 1]! * (dy > 0 ? -1 : 1)));
+    }
+  }
   const g = keep(new BufferGeometry());
   g.setAttribute("position", new BufferAttribute(p, 3));
   g.setAttribute("normal", new BufferAttribute(n, 3));
@@ -203,8 +232,59 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     }
     return out;
   };
+  // the edges of the lids, from the inner corner to the outer one
+  const rims = balls.flatMap((b, k) => [true, false].map((upper) => {
+    const best = new Map<number, { at: Vector3; id: number; off: number }>(), out = k === 0 ? 1 : -1, N = 22;
+    for (let v = 0; v < refined.count; v++) {
+      if (canon[v * 3 + 1]! < 6.9 || canon[v * 3 + 1]! > 7.6 || canon[v * 3 + 2]! < 0.9) continue;
+      const d = new Vector3(p[v * 3]! - b.at[0]!, p[v * 3 + 1]! - b.at[1]!, p[v * 3 + 2]! - b.at[2]!), len = d.length();
+      if (d.z < 0.25 * b.r || upper !== d.y > -0.02 * b.r || len > b.r * 1.36 || len < b.r * 1.02 || n[v * 3 + 1]! * (upper ? -1 : 1) < 0.3) continue;
+      // the rim is the front edge of the ledge
+      const x = (d.x / b.r) * out, bin = Math.floor(((x + 1.02) / 2.04) * N);
+      if (bin < 0 || bin >= N) continue;
+      const off = -len / b.r, had = best.get(bin);
+      if (!had || off < had.off) best.set(bin, { at: new Vector3(p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!), id: v, off });
+    }
+    return { points: [...best].sort((q, w) => q[0] - w[0]).map(([, x]) => x), ball: new Vector3(...(b.at as [number, number, number])), upper, out };
+  }));
+  /** Lids that meet: each slides over the ball to one line, however wide this face's eyes are and whatever their slant. */
+  const shutting = (k: 0 | 1): Float32Array => {
+    const by = new Float32Array(refined.count * 3), b = balls[k]!, r = b.r;
+    const near: { v: number; x: number; y: number; z: number; len: number }[] = [];
+    for (let v = 0; v < refined.count; v++) {
+      if (canon[v * 3 + 1]! < 6.7 || canon[v * 3 + 1]! > 7.8 || canon[v * 3 + 2]! < 0.7) continue;
+      const x = (p[v * 3]! - b.at[0]!) / r, y = (p[v * 3 + 1]! - b.at[1]!) / r, z = (p[v * 3 + 2]! - b.at[2]!) / r, len = Math.hypot(x, y, z);
+      if (len < 2.2 && z > -0.2) near.push({ v, x, y, z, len });
+    }
+    // the line of each lid's edge, through the ledge that lies against the ball
+    const line = (upper: boolean): { at: (x: number) => number; from: number; to: number } => {
+      let pts = near.filter((q) => q.z > 0.2 && q.len < 1.25 && q.y > 0 === upper && zone[q.v * 4 + 1]! < -0.45);
+      let c = [0, 0, 0, 0, 0];
+      const at = (x: number): number => c.reduceRight((sum, a) => sum * x + a, 0);
+      for (let round = 0; round < 3 && pts.length > 8; round++) {
+        if (round) pts = pts.filter((q) => Math.abs(q.y - at(q.x)) < 0.14 / round);
+        c = fitted(pts.map((q) => [q.x, q.y] as const), 5);
+      }
+      const xs = pts.map((q) => q.x).sort((m, w) => m - w);
+      return { at, from: xs[0] ?? 0, to: xs[xs.length - 1] ?? 0 };
+    };
+    const up = line(true), low = line(false), from = Math.max(up.from, low.from), to = Math.min(up.to, low.to);
+    if (to - from < 0.4) return by;
+    for (const q of near) {
+      const x = Math.min(to, Math.max(from, q.x)), beyond = Math.max(0, from - q.x, q.x - to);
+      const yu = up.at(x), yl = low.at(x), gap = Math.max(0, yu - yl) * smoothstep(0.34, 0, beyond);
+      const upper = q.y > (yu + yl) / 2;
+      const away = upper ? q.y - yu : yl - q.y, w = 1 - smoothstep(0.02, upper ? 0.95 : 0.6, away);
+      const dy = upper ? -(gap * 0.84 + 0.015) * w : gap * 0.16 * w;
+      if (gap < 1e-4 || !w) continue;
+      const y = q.y + dy, reach = q.len + 0.02 * w, z = Math.sqrt(Math.max(0.02, reach * reach - q.x * q.x - y * y));
+      by[q.v * 3 + 1] = dy * r;
+      if (q.z > 0.15) by[q.v * 3 + 2] = (z - q.z) * r * w;
+    }
+    return by;
+  };
   g.morphAttributes.position = names.map((k) => {
-    const a = new BufferAttribute(carry(refined, shape(k), 3), 3);
+    const a = new BufferAttribute(k === "blinkL" || k === "blinkR" ? shutting(k === "blinkL" ? 0 : 1) : carry(refined, shape(k), 3), 3);
     a.name = k;
     return a;
   });
@@ -254,11 +334,15 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     head.add(m);
   }
 
+  let lashMesh: Mesh | null = null;
+
   /* ---------------- hair ---------------- */
   const centre = headAt.clone().add(new Vector3(0, 0.055, 0.022).multiplyScalar((rig.heads[rig.index.get("eye.L")!]!.y - headAt.y) / 0.031));
   const scalp = { positions: p, normals: n, canon, zone, triangles: refined.triangles };
   const infant = spec.age < 2.5;
-  const grown = growHair(scalp, centre, { style: infant ? "short" : spec.hairStyle, seed: Math.floor(own(spec.seed, "hair") * 1e6), down: spec.lying === false ? new Vector3(0, -1, -0.12) : new Vector3(0, -0.12, -1).normalize(), rest: spec.lying === false ? undefined : centre.z - 0.084, detail: (spec.detail ?? 1) * (infant ? 0.5 : 1), young: Math.max(0, 1 - spec.age / 14), crop: infant ? 0.42 : 1, thin: infant ? 0.45 : Math.max(0, (spec.age - 55) / 60) * (spec.sex === "male" ? 1 : 0.6) });
+  const brow = (spec.sex === "female" ? 0.42 : spec.sex === "male" ? 0.9 : 0.65) * (0.75 + 0.5 * own(spec.seed, "brow")) * (spec.age < 14 ? 0.7 : 1);
+  skinMat.brow(brow, spec.grey ?? 0);
+  const grown = growHair(scalp, centre, { style: infant ? "short" : spec.hairStyle, seed: Math.floor(own(spec.seed, "hair") * 1e6), down: spec.lying === false ? new Vector3(0, -1, -0.12) : new Vector3(0, -0.12, -1).normalize(), rest: spec.lying === false ? undefined : centre.z - 0.084, detail: (spec.detail ?? 1) * (infant ? 0.5 : 1), young: Math.max(0, 1 - spec.age / 14), brow, crop: infant ? 0.42 : 1, thin: infant ? 0.45 : Math.max(0, (spec.age - 55) / 60) * (spec.sex === "male" ? 1 : 0.6) });
   const hairMat = keep(hairMaterial(spec.look.hair, spec.grey ?? 0));
   for (const geo of [grown.hair, grown.fine]) {
     if (!geo) continue;
@@ -268,6 +352,32 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     m.receiveShadow = true;
     m.name = geo === grown.hair ? "hair" : "brows";
     head.add(m);
+  }
+
+  /* ---------------- lashes ---------------- */
+  {
+    const lashes = growLashes(rims, 0.0078 * reachOf * (spec.sex === "male" ? 0.8 : 1), Math.floor(own(spec.seed, "lash") * 1e6));
+    if (lashes) {
+      const lg = keep(lashes.geometry);
+      lg.translate(-headAt.x, -headAt.y, -headAt.z);
+      lg.morphAttributes.position = g.morphAttributes.position!.map((whole) => {
+        const a = whole.array, out = new Float32Array(lashes.from.length * 3);
+        const shut = whole.name.startsWith("blink"), tips = lg.getAttribute("position");
+        lashes.from.forEach((v, i) => void ((out[i * 3] = a[v * 3]!), (out[i * 3 + 1] = a[v * 3 + 1]!), (out[i * 3 + 2] = a[v * 3 + 2]!)));
+        // an upper lash points down once its lid is shut
+        if (shut) lashes.from.forEach((v, i) => {
+          const rise = tips.getY(i) + headAt.y - p[v * 3 + 1]!;
+          if (out[i * 3 + 1]! < -1e-5 && rise > 0) out[i * 3 + 1]! -= rise * 1.7;
+        });
+        const m = new BufferAttribute(out, 3);
+        m.name = whole.name;
+        return m;
+      });
+      lg.morphTargetsRelative = true;
+      lashMesh = new Mesh(lg, keep(hairMaterial(spec.look.hair, 0)));
+      lashMesh.name = "lashes";
+      head.add(lashMesh);
+    }
   }
 
   /* ---------------- the gown ---------------- */
@@ -332,7 +442,10 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     face(f) {
       Object.assign(looks, f);
       const v = { ...looks, smileL: looks.smile * (1 - looks.droopL), smileR: looks.smile * (1 - looks.droopR) };
-      names.forEach((k, i) => (mesh.morphTargetInfluences![i] = v[k]));
+      names.forEach((k, i) => {
+        mesh.morphTargetInfluences![i] = v[k];
+        if (lashMesh) lashMesh.morphTargetInfluences![i] = v[k];
+      });
     },
     gaze(target, pupils) {
       const hq = q[rig.index.get("head")!]!.clone().invert(), hp = at[rig.index.get("head")!]!;
@@ -340,7 +453,7 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
         const d = target ? target.clone().sub(hp).applyQuaternion(hq).sub(e.eye.position).normalize() : ahead.clone();
         // eyes turn only so far
         const limit = 0.55;
-        const yaw = Math.max(-limit, Math.min(limit, Math.atan2(d.x, d.z))), pitch = Math.max(-0.2, Math.min(0.3, Math.asin(d.y)));
+        const yaw = Math.max(-limit, Math.min(limit, Math.atan2(d.x, d.z))), pitch = Math.max(-0.2, Math.min(0.2, Math.asin(d.y)));
         e.eye.quaternion.setFromUnitVectors(ahead, new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)));
         if (pupils) e.mat.userData.pupil.value = (i === 0 ? pupils.left : pupils.right) / 12;
       });

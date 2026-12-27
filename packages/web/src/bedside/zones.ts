@@ -156,7 +156,10 @@ export function zonesOf(d: HumanData): Float32Array {
 /** What is never uncovered: these parts of the mesh are not drawn at all (a gown or a sheet lies over them). */
 export function covered(c: Canon, belly: boolean): boolean {
   const [x, y, z] = c, ax = Math.abs(x);
-  if (y < 0.52 && y > -1.25 && ax < 1.95) return true;
+  // (out at the hip bone the skin goes on a little further, to where the turned-down sheet lies on someone sitting up)
+  const edge = 0.52 - 0.8 * Math.min(1, Math.max(0, (ax - 0.95) / 0.35));
+  if (y >= edge && y < 0.52) return !belly;
+  if (y < edge && y > -1.25 && ax < 1.95) return true;
   if (y >= 0.52 && y < 3.3 && ax < 1.9) return !belly;
   return y >= 3.3 && y < 5.05 && ax < 1.42 && (z > -0.6 || y < 5);
 }

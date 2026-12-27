@@ -180,9 +180,29 @@ vec4 spotWay(vec3 p, float fill) {
   }
   return best;
 }
+/* the red of the lips, inside its own line: a bow above, a curve below, running out at the corners */
+float lipAt(vec3 c) {
+  float x = abs(c.x) / 0.285;
+  if (c.z < 1.30 || x > 1.06 || abs(c.y - 6.61) > 0.2) return 0.0;
+  float t = sqrt(max(0.0, 1.0 - x * x));
+  float up = 6.612 + 0.112 * pow(max(0.0, 1.0 - x), 0.62) * (1.0 - 0.20 * exp(-pow(c.x / 0.040, 2.0)));
+  float low = 6.608 - 0.112 * t * (0.72 + 0.28 * t);
+  float w = 0.013 + 0.006 * x;
+  return smoothstep(-w, w * 0.6, up - c.y) * smoothstep(-w * 1.3, w, c.y - low) * smoothstep(1.06, 0.93, x);
+}
+/* the brow under its hairs */
+uniform vec3 uBrow; /* how full, how grey */
+float browAt(vec3 c) {
+  float t = (abs(c.x) - 0.12) / 0.44;
+  if (t < -0.1 || t > 1.1 || c.z < 0.85) return 0.0;
+  float mid = 7.468 + 0.070 * sin(min(1.0, max(0.0, t) * 1.2) * 1.75) - 0.055 * t * t;
+  float half1 = 0.058 * (0.45 + 0.55 * uBrow.x) * (1.0 - 0.62 * t);
+  return smoothstep(half1, half1 * 0.2, abs(c.y - mid)) * smoothstep(-0.06, 0.16, t) * smoothstep(1.08, 0.75, t);
+}
 vec3 skinColour() {
   vec3 mm = vCanon * 100.0;
   vec3 c = vCanon;
+  float lips = lipAt(c), lid = max(0.0, -vZone.y);
   vec4 broad = noiseAt(mm * 0.022);
   vec4 mid = noiseAt(mm * 0.085 + 3.0);
   vec4 small = noiseAt(mm * 0.34 + mid.xyz * 0.3);
@@ -219,23 +239,34 @@ vec3 skinColour() {
   float vein = texture2D(uVessels, vec2(dot(c, vec3(0.45, -0.45, 0.35)) * 0.23, dot(c, vec3(0.1, 0.45, 0.8)) * 0.30)).r;
   col *= mix(vec3(1.0), vec3(0.80, 0.93, 0.95), arm * smoothstep(0.25, 0.9, vein) * 0.55);
   /* lips, nails, the shadow of a beard, the scalp under the hair */
-  vec3 lip = uTone * mix(vec3(0.84, 0.57, 0.55), vec3(0.80, 0.68, 0.66), uBlood.x * 0.85);
+  vec3 lip = uTone * mix(vec3(0.94, 0.58, 0.57), vec3(0.86, 0.72, 0.70), uBlood.x * 0.85);
+  lip *= mix(1.0, 0.86, smoothstep(6.60, 6.64, c.y));
   lip *= 0.92 + 0.22 * noiseAt(vec3(mm.x * 1.5, mm.y * 0.3, mm.z * 0.3)).a;
-  col = mix(col, lip, smoothstep(0.08, 0.5, vZone.x));
+  col = mix(col, lip, lips);
   vec3 nail = uTone * mix(vec3(1.08, 0.80, 0.76), vec3(1.02, 0.96, 0.92), uBlood.x);
-  col = mix(col, nail, vZone.y);
-  float beard = smoothstep(7.0, 6.75, c.y + 0.35 * max(0.0, ax - 0.3) * -1.0) * smoothstep(5.9, 6.25, c.y) * smoothstep(0.35, 0.75, c.z) * (1.0 - smoothstep(0.05, 0.3, vZone.x));
+  col = mix(col, nail, max(0.0, vZone.y));
+  float beard = smoothstep(7.0, 6.75, c.y + 0.35 * max(0.0, ax - 0.3) * -1.0) * smoothstep(5.9, 6.25, c.y) * smoothstep(0.35, 0.75, c.z) * (1.0 - lips);
   float lipHair = exp(-pow((c.y - 6.80) * 9.0, 2.0)) * smoothstep(0.42, 0.3, ax) * smoothstep(1.2, 1.35, c.z);
   float stub = smoothstep(0.05, 0.5, pore.a + 0.25);
   col *= mix(vec3(1.0), vec3(0.66, 0.67, 0.70), uAge.y * clamp(beard * 0.8 + lipHair, 0.0, 1.0) * (0.35 + 0.65 * stub));
   col = mix(col, uHair * 0.7 + uTone * 0.12, vZone.z * uAge.w);
+  /* the brow's shade, and the dark wet edge of the lids */
+  col = mix(col, mix(uHair, uTone * 0.55, 0.45 + 0.4 * uAge.x * uAge.x), browAt(c) * (0.26 + 0.24 * uBrow.x) * (1.0 - 0.6 * uBrow.y));
+  col *= mix(vec3(1.0), vec3(0.30, 0.17, 0.15), smoothstep(0.30, 0.95, lid) * (c.y > 7.262 ? 1.0 : 0.42));
+  /* where little light gets in: nostrils, the line between the lips, the wings of the nose */
+  float nostril = exp(-dot((vec3(ax, c.y, c.z) - vec3(0.095, 6.862, 1.50)) * vec3(16.0, 20.0, 7.0), (vec3(ax, c.y, c.z) - vec3(0.095, 6.862, 1.50)) * vec3(16.0, 20.0, 7.0)));
+  col *= 1.0 - 0.80 * nostril;
+  float line = exp(-pow((c.y - 6.611) / 0.011, 2.0)) * smoothstep(0.31, 0.26, ax) * smoothstep(1.25, 1.36, c.z);
+  col *= mix(vec3(1.0), vec3(0.42, 0.24, 0.24), line * 0.75);
+  float wing = exp(-pow(length((vec2(ax, c.y) - vec2(0.205, 6.92)) * vec2(1.6, 0.9)) / 0.055, 2.0)) * smoothstep(1.25, 1.35, c.z);
+  col *= mix(vec3(1.0), vec3(0.78, 0.62, 0.58), wing);
   /* blue lips and fingertips, blue all over; yellow */
-  float tips = clamp(smoothstep(0.08, 0.5, vZone.x) + vZone.y + 0.75 * smoothstep(1.95, 1.65, c.y) * smoothstep(3.8, 4.0, ax) + 0.4 * ear + 0.35 * nose, 0.0, 1.0);
+  float tips = clamp(lips + max(0.0, vZone.y) + 0.75 * smoothstep(1.95, 1.65, c.y) * smoothstep(3.8, 4.0, ax) + 0.4 * ear + 0.35 * nose, 0.0, 1.0);
   col *= mix(vec3(1.0), vec3(0.66, 0.70, 0.90), clamp(uBlood.z * (0.22 + 0.95 * tips), 0.0, 1.0));
   col *= mix(vec3(1.0), vec3(1.02, 0.90, 0.46), uBlood.w * 0.85);
   skinRough = mix(0.50, 0.44, nose + cheek * 0.4) + 0.05 * fine.a;
-  skinRough = mix(skinRough, 0.36, smoothstep(0.08, 0.5, vZone.x));
-  skinRough = mix(skinRough, 0.25, vZone.y);
+  skinRough = mix(skinRough, 0.36, lips);
+  skinRough = mix(skinRough, 0.25, max(0.0, vZone.y));
   float oily = exp(-dot((c - vec3(0.0, 7.5, 1.35)) * vec3(1.3, 1.6, 1.0), (c - vec3(0.0, 7.5, 1.35)) * vec3(1.3, 1.6, 1.0))) + nose;
   skinRough -= 0.06 * oily;
   /* pores, fine furrows, creases */
@@ -243,8 +274,8 @@ vec3 skinColour() {
   skinBump = pore.xyz * mix(0.030, 0.060, face) + fine.xyz * mix(0.022, 0.035, face) + small.xyz * (0.010 + 0.030 * uAge.x) + mid.xyz * 0.012;
   vec4 crease = noiseAt(vec3(mm.x * 0.12, mm.y * 0.55, mm.z * 0.2));
   skinBump += crease.xyz * vec3(0.2, 1.0, 0.3) * uAge.x * uAge.x * 0.075;
-  skinBump *= 1.0 - 0.9 * vZone.y;
-  skinBump += noiseAt(vec3(mm.x * 1.5, mm.y * 0.3, mm.z * 0.3)).xyz * vec3(0.16, 0.02, 0.02) * smoothstep(0.08, 0.5, vZone.x);
+  skinBump *= 1.0 - 0.9 * max(0.0, vZone.y);
+  skinBump += noiseAt(vec3(mm.x * 1.5, mm.y * 0.3, mm.z * 0.3)).xyz * vec3(0.16, 0.02, 0.02) * lips;
   skinSweat = uAge.z * (0.35 + 0.65 * clamp(oily + face * 0.4, 0.0, 1.0));
   /* what the findings say can be seen */
   for (int i = 0; i < ${MAX_SIGNS}; i++) {
@@ -390,11 +421,12 @@ export interface SkinLook {
   sweat?: number;
 }
 
-export type SkinMaterial = MeshPhysicalMaterial & { look(l: SkinLook): void };
+export type SkinMaterial = MeshPhysicalMaterial & { look(l: SkinLook): void; brow(full: number, grey: number): void };
 
 export function skinMaterial(body: BodyUniforms, look: SkinLook): SkinMaterial {
   const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 0.62, clearcoatRoughness: 0.3, ior: 1.4, specularIntensity: 0.8 }) as SkinMaterial;
-  const mine = { uTone: { value: new Vector3() }, uHair: { value: new Vector3() }, uBlood: { value: new Vector4() }, uAge: { value: new Vector4() } };
+  const mine = { uTone: { value: new Vector3() }, uHair: { value: new Vector3() }, uBlood: { value: new Vector4() }, uAge: { value: new Vector4() }, uBrow: { value: new Vector3(1, 0, 0) } };
+  m.brow = (full, grey) => void mine.uBrow.value.set(full, grey, 0);
   m.look = (l) => {
     const t = new Color(l.tone), h = new Color(l.hair);
     mine.uTone.value.set(t.r * 0.84, t.g * 0.90, t.b * 1.06);
@@ -431,15 +463,20 @@ export function skinMaterial(body: BodyUniforms, look: SkinLook): SkinMaterial {
       .replace("#include <clearcoat_normal_fragment_begin>", `
         vec3 clearcoatNormal;
         {
-          vec3 beads = noiseAt(vCanon * 100.0 * 0.62).xyz * 0.42 * skinSweat;
-          vec3 g = (viewMatrix * vec4(skinBump * 0.7 + beads, 0.0)).xyz;
+          /* wet skin: a smooth film, and here and there a bead of it. Seen from afar only the film is left */
+          vec3 drops = vCanon * 100.0 * 0.40;
+          float near = 1.0 - smoothstep(0.10, 0.34, max(length(dFdx(drops)), length(dFdy(drops))));
+          vec4 bead = skinSweat > 0.02 && near > 0.0 ? spotWay(drops, 0.30) : vec4(9.0);
+          float size = 0.16 + 0.20 * bead.w, in1 = 1.0 - smoothstep(size * 0.8, size, length(bead.xyz));
+          vec3 beads = -(bead.xyz / size) * in1 * near * smoothstep(0.1, 0.5, skinSweat) * 0.9;
+          vec3 g = (viewMatrix * vec4(skinBump * mix(0.7, 0.55, skinSweat) + beads, 0.0)).xyz;
           clearcoatNormal = normalize(smoothN - (g - smoothN * dot(g, smoothN)));
           /* a bead never shows the eye its far side: at that angle a wet surface would swallow all the light */
           vec3 eyeWay = normalize(vViewPosition);
           float seen = dot(clearcoatNormal, eyeWay), least = min(0.35, max(0.12, dot(smoothN, eyeWay)));
           if (seen < least) clearcoatNormal = normalize(clearcoatNormal + eyeWay * (least - seen));
         }`)
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = 0.10 + 0.75 * skinSweat;")
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = 0.10 + 0.62 * skinSweat;\nmaterial.clearcoatRoughness = mix(0.30, 0.25, skinSweat);")
       .replace("#include <lights_physical_pars_fragment>", LIT);
   };
   m.customProgramCacheKey = () => "bedside-skin-1";

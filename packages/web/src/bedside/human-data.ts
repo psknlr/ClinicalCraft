@@ -143,9 +143,12 @@ export function shapeOf(p: Physique): Shape {
   };
   const sexes: [string, number][] = p.sex === "other" ? [["female", 0.5], ["male", 0.5]] : [[p.sex, 1]];
   const w = Math.max(-1, Math.min(1, p.weight));
+  // no two families have the same face: a little of a second one in everybody's
+  const kin = 0.16 + 0.30 * own(p.seed, "kin");
   for (const [sex, s] of sexes)
     for (const [age, a] of ageMix(p.age)) {
-      add(`face:${sex}-${age}`, s * a);
+      add(`face:${sex}-${age}`, s * a * (1 - kin));
+      add(`face2:${sex}-${age}`, s * a * kin);
       add(`body:${sex}-${age}-average`, s * a * (1 - Math.abs(w)));
       if (w > 0) add(`body:${sex}-${age}-max`, s * a * w);
       // very thin: muscle is gone as well as fat
@@ -160,22 +163,52 @@ export function shapeOf(p: Physique): Shape {
     const x = (own(p.seed, plus) - 0.5) * 2 * k * (0.35 + 0.65 * grown);
     add(`trait:${x > 0 ? plus : minus}`, Math.abs(x));
   };
-  pair("head-oval", "head-square", 0.7);
-  pair("head-long", "head-round", 0.7);
-  pair("nose-wide", "nose-narrow", 0.75);
+  const man = p.sex === "male" ? 1 : p.sex === "other" ? 0.5 : 0;
+  pair("head-oval", "head-square", 0.55);
+  pair("head-long", "head-round", 0.65);
+  pair("forehead-low", "forehead-high", 0.5);
+  pair("temple-in", "temple-out", 0.6);
+  pair("nose-wide", "nose-narrow", 0.55);
   pair("nose-long", "nose-short", 0.6);
   pair("nose-hump", "nose-up", 0.45);
-  pair("mouth-wide", "mouth-small", 0.7);
-  pair("lip-full", "lip-thin", 0.35);
-  add("trait:lip-thin", 0.45);
-  pair("chin-wide", "chin-narrow", 0.7);
-  pair("jaw-wide", "head-heart", 0.45);
-  pair("brow-low", "brow-heavy", 0.35);
+  pair("nose-base-up", "nose-base-down", 0.5);
+  pair("nose-tip-wide", "nose-tip-narrow", 0.6);
+  pair("nose-deep", "nose-flat", 0.55);
+  pair("nose-bridge", "nose-bridge-narrow", 0.5);
+  pair("mouth-wide", "mouth-small", 0.6);
+  pair("mouth-up", "mouth-down", 0.45);
+  pair("corners-up", "corners-down", 0.3);
+  pair("lip-full", "lip-thin", 0.3);
+  pair("upperlip-full", "upperlip-thin", 0.3);
+  // lips thin with the years, and are lower in a man
+  add("trait:mouth-low", 0.30 + 0.16 * man + 0.30 * Math.max(0, (p.age - 45) / 45));
+  add("trait:lip-thin", 0.25 + 0.25 * Math.max(0, (p.age - 45) / 45));
+  add("trait:upperlip-thin", 0.15 + 0.25 * Math.max(0, (p.age - 45) / 45));
+  add("trait:bow", 0.35 * own(p.seed, "bow"));
+  pair("chin-wide", "chin-narrow", 0.55);
+  pair("chin-long", "chin-short", 0.4);
+  pair("chin-out", "chin-in", 0.45);
+  pair("jaw-wide", "jaw-narrow", 0.6);
+  // a woman's brow and jaw are softer
+  add("trait:jaw-narrow", 0.45 * (1 - man) * grown);
+  add("trait:head-heart", 0.25 * own(p.seed, "heart") * (1 - man));
+  add("trait:brow-back", 0.35 * (1 - man) * grown);
+  pair("brow-low", "brow-up", 0.4);
   const both = (feature: string, k: number): void => void ["l", "r"].forEach((s) => add(`trait:${s}-${feature}`, k));
   both("cheek-bones-incr", own(p.seed, "bones") * 0.45 * grown);
   both("cheek-volume-decr", Math.max(0, -w) * 0.8 * grown);
   both("cheek-volume-incr", Math.max(0, w) * 0.6 + (1 - grown) * 0.3);
-  both(own(p.seed, "eyes") > 0.5 ? "eye-scale-incr" : "eye-scale-decr", Math.abs(own(p.seed, "eyes") - 0.5) * 0.9);
+  const either = (plus: string, minus: string, k: number): void => {
+    const x = (own(p.seed, plus) - 0.5) * 2 * k;
+    both(x > 0 ? plus : minus, Math.abs(x));
+  };
+  both("cheek-inner-decr", 0.35 * own(p.seed, "hollow") * grown);
+  either("eye-scale-incr", "eye-scale-decr", 0.4);
+  either("eye-corner2-up", "eye-corner2-down", 0.45);
+  either("eye-trans-in", "eye-trans-out", 0.4);
+  either("eye-height2-incr", "eye-height2-decr", 0.4);
+  either("eye-epicanthus-in", "eye-epicanthus-out", 0.5);
+  either("eye-eyefold-convex", "eye-eyefold-concave", 0.5);
   both("eye-bag-incr", Math.max(0, (p.age - 40) / 50) * 0.7);
   add("trait:laugh-lines", Math.max(0, (p.age - 35) / 55));
   add("trait:neck-double", Math.max(0, w) * 0.7);
