@@ -3979,8 +3979,7 @@
                         }
                       },
                       "required": [
-                        "title",
-                        "url"
+                        "title"
                       ],
                       "additionalProperties": false
                     }
@@ -5372,6 +5371,33 @@
           },
           "required": [
             "baseline"
+          ],
+          "additionalProperties": false
+        },
+        "bodyPattern": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "sources"
           ],
           "additionalProperties": false
         },

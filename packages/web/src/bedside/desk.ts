@@ -7,6 +7,7 @@
 import {
   assess,
   availableDecisions,
+  BODY_NOTE,
   currentObjective,
   historyVoice,
   isTypical,
@@ -80,7 +81,7 @@ interface Line {
   kind: "said" | "found" | "note" | "harm";
   title?: string;
   /** What must be said with it: that it is a typical pattern and no fact of the record. */
-  mark?: { text: string; sources: readonly { title: string; url: string }[] };
+  mark?: { text: string; sources: readonly { title: string; url?: string }[] };
 }
 
 export function createDesk(root: HTMLElement, host: DeskHost): Desk {
@@ -436,6 +437,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         cell("RR", "rr", r(x.rr)),
         cell("T", "temp", x.temp === undefined ? null : `${x.temp.toFixed(1)}°`),
         v.monitorAttached === false ? h("small", { class: "bd-off" }, say(TEXT.unrecordedVitals)) : null,
+        c.bodyPattern ? h("small", { class: "bd-typical" }, h("b", null, say(TEXT.typicalBody)), " ", tx(BODY_NOTE)) : null,
       );
     }
     paintWords();
@@ -465,7 +467,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     line = null;
   };
 
-  const marked = (m: NonNullable<Line["mark"]>): HTMLElement => h("p", { class: "bd-typical" }, h("b", null, say(TEXT.typical)), " ", m.text, m.sources.length ? [" ", m.sources.map((s, i) => [i ? " · " : "", h("a", { href: s.url, target: "_blank", rel: "noreferrer" }, s.title)])] : null);
+  const marked = (m: NonNullable<Line["mark"]>): HTMLElement => h("p", { class: "bd-typical" }, h("b", null, say(TEXT.typical)), " ", m.text, m.sources.length ? [" ", m.sources.map((s, i) => [i ? " · " : "", s.url ? h("a", { href: s.url, target: "_blank", rel: "noreferrer" }, s.title) : h("span", null, s.title)])] : null);
 
   function paintWords(): void {
     const kids: Child[] = [];

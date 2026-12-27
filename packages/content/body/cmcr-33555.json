@@ -1,0 +1,144 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-33555",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years: a systematic review of observational studies. Lancet 2011;377:1011-18",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "vitals"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "recorded",
+    "spo2": "reference",
+    "temp": "recorded"
+  },
+  "baseline": {
+    "hr": 150.0,
+    "sbp": 68.0,
+    "dbp": 45.0,
+    "rr": 40.0,
+    "spo2": 98.0,
+    "temp": 37.5
+  },
+  "trends": [
+    {
+      "id": "typical-temp-drift",
+      "vital": "temp",
+      "perMinute": 0.009,
+      "startMinute": 2,
+      "max": 0.4,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "airway-support"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "antibiotics"
+              },
+              {
+                "intervened": "aciclovir"
+              },
+              {
+                "intervened": "exchange-transfusion"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "sedation"
+                },
+                {
+                  "intervened": "gastric-lavage"
+                },
+                {
+                  "intervened": "activated-charcoal"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.022
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "antibiotics",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -0.35,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "alarms": {
+    "hr": {
+      "low": 79,
+      "high": 191,
+      "criticalLow": 59,
+      "criticalHigh": 224
+    },
+    "rr": {
+      "low": 22,
+      "high": 70,
+      "criticalLow": 17,
+      "criticalHigh": 83
+    },
+    "sbp": {
+      "low": 57,
+      "high": 93,
+      "criticalLow": 50,
+      "criticalHigh": 104
+    }
+  },
+  "monitor": {
+    "attachedWhen": {
+      "intervened": "monitoring"
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
+  "minutesPerAction": 2
+}

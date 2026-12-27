@@ -1,0 +1,269 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-857041",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时呼吸、脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics module (adult vital-sign ranges), Apache-2.0",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "vitals-onset"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "recorded",
+    "spo2": "recorded",
+    "temp": "reference"
+  },
+  "baseline": {
+    "hr": 132.0,
+    "sbp": 89.0,
+    "dbp": 51.0,
+    "rr": 38.0,
+    "spo2": 91.0,
+    "temp": 36.8
+  },
+  "trends": [
+    {
+      "id": "typical-rr-drift",
+      "vital": "rr",
+      "perMinute": 0.1,
+      "startMinute": 2,
+      "max": 4,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "oxygen-mask"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "ufh"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "ventilation"
+              },
+              {
+                "intervened": "systemic-lysis"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis"
+                },
+                {
+                  "intervened": "ventilation"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.25
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.25,
+      "startMinute": 2,
+      "max": 10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "oxygen-mask"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "ufh"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "ventilation"
+              },
+              {
+                "intervened": "systemic-lysis"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis"
+                },
+                {
+                  "intervened": "ventilation"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.625
+    },
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": -0.222,
+      "startMinute": 2,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "oxygen-mask"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "ufh"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "ventilation"
+              },
+              {
+                "intervened": "systemic-lysis"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis"
+                },
+                {
+                  "intervened": "ventilation"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.556
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "oxygen-mask",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 4.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        },
+        {
+          "vital": "rr",
+          "delta": -2.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ]
+    },
+    {
+      "intervention": "ufh",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -5.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "hr",
+          "delta": -15.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "sbp",
+          "delta": 11.5,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    },
+    {
+      "intervention": "ventilation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 5.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        },
+        {
+          "vital": "rr",
+          "delta": -3.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "monitor": {
+    "attachedWhen": {
+      "intervened": "monitoring"
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
+  "minutesPerAction": 2
+}

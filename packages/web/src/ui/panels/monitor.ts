@@ -14,7 +14,7 @@
  * vitals check holds through that monitor's screen); out of view, the panel
  * says why and offers the way there — never the screen.
  */
-import { conditionRefs, vitalsAt, type CaseDefinition, type Intervention, type VitalKey, type VitalsSnapshot } from "@clinicalcraft/core";
+import { BODY_NOTE, conditionRefs, vitalsAt, type CaseDefinition, type Intervention, type VitalKey, type VitalsSnapshot } from "@clinicalcraft/core";
 import type { App } from "../../app/context.js";
 import type { ScreenView } from "../../app/embodied-link.js";
 import { MONITOR_COLORS, monitorRenderer } from "../../shared/monitor-render.js";
@@ -161,6 +161,8 @@ export function monitorPanel(app: App, args: MonitorArgs): () => PanelView {
       clear(alarms);
       markScreen();
       const snap = snapshot();
+      // a case whose report records no vital signs: the numbers come from a typical body model, and say so
+      if (c.bodyPattern) alarms.append(h("p", { class: "notice typical", id: "monitor-typical" }, ct(BODY_NOTE), c.bodyPattern.sources.map((x, i) => [i ? " · " : " ", x.url ? h("a", { href: x.url, target: "_blank", rel: "noreferrer" }, x.title) : h("span", null, x.title)])));
       const off = snap?.monitorAttached === false;
       if (!off && outOfView() && screen) {
         // attached, but its screen is not in view from here: say so and offer the way — no reading, no alarm

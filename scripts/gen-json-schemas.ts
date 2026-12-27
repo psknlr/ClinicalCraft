@@ -22,6 +22,7 @@ import {
   AppearanceSchema,
   AssetRefSchema,
   BedsideSceneSchema,
+  BodyModelSchema,
   ExamPatternsSchema,
   CapabilitySchema,
   CaseSchema,
@@ -102,6 +103,14 @@ const targets: Target[] = [
     description: "Typical, synthetic examination findings laid over a case whose report records too few (docs/BEDSIDE.md): never facts of the reported patient, and not reviewed by a clinician.",
     schema: ExamPatternsSchema,
     definitions: { Id: IdSchema, LocalizedText: LocalizedTextSchema, LocalizedList: LocalizedListSchema },
+  },
+  {
+    file: "body.schema.json",
+    name: "BodyModel",
+    title: "ClinicalCraft typical body model (clinicalcraft/body-model@1)",
+    description: "A typical, synthetic course of the vital signs for a case whose report records none (docs/BEDSIDE.md): never measurements of the reported patient, and not reviewed by a clinician.",
+    schema: BodyModelSchema,
+    definitions: { Id: IdSchema, LocalizedText: LocalizedTextSchema },
   },
   {
     file: "facility.schema.json",

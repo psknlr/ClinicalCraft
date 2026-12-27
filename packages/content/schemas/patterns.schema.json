@@ -96,7 +96,8 @@
                 "enum": [
                   "clinical",
                   "reference-range",
-                  "synthetic-data"
+                  "synthetic-data",
+                  "teaching-model"
                 ],
                 "default": "clinical"
               },
@@ -106,8 +107,7 @@
             },
             "required": [
               "id",
-              "title",
-              "url"
+              "title"
             ],
             "additionalProperties": false
           },

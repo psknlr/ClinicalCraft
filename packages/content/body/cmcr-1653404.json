@@ -1,0 +1,208 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-1653404",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时脉搏、呼吸、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the pulse, the breathing rate, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years: a systematic review of observational studies. Lancet 2011;377:1011-18",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "typical-vitals"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "recorded",
+    "spo2": "recorded",
+    "temp": "recorded"
+  },
+  "baseline": {
+    "hr": 142.0,
+    "sbp": 96.0,
+    "dbp": 58.0,
+    "rr": 30.0,
+    "spo2": 97.0,
+    "temp": 39.3
+  },
+  "trends": [
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.25,
+      "startMinute": 2,
+      "max": 10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "vancomycin"
+              },
+              {
+                "intervened": "directed-abx"
+              },
+              {
+                "intervened": "ivig-replacement"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "live-vaccine"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.625
+    },
+    {
+      "id": "typical-rr-drift",
+      "vital": "rr",
+      "perMinute": 0.1,
+      "startMinute": 2,
+      "max": 4,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "vancomycin"
+              },
+              {
+                "intervened": "directed-abx"
+              },
+              {
+                "intervened": "ivig-replacement"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "live-vaccine"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.25
+    },
+    {
+      "id": "typical-temp-drift",
+      "vital": "temp",
+      "perMinute": 0.009,
+      "startMinute": 2,
+      "max": 0.4,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "vancomycin"
+              },
+              {
+                "intervened": "directed-abx"
+              },
+              {
+                "intervened": "ivig-replacement"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "live-vaccine"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.022
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "vancomycin",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -15.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "rr",
+          "delta": -3.3,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "temp",
+          "delta": -0.9,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "alarms": {
+    "hr": {
+      "low": 63,
+      "high": 153,
+      "criticalLow": 47,
+      "criticalHigh": 179
+    },
+    "rr": {
+      "low": 12,
+      "high": 37,
+      "criticalLow": 9,
+      "criticalHigh": 44
+    },
+    "sbp": {
+      "low": 75,
+      "high": 122,
+      "criticalLow": 66,
+      "criticalHigh": 137
+    }
+  },
+  "minutesPerAction": 2
+}

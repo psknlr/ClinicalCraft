@@ -40,7 +40,7 @@ export function patternIssues(c: CaseDefinition, p: ExamPatterns): string[] {
 /** The case with its typical examinations after its own, each marked `pattern`. The case given is left as it is. */
 export function withPatterns(c: CaseDefinition, p: ExamPatterns | null): CaseDefinition {
   if (!p) return c;
-  const extra = p.exam.map(({ hand: _hand, fits: _fits, sources, ...f }): ExamFinding => ({ ...f, required: false, pattern: { sources: p.sources.filter((s) => sources.includes(s.id)).map(({ title, url }) => ({ title, url })) } }));
+  const extra = p.exam.map(({ hand: _hand, fits: _fits, sources, ...f }): ExamFinding => ({ ...f, required: false, pattern: { sources: p.sources.filter((s) => sources.includes(s.id)).map(({ title, url }) => ({ title, ...(url ? { url } : {}) })) } }));
   return { ...c, exam: [...c.exam, ...extra] };
 }
 

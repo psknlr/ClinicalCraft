@@ -18,12 +18,18 @@ export const PatternSourceSchema = z
   .object({
     id: IdSchema,
     title: z.string().min(5).max(300),
-    url: z.string().url().startsWith("https://"),
-    /** `clinical`: what the pattern is taken from. `synthetic-data`: ranges of an openly licensed synthetic patient generator. */
-    kind: z.enum(["clinical", "reference-range", "synthetic-data"]).default("clinical"),
+    /** Where it can be read. A `teaching-model` source is the convention itself and has none. */
+    url: z.string().url().startsWith("https://").optional(),
+    /**
+     * `clinical`: what the pattern is taken from. `reference-range`: usual values for an age. `synthetic-data`:
+     * ranges of an openly licensed synthetic patient generator. `teaching-model`: a stated convention of this
+     * simulation, which no source claims of a real patient.
+     */
+    kind: z.enum(["clinical", "reference-range", "synthetic-data", "teaching-model"]).default("clinical"),
     licence: z.string().optional(),
   })
-  .strict();
+  .strict()
+  .refine((s) => s.kind === "teaching-model" || s.url !== undefined, { message: "a source that is not a teaching model says where it can be read" });
 export type PatternSource = z.infer<typeof PatternSourceSchema>;
 
 export const TypicalExamSchema = ExamFindingSchema.omit({ required: true, source: true, pattern: true, media: true })

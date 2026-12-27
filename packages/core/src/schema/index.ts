@@ -9,3 +9,4 @@ export * from "./anaesthesia.js";
 export * from "./alarm.js";
 export * from "./bedside.js";
 export * from "./patterns.js";
+export * from "./body.js";

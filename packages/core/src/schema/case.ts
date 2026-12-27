@@ -338,7 +338,7 @@ export const ExamFindingSchema = z
      * Set by the engine only (`withPatterns`, schema/patterns.ts), never in a published case: this is a typical,
      * synthetic finding laid over the case, not a fact of the reported patient, and these are its sources.
      */
-    pattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string() }).strict()) }).strict().optional(),
+    pattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) }).strict().optional(),
   })
   .strict();
 export type ExamFinding = z.infer<typeof ExamFindingSchema>;
@@ -926,6 +926,11 @@ export const CaseSchema = z
     orderMatching: OrderMatchingSchema.default({}),
     interventions: z.array(InterventionSchema).default([]),
     physiology: PhysiologySchema.optional(),
+    /**
+     * Set by the engine only (`withBody`, schema/body.ts), never in a published case: the vital signs and their
+     * changes are a typical, synthetic model, not measurements of the reported patient. Shown wherever they are.
+     */
+    bodyPattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) }).strict().optional(),
     objectives: z.array(ObjectiveSchema).min(1),
     decisions: z.array(DecisionSchema).default([]),
     rubric: z.array(RubricItemSchema).default([]),

@@ -1,0 +1,216 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-33790",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics module (adult vital-sign ranges), Apache-2.0",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "fluid",
+      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
+      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
+      "kind": "clinical"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "vitals"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
+  },
+  "baseline": {
+    "hr": 62.0,
+    "sbp": 88.0,
+    "dbp": 62.0,
+    "rr": 17,
+    "spo2": 98.0,
+    "temp": 36.8
+  },
+  "trends": [
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": -0.25,
+      "startMinute": 2,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "aspirin-load"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "fluid-challenge"
+              },
+              {
+                "intervened": "clopidogrel-load"
+              },
+              {
+                "intervened": "ufh-pci"
+              },
+              {
+                "intervened": "thrombus-aspiration"
+              },
+              {
+                "intervened": "doac-start"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "gtn-sublingual"
+                },
+                {
+                  "intervened": "furosemide-iv"
+                },
+                {
+                  "intervened": "metoprolol-iv"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.625
+    },
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": -0.222,
+      "startMinute": 2,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "aspirin-load"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "fluid-challenge"
+              },
+              {
+                "intervened": "clopidogrel-load"
+              },
+              {
+                "intervened": "ufh-pci"
+              },
+              {
+                "intervened": "thrombus-aspiration"
+              },
+              {
+                "intervened": "doac-start"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "gtn-sublingual"
+                },
+                {
+                  "intervened": "furosemide-iv"
+                },
+                {
+                  "intervened": "metoprolol-iv"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.556
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "aspirin-load",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 9.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "sbp",
+          "delta": 12.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    },
+    {
+      "intervention": "fluid-challenge",
+      "sources": [
+        "fluid",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 10.0,
+          "onsetMinutes": 3,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "dbp",
+          "delta": 5.0,
+          "onsetMinutes": 3,
+          "rampMinutes": 12
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "monitor": {
+    "attachedWhen": {
+      "intervened": "cardiac-monitoring"
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
+  "minutesPerAction": 2
+}

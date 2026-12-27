@@ -1,0 +1,50 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-1653403",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，随治疗仅有小幅变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and moves only a little with treatment. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics module (adult vital-sign ranges), Apache-2.0",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "typical-vitals"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "recorded",
+    "spo2": "recorded",
+    "temp": "recorded"
+  },
+  "baseline": {
+    "hr": 86.0,
+    "sbp": 116.0,
+    "dbp": 72.0,
+    "rr": 16.0,
+    "spo2": 98.0,
+    "temp": 36.8
+  },
+  "trends": [],
+  "events": [],
+  "noise": 1,
+  "responses": [],
+  "revealedBy": {},
+  "minutesPerAction": 2
+}

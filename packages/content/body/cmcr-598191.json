@@ -1,0 +1,166 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-598191",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时血压、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the blood pressure, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics module (adult vital-sign ranges), Apache-2.0",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "vitals"
+  ],
+  "from": {
+    "hr": "reference",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "recorded"
+  },
+  "baseline": {
+    "hr": 80,
+    "sbp": 96.0,
+    "dbp": 60.0,
+    "rr": 17,
+    "spo2": 98.0,
+    "temp": 39.2
+  },
+  "trends": [
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": -0.222,
+      "startMinute": 2,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "topical-steroid-emollient"
+              },
+              {
+                "intervened": "systemic-corticosteroid"
+              },
+              {
+                "intervened": "steroid-re-escalation"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "oral-ibuprofen"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.556
+    },
+    {
+      "id": "typical-temp-drift",
+      "vital": "temp",
+      "perMinute": 0.009,
+      "startMinute": 2,
+      "max": 0.4,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "topical-steroid-emollient"
+              },
+              {
+                "intervened": "systemic-corticosteroid"
+              },
+              {
+                "intervened": "steroid-re-escalation"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "oral-ibuprofen"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.022
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "topical-steroid-emollient",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 8.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        },
+        {
+          "vital": "temp",
+          "delta": -0.9,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "monitor": {
+    "attachedWhen": {
+      "any": [
+        {
+          "intervened": "neuro-glucose-obs"
+        },
+        {
+          "intervened": "follow-up-tests"
+        }
+      ]
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
+  "minutesPerAction": 2
+}

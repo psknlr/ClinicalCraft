@@ -1,0 +1,66 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-860885",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "按年龄常用值设定的生命体征为基线（0 项来自记录，6 项来自同龄常用值）。各项生命体征在常用范围内，随治疗仅有小幅变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (0 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and moves only a little with treatment. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "fleming",
+      "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years: a systematic review of observational studies. Lancet 2011;377:1011-18",
+      "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
+      "kind": "reference-range"
+    },
+    {
+      "id": "childbp",
+      "title": "Matossian D. Pediatric Hypertension. Pediatr Ann 2018;47:e499-e503 (2017 AAP normative blood-pressure tables)",
+      "url": "https://doi.org/10.3928/19382359-20181119-01",
+      "kind": "reference-range"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [],
+  "from": {
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
+  },
+  "baseline": {
+    "hr": 77.4,
+    "sbp": 115.9,
+    "dbp": 71.9,
+    "rr": 15.7,
+    "spo2": 98.0,
+    "temp": 36.8
+  },
+  "trends": [],
+  "events": [],
+  "noise": 1,
+  "responses": [],
+  "revealedBy": {},
+  "monitor": {
+    "attachedWhen": {
+      "intervened": "bp-renal-monitoring"
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
+  "minutesPerAction": 2
+}

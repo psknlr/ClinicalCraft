@@ -1,0 +1,102 @@
+{
+  "schema": "clinicalcraft/body-model@1",
+  "case": "cmcr-1653406",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的生命体征为基线（4 项来自记录，2 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (4 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+  },
+  "sources": [
+    {
+      "id": "synthea",
+      "title": "Synthea synthetic patient generator, biometrics module (adult vital-sign ranges), Apache-2.0",
+      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
+      "kind": "synthetic-data",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "model",
+      "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "entry-vitals"
+  ],
+  "from": {
+    "hr": "recorded",
+    "sbp": "recorded",
+    "dbp": "recorded",
+    "rr": "reference",
+    "spo2": "recorded",
+    "temp": "reference"
+  },
+  "baseline": {
+    "hr": 78.0,
+    "sbp": 138.0,
+    "dbp": 87.0,
+    "rr": 17,
+    "spo2": 98.0,
+    "temp": 36.8
+  },
+  "trends": [
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": 0.222,
+      "startMinute": 2,
+      "max": 10,
+      "until": {
+        "any": [
+          {
+            "intervened": "supine-lud"
+          },
+          {
+            "intervened": "facemask-o2"
+          },
+          {
+            "intervened": "iv-access"
+          },
+          {
+            "intervened": "ga-rsi"
+          },
+          {
+            "intervened": "category-1-cs"
+          },
+          {
+            "intervened": "noradrenaline"
+          },
+          {
+            "intervened": "art-line"
+          },
+          {
+            "intervened": "cvc"
+          }
+        ]
+      },
+      "recoverPerMinute": 0.556
+    }
+  ],
+  "events": [],
+  "noise": 1,
+  "responses": [
+    {
+      "intervention": "category-1-cs",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -13.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    }
+  ],
+  "revealedBy": {},
+  "minutesPerAction": 2
+}

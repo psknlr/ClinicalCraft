@@ -55,6 +55,7 @@ export const TEXT = {
   look: w("画面按病例记录绘制；没有记录的，不画。", "The picture follows the case record. What isn't recorded isn't drawn."),
   lookTypical: w("画面按病例记录绘制；原始记录未写的检查，用合成的典型表现补充，并逐条标明。", "The picture follows the case record. Where the record is silent, typical synthetic findings fill in, each marked as such."),
   typical: w("典型表现", "Typical pattern"),
+  typicalBody: w("典型生理", "Typical body"),
   inWords: w("以下内容只用文字说明，没有画出：", "Told in words, not drawn:"),
   score: w("得分", "Score"),
   safetyOk: w("没有严重安全错误", "No critical safety error"),

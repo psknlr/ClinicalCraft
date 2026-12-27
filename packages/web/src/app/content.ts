@@ -16,7 +16,8 @@
  * compiled here (`compileFacility`), so the world only sees flat facilities.
  */
 import { canCompleteWith, caseIndexEntry, compareLibraryOrder, createLimiter, libraryOrder, mapLimit, normalizeIndexEntry, type CaseIndexEntry } from "@clinicalcraft/agent";
-import { compileFacility, facilityCapabilities, parseCase, parseCatalog, parseFacility, parseRoomTemplate, withPatterns, type CaseDefinition, type EquipmentCatalog, type ExamPatterns, type FacilityDefinition, type RoomTemplate } from "@clinicalcraft/core";
+import { compileFacility, facilityCapabilities, parseCase, parseCatalog, parseFacility, parseRoomTemplate, withBody, withPatterns, type CaseDefinition, type EquipmentCatalog, type BodyModel, type ExamPatterns, type FacilityDefinition, type RoomTemplate } from "@clinicalcraft/core";
+import { loadBodyModel } from "./body.js";
 import { loadPatterns } from "./patterns.js";
 import { CASE_FOLDERS, CASE_INDEX, CASE_INDEX_ISSUES } from "virtual:clinicalcraft/case-index";
 
@@ -52,6 +53,8 @@ export interface ContentSources {
   loaders: ReadonlyMap<string, () => Promise<unknown>>;
   /** Typical examinations laid over a bundled case (docs/BEDSIDE.md), or null when it has none. */
   patterns?: (c: CaseDefinition) => Promise<ExamPatterns | null>;
+  /** The typical body model laid over a bundled case (docs/BEDSIDE.md), or null when it has none. */
+  body?: (c: CaseDefinition) => Promise<BodyModel | null>;
   /** Facility JSON documents by file name. */
   facilities: Readonly<Record<string, unknown>>;
   /** Equipment catalog JSON documents by file name. */
@@ -207,7 +210,9 @@ export function createContentIndex(sources: ContentSources, options: ContentOpti
         invalid.set(id, found);
         return { ok: false, reason: "invalid", issues: found };
       }
-      const def = sources.loaders.get(id) === load && sources.patterns ? withPatterns(r.value, await sources.patterns(r.value)) : r.value;
+      const bundled = sources.loaders.get(id) === load;
+      const withTypical = bundled && sources.patterns ? withPatterns(r.value, await sources.patterns(r.value)) : r.value;
+      const def = bundled && sources.body ? withBody(withTypical, await sources.body(withTypical)) : withTypical;
       remember(id, def);
       return { ok: true, def };
     })
@@ -343,7 +348,7 @@ function bundledLoaders(): Map<string, () => Promise<unknown>> {
 
 /** What the bundle holds: the case index, the lazy case chunks, facilities and catalogs. */
 export function bundledSources(): ContentSources {
-  return { entries: CASE_INDEX, loaders: bundledLoaders(), patterns: loadPatterns, facilities: facilityFiles, catalogs: catalogFiles, templates: templateFiles, issues: CASE_INDEX_ISSUES };
+  return { entries: CASE_INDEX, loaders: bundledLoaders(), patterns: loadPatterns, body: loadBodyModel, facilities: facilityFiles, catalogs: catalogFiles, templates: templateFiles, issues: CASE_INDEX_ISSUES };
 }
 
 let bundled: ContentIndex | null = null;
