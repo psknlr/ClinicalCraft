@@ -298,7 +298,7 @@ export function procedure(t: BedsideTreatment): { id: string; hand: HandTool; pl
   const one = treatHand(t);
   if (!one) return null;
   const at = (id: string, hand: HandTool, places: readonly string[] = one.places, times = 1) => ({ id, hand, places, times });
-  const clean = (places = one.places) => at("clean", T("clean", "dressing", "press", "drag", 1.4, 0.004), places);
+  const clean = (places = one.places) => at("clean", { ...T("clean", "dressing", "press", "drag", 1.4, 0.004), moves: false }, places);
   const numb = (places = one.places) => at("numb", T("numb", "syringe", "pinch", "hold", 1.8, 0.001), places);
   const secure = (places = one.places) => at("secure", T("secure", "dressing", "press", "hold", 1.2, 0.003), places);
   switch (t.act) {

@@ -57,6 +57,8 @@ export interface HandTool {
   seconds: number;
   /** How deep it presses (m). */
   depth: number;
+  /** A drag that moves the limb it is on (a range of movement). A wipe does not. */
+  moves?: boolean;
 }
 
 /** The patient as they are now. */
@@ -850,21 +852,21 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
         }
       } else if (!now) progress = 0;
     }
-    if (tool.gesture === "drag") {
-      if (down?.place && !spent) {
+    if (tool.gesture === "drag" && down?.place) {
+      if (!spent) {
         moved = clamp(Math.hypot(pointer.x - down.x, pointer.y - down.y) / 90, 0, 1);
         progress = Math.max(progress, moved);
-        passive = limb(down.place, moved);
         if (progress >= 1) {
           spent = true;
           o.onPlace(down.place, tool);
         }
-      } else if (down?.place) passive = limb(down.place, moved);
-      else if (passive) {
-        moved = toward(moved, 0, stiff === "limp" ? 14 : 6, dt);
-        passive = moved < 0.02 ? null : limb(lastLimb, moved);
-        if (!passive) current = posed(base, {});
       }
+      if (tool.moves !== false) passive = limb(down.place, moved);
+    } else if (passive) {
+      // the limb comes back to where it lay, even once the hand holds something else
+      moved = toward(moved, 0, stiff === "limp" ? 14 : 6, dt);
+      passive = moved < 0.02 ? null : limb(lastLimb, moved);
+      if (!passive) current = posed(base, {});
     }
     o.onProgress?.({ place: now ?? place, progress: spent ? 1 : progress, x: pointer.x, y: pointer.y });
   };
