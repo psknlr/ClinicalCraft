@@ -1,0 +1,497 @@
+/**
+ * One person, whole: skin over their own shape, eyes that look and blink, teeth, hair, brows and lashes, a gown,
+ * all moved by one rig. The body in its pose is also kept as plain triangles for the aim and for what lies on it.
+ */
+import {
+  Bone,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshPhysicalMaterial,
+  Quaternion,
+  Skeleton,
+  SkinnedMesh,
+  SphereGeometry,
+  Vector3,
+} from "three";
+import { fbm3 } from "../laparoscopy/noise.js";
+import { clothMaterial, type ClothMaterial } from "./cloth.js";
+import { growHair, hairMaterial, scalpDensity, type HairStyle } from "./hair.js";
+import { moved, own, shapeOf, shaped, type HumanData, type Physique } from "./human-data.js";
+import { jointsAt, LYING, rigOf, rotations, skin, type BodyPose, type Rig } from "./rig.js";
+import { bodyUniforms, setSigns, skinMaterial, type BodyUniforms, type SkinLook, type SkinMaterial, type SkinSign } from "./skin.js";
+import { carry, carryBones, normalsOf, refine, type Refinement } from "./subdivide.js";
+import { covered, zonesOf } from "./zones.js";
+
+export interface PersonSpec extends Physique {
+  look: SkinLook;
+  hairStyle: HairStyle;
+  /** On a pillow (default), or upright: how the hair falls. */
+  lying?: boolean;
+  /** 0–1 of the hairs grey. */
+  grey?: number;
+  /** The belly may be uncovered (never for a minor). */
+  belly?: boolean;
+  gown?: { colour: string; print?: string };
+  /** 0–1. */
+  detail?: number;
+}
+
+/** What the face does (0–1 each). */
+export interface Face {
+  blinkL: number;
+  blinkR: number;
+  open: number;
+  pain: number;
+  smile: number;
+  /** One half of the face not moving (droop). */
+  droopL: number;
+  droopR: number;
+}
+const FACES: Record<keyof Face, [string, number][]> = {
+  blinkL: [["move:eye-left-closure", 1]],
+  blinkR: [["move:eye-right-closure", 1]],
+  open: [["move:mouth-open", 0.9]],
+  pain: [["move:eyebrows-left-down", 0.8], ["move:eyebrows-right-down", 0.8], ["move:eyebrows-left-inner-up", 0.35], ["move:eyebrows-right-inner-up", 0.35], ["move:eye-left-slit", 0.55], ["move:eye-right-slit", 0.55], ["move:mouth-retraction", 0.6], ["move:nose-left-elevation", 0.5], ["move:nose-right-elevation", 0.5], ["move:mouth-parling", 0.35]],
+  smile: [["move:mouth-corner-puller", 0.8]],
+  droopL: [],
+  droopR: [],
+};
+
+let shared: { data: HumanData; refined: Refinement; zones: Float32Array; canon: Float32Array } | null = null;
+function commonTo(data: HumanData): NonNullable<typeof shared> {
+  if (shared?.data === data) return shared;
+  const [, quads] = data.parts[0]!.quads;
+  const refined = refine(data.quads.subarray(0, quads * 4), data.parts[0]!.vertices[1]);
+  return (shared = { data, refined, zones: carry(refined, zonesOf(data), 4), canon: carry(refined, data.base, 3) });
+}
+
+export interface Person {
+  /** Person's frame: feet −Y, face +Z. Put it where the person is. */
+  root: Group;
+  body: BodyUniforms;
+  skin: SkinMaterial;
+  gown: ClothMaterial | null;
+  rig: Rig;
+  /** The bones by name (what is worn on the head or an arm hangs on them). */
+  bone(name: string): Bone;
+  /** Put them in a pose. */
+  pose(p: BodyPose): void;
+  face(f: Partial<Face>): void;
+  /** Where they look (person's frame, m; null: straight ahead) and how wide their pupils are (mm). */
+  gaze(at: Vector3 | null, pupils?: { left: number; right: number }): void;
+  signs(list: readonly SkinSign[]): void;
+  /** The gown drawn up to this height (canonical dm; null: down), its hem gathered there. */
+  lift(hem: number | null): void;
+  /** The body as it lies now, person's frame: for the aim and the sheet. */
+  surface(): { positions: Float32Array; canon: Float32Array; triangles: Uint32Array; normals: Float32Array };
+  /** A place on the body (canonical dm) as it is now, person's frame (m), with the way out of the body. */
+  locate(canon: readonly [number, number, number]): { at: Vector3; out: Vector3 };
+  dispose(): void;
+}
+
+const smoothstep = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUniforms = bodyUniforms()): Person {
+  const { refined, zones, canon } = commonTo(data);
+  const { positions: low, joints } = shaped(data, shapeOf(spec));
+  // lying down the chest's soft parts settle back and to the sides
+  if (spec.lying !== false)
+    for (let v = 0; v < data.parts[0]!.vertices[1]; v++) {
+      const cx = data.base[v * 3]!, cy = data.base[v * 3 + 1]!, cz = data.base[v * 3 + 2]!;
+      const w = smoothstep(3.3, 3.75, cy) * smoothstep(5.0, 4.5, cy) * smoothstep(1.7, 1.2, Math.abs(cx)) * smoothstep(0.6, 1.0, cz);
+      if (!w) continue;
+      const flat = (0.118 - 0.028 * Math.abs(cx) * Math.abs(cx)) * (joints[data.bones.find((b) => b.name === "spine01")!.head * 3 + 1]! / 0.4);
+      const z = low[v * 3 + 2]!;
+      if (z > flat) low[v * 3 + 2] = z - (z - flat) * 0.62 * w;
+    }
+  const rig = rigOf(data, joints);
+  const count = data.parts[0]!.vertices[1];
+  const p = carry(refined, low.subarray(0, count * 3), 3);
+  const n = normalsOf(p, refined.triangles);
+  const bones = carryBones(refined, data.boneIndex, data.boneWeight);
+  const root = new Group();
+  const owned: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T): T => (owned.push(x), x);
+
+  /* ---------------- the rig in the scene ---------------- */
+  const skeletonBones = data.bones.map((b) => Object.assign(new Bone(), { name: b.name }));
+  data.bones.forEach((_, i) => {
+    const q = rig.parent[i]!;
+    skeletonBones[i]!.position.copy(rig.heads[i]!).sub(q < 0 ? new Vector3() : rig.heads[q]!);
+    if (q < 0) root.add(skeletonBones[i]!);
+    else skeletonBones[q]!.add(skeletonBones[i]!);
+  });
+  const inverses = rig.heads.map((h) => new Matrix4().makeTranslation(-h.x, -h.y, -h.z));
+  const skeleton = new Skeleton(skeletonBones, inverses);
+  owned.push(skeleton);
+
+  /* ---------------- skin ---------------- */
+  const belly = spec.belly ?? true;
+  const middle = (t: number): [number, number, number] => [0, 1, 2].map((k) => (canon[refined.triangles[t]! * 3 + k]! + canon[refined.triangles[t + 1]! * 3 + k]! + canon[refined.triangles[t + 2]! * 3 + k]!) / 3) as [number, number, number];
+  const shown: number[] = [];
+  for (let t = 0; t < refined.triangles.length; t += 3) if (!covered(middle(t), belly)) shown.push(refined.triangles[t]!, refined.triangles[t + 1]!, refined.triangles[t + 2]!);
+  const zone = zones.slice();
+  const c3 = { x: 0, y: 0, z: 0 };
+  for (let v = 0; v < refined.count; v++) {
+    c3.x = canon[v * 3]!;
+    c3.y = canon[v * 3 + 1]!;
+    c3.z = canon[v * 3 + 2]!;
+    zone[v * 4 + 2] = c3.y > 6.5 ? scalpDensity(c3) : 0;
+  }
+  const g = keep(new BufferGeometry());
+  g.setAttribute("position", new BufferAttribute(p, 3));
+  g.setAttribute("normal", new BufferAttribute(n, 3));
+  g.setAttribute("canon", new BufferAttribute(canon, 3));
+  g.setAttribute("zone", new BufferAttribute(zone, 4));
+  g.setAttribute("skinIndex", new BufferAttribute(bones.index, 4));
+  g.setAttribute("skinWeight", new BufferAttribute(bones.weight, 4));
+  g.setIndex(new BufferAttribute(Uint32Array.from(shown), 1));
+  const names = Object.keys(FACES).filter((k) => FACES[k as keyof Face].length) as (keyof Face)[];
+  g.morphAttributes.position = names.map((k) => {
+    const a = new BufferAttribute(carry(refined, moved(data, new Map(FACES[k])).subarray(0, count * 3), 3), 3);
+    a.name = k;
+    return a;
+  });
+  g.morphTargetsRelative = true;
+  const skinMat = keep(skinMaterial(body, spec.look));
+  const mesh = new SkinnedMesh(g, skinMat);
+  mesh.name = "skin";
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.bind(skeleton, new Matrix4());
+  root.add(mesh);
+
+  /* ---------------- eyes, teeth, tongue ---------------- */
+  const head = skeletonBones[rig.index.get("head")!]!;
+  const headAt = rig.heads[rig.index.get("head")!]!;
+  const eyes = (["L", "R"] as const).map((side) => {
+    const part = data.parts.find((x) => x.name === `eye${side}`)!;
+    const lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9), v = new Vector3();
+    for (let i = part.vertices[0]; i < part.vertices[0] + part.vertices[1]; i++) {
+      v.fromArray(low, i * 3);
+      lo.min(v);
+      hi.max(v);
+    }
+    const r = (hi.y - lo.y) / 2;
+    const at = lo.clone().add(hi).multiplyScalar(0.5);
+    const mat = keep(eyeMaterial(spec.look.hair));
+    const eye = new Mesh(keep(eyeGeometry()), mat);
+    eye.scale.setScalar(r * 0.985);
+    eye.position.copy(at).sub(headAt);
+    eye.receiveShadow = true;
+    head.add(eye);
+    return { eye, mat, at, r };
+  });
+  for (const part of data.parts.filter((x) => x.name === "teeth" || x.name === "tongue")) {
+    const tg = keep(new BufferGeometry());
+    const [first, many] = part.vertices;
+    tg.setAttribute("position", new BufferAttribute(low.slice(first * 3, (first + many) * 3).map((x, i) => x - headAt.getComponent(i % 3)), 3));
+    const ix: number[] = [];
+    for (let q = part.quads[0]; q < part.quads[0] + part.quads[1]; q++) {
+      const [a, b, c, d] = [0, 1, 2, 3].map((k) => data.quads[q * 4 + k]! - first) as [number, number, number, number];
+      ix.push(a, b, c, a, c, d);
+    }
+    tg.setIndex(ix);
+    tg.computeVertexNormals();
+    const m = new Mesh(tg, keep(new MeshPhysicalMaterial({ color: part.name === "teeth" ? "#d9cdb4" : "#8f3d38", roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.2 })));
+    head.add(m);
+  }
+
+  /* ---------------- hair ---------------- */
+  const centre = headAt.clone().add(new Vector3(0, 0.055, 0.022).multiplyScalar((rig.heads[rig.index.get("eye.L")!]!.y - headAt.y) / 0.031));
+  const scalp = { positions: p, normals: n, canon, zone, triangles: refined.triangles };
+  const infant = spec.age < 2.5;
+  const grown = growHair(scalp, centre, { style: infant ? "short" : spec.hairStyle, seed: Math.floor(own(spec.seed, "hair") * 1e6), down: spec.lying === false ? new Vector3(0, -1, -0.12) : new Vector3(0, -0.12, -1).normalize(), rest: spec.lying === false ? undefined : centre.z - 0.084, detail: (spec.detail ?? 1) * (infant ? 0.5 : 1), young: Math.max(0, 1 - spec.age / 14), thin: infant ? 0.5 : Math.max(0, (spec.age - 55) / 60) * (spec.sex === "male" ? 1 : 0.6) });
+  const hairMat = keep(hairMaterial(spec.look.hair, spec.grey ?? 0));
+  for (const geo of [grown.hair, grown.fine]) {
+    if (!geo) continue;
+    keep(geo).translate(-headAt.x, -headAt.y, -headAt.z);
+    const m = new Mesh(geo, hairMat);
+    m.castShadow = geo === grown.hair;
+    m.receiveShadow = true;
+    m.name = geo === grown.hair ? "hair" : "brows";
+    head.add(m);
+  }
+
+  /* ---------------- the gown ---------------- */
+  let gownMat: ClothMaterial | null = null, rollMat: ClothMaterial | null = null, gathered: Mesh | null = null;
+  if (spec.gown) {
+    gownMat = keep(clothMaterial(body, { ...spec.gown, print: spec.gown.print, worn: true, weave: 1, folds: 1 }));
+    rollMat = keep(clothMaterial(body, { ...spec.gown, weave: 1, folds: 1.6 }));
+    const gown = new SkinnedMesh(keep(gownGeometry(refined, p, n, canon, bones)), gownMat);
+    gown.name = "gown";
+    gown.castShadow = gown.receiveShadow = true;
+    gown.frustumCulled = false;
+    gown.bind(skeleton, new Matrix4());
+    root.add(gown);
+  }
+
+  /* ---------------- lying there ---------------- */
+  let now: { positions: Float32Array; canon: Float32Array; triangles: Uint32Array; normals: Float32Array } | null = null;
+  let q: Quaternion[] = [], at: Vector3[] = [];
+  const lowTri = ((): Uint32Array => {
+    const [first, many] = data.parts[0]!.quads;
+    const t: number[] = [];
+    for (let i = first; i < first + many; i++) {
+      const [a, b, c, d] = [0, 1, 2, 3].map((k) => data.quads[i * 4 + k]!) as [number, number, number, number];
+      t.push(a, b, c);
+      if (d !== c) t.push(a, c, d);
+    }
+    return Uint32Array.from(t);
+  })();
+  const pose = (b: BodyPose): void => {
+    q = rotations(rig, b);
+    at = jointsAt(rig, q);
+    data.bones.forEach((_, i) => {
+      const u = rig.parent[i]!;
+      skeletonBones[i]!.quaternion.copy(u < 0 ? q[i]! : q[u]!.clone().invert().multiply(q[i]!));
+    });
+    now = null;
+  };
+  const surface = (): NonNullable<typeof now> => {
+    if (now) return now;
+    const s = skin(rig, low, q, at, count);
+    return (now = { positions: s, canon: data.base.subarray(0, count * 3) as Float32Array, triangles: lowTri, normals: normalsOf(s, lowTri) });
+  };
+  pose(LYING);
+  const ahead = new Vector3(0, 0, 1);
+  return {
+    root,
+    body,
+    skin: skinMat,
+    gown: gownMat,
+    rig,
+    bone: (name) => skeletonBones[rig.index.get(name)!]!,
+    pose,
+    face(f) {
+      names.forEach((k, i) => {
+        if (f[k] !== undefined) mesh.morphTargetInfluences![i] = f[k]!;
+      });
+    },
+    gaze(target, pupils) {
+      const hq = q[rig.index.get("head")!]!.clone().invert(), hp = at[rig.index.get("head")!]!;
+      eyes.forEach((e, i) => {
+        const d = target ? target.clone().sub(hp).applyQuaternion(hq).sub(e.eye.position).normalize() : ahead.clone();
+        // eyes turn only so far
+        const limit = 0.55;
+        const yaw = Math.max(-limit, Math.min(limit, Math.atan2(d.x, d.z))), pitch = Math.max(-0.2, Math.min(0.3, Math.asin(d.y)));
+        e.eye.quaternion.setFromUnitVectors(ahead, new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)));
+        if (pupils) e.mat.userData.pupil.value = (i === 0 ? pupils.left : pupils.right) / 12;
+      });
+    },
+    signs: (list) => setSigns(body, list),
+    lift(hem) {
+      if (!gownMat) return;
+      gownMat.hem.value.x = hem ?? -99;
+      gathered?.geometry.dispose();
+      gathered?.removeFromParent();
+      gathered = null;
+      if (hem === null) return;
+      const roll = gather(surface(), hem);
+      if (!roll) return;
+      gathered = new Mesh(roll, rollMat!);
+      gathered.castShadow = gathered.receiveShadow = true;
+      gathered.name = "hem";
+      root.add(gathered);
+    },
+    surface,
+    locate(c) {
+      const s = surface();
+      let best = 0, least = Infinity;
+      for (let i = 0; i < count; i++) {
+        const d = (s.canon[i * 3]! - c[0]) ** 2 + (s.canon[i * 3 + 1]! - c[1]) ** 2 + (s.canon[i * 3 + 2]! - c[2]) ** 2;
+        if (d < least) (least = d), (best = i);
+      }
+      return { at: new Vector3().fromArray(s.positions, best * 3), out: new Vector3().fromArray(s.normals, best * 3) };
+    },
+    dispose() {
+      gathered?.geometry.dispose();
+      for (const x of owned) x.dispose();
+      root.removeFromParent();
+    },
+  };
+}
+
+/* ---------------- the eye ---------------- */
+
+/** A ball with the cornea's bulge in front (radius 1, looking +Z). */
+function eyeGeometry(): BufferGeometry {
+  const g = new SphereGeometry(1, 40, 28);
+  g.rotateX(Math.PI / 2);
+  const a = g.getAttribute("position");
+  for (let i = 0; i < a.count; i++) {
+    const r = Math.hypot(a.getX(i), a.getY(i));
+    if (a.getZ(i) > 0) a.setZ(i, a.getZ(i) + 0.085 * (1 - smoothstep(0.2, 0.56, r)));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function eyeMaterial(hair: string): MeshPhysicalMaterial {
+  const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02 });
+  const dark = new Color(hair).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
+  const pupil = { value: 3.2 / 12 };
+  m.userData.pupil = pupil;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uPupil = pupil;
+    s.uniforms.uIris = { value: new Color(dark ? "#4a2c1a" : "#6a4a2c") };
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBall;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBall = position;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vBall; uniform float uPupil; uniform vec3 uIris;
+        float eh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        float en(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(eh(i), eh(i + vec2(1.0, 0.0)), f.x), mix(eh(i + vec2(0.0, 1.0)), eh(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace("#include <color_fragment>", `
+        float er = length(vBall.xy); float ea = atan(vBall.y, vBall.x);
+        const float IR = 0.475;
+        vec3 white = mix(vec3(0.70, 0.66, 0.62), vec3(0.62, 0.44, 0.38), smoothstep(0.55, 1.0, er) * 0.75);
+        float vv = smoothstep(0.62, 0.72, en(vec2(ea * 9.0 + 2.0 * en(vec2(er * 9.0, ea * 3.0)), er * 3.0)));
+        white = mix(white, vec3(0.55, 0.10, 0.08), vv * 0.35 * smoothstep(0.5, 0.95, er));
+        float fib = en(vec2(ea * 26.0, er * 6.0)) * 0.6 + en(vec2(ea * 61.0, er * 13.0)) * 0.4;
+        vec3 iris = uIris * (0.35 + 1.25 * fib) * (0.7 + 0.8 * smoothstep(IR, uPupil, er));
+        iris *= 1.0 - 0.75 * smoothstep(IR * 0.80, IR, er);
+        iris = mix(vec3(0.004), iris, smoothstep(uPupil - 0.02, uPupil + 0.02, er));
+        diffuseColor.rgb = vBall.z > 0.0 ? mix(iris, white, smoothstep(IR - 0.035, IR + 0.03, er)) : white;
+        /* the lids shade the ball */
+        diffuseColor.rgb *= 0.45 + 0.55 * smoothstep(0.72, 0.10, abs(vBall.y - 0.06) + 0.28 * max(0.0, vBall.y));`)
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = 1.0;");
+  };
+  m.customProgramCacheKey = () => "bedside-eye";
+  return m;
+}
+
+/* ---------------- the gown ---------------- */
+
+/** A hospital gown cut from the body's own surface, let out and smoothed so nothing shows through, with its folds. */
+function gownGeometry(r: Refinement, p: Float32Array, n: Float32Array, canon: Float32Array, bones: { index: Uint8Array; weight: Float32Array }): BufferGeometry {
+  const inGown = (v: number): boolean => {
+    const x = Math.abs(canon[v * 3]!), y = canon[v * 3 + 1]!, z = canon[v * 3 + 2]!;
+    const neck = 5.50 + 0.2 * smoothstep(0.6, -0.2, z) + 0.1 * x;
+    if (y > neck && x < 1.05) return false;
+    if (y > 5.95) return false;
+    return y > 0.2 && x < 2.75 && (x < 1.95 || y > 3.5);
+  };
+  const map = new Map<number, number>(), ids: number[] = [], tri: number[] = [];
+  const id = (v: number): number => {
+    let k = map.get(v);
+    if (k === undefined) map.set(v, (k = ids.push(v) - 1));
+    return k;
+  };
+  for (let t = 0; t < r.triangles.length; t += 3) {
+    const f = [r.triangles[t]!, r.triangles[t + 1]!, r.triangles[t + 2]!];
+    if (f.every(inGown)) tri.push(...f.map(id));
+  }
+  const near: Set<number>[] = ids.map(() => new Set());
+  for (let t = 0; t < tri.length; t += 3) for (let k = 0; k < 3; k++) near[tri[t + k]!]!.add(tri[t + ((k + 1) % 3)]!).add(tri[t + ((k + 2) % 3)]!);
+  let q = new Float32Array(ids.length * 3);
+  ids.forEach((v, i) => {
+    for (let a = 0; a < 3; a++) q[i * 3 + a] = p[v * 3 + a]! + n[v * 3 + a]! * 0.011;
+  });
+  // cloth spans the hollows: smoothing that only ever lets out
+  for (let round = 0; round < 46; round++) {
+    const next = q.slice();
+    near.forEach((s, i) => {
+      if (s.size < 5) return;
+      for (let a = 0; a < 3; a++) {
+        let m = 0;
+        for (const k of s) m += q[k * 3 + a]!;
+        next[i * 3 + a] = q[i * 3 + a]! * 0.4 + (m / s.size) * 0.6;
+      }
+      const v = ids[i]!;
+      const out = (next[i * 3]! - p[v * 3]!) * n[v * 3]! + (next[i * 3 + 1]! - p[v * 3 + 1]!) * n[v * 3 + 1]! + (next[i * 3 + 2]! - p[v * 3 + 2]!) * n[v * 3 + 2]!;
+      if (out < 0.007) for (let a = 0; a < 3; a++) next[i * 3 + a]! += n[v * 3 + a]! * (0.007 - out) * 0.8;
+      // and never far from the body
+      const off = Math.hypot(next[i * 3]! - p[v * 3]!, next[i * 3 + 1]! - p[v * 3 + 1]!, next[i * 3 + 2]! - p[v * 3 + 2]!);
+      if (off > 0.035) for (let a = 0; a < 3; a++) next[i * 3 + a] = p[v * 3 + a]! + ((next[i * 3 + a]! - p[v * 3 + a]!) * 0.035) / off;
+    });
+    q = next;
+  }
+  const tris = Uint32Array.from(tri);
+  let nn = normalsOf(q, tris);
+  ids.forEach((v, i) => {
+    const x = q[i * 3]! * 100, y = q[i * 3 + 1]! * 100, z = q[i * 3 + 2]! * 100;
+    const fold = fbm3(x * 0.17, y * 0.045, z * 0.17, 2) + 0.35 * fbm3(x * 0.34 + 9, y * 0.10, z * 0.32, 2);
+    const h = 0.0062 * fold + 0.002;
+    for (let a = 0; a < 3; a++) q[i * 3 + a]! += nn[i * 3 + a]! * Math.max(-0.002, h);
+  });
+  nn = normalsOf(q, tris);
+  const g = new BufferGeometry();
+  const pick = (src: Float32Array | Uint8Array, size: number): Float32Array | Uint8Array => {
+    const out = src instanceof Uint8Array ? new Uint8Array(ids.length * size) : new Float32Array(ids.length * size);
+    ids.forEach((v, i) => {
+      for (let a = 0; a < size; a++) out[i * size + a] = src[v * size + a]!;
+    });
+    return out;
+  };
+  g.setAttribute("position", new BufferAttribute(q, 3));
+  g.setAttribute("normal", new BufferAttribute(nn, 3));
+  g.setAttribute("canon", new BufferAttribute(pick(canon, 3), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(pick(bones.index, 4), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(pick(bones.weight, 4), 4));
+  g.setIndex(new BufferAttribute(tris, 1));
+  return g;
+}
+
+
+
+/** The gown's hem gathered in a soft roll across the front of the trunk at a height (canonical dm). */
+function gather(s: { positions: Float32Array; canon: Float32Array; normals: Float32Array; triangles: Uint32Array }, y: number): BufferGeometry | null {
+  const cut: { a: number; at: Vector3; out: Vector3 }[] = [];
+  const v = new Vector3(), n = new Vector3(), u = new Vector3();
+  for (let t = 0; t < s.triangles.length; t++) {
+    const i = s.triangles[t]!, j = s.triangles[t % 3 === 2 ? t - 2 : t + 1]!;
+    const yi = s.canon[i * 3 + 1]!, yj = s.canon[j * 3 + 1]!;
+    if (i > j || (yi - y) * (yj - y) > 0 || yi === yj) continue;
+    const k = (y - yi) / (yj - yi);
+    const cx = s.canon[i * 3]! + (s.canon[j * 3]! - s.canon[i * 3]!) * k, cz = s.canon[i * 3 + 2]! + (s.canon[j * 3 + 2]! - s.canon[i * 3 + 2]!) * k;
+    if (Math.abs(cx) > 1.9) continue;
+    v.fromArray(s.positions, i * 3).lerp(u.fromArray(s.positions, j * 3), k);
+    n.fromArray(s.normals, i * 3).lerp(u.fromArray(s.normals, j * 3), k).normalize();
+    cut.push({ a: Math.atan2(cx, cz - 0.45), at: v.clone(), out: n.clone() });
+  }
+  const line = cut.filter((c) => Math.abs(c.a) < 2.15).sort((p, q) => p.a - q.a);
+  if (line.length < 8) return null;
+  const N = 96, M = 14;
+  const at = (a: number): { p: Vector3; o: Vector3 } => {
+    const p = new Vector3(), o = new Vector3();
+    let w = 0;
+    for (const c of line) {
+      const g = Math.exp(-((c.a - a) ** 2) / 0.02);
+      p.addScaledVector(c.at, g);
+      o.addScaledVector(c.out, g);
+      w += g;
+    }
+    return { p: p.divideScalar(w || 1), o: o.normalize() };
+  };
+  const pts = Array.from({ length: N + 1 }, (_, i) => at(-2.1 + (4.2 * i) / N));
+  const pos: number[] = [], ix: number[] = [];
+  const tan = new Vector3(), up = new Vector3();
+  pts.forEach((c, i) => {
+    tan.copy(pts[Math.min(N, i + 1)]!.p).sub(pts[Math.max(0, i - 1)]!.p).normalize();
+    up.crossVectors(tan, c.o).normalize();
+    const r = 0.017 * (1 + 0.3 * fbm3(i * 0.16, 2, y, 2));
+    for (let k = 0; k <= M; k++) {
+      const b = (k / M) * Math.PI * 2;
+      const f = 1 + 0.26 * fbm3(i * 0.33, Math.cos(b) * 1.3 + 4, Math.sin(b) * 1.3, 2);
+      const q = c.p.clone().addScaledVector(c.o, 0.011 + Math.cos(b) * r * f * 0.85).addScaledVector(up, Math.sin(b) * r * f * 1.5);
+      pos.push(q.x, q.y, q.z);
+    }
+  });
+  for (let i = 0; i < N; i++)
+    for (let k = 0; k < M; k++) {
+      const a = i * (M + 1) + k;
+      ix.push(a, a + M + 1, a + 1, a + 1, a + M + 1, a + M + 2);
+    }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(Float32Array.from(pos), 3));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
+}
