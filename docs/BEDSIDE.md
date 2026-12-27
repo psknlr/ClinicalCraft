@@ -138,6 +138,38 @@ of the reported patient and no clinician has reviewed them.
 
 `patternIssues` refuses what does not fit; `packages/core/src/engine/patterns.test.ts` and the bedside tests check every file.
 
+## A body that answers
+
+A report that records no vital signs leaves the monitor dark and nothing to answer the learner. For those cases
+`packages/content/body/<case id>.json` (`clinicalcraft/body-model@1`, `packages/core/src/schema/body.ts`) holds a
+typical body: a baseline, what it does untreated, and what the case's own treatments do to it.
+
+- `withBody` lays it over the case when the app or the stand-alone page opens it, as `withPatterns` does; the
+  published case is never touched, and the command line, the server, the benchmark and an agent play it as published.
+- **The record wins.** `from` says of every number whether it is `recorded` (the report states it; `fits` names the
+  findings) or `reference` (the usual value for that age). A case with a `physiology` of its own keeps it, and an
+  intervention with its own `effects` keeps those.
+- The course is a trend per abnormal vital: untreated it drifts further, and once one of the case's own reference-path
+  treatments is given (and no step the case marks `critical` has been taken) it comes back. A treatment answers only
+  towards the usual range, and only where the vital is away from it.
+- `bodyPattern` is set on the case by the merge, and `BODY_NOTE` is shown with the numbers wherever they appear: they
+  are synthetic and no clinician has reviewed them.
+- The rates and sizes are a teaching convention, which each file states in `pattern` and in a `teaching-model` source.
+  The ranges come from Fleming et al. (Lancet 2011) for children, the Synthea generator for adults, and the AAP tables
+  for a child's blood pressure.
+- The drawn patient follows the same signal, not the monitor (`bodyLook`): colour, sweat, breathing and how awake they
+  are change as the numbers change, whether or not anyone has attached a monitor. A recorded sign always wins where it
+  is stronger. Nothing of this is a finding, and no number is shown on the body.
+
+## By hand, step by step
+
+`procedure()` (`packages/web/src/bedside/encounter.ts`) turns a treatment into the steps it really takes: a cannula is
+cleaned, entered and secured; a tap is cleaned, numbed, aspirated and dressed; a drain adds its tube; a nasal tube is
+measured, passed, listened for and taped; an airway is tilted, passed, listened for and taped; a shock is padded, then
+held. Each step has its own instrument, its own place and its own words (`STEP`), the next step is offered only once the
+one before it is done, and the engine receives the treatment only when the last step is finished. The steps are ordinary
+technique, the same for every patient, and no clinician has reviewed them.
+
 ## Bodies, performance, sources
 
 `scripts/people/build-human.mjs` makes `packages/web/src/bedside/human.bin` from the MakeHuman base mesh, targets and rig

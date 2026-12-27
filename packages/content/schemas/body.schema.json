@@ -4009,6 +4009,10 @@
           "maxItems": 40,
           "default": []
         },
+        "stable": {
+          "type": "boolean",
+          "const": true
+        },
         "minutesPerAction": {
           "type": "number",
           "minimum": 0,

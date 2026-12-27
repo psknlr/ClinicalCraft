@@ -5394,6 +5394,9 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "stable": {
+              "type": "boolean"
             }
           },
           "required": [

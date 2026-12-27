@@ -1,0 +1,164 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-639115",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
+    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+  },
+  "sources": [
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-chestwall",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "按压胸骨与两侧肋骨",
+        "en": "Press the breastbone and the ribs on both sides"
+      },
+      "finding": {
+        "zh-CN": "胸壁无压痛。",
+        "en": "The chest wall is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sternum",
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，未触及包块。",
+        "en": "The abdomen is soft and not tender, with no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-bowel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部",
+        "en": "Listen to the abdomen"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音正常，未闻及血管杂音。",
+        "en": "Normal bowel sounds; no bruit."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

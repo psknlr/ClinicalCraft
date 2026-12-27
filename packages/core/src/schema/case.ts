@@ -930,7 +930,7 @@ export const CaseSchema = z
      * Set by the engine only (`withBody`, schema/body.ts), never in a published case: the vital signs and their
      * changes are a typical, synthetic model, not measurements of the reported patient. Shown wherever they are.
      */
-    bodyPattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) }).strict().optional(),
+    bodyPattern: z.object({ sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()), stable: z.boolean().optional() }).strict().optional(),
     objectives: z.array(ObjectiveSchema).min(1),
     decisions: z.array(DecisionSchema).default([]),
     rubric: z.array(RubricItemSchema).default([]),

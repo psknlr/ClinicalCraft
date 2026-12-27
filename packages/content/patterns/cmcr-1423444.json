@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉与痛觉减退，踝阵挛；脾大为乙肝肝硬化所致，原病史已提及。",
-    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep and sharp feeling in the legs, and beats of clonus at the ankles. The large spleen, from hepatitis B cirrhosis, is in his history."
+    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉与痛觉减退，踝阵挛；脾大为乙肝肝硬化所致，原病史已提及。 并补充了一项常规查体。",
+    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep and sharp feeling in the legs, and beats of clonus at the ankles. The large spleen, from hepatitis B cirrhosis, is in his history. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -26,6 +26,12 @@
       "id": "myelopathy",
       "title": "Degenerative cervical myelopathy: diagnosis and management in primary care. PMC6741789",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6741789/",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -359,6 +365,36 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
       }
     }
   ],

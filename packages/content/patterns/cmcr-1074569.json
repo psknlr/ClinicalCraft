@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "55 岁女性，乙状结肠癌肝转移，体力状态 0，肝功能与血常规无异常：除已记录的检查外，寻找转移征象，均为阴性。",
-    "en": "A 55-year-old woman, fully active, with sigmoid cancer and liver metastases and normal blood and liver tests: a search for signs of spread beyond what is recorded, all of it negative."
+    "zh-CN": "55 岁女性，乙状结肠癌肝转移，体力状态 0，肝功能与血常规无异常：除已记录的检查外，寻找转移征象，均为阴性。 并补充了一项常规查体。",
+    "en": "A 55-year-old woman, fully active, with sigmoid cancer and liver metastases and normal blood and liver tests: a search for signs of spread beyond what is recorded, all of it negative. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -20,6 +20,12 @@
       "id": "colon",
       "title": "Colon Cancer. StatPearls, NCBI Bookshelf NBK470380",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK470380/",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -297,6 +303,31 @@
           "calf-left",
           "calf-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],

@@ -94,7 +94,22 @@
   ],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "analgesia",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -8.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 22
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
   "monitor": {
     "attachedWhen": {

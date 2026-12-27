@@ -1,0 +1,241 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-44614",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+  },
+  "sources": [
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
+      }
+    },
+    {
+      "id": "typical-conj",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看眼睑，观察结膜与巩膜",
+        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，巩膜无黄染。",
+        "en": "The conjunctivae are pink and the sclerae white."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "口腔黏膜湿润、完整，咽部不红。",
+        "en": "The mouth is moist and unbroken and the throat is not red."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-pulses",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "同时触摸双侧桡动脉",
+        "en": "Feel both wrist pulses together"
+      },
+      "finding": {
+        "zh-CN": "双侧桡动脉搏动对称、同步，节律整齐。",
+        "en": "The two wrist pulses are equal, in time with each other and regular."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉不充盈。",
+        "en": "The neck veins are not raised."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

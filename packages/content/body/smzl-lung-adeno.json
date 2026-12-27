@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时血压缓慢向异常方向变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。原病例未记录可改变这些数值的处置，故保持记录时的状态。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). The report records nothing that would change these numbers, so they stay as it left them. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -41,18 +41,11 @@
     "spo2": 96.0,
     "temp": 36.8
   },
-  "trends": [
-    {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10
-    }
-  ],
+  "trends": [],
   "events": [],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
+  "stable": true,
   "minutesPerAction": 2
 }

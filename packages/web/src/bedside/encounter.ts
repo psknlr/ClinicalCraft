@@ -3,7 +3,7 @@
  * is seen on them now, what each instrument can still find, how each treatment is given by hand. Pure: no DOM, no
  * WebGL — and no medicine of its own (docs/BEDSIDE.md).
  */
-import { patientPosture, pictured, t, vitalsAt, type BedsideExam, type BedsideScene, type BedsideTreatment, type BodyPlace, type CaseDefinition, type ExamFinding, type ExamTool, type Intervention, type SessionState, type TreatmentAct } from "@clinicalcraft/core";
+import { patientPosture, pictured, t, vitalsAt, vitalValue, type BedsideExam, type BedsideScene, type BedsideTreatment, type BodyPlace, type BodyState, type CaseDefinition, type ExamFinding, type ExamTool, type Intervention, type SessionState, type TreatmentAct } from "@clinicalcraft/core";
 import type { Exposed, Framing, HandTool, PatientShown } from "./view.js";
 import { own } from "./human-data.js";
 import type { PersonSpec } from "./person.js";
@@ -96,8 +96,34 @@ export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientS
   const showing = scene.pregnant && scene.pregnant.phases.includes(s.phase) ? Math.min(1, Math.max(0.15, (scene.pregnant.weeks - 12) / 27)) : 0;
   if (showing) states.distended = Math.max(states.distended ?? 0, showing);
   if (states.ventilated && !worn.some((x) => x.id === "airway")) worn = [...worn.filter((x) => !AIR.has(x.id)), { id: "airway", place: "mouth" }];
+  for (const [what, amount] of Object.entries(bodyLook(c, s))) {
+    const key = what as BodyState;
+    if (amount) states[key] = Math.max(states[key] ?? 0, amount);
+  }
   const v = vitalsAt(c, s);
-  return { signs, states, breaths: v.baselineOnly || v.monitorAttached === false ? toldRates(c, s).breaths : (v.vitals.rr ?? null), worn, drip, raise };
+  return { signs, states, breaths: c.physiology ? (vitalValue(c, s, "rr") ?? null) : toldRates(c, s).breaths, worn, drip, raise };
+}
+
+/**
+ * How the patient looks for the state their body is in now (docs/BEDSIDE.md): colour, breathing, sweat and how
+ * awake they are follow the engine's own signal, whether or not anyone has attached a monitor. The case's own
+ * recorded signs always win where they are stronger; nothing here is a number, and nothing here is a finding.
+ */
+export function bodyLook(c: CaseDefinition, s: SessionState): Partial<Record<string, number>> {
+  if (!c.physiology) return {};
+  const v = (k: "hr" | "sbp" | "rr" | "spo2" | "temp" | "gcs" | "pain"): number | undefined => vitalValue(c, s, k);
+  const u = usualRates(yearsOf(c)), out: Partial<Record<string, number>> = {};
+  const band = (x: number, from: number, to: number): number => Math.max(0, Math.min(1, (x - from) / (to - from)));
+  const spo2 = v("spo2"), rr = v("rr"), sbp = v("sbp"), temp = v("temp"), gcs = v("gcs"), pain = v("pain"), hr = v("hr");
+  if (spo2 !== undefined && spo2 < 94) out.blue = 0.25 + 0.75 * band(spo2, 94, 78);
+  if (rr !== undefined && rr > u.breaths * 1.35) out.breathless = 0.3 + 0.6 * band(rr, u.breaths * 1.35, u.breaths * 2.2);
+  if (sbp !== undefined && sbp < u.systolic * 0.85) out.pale = 0.3 + 0.6 * band(sbp, u.systolic * 0.85, u.systolic * 0.6);
+  if (temp !== undefined && temp > 38) out.flushed = 0.3 + 0.6 * band(temp, 38, 40);
+  const wet = Math.max(temp !== undefined && temp > 38.5 ? band(temp, 38.5, 40.5) : 0, sbp !== undefined && sbp < u.systolic * 0.8 ? band(sbp, u.systolic * 0.8, u.systolic * 0.6) : 0, hr !== undefined && hr > u.heart * 1.5 ? band(hr, u.heart * 1.5, u.heart * 2) : 0);
+  if (wet > 0) out.sweating = 0.25 + 0.6 * wet;
+  if (gcs !== undefined && gcs <= 13) out[gcs <= 8 ? "unconscious" : "drowsy"] = gcs <= 8 ? Math.min(1, 0.6 + (9 - gcs) * 0.08) : 0.3 + 0.5 * band(13 - gcs, 0, 5);
+  if (pain !== undefined && pain >= 5) out["in-pain"] = 0.3 + 0.6 * band(pain, 5, 9);
+  return out;
 }
 
 /** The pulse and breaths a minute that a vital-signs finding of this phase gives, read from its own words. */
@@ -112,16 +138,19 @@ function toldRates(c: CaseDefinition, s: SessionState): { heart: number | null; 
   return { heart, breaths };
 }
 /** Medians by age (years, heart, breaths) of healthy children: Fleming S et al., Lancet 2011;377:1011-8 (birth, one month, two years); a resting adult at eighteen. */
-const BY_AGE = [[0, 127, 44], [0.08, 145, 43], [2, 113, 26], [18, 76, 15]] as const;
-function usualRates(age: number): { heart: number; breaths: number } {
-  const i = Math.max(1, BY_AGE.findIndex((x) => x[0] >= age)), b = age >= 18 ? BY_AGE[3] : BY_AGE[i]!, a = age >= 18 ? b : BY_AGE[i - 1]!;
+const BY_AGE = [[0, 127, 44, 70], [0.08, 145, 43, 75], [2, 113, 26, 90], [6, 98, 21, 98], [18, 76, 15, 118]] as const;
+function usualRates(age: number): { heart: number; breaths: number; systolic: number } {
+  const last = BY_AGE.length - 1;
+  const i = Math.max(1, BY_AGE.findIndex((x) => x[0] >= age)), b = age >= 18 ? BY_AGE[last]! : BY_AGE[i]!, a = age >= 18 ? b : BY_AGE[i - 1]!;
   const k = b[0] === a[0] ? 0 : (age - a[0]) / (b[0] - a[0]);
-  return { heart: Math.round(a[1] + (b[1] - a[1]) * k), breaths: Math.round(a[2] + (b[2] - a[2]) * k) };
+  const at = (j: 1 | 2 | 3): number => Math.round(a[j] + (b[j] - a[j]) * k);
+  return { heart: at(1), breaths: at(2), systolic: at(3) };
 }
 /** The rates that are heard: the monitor's, else those a finding gives, else the usual ones of that age. */
 export function ratesNow({ c }: Bedside, s: SessionState): { heart: number; breaths: number } {
-  const v = vitalsAt(c, s), known = !v.baselineOnly && v.monitorAttached !== false, told = toldRates(c, s), usual = usualRates(yearsOf(c));
-  return { heart: (known && v.vitals.hr) || told.heart || usual.heart, breaths: (known && v.vitals.rr) || told.breaths || usual.breaths };
+  // the body's own rates, whether or not a monitor is on it; then what a finding says; then the usual ones of that age
+  const told = toldRates(c, s), usual = usualRates(yearsOf(c));
+  return { heart: (c.physiology && vitalValue(c, s, "hr")) || told.heart || usual.heart, breaths: (c.physiology && vitalValue(c, s, "rr")) || told.breaths || usual.breaths };
 }
 
 /* ---------------- examining ---------------- */
@@ -227,7 +256,7 @@ export function frameFor(place: string): Framing {
 
 /** How an act is done with the hand (null: said, signed or left to others — one long press). `times`: how often at each place. */
 export function treatHand(t: BedsideTreatment): { hand: HandTool; places: readonly string[]; times: number } | null {
-  const at = (hand: HandTool, fallback: string[], times = 1) => {
+  const at = (hand: HandTool, fallback: readonly string[], times = 1): { hand: HandTool; places: readonly string[]; times: number } | null => {
     const places = t.places.length ? t.places : fallback;
     return places.length ? { hand, places, times } : null;
   };
@@ -249,11 +278,38 @@ export function treatHand(t: BedsideTreatment): { hand: HandTool; places: readon
     case "shock": return at(T("pads", "paddle", "press", "hold", 1, 0.002), ["shoulder-right", "chest-side-left"]);
     case "tube-nose": return at(T("tube-nose", "nasal-tube", "pinch", "hold", 2.6, 0), ["nose"]);
     case "sample": return at(T("sample", "tube", "pinch", "hold", 2, 0.001), ["elbow-crease-right"]);
+    // a drain is put in where the case says, and nowhere else
+    case "drain": return at(T("drain", "nasal-tube", "pinch", "hold", 2.6, 0.002), []);
     case "needle": return at(T("needle", "syringe", "pinch", "hold", 2.4, 0.001), []);
     case "warm":
     case "cool":
     case "wash":
     case "splint": return at(T(t.act, "dressing", "press", "hold", 1.6, 0.003), []);
+    default: return null;
+  }
+}
+
+/**
+ * A treatment done by hand in more than one step (docs/BEDSIDE.md, "By hand, step by step"): ordinary technique, the
+ * same for every patient, in the order it is done. Each step has its own instrument, its own place and its own
+ * words; the treatment reaches the engine only once every step is done. Null: this act is done in one step.
+ */
+export function procedure(t: BedsideTreatment): { id: string; hand: HandTool; places: readonly string[]; times: number }[] | null {
+  const one = treatHand(t);
+  if (!one) return null;
+  const at = (id: string, hand: HandTool, places: readonly string[] = one.places, times = 1) => ({ id, hand, places, times });
+  const clean = (places = one.places) => at("clean", T("clean", "dressing", "press", "drag", 1.4, 0.004), places);
+  const numb = (places = one.places) => at("numb", T("numb", "syringe", "pinch", "hold", 1.8, 0.001), places);
+  const secure = (places = one.places) => at("secure", T("secure", "dressing", "press", "hold", 1.2, 0.003), places);
+  switch (t.act) {
+    case "cannula": return [clean(), at("enter", one.hand), secure()];
+    case "inject": return one.places.some((p) => /forearm|elbow|hand|wrist/.test(p)) ? null : [clean(), at("enter", one.hand)];
+    case "sample": return [clean(), at("blood", one.hand), secure()];
+    case "needle": return [clean(), numb(), at("aspirate", one.hand), secure()];
+    case "drain": return [clean(), numb(), at("aspirate", T("needle", "syringe", "pinch", "hold", 2.4, 0.001)), at("tube", T("drain", "nasal-tube", "pinch", "hold", 2.6, 0.002)), secure()];
+    case "tube-nose": return [at("measure", T("measure", "tape", "pinch", "hold", 1.2, 0)), at("pass", one.hand), at("listen", T("check", "stethoscope", "press", "hold", 1.8, 0.003), ["epigastrium"]), secure(["nose"])];
+    case "airway": return [at("tilt", T("tilt", null, "hold", "drag", 1.2, 0), ["forehead"]), at("airwayIn", one.hand), at("listen", T("check", "stethoscope", "press", "hold", 1.8, 0.003), ["lung-mid-left", "lung-mid-right"]), secure(["cheek-right"])];
+    case "shock": return [at("padOn", T("pad", "electrode", "pinch", "tap", 0.2, 0.002), one.places), at("clear", T("pads", "paddle", "press", "hold", 1.6, 0.002), ["sternum"])];
     default: return null;
   }
 }

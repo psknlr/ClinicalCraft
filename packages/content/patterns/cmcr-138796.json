@@ -1,0 +1,215 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-138796",
+  "caseVersion": "1.1.1",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+  },
+  "sources": [
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-thyroid",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "触诊甲状腺",
+        "en": "Feel the thyroid gland"
+      },
+      "finding": {
+        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
+        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thyroid"
+        ]
+      }
+    },
+    {
+      "id": "typical-chestwall",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "按压胸骨与两侧肋骨",
+        "en": "Press the breastbone and the ribs on both sides"
+      },
+      "finding": {
+        "zh-CN": "胸壁无压痛。",
+        "en": "The chest wall is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sternum",
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-skin",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "看前臂与小腿皮肤",
+        "en": "Look at the skin of the forearms and shins"
+      },
+      "finding": {
+        "zh-CN": "皮肤完整，无瘀斑、出血点及皮疹。",
+        "en": "The skin is unbroken, with no bruises, pinpoint bleeding or rash."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-spine",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "手伸到背后，自上而下按压脊柱",
+        "en": "Slide a hand under the back and press down the spine"
+      },
+      "finding": {
+        "zh-CN": "脊柱无压痛。",
+        "en": "No part of the spine is tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-ears",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用耳镜看双耳",
+        "en": "Look into both ears with the otoscope"
+      },
+      "finding": {
+        "zh-CN": "双侧外耳道通畅，鼓膜完整，有光泽。",
+        "en": "Both canals are clear and both drums are whole and shiny."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "scope",
+        "places": [
+          "ear-left",
+          "ear-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

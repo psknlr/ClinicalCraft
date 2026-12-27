@@ -32,12 +32,12 @@ import {
 } from "@clinicalcraft/core";
 import { getLocale } from "../i18n/index.js";
 import { h, mount, type Child } from "../ui/dom.js";
-import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, Reached, ratesNow, settingOf, shownNow, treatHand, treatmentsBy, type ExamChoice } from "./encounter.js";
+import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, procedure, Reached, ratesNow, settingOf, shownNow, treatHand, treatmentsBy, type ExamChoice } from "./encounter.js";
 import type { HumanData } from "./human-data.js";
 import { icon } from "./icons.js";
 import { monitorScreen } from "./monitor.js";
 import { bodySounds } from "./sound.js";
-import { ACT, BY_HAND, KIND, say, TEXT, TOOL } from "./text.js";
+import { ACT, BY_HAND, KIND, say, STEP, TEXT, TOOL } from "./text.js";
 import { createBedside, type BedsideView, type HandTool, type PatientShown } from "./view.js";
 
 export type Answer = { ok: true } | { ok: false; message: string };
@@ -74,6 +74,8 @@ interface Giving {
   v: Intervention;
   way: NonNullable<ReturnType<typeof treatHand>>;
   left: Map<string, number>;
+  /** A procedure done step by step: every step, and which one is being done now. */
+  steps?: { all: NonNullable<ReturnType<typeof procedure>>; at: number };
 }
 interface Line {
   who?: string;
@@ -322,12 +324,23 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     // into a vein: by the cannula that is there
     const t1 = scene.treat[v.id]!;
     const places = (t1.act === "inject" || t1.act === "infuse") && worn && way.places.every((p) => /forearm|elbow|hand|wrist/.test(p)) ? [worn.place] : way.places;
-    giving = { v, way: { ...way, places }, left: new Map(places.map((p) => [p, way.times])) };
-    line = { kind: "note", title: tx(v.name), text: say(BY_HAND[t1.act] ?? TEXT.hint) };
+    const all = procedure({ ...t1, places: [...places] });
+    giving = all
+      ? { v, way: { ...way, ...all[0]! }, left: new Map(all[0]!.places.map((p) => [p, all[0]!.times])), steps: { all, at: 0 } }
+      : { v, way: { ...way, places }, left: new Map(places.map((p) => [p, way.times])) };
+    line = stepLine(v) ?? { kind: "note", title: tx(v.name), text: say(BY_HAND[t1.act] ?? TEXT.hint) };
     framed = "";
     aim();
     paint();
   };
+  /** Which step of the procedure is being done, and what to do in it. */
+  const stepLine = (v: Intervention): Line | null => {
+    const st = giving?.steps;
+    if (!st) return null;
+    const now = st.all[st.at]!;
+    return { kind: "note", title: `${tx(v.name)} · ${say(STEP.step, { n: st.at + 1, total: st.all.length })}`, text: say(STEP[now.id] ?? TEXT.hint) };
+  };
+
   function gave(place: string): void {
     const g = giving!;
     g.left.set(place, Math.max(0, (g.left.get(place) ?? 0) - 1));
@@ -336,6 +349,15 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     if (act1 === "swallow" || act1 === "inhale") view?.perform("tongue");
     if ([...g.left.values()].some((n) => n > 0)) {
       if (g.way.times === 1) aim();
+      return paint();
+    }
+    if (g.steps && g.steps.at + 1 < g.steps.all.length) {
+      const next = g.steps.all[++g.steps.at]!;
+      g.way = { ...g.way, ...next };
+      g.left = new Map(next.places.map((p) => [p, next.times]));
+      line = stepLine(g.v);
+      framed = "";
+      aim();
       return paint();
     }
     giving = null;

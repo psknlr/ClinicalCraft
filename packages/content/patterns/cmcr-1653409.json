@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "15 岁女孩，浅表性血管黏液瘤：须排除 Carney 综合征，故检查唇、眼与皮肤色素斑、甲状腺和心脏，均正常；与原记录“其余检查无异常”一致。",
-    "en": "A 15-year-old girl with a superficial angiomyxoma. Carney complex has to be ruled out, so the lips, eyes and skin are searched for spots and the thyroid and heart examined: all normal, in keeping with her record that the rest of the examination was unremarkable."
+    "zh-CN": "15 岁女孩，浅表性血管黏液瘤：须排除 Carney 综合征，故检查唇、眼与皮肤色素斑、甲状腺和心脏，均正常；与原记录“其余检查无异常”一致。 并补充了一项常规查体。",
+    "en": "A 15-year-old girl with a superficial angiomyxoma. Carney complex has to be ruled out, so the lips, eyes and skin are searched for spots and the thyroid and heart examined: all normal, in keeping with her record that the rest of the examination was unremarkable. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -19,6 +19,12 @@
       "id": "angiomyxoma",
       "title": "Rodríguez-Vázquez M et al. Superficial angiomyxoma. Actas Dermosifiliogr 2005;96:311-4",
       "url": "https://doi.org/10.1016/s0001-7310(05)75061-4",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -342,6 +348,31 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],

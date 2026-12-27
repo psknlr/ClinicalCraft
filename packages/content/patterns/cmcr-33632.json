@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "12 岁男孩，STAT3 高 IgE 综合征合并右肺血管异常（类型未定）：右下胸血管杂音、高腭弓、乳牙滞留、关节过伸与轻度脊柱侧弯；未见遗传性出血性毛细血管扩张症的皮肤黏膜红点。原记录血氧饱和度未测，此处亦不补写。",
-    "en": "A 12-year-old boy with STAT3 hyper-IgE syndrome and an abnormal vessel in the right lung: a bruit low on the right, a high palate, a milk tooth that has stayed, loose joints and a slight curve of the spine, without the red spots of hereditary telangiectasia. His record says oxygen saturation was not measured, and none is made up here."
+    "zh-CN": "12 岁男孩，STAT3 高 IgE 综合征合并右肺血管异常（类型未定）：右下胸血管杂音、高腭弓、乳牙滞留、关节过伸与轻度脊柱侧弯；未见遗传性出血性毛细血管扩张症的皮肤黏膜红点。原记录血氧饱和度未测，此处亦不补写。 并补充了一项常规查体。",
+    "en": "A 12-year-old boy with STAT3 hyper-IgE syndrome and an abnormal vessel in the right lung: a bruit low on the right, a high palate, a milk tooth that has stayed, loose joints and a slight curve of the spine, without the red spots of hereditary telangiectasia. His record says oxygen saturation was not measured, and none is made up here. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -25,6 +25,12 @@
       "id": "stat3",
       "title": "STAT3 Hyper IgE Syndrome. GeneReviews, NCBI Bookshelf NBK25507",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK25507/",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -355,6 +361,31 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],

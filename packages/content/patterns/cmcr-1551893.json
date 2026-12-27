@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "40 岁男性，左侧睾旁纤维性假瘤（良性）：阴囊外的检查寻找转移、激素活性与全身性疾病征象，均为阴性。阴囊检查只以文字说明。",
-    "en": "A 40-year-old man with a benign fibrous pseudotumour beside the left testis: away from the scrotum, a search for spread, hormone effects and generalised disease, all of it negative. The scrotum itself is told in words only."
+    "zh-CN": "40 岁男性，左侧睾旁纤维性假瘤（良性）：阴囊外的检查寻找转移、激素活性与全身性疾病征象，均为阴性。阴囊检查只以文字说明。 并补充了一项常规查体。",
+    "en": "A 40-year-old man with a benign fibrous pseudotumour beside the left testis: away from the scrotum, a search for spread, hormone effects and generalised disease, all of it negative. The scrotum itself is told in words only. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -20,6 +20,12 @@
       "id": "pseudotumour",
       "title": "Imaging Appearances of Paratesticular Fibrous Pseudotumor. PMC4720173",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4720173/",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -339,6 +345,31 @@
           "flank-left",
           "flank-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],

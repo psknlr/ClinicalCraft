@@ -55,6 +55,8 @@ export const BodyModelSchema = z
     monitor: MonitorSchema.optional(),
     revealedBy: z.record(z.string(), z.array(IdSchema)).default({}),
     responses: z.array(TypicalResponseSchema).max(40).default([]),
+    /** Nothing in the model moves: the report gives one set of values and records nothing in the case that changes them. */
+    stable: z.literal(true).optional(),
     /** The clock the model needs to run, when the case keeps none (a case with its own clock keeps it). */
     minutesPerAction: z.number().min(0).max(10).optional(),
   })

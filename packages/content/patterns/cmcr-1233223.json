@@ -5,14 +5,20 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作 EDSS 2，按典型表现写为左侧视神经功能受损与轻度长束体征（锥体束征及足趾振动觉减退）。原记录只给出评分，未写明体征。",
-    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are a left optic nerve deficit and mild long-tract signs."
+    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作 EDSS 2，按典型表现写为左侧视神经功能受损与轻度长束体征（锥体束征及足趾振动觉减退）。原记录只给出评分，未写明体征。 并补充了一项常规查体。",
+    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are a left optic nerve deficit and mild long-tract signs. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
       "id": "ms",
       "title": "Clinical presentation and diagnosis of multiple sclerosis. PMC7385797",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7385797/",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -493,6 +499,36 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-visit"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
       }
     }
   ],

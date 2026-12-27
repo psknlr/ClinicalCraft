@@ -6,7 +6,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { bedsideIssues, BedsideSceneSchema, BODY_PLACES, createSession, ExamPatternsSchema, parseCase, patternIssues, reduce, sceneWithPatterns, withPatterns, type BedsideScene, type CaseDefinition, type ClinicalAction, type ExamPatterns, type SessionState } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
-import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, ratesNow, Reached, settingOf, shownNow, treatHand, TRAY_ORDER } from "./encounter.js";
+import { EXAM_HANDS, examsNow, exposeFor, frameFor, handFor, isMinor, personOf, procedure, ratesNow, Reached, settingOf, shownNow, treatHand, TRAY_ORDER } from "./encounter.js";
+import { STEP } from "./text.js";
 import { PLACES } from "./zones.js";
 
 const content = new URL("../../../content/", import.meta.url);
@@ -118,4 +119,34 @@ it("the heart is heard as fast as the finding says, and a baby's as a baby's", (
   expect(at("cmcr-639083", "first-low")).toEqual({ heart: 138, breaths: 46 });
   expect(at("cmcr-639083", "outcome").heart).toBeGreaterThan(115);
   expect(at("cmcr-1068535", "followup")).toEqual({ heart: 76, breaths: 15 });
+});
+
+describe("a treatment done step by step", () => {
+  const scenes = readdirSync(new URL("../../../content/bedside/", import.meta.url));
+  it("names real places and keeps the act's own instrument last", () => {
+    let many = 0;
+    for (const file of scenes) {
+      const scene = BedsideSceneSchema.parse(JSON.parse(readFileSync(new URL(`../../../content/bedside/${file}`, import.meta.url), "utf8")));
+      for (const [id, t] of Object.entries(scene.treat)) {
+        const steps = procedure(t);
+        if (!steps) continue;
+        many++;
+        expect(steps.length, `${file} ${id}`).toBeGreaterThan(1);
+        for (const s of steps) {
+          expect(s.places.length, `${file} ${id} ${s.id}`).toBeGreaterThan(0);
+          for (const p of s.places) expect(PLACES[p], `${file} ${id} ${p}`).toBeTruthy();
+          expect(STEP[s.id], s.id).toBeTruthy();
+        }
+      }
+    }
+    expect(many).toBeGreaterThan(80);
+  });
+
+  it("is one step for what is given in one", () => {
+    expect(procedure({ act: "swallow", places: ["mouth"] })).toBeNull();
+    expect(procedure({ act: "inject", places: ["forearm-right"] })).toBeNull();
+    expect(procedure({ act: "team", places: [] })).toBeNull();
+    expect(procedure({ act: "drain", places: [] })).toBeNull();
+    expect(procedure({ act: "needle", places: ["sternum"] })?.map((s) => s.id)).toEqual(["clean", "numb", "aspirate", "secure"]);
+  });
 });

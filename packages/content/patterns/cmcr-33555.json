@@ -1,0 +1,251 @@
+{
+  "schema": "clinicalcraft/exam-patterns@1",
+  "case": "cmcr-33555",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "pattern": {
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
+    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+  },
+  "sources": [
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
+    }
+  ],
+  "exam": [
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel the neck and above the collarbones for lymph nodes"
+      },
+      "finding": {
+        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in the neck or above the collarbones."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉不充盈。",
+        "en": "The neck veins are not raised."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-heart",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
+        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺",
+        "en": "Listen to both lungs"
+      },
+      "finding": {
+        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
+        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-chestwall",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "按压胸骨与两侧肋骨",
+        "en": "Press the breastbone and the ribs on both sides"
+      },
+      "finding": {
+        "zh-CN": "胸壁无压痛。",
+        "en": "The chest wall is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sternum",
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-belly",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊腹部",
+        "en": "Feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "腹软，无压痛，未触及包块。",
+        "en": "The abdomen is soft and not tender, with no mass."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-bowel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部",
+        "en": "Listen to the abdomen"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音正常，未闻及血管杂音。",
+        "en": "Normal bowel sounds; no bruit."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    },
+    {
+      "id": "typical-liver",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊肝脏",
+        "en": "Feel for the liver"
+      },
+      "finding": {
+        "zh-CN": "肋缘下未触及肝脏。",
+        "en": "The liver is not felt below the ribs."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-right"
+        ]
+      }
+    }
+  ],
+  "signs": [],
+  "states": [],
+  "inWords": []
+}

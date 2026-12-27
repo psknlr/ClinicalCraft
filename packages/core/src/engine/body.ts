@@ -41,6 +41,7 @@ export function bodyIssues(c: CaseDefinition, m: BodyModel): string[] {
   for (const x of [...m.trends, ...m.events]) if (!x.id.startsWith(BODY_PREFIX)) out.push(`"${x.id}" does not begin with "${BODY_PREFIX}"`);
   for (const t of m.trends) if (m.baseline[t.vital] === undefined) out.push(`the trend "${t.id}" moves ${t.vital}, which the baseline does not give`);
   if (m.responses.length) for (const r of m.responses) for (const e of r.effects) if (m.baseline[e.vital] === undefined) out.push(`"${r.intervention}" changes ${e.vital}, which the baseline does not give`);
+  if (m.stable && (m.trends.length || m.events.length || m.responses.length)) out.push("says that nothing in it moves, and then moves something");
   for (const s of sources) if (!used.has(s) && !m.sources.find((x) => x.id === s)?.kind.includes("reference")) continue;
   return out;
 }
@@ -68,5 +69,5 @@ export function withBody(c: CaseDefinition, m: BodyModel | null): CaseDefinition
   });
   // the body answers over time, so a case that counted no minutes now counts them
   const clock = c.clock.mode === "static" && m.minutesPerAction != null ? { ...c.clock, mode: "simulated" as const, actionCosts: { ...c.clock.actionCosts, examine: m.minutesPerAction, intervene: m.minutesPerAction, ask: m.minutesPerAction / 2, order: m.minutesPerAction / 2, read: m.minutesPerAction / 2 } } : c.clock;
-  return { ...c, clock, physiology, interventions, bodyPattern: { sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })) } };
+  return { ...c, clock, physiology, interventions, bodyPattern: { sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })), ...(m.stable ? { stable: true } : {}) } };
 }

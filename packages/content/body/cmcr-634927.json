@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -29,22 +29,21 @@
     }
   ],
   "fits": [
-    "bp",
-    "pulse"
+    "typical-vitals"
   ],
   "from": {
     "hr": "recorded",
     "sbp": "recorded",
     "dbp": "recorded",
-    "rr": "reference",
-    "spo2": "reference",
-    "temp": "reference"
+    "rr": "recorded",
+    "spo2": "recorded",
+    "temp": "recorded"
   },
   "baseline": {
     "hr": 104.0,
     "sbp": 121.0,
     "dbp": 74.0,
-    "rr": 17,
+    "rr": 17.0,
     "spo2": 98.0,
     "temp": 36.8
   },

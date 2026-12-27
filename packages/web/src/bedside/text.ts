@@ -143,6 +143,25 @@ export const BY_HAND: Partial<Record<TreatmentAct, LocalizedText>> = {
   needle: w("在光圈处进针，按住。", "Enter at the ring and hold."),
 };
 
+/** The steps of a procedure done by hand, in the order they are done (docs/BEDSIDE.md, "By hand, step by step"). */
+export const STEP: Readonly<Record<string, LocalizedText>> = {
+  clean: w("消毒皮肤：在光圈处按住擦拭。", "Clean the skin: hold at the ring and wipe."),
+  numb: w("局部麻醉：在光圈处进针，缓慢注入。", "Numb the skin: enter at the ring and inject slowly."),
+  enter: w("在光圈处进针，按住直到回血。", "Enter at the ring and hold until blood shows."),
+  aspirate: w("在光圈处进针并回抽，按住。", "Enter at the ring and draw back; hold while it fills."),
+  tube: w("沿针道把管子送入，按住。", "Pass the tube along the track and hold."),
+  secure: w("用敷料固定，按住。", "Hold the dressing on to fix it."),
+  measure: w("先量好长度：从鼻尖到耳垂再到剑突。", "Measure it first: nose to ear lobe to the tip of the breastbone."),
+  pass: w("从鼻孔慢慢送入，按住。", "Pass it slowly at the nose and hold."),
+  listen: w("听诊确认位置，按住。", "Listen to check where it sits."),
+  tilt: w("把头后仰、下颌抬起，按住。", "Tilt the head back and lift the chin."),
+  airwayIn: w("把导管送入口中，按住。", "Bring the tube to the mouth and hold."),
+  padOn: w("在每个光圈处贴一个电极片。", "Put a pad on at each ring."),
+  clear: w("确认所有人离开病人，然后按住放电。", "See that everyone is clear of the patient, then hold to shock."),
+  blood: w("在光圈处采血，按住。", "Take the blood at the ring and hold."),
+  step: w("第 {n} 步，共 {total} 步", "Step {n} of {total}"),
+};
+
 export const KIND: Readonly<Record<string, LocalizedText>> = {
   medication: w("用药", "Medicines"),
   oxygen: w("吸氧", "Oxygen"),

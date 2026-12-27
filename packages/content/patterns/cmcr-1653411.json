@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "68 岁男性，前降支近段次全闭塞所致前壁心梗：出汗、面色苍白、第四心音，尚无心衰与休克；两臂血压相同，不支持主动脉夹层。",
-    "en": "A 68-year-old man with an anterior infarct from a nearly blocked left anterior descending artery: sweating, pale, with a fourth heart sound, but not in heart failure or shock. Equal pressures in both arms speak against a torn aorta."
+    "zh-CN": "68 岁男性，前降支近段次全闭塞所致前壁心梗：出汗、面色苍白、第四心音，尚无心衰与休克；两臂血压相同，不支持主动脉夹层。 并补充了一项常规查体。",
+    "en": "A 68-year-old man with an anterior infarct from a nearly blocked left anterior descending artery: sweating, pale, with a fourth heart sound, but not in heart failure or shock. Equal pressures in both arms speak against a torn aorta. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -21,6 +21,12 @@
       "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
       "kind": "synthetic-data",
       "licence": "Apache-2.0"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -369,6 +375,31 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "arrival"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],

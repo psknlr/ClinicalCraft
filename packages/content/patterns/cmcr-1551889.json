@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。",
-    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby’s condition is found by scan and cannot be felt or heard."
+    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。 并补充了一项常规查体。",
+    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby’s condition is found by scan and cannot be felt or heard. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -26,6 +26,12 @@
       "id": "arch",
       "title": "Vigneswaran TV et al. Postnatal impact of a prenatally diagnosed double aortic arch. Arch Dis Child 2021;106:564-9",
       "url": "https://doi.org/10.1136/archdischild-2020-318946",
+      "kind": "clinical"
+    },
+    {
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
     }
   ],
@@ -338,6 +344,31 @@
           "ankle-left",
           "ankle-right"
         ]
+      }
+    },
+    {
+      "id": "typical-squeeze",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请病人双手同时握住检查者的手指",
+        "en": "Ask the patient to squeeze both of your fingers"
+      },
+      "finding": {
+        "zh-CN": "双手握力正常，两侧相同。",
+        "en": "The grip is normal and the same on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "scan"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze"
       }
     }
   ],
