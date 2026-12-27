@@ -167,6 +167,19 @@ vec2 spots(vec3 p, float fill) {
   }
   return best;
 }
+/* the same, with the way to its middle (w: a number of its own) */
+vec4 spotWay(vec3 p, float fill) {
+  vec3 i = floor(p), f = fract(p);
+  vec4 best = vec4(9.0, 0.0, 0.0, 0.0);
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+    vec3 g = vec3(float(x), float(y), float(z));
+    vec3 h = hash33(i + g);
+    if (h.x > fill) continue;
+    vec3 to = g + h - f;
+    if (dot(to, to) < dot(best.xyz, best.xyz)) best = vec4(to, h.y);
+  }
+  return best;
+}
 vec3 skinColour() {
   vec3 mm = vCanon * 100.0;
   vec3 c = vCanon;
@@ -306,13 +319,14 @@ vec3 skinColour() {
       float net = 1.0 - smoothstep(0.0, 0.42, abs(noiseAt(mm * 0.042 + 9.0).a + 0.35 * noiseAt(mm * 0.11).a));
       net *= 0.75 + 0.5 * noiseAt(mm * 0.02 + 4.0).a;
       col *= mix(vec3(1.0), vec3(0.66, 0.50, 0.66), (1.0 - smoothstep(0.7, 1.2, r)) * k * (0.22 + 0.72 * net));
-    } else if (kind == 10) { /* blisters */
-      vec2 s = spots(mm * 0.20, 0.5);
-      float m = 1.0 - smoothstep(0.8, 1.1, r);
-      float b = (1.0 - smoothstep(0.24, 0.34, s.x)) * m * k;
-      col *= mix(vec3(1.0), vec3(1.0, 0.52, 0.46), m * k * (1.0 - smoothstep(0.3, 0.7, s.x)));
-      col = mix(col, uTone * vec3(1.15, 0.98, 0.78), b * 0.7);
-      skinRough = mix(skinRough, 0.14, b);
+    } else if (kind == 10) { /* blisters: thin domes full of fluid, each with its own light */
+      vec4 s = spotWay(mm * 0.058, 0.62);
+      float m = 1.0 - smoothstep(0.75, 1.05, r), wide = 0.26 + 0.14 * s.w, d = length(s.xyz) + 0.03 * small.a;
+      float b = (1.0 - smoothstep(wide - 0.035, wide, d)) * m * k;
+      col *= mix(vec3(1.0), vec3(1.0, 0.60, 0.55), m * k * (1.0 - smoothstep(wide, wide + 0.22, d)) * 0.8);
+      col = mix(col, mix(uTone * vec3(1.10, 0.86, 0.62), col * vec3(1.25, 1.0, 0.95), 0.45), b * 0.8);
+      skinBump -= (s.xyz / wide) * b * smoothstep(0.35, 0.95, d / wide) * 1.1;
+      skinRough = mix(skinRough, 0.12, b);
     } else if (kind == 12) { col *= mix(vec3(1.0), vec3(1.12, 1.16, 1.14), in1 * k); }
     else if (kind == 13) { /* crusts */
       float m = smoothstep(0.05, 0.35, mid.a + 0.5 * small.a) * in1 * k;
