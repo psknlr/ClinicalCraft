@@ -145,6 +145,8 @@ export interface HairSpec {
   rest?: number;
   /** A child's brows are fine and pale, 0–1. */
   young?: number;
+  /** How long against the usual length for the style (a baby's: well under 1). */
+  crop?: number;
   /** Thinning, 0–1. */
   thin?: number;
 }
@@ -156,7 +158,8 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
   const zoneAt = scalpDensity;
   const strands = new Ribbons();
   if (spec.style !== "bald") {
-    const long = spec.style === "long" || spec.style === "wavy" ? (spec.rest === undefined ? 0.3 : 0.27) : spec.style === "bob" ? 0.17 : spec.style === "bun" || spec.style === "ponytail" ? 0.15 : spec.style === "curly" ? 0.075 : 0.052;
+    const crop = spec.crop ?? 1;
+    const long = crop * (spec.style === "long" || spec.style === "wavy" ? (spec.rest === undefined ? 0.3 : 0.27) : spec.style === "bob" ? 0.17 : spec.style === "bun" || spec.style === "ponytail" ? 0.15 : spec.style === "curly" ? 0.075 : 0.052);
     const tied = spec.style === "bun" || spec.style === "ponytail";
     const wave = spec.style === "curly" ? 0.011 : spec.style === "wavy" ? 0.006 : 0.0014;
     const knot = centre.clone().add(new Vector3(0, 0.035, -0.118));
@@ -169,7 +172,7 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
       const length = long * (0.72 + 0.42 * own) * (tied ? 1 : 1 + 0.35 * lock) * (!tied && long < 0.1 ? 0.55 + 0.45 * Math.min(1, Math.max(0, (r.canon.y - 7.0) / 0.9)) : 1);
       const points = [r.at.clone().addScaledVector(r.normal, -0.001)];
       p.copy(r.at);
-      const lift = (tied ? 0.0035 : long > 0.12 ? 0.006 : 0.0075) * (0.25 + 0.9 * own);
+      const lift = (tied ? 0.0035 : long > 0.12 ? 0.006 : 0.0075 * crop) * (0.25 + 0.9 * own);
       // combed away from the crown, along the skull, with the lie of its lock
       radial.copy(p).sub(centre).normalize();
       if (tied) dir.copy(knot).sub(p);
@@ -203,7 +206,7 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
         radial.copy(p).sub(centre);
         const at = radial.length(), least = skull.at(radial) + lift * Math.min(1, t * 2.2) + 0.0012;
         // and close to it: hair has weight. Behind the head it comes to rest on what the head lies on
-        const loose = least + (long > 0.12 ? 0.004 + 0.012 * t * own : 0.005 + 0.012 * own * t);
+        const loose = least + (long > 0.12 ? 0.004 + 0.012 * t * own : (0.005 + 0.012 * own * t) * crop);
         const past = spec.rest !== undefined && p.z < centre.z - 0.045;
         if (at < least) p.copy(centre).addScaledVector(radial.normalize(), least);
         else if (at > loose + (past ? 0.05 * t : 0) && !(long > 0.12 && p.y < centre.y - 0.09)) p.copy(centre).addScaledVector(radial.normalize(), loose);

@@ -49,7 +49,7 @@ export interface BodyUniforms {
 }
 
 export function bodyUniforms(): BodyUniforms {
-  const list = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4());
+  const list = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4(0, 0, 0, 0));
   return {
     uNoise: { value: null },
     uVessels: { value: null },
@@ -229,7 +229,7 @@ vec3 skinColour() {
   float face = smoothstep(6.0, 6.3, c.y);
   skinBump = pore.xyz * mix(0.030, 0.060, face) + fine.xyz * mix(0.022, 0.035, face) + small.xyz * (0.010 + 0.030 * uAge.x) + mid.xyz * 0.012;
   vec4 crease = noiseAt(vec3(mm.x * 0.12, mm.y * 0.55, mm.z * 0.2));
-  skinBump += crease.xyz * vec3(0.2, 1.0, 0.3) * uAge.x * uAge.x * 0.16;
+  skinBump += crease.xyz * vec3(0.2, 1.0, 0.3) * uAge.x * uAge.x * 0.075;
   skinBump *= 1.0 - 0.9 * vZone.y;
   skinBump += noiseAt(vec3(mm.x * 1.5, mm.y * 0.3, mm.z * 0.3)).xyz * vec3(0.16, 0.02, 0.02) * smoothstep(0.08, 0.5, vZone.x);
   skinSweat = uAge.z * (0.35 + 0.65 * clamp(oily + face * 0.4, 0.0, 1.0));
@@ -416,9 +416,13 @@ export function skinMaterial(body: BodyUniforms, look: SkinLook): SkinMaterial {
       .replace("#include <clearcoat_normal_fragment_begin>", `
         vec3 clearcoatNormal;
         {
-          vec3 beads = noiseAt(vCanon * 100.0 * 0.62).xyz * 0.55 * skinSweat;
+          vec3 beads = noiseAt(vCanon * 100.0 * 0.62).xyz * 0.42 * skinSweat;
           vec3 g = (viewMatrix * vec4(skinBump * 0.7 + beads, 0.0)).xyz;
           clearcoatNormal = normalize(smoothN - (g - smoothN * dot(g, smoothN)));
+          /* a bead never shows the eye its far side: at that angle a wet surface would swallow all the light */
+          vec3 eyeWay = normalize(vViewPosition);
+          float seen = dot(clearcoatNormal, eyeWay), least = min(0.35, max(0.12, dot(smoothN, eyeWay)));
+          if (seen < least) clearcoatNormal = normalize(clearcoatNormal + eyeWay * (least - seen));
         }`)
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = 0.10 + 0.75 * skinSweat;")
       .replace("#include <lights_physical_pars_fragment>", LIT);

@@ -384,7 +384,10 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     const s = shown.states;
     const l: SkinLook = { ...o.person.look, pallor: s.pale ?? 0, flush: s.flushed ?? 0, cyanosis: s.blue ?? 0, jaundice: s.yellow ?? 0, sweat: s.sweating ?? 0 };
     person.skin.look(l);
-    person.body.uBelly.value = (s.distended ?? 0) * 0.055 * scale;
+    const belly = (s.distended ?? 0) * 0.055 * scale;
+    // the bedclothes go over it too
+    if (belly !== person.body.uBelly.value) poseDirty = true;
+    person.body.uBelly.value = belly;
     person.body.uDraw.value = Math.max(0, (s.breathless ?? 0) - 0.25);
     person.body.uDepth.value = (0.005 + 0.006 * Math.max(s.breathless ?? 0, 1.3 * (s["breathing-deep"] ?? 0))) * scale;
     const extra: SkinSign[] = [];

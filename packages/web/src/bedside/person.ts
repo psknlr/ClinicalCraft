@@ -258,7 +258,7 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
   const centre = headAt.clone().add(new Vector3(0, 0.055, 0.022).multiplyScalar((rig.heads[rig.index.get("eye.L")!]!.y - headAt.y) / 0.031));
   const scalp = { positions: p, normals: n, canon, zone, triangles: refined.triangles };
   const infant = spec.age < 2.5;
-  const grown = growHair(scalp, centre, { style: infant ? "short" : spec.hairStyle, seed: Math.floor(own(spec.seed, "hair") * 1e6), down: spec.lying === false ? new Vector3(0, -1, -0.12) : new Vector3(0, -0.12, -1).normalize(), rest: spec.lying === false ? undefined : centre.z - 0.084, detail: (spec.detail ?? 1) * (infant ? 0.5 : 1), young: Math.max(0, 1 - spec.age / 14), thin: infant ? 0.5 : Math.max(0, (spec.age - 55) / 60) * (spec.sex === "male" ? 1 : 0.6) });
+  const grown = growHair(scalp, centre, { style: infant ? "short" : spec.hairStyle, seed: Math.floor(own(spec.seed, "hair") * 1e6), down: spec.lying === false ? new Vector3(0, -1, -0.12) : new Vector3(0, -0.12, -1).normalize(), rest: spec.lying === false ? undefined : centre.z - 0.084, detail: (spec.detail ?? 1) * (infant ? 0.5 : 1), young: Math.max(0, 1 - spec.age / 14), crop: infant ? 0.42 : 1, thin: infant ? 0.45 : Math.max(0, (spec.age - 55) / 60) * (spec.sex === "male" ? 1 : 0.6) });
   const hairMat = keep(hairMaterial(spec.look.hair, spec.grey ?? 0));
   for (const geo of [grown.hair, grown.fine]) {
     if (!geo) continue;
@@ -275,7 +275,7 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
   if (spec.gown) {
     gownMat = keep(clothMaterial(body, { ...spec.gown, print: spec.gown.print, worn: true, weave: 1, folds: 1 }));
     rollMat = keep(clothMaterial(body, { ...spec.gown, weave: 1, folds: 1.6 }));
-    const gown = new SkinnedMesh(keep(gownGeometry(refined, p, n, canon, bones)), gownMat);
+    const gown = new SkinnedMesh(keep(gownGeometry(refined, p, canon, bones)), gownMat);
     gown.name = "gown";
     gown.castShadow = gown.receiveShadow = true;
     gown.frustumCulled = false;
@@ -305,9 +305,18 @@ export function createPerson(whole: HumanData, spec: PersonSpec, body: BodyUnifo
     });
     now = null;
   };
+  let bellied = 0;
   const surface = (): NonNullable<typeof now> => {
-    if (now) return now;
-    const s = skin(rig, low, q, at, count);
+    if (now && bellied === body.uBelly.value) return now;
+    bellied = body.uBelly.value;
+    // the same dome as the drawn skin has (`bodyMove`), for what lies on it
+    const full = bellied ? low.slice() : low;
+    if (bellied)
+      for (let v = 0; v < count; v++) {
+        const dome = (1 - smoothstep(0, 1, Math.hypot(data.base[v * 3]! / 1.55, (data.base[v * 3 + 1]! - 1.75) / 1.6))) * smoothstep(0.1, 0.9, data.base[v * 3 + 2]!);
+        full[v * 3 + 2]! += bellied * dome * (2 - dome);
+      }
+    const s = skin(rig, full, q, at, count);
     return (now = { positions: s, canon: data.base.subarray(0, count * 3) as Float32Array, triangles: lowTri, normals: normalsOf(s, lowTri) });
   };
   pose(LYING);
@@ -423,7 +432,7 @@ function eyeMaterial(hair: string): MeshPhysicalMaterial {
 /* ---------------- the gown ---------------- */
 
 /** A hospital gown cut from the body's own surface, let out and smoothed so nothing shows through, with its folds. */
-function gownGeometry(r: Refinement, p: Float32Array, n: Float32Array, canon: Float32Array, bones: { index: Uint8Array; weight: Float32Array }): BufferGeometry {
+function gownGeometry(r: Refinement, p: Float32Array, canon: Float32Array, bones: { index: Uint8Array; weight: Float32Array }): BufferGeometry {
   const inGown = (v: number): boolean => {
     const x = Math.abs(canon[v * 3]!), y = canon[v * 3 + 1]!, z = canon[v * 3 + 2]!;
     const neck = 5.50 + 0.2 * smoothstep(0.6, -0.2, z) + 0.1 * x;
@@ -443,12 +452,41 @@ function gownGeometry(r: Refinement, p: Float32Array, n: Float32Array, canon: Fl
   }
   const near: Set<number>[] = ids.map(() => new Set());
   for (let t = 0; t < tri.length; t += 3) for (let k = 0; k < 3; k++) near[tri[t + k]!]!.add(tri[t + ((k + 1) % 3)]!).add(tri[t + ((k + 2) % 3)]!);
-  let q = new Float32Array(ids.length * 3);
+  // cloth follows the body's broad shape, not its detail: what it lies on is the surface with its small relief gone
+  const tris = Uint32Array.from(tri);
+  let on = new Float32Array(ids.length * 3);
   ids.forEach((v, i) => {
-    for (let a = 0; a < 3; a++) q[i * 3 + a] = p[v * 3 + a]! + n[v * 3 + a]! * 0.011;
+    for (let a = 0; a < 3; a++) on[i * 3 + a] = p[v * 3 + a]!;
   });
+  // (the chest: each point at the mean depth of what lies within a few centimetres of it, by area)
+  const chest = ids.map((v) => smoothstep(2.6, 3.2, canon[v * 3 + 1]!) * smoothstep(5.3, 4.8, canon[v * 3 + 1]!) * smoothstep(0.3, 0.8, canon[v * 3 + 2]!) * smoothstep(1.95, 1.6, Math.abs(canon[v * 3]!)));
+  const area = new Float32Array(ids.length);
+  for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t]! * 3, tris[t + 1]! * 3, tris[t + 2]! * 3];
+    const size = Math.abs((on[b]! - on[a]!) * (on[c + 1]! - on[a + 1]!) - (on[c]! - on[a]!) * (on[b + 1]! - on[a + 1]!));
+    for (const v of [a, b, c]) area[v / 3]! += size;
+  }
+  const front = ids.map((_, i) => i).filter((i) => canon[ids[i]! * 3 + 2]! > 0.3);
+  const span = (k: number): number => on.reduce((m, x, i) => (i % 3 === k ? Math.max(m, x) : m), -9) - on.reduce((m, x, i) => (i % 3 === k ? Math.min(m, x) : m), 9);
+  const reach = 0.021 * Math.min(1, span(1) / 0.6);
+  const flat = on.slice();
+  chest.forEach((w, i) => {
+    if (!w) return;
+    let sum = 0, all = 0;
+    for (const k of front) {
+      const d = ((on[k * 3]! - on[i * 3]!) ** 2 + (on[k * 3 + 1]! - on[i * 3 + 1]!) ** 2) / (reach * reach);
+      if (d > 9) continue;
+      const g = Math.exp(-d / 2) * area[k]!;
+      sum += g * on[k * 3 + 2]!;
+      all += g;
+    }
+    if (all) flat[i * 3 + 2] = on[i * 3 + 2]! + (sum / all - on[i * 3 + 2]!) * w;
+  });
+  on = flat;
+  const off = normalsOf(on, tris);
+  let q = on.map((x, i) => x + off[i]! * 0.012);
   // cloth spans the hollows: smoothing that only ever lets out
-  for (let round = 0; round < 46; round++) {
+  for (let round = 0; round < 60; round++) {
     const next = q.slice();
     near.forEach((s, i) => {
       if (s.size < 5) return;
@@ -457,16 +495,15 @@ function gownGeometry(r: Refinement, p: Float32Array, n: Float32Array, canon: Fl
         for (const k of s) m += q[k * 3 + a]!;
         next[i * 3 + a] = q[i * 3 + a]! * 0.4 + (m / s.size) * 0.6;
       }
-      const v = ids[i]!;
-      const out = (next[i * 3]! - p[v * 3]!) * n[v * 3]! + (next[i * 3 + 1]! - p[v * 3 + 1]!) * n[v * 3 + 1]! + (next[i * 3 + 2]! - p[v * 3 + 2]!) * n[v * 3 + 2]!;
-      if (out < 0.007) for (let a = 0; a < 3; a++) next[i * 3 + a]! += n[v * 3 + a]! * (0.007 - out) * 0.8;
+      const d = [0, 1, 2].map((a) => next[i * 3 + a]! - on[i * 3 + a]!) as [number, number, number];
+      const out = d[0] * off[i * 3]! + d[1] * off[i * 3 + 1]! + d[2] * off[i * 3 + 2]!;
+      if (out < 0.008) for (let a = 0; a < 3; a++) next[i * 3 + a]! += off[i * 3 + a]! * (0.008 - out) * 0.8;
       // and never far from the body
-      const off = Math.hypot(next[i * 3]! - p[v * 3]!, next[i * 3 + 1]! - p[v * 3 + 1]!, next[i * 3 + 2]! - p[v * 3 + 2]!);
-      if (off > 0.035) for (let a = 0; a < 3; a++) next[i * 3 + a] = p[v * 3 + a]! + ((next[i * 3 + a]! - p[v * 3 + a]!) * 0.035) / off;
+      const far = Math.hypot(...d);
+      if (far > 0.045) for (let a = 0; a < 3; a++) next[i * 3 + a] = on[i * 3 + a]! + (d[a]! * 0.045) / far;
     });
     q = next;
   }
-  const tris = Uint32Array.from(tri);
   let nn = normalsOf(q, tris);
   ids.forEach((v, i) => {
     const x = q[i * 3]! * 100, y = q[i * 3 + 1]! * 100, z = q[i * 3 + 2]! * 100;
