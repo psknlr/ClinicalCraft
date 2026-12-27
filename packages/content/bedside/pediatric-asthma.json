@@ -1,0 +1,358 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "pediatric-asthma",
+  "caseVersion": "1.1.3",
+  "raise": 66,
+  "signs": [],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 1,
+      "from": [
+        "ex-work-of-breathing",
+        "ex-crit-wob"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.3,
+      "from": [
+        "ex-general"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.35,
+      "from": [
+        "ex-reassess-wob"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "ex-crit-general"
+      ]
+    },
+    {
+      "what": "blue",
+      "amount": 0.5,
+      "from": [
+        "ex-crit-general"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.85,
+      "from": [
+        "ex-crit-general",
+        "ex-crit-mental"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-speech": {
+      "tool": "ask",
+      "places": [],
+      "ask": "count"
+    },
+    "ex-work-of-breathing": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "neck"
+      ]
+    },
+    "ex-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "ex-chest-inspection": {
+      "tool": "feel",
+      "places": [
+        "trachea",
+        "lung-upper-left",
+        "lung-upper-right"
+      ]
+    },
+    "ex-percussion": {
+      "tool": "percuss",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ]
+    },
+    "ex-cardiovascular": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-hydration": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-ent": {
+      "tool": "scope",
+      "places": [
+        "ear-left",
+        "ear-right",
+        "mouth"
+      ]
+    },
+    "ex-upper-airway": {
+      "tool": "listen",
+      "places": [
+        "trachea"
+      ],
+      "sound": "breath"
+    },
+    "ex-neck-lymph": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "ex-skin": {
+      "tool": "look",
+      "places": [
+        "elbow-crease-left",
+        "elbow-crease-right",
+        "face"
+      ]
+    },
+    "ex-abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "ex-mental-status": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "ex-anthropometry": {
+      "tool": "tape",
+      "places": [
+        "scalp",
+        "foot-right"
+      ]
+    },
+    "ex-reassess-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "hand-right"
+      ]
+    },
+    "ex-reassess-wob": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "neck"
+      ]
+    },
+    "ex-reassess-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "ex-inhaler-technique": {
+      "tool": "ask",
+      "places": [],
+      "ask": "breathe-in"
+    },
+    "ex-discharge-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-discharge-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "ex-crit-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-crit-speech": {
+      "tool": "ask",
+      "places": [],
+      "ask": "count",
+      "response": "cannot"
+    },
+    "ex-crit-wob": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "neck"
+      ]
+    },
+    "ex-crit-auscultation": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath-quiet"
+    },
+    "ex-crit-mental": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    }
+  },
+  "treat": {
+    "salbutamol-mdi": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ipratropium-neb": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "budesonide-neb": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "salbutamol-neb": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "position-upright": {
+      "act": "raise-bed",
+      "places": []
+    },
+    "prednisolone": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hydrocortisone-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "magnesium-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "aminophylline-iv": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "senior-review": {
+      "act": "call",
+      "places": []
+    },
+    "sedation": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antibiotic-amoxicillin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "inhaler-teaching": {
+      "act": "tell",
+      "places": []
+    },
+    "action-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "controller-ics": {
+      "act": "sign",
+      "places": []
+    },
+    "smoke-free-advice": {
+      "act": "tell",
+      "places": []
+    },
+    "admit-picu": {
+      "act": "sign",
+      "places": []
+    },
+    "admit-ward": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge-home": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

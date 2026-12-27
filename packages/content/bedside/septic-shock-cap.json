@@ -1,0 +1,475 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "septic-shock-cap",
+  "caseVersion": "1.1.3",
+  "raise": 45,
+  "signs": [
+    {
+      "kind": "mottling",
+      "place": "knee-left",
+      "size": [
+        0.75,
+        0.75,
+        0.8
+      ],
+      "strength": 0.9,
+      "from": [
+        "ex-perfusion"
+      ]
+    },
+    {
+      "kind": "mottling",
+      "place": "knee-right",
+      "size": [
+        0.75,
+        0.75,
+        0.8
+      ],
+      "strength": 0.9,
+      "from": [
+        "ex-perfusion"
+      ]
+    },
+    {
+      "kind": "mottling",
+      "at": [
+        1.4,
+        -2.6,
+        0.6
+      ],
+      "size": [
+        1,
+        1.7,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "ex-reassess-perfusion-late"
+      ]
+    },
+    {
+      "kind": "mottling",
+      "at": [
+        -1.4,
+        -2.6,
+        0.6
+      ],
+      "size": [
+        1,
+        1.7,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "ex-reassess-perfusion-late"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        0,
+        1.72,
+        1.5
+      ],
+      "size": [
+        0.09,
+        0.02,
+        0.2
+      ],
+      "strength": 0.8,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "ex-abdomen"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        0,
+        2.95,
+        1.55
+      ],
+      "size": [
+        0.09,
+        0.02,
+        0.2
+      ],
+      "strength": 0.8,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "ex-abdomen"
+      ]
+    },
+    {
+      "kind": "scar",
+      "at": [
+        -0.85,
+        2.55,
+        1.3
+      ],
+      "size": [
+        0.05,
+        0.02,
+        0.2
+      ],
+      "strength": 0.8,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "ex-abdomen"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "flushed",
+      "amount": 0.6,
+      "from": [
+        "ex-general"
+      ]
+    },
+    {
+      "what": "sweating",
+      "amount": 0.7,
+      "from": [
+        "ex-general"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.8,
+      "from": [
+        "ex-resp-inspect"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.35,
+      "from": [
+        "ex-delirium"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.9,
+      "from": [
+        "ex-reassess-perfusion-late"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-airway": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-resp-inspect": {
+      "tool": "feel",
+      "places": [
+        "trachea",
+        "lung-base-left",
+        "lung-base-right"
+      ]
+    },
+    "ex-resp-percuss": {
+      "tool": "percuss",
+      "places": [
+        "lung-upper-right",
+        "lung-upper-left",
+        "lung-base-left",
+        "lung-base-right"
+      ]
+    },
+    "ex-resp-ausc": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-base-left",
+        "lung-upper-right",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    },
+    "ex-perfusion": {
+      "tool": "feel",
+      "places": [
+        "fingertip-right",
+        "wrist-right",
+        "knee-left",
+        "knee-right"
+      ]
+    },
+    "ex-cardiac": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-jvp": {
+      "tool": "look",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ]
+    },
+    "ex-mucosa": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-ent": {
+      "tool": "scope",
+      "places": [
+        "ear-left",
+        "ear-right"
+      ]
+    },
+    "ex-abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "ex-renal-angle": {
+      "tool": "feel",
+      "places": [
+        "flank-left",
+        "flank-right",
+        "suprapubic"
+      ]
+    },
+    "ex-neuro": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-react"
+    },
+    "ex-meningism": {
+      "tool": "move",
+      "places": [
+        "neck"
+      ]
+    },
+    "ex-delirium": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "ex-skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "umbilical",
+        "shin-right"
+      ]
+    },
+    "ex-legs": {
+      "tool": "feel",
+      "places": [
+        "calf-left",
+        "calf-right",
+        "ankle-left",
+        "ankle-right"
+      ]
+    },
+    "ex-lymph": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "supraclavicular-left",
+        "supraclavicular-right"
+      ]
+    },
+    "ex-reassess-perfusion": {
+      "tool": "feel",
+      "places": [
+        "fingertip-right",
+        "knee-left",
+        "knee-right"
+      ]
+    },
+    "ex-reassess-perfusion-late": {
+      "tool": "feel",
+      "places": [
+        "fingertip-right",
+        "thigh-left",
+        "thigh-right"
+      ]
+    },
+    "ex-reassess-lungs": {
+      "tool": "listen",
+      "places": [
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "crackles"
+    }
+  },
+  "treat": {
+    "monitor": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left",
+        "elbow-crease-right"
+      ]
+    },
+    "o2-nasal": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "o2-venturi": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "o2-nrb": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "fluid-restrict": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-ceftriaxone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-azithromycin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-moxifloxacin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-piptazo": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-vancomycin": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "defer-abx-ct": {
+      "act": "sign",
+      "places": []
+    },
+    "norepinephrine": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "dopamine": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hydrocortisone": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "paracetamol": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "urinary-catheter": {
+      "act": "private",
+      "places": []
+    },
+    "arterial-line": {
+      "act": "cannula",
+      "places": [
+        "wrist-right"
+      ]
+    },
+    "intubation": {
+      "act": "airway",
+      "places": [
+        "mouth"
+      ]
+    },
+    "hold-home-meds": {
+      "act": "sign",
+      "places": []
+    },
+    "icu-referral": {
+      "act": "call",
+      "places": []
+    },
+    "ward-admission": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": []
+}

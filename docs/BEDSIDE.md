@@ -1,0 +1,122 @@
+# The bedside worked by hand
+
+A case's patient drawn lifelike in their bed, examined and treated with the learner's own hand: an instrument is picked
+up, brought to a place on the body, pressed, tapped, held or moved there; the patient answers as the case records; every
+act goes through the case engine. It is `packages/web/src/bedside/` (the picture and its controls),
+`packages/core/src/schema/bedside.ts` (`clinicalcraft/bedside@1`) and one small scene file a case,
+`packages/content/bedside/<case id>.json`.
+
+## The rules
+
+1. **Nothing new.** A scene adds no fact. Every sign and state names the examination finding it pictures (`from`), and
+   shows only in the phases that finding belongs to. What isn't recorded isn't drawn: no invented rash, posture, sound,
+   tenderness, scan or fundus picture. What can't be drawn truly is told (`inWords`).
+2. **The engine decides.** The view reports which place was reached with what. `examine`, `intervene`, `ask`, `order`,
+   `answer` go to the engine and only its answer is shown.
+3. **Modesty.** Nobody is undressed: the chest stays under the gown, the pelvis under the sheet. A minor keeps the gown over
+   the whole trunk. Genital, breast, pelvic and rectal examinations are `private`: never drawn, only told. So are
+   catheters.
+4. A case's text, review status and scoring are untouched by its scene.
+
+## A scene file
+
+| Field | Meaning |
+|---|---|
+| `raise` | How far the bed's back is up at first, degrees (lying flat 10–20, propped 30–45, sitting 55–66). |
+| `signs[]` | Something on the skin: `kind`, `place` or `at`, `size`, `strength`, `raised` (mm), `along`, `from`. |
+| `states[]` | Something about the whole patient: `what`, `amount` 0–1, `from`. |
+| `exam{}` | Each finding: `tool`, `places` (all of them must be reached), and `ask`, `sound`, `response`. |
+| `treat{}` | Each treatment: `act` and `places`. |
+| `inWords[]` | A finding told and not drawn, and why. |
+
+`draftBedside(case)` works one out from the words; `node scripts/bedside-scenes.mjs notes.json` writes the final files from
+short notes laid over that draft, and refuses what doesn't fit the case (`bedsideIssues`). A draft is a start and is often
+wrong: read every line of it against the finding.
+
+### Notes
+
+```json
+{ "case-id": {
+  "raise": 30,
+  "signs": [{ "kind": "bruise", "place": "flank-right", "size": [0.6, 0.9, 0.7], "strength": 1, "from": ["skin"] }],
+  "states": [["pale", 0.6, ["general"]]],
+  "exam": { "legs": ["feel", ["calf-left", "calf-right"], { "response": "wince" }] },
+  "treat": { "iv": ["cannula", ["elbow-crease-left"]] },
+  "inWords": { "fundi": "No picture of the fundus is made up; the finding is told." } } }
+```
+
+Only what differs from the draft is written. `"sound": null` or `"response": null` takes a drafted one away. In `exam`,
+the third part is needed only for `ask`, `sound` or `response`.
+
+### Examining
+
+- `look` a light held over the place; `feel` the hand pressing; `percuss` two taps; `listen` the stethoscope (needs
+  `sound`); `torch` eyes, mouth, small things; `scope` ear or fundus; `hammer` reflexes (`jerk`, `jerk-brisk`, `jerk-weak`,
+  `jerk-none`); `fork`, `pin` sensation; `move` a limb or the neck taken and moved (`stiff`, `limp`); `tape` measuring;
+  `vitals` cuff, probe and thermometer in turn (places `upper-arm-right`, `fingertip-left`, `forehead`); `cuff`,
+  `oximeter`, `thermometer` alone; `ask` the patient does something (needs `ask`: `raise-arms`, `raise-legs`,
+  `finger-nose`, `smile`, `follow-finger`, `tongue`, `squeeze`, `sit-up`, `breathe-in`, `cough`, `count`, `walk`; the
+  response may be `weak-left|right|both`, `droop-left|right`, `unsteady`, `cannot`); `speak` consciousness, orientation,
+  mood, behaviour (response `cannot` when they can't answer); `private` never drawn, also for things that are not on the
+  body (a bag searched, a chart read, a growth curve).
+- Two to four places are usually enough: those the finding speaks of, sound side and sick side. More is a chore.
+- `response` only where the finding says it: `wince` (tender, painful), `guard` (guarding, rigid), `plantar-up|down`,
+  `pupils-react|fixed|unequal`. A finding of no tenderness has no response.
+- `sound`: `breath`, `breath-quiet`, `breath-none`, `breath-bronchial`, `crackles`, `wheeze`, `stridor`, `rub`, `heart`,
+  `heart-irregular`, `murmur-systolic`, `murmur-diastolic`, `murmur-continuous`, `gallop`, `heart-muffled`, `bowel`,
+  `bowel-quiet`, `bowel-none`, `bowel-tinkling`, `bruit`. The one that tells most when a finding has several.
+- Weight, height, growth: `tape` or `ask` `walk`. A smell, a history taken from papers: `private` or `speak`, with `inWords`.
+
+### Places
+
+`face forehead mouth nose chin scalp neck trachea thyroid aortic pulmonary tricuspid apex sternum epigastrium umbilical
+suprapubic back sacrum`, and with `-left` / `-right` (the patient's own side): `eye ear cheek jaw neck-vein supraclavicular
+lung-upper lung-mid lung-base chest-side upper-belly flank lower-belly groin shoulder upper-arm elbow elbow-crease forearm
+wrist hand fingertip hip thigh knee shin calf ankle foot sole toe`. The patient lies on their back: `back` and `sacrum`
+can't be reached with the hand, so use `flank`, `chest-side` or `lung-base` for the back of the chest, and tell the rest.
+
+### Signs
+
+`bruise redness rash purpura wheals wound ulcer necrosis pigment mottling blisters scar pallor crust lump spiders yellow
+puncture striae blue`. A `lump` only raises the surface (a swelling, a node, a mass, oedema of one part); put a colour over
+it with a second sign.
+
+`size` is three half-lengths (across, along the body, front to back) in **decimetres of the body's own rest frame**, the
+same for everybody whatever their size; `place` gives the centre, or `at` gives it in the same frame: +X the patient's left, +Y
+towards the head, +Z the front. Some centres: mouth 0, 6.6, 1.55; eye ±0.31, 7.28, 1.36; cheek ±0.46, 6.95, 1.2; neck 0, 5.95,
+0.85; thyroid 0, 5.85, 0.85; umbilicus 0, 2.0, 1.45; epigastrium 0, 2.95, 1.55; lower belly ±0.75, 1.25, 1.25; flank ±1.12, 2.1,
+0.75; elbow ±3.1, 3.5, 0.2; forearm ±3.65, 2.95, 1.0; hand ±4.55, 2.05, 2.25; thigh ±1.4, −1.9, 0.75; knee ±1.6, −3.7, 0.75; shin
+±1.8, −5.0, 0.55; calf ±1.8, −4.9, −0.35; ankle ±2.15, −7.2, 0.3; foot ±2.2, −7.85, 1.1. A 1 cm spot is about 0.05 half-size; a whole
+forearm about 0.8 × 1.1 × 0.8; both cheeks two signs of 0.35. Depth (the third number) must reach the skin: at least 0.2.
+`along` is the direction a wound, scar or stretch mark runs. `raised` in mm: a node 3–6, a goitre 8–12, a swollen calf 4–6, a
+big mass 15–30. What lies under the gown or the sheet (chest, pelvis, back; a minor's belly) can't be seen: tell it.
+
+### States
+
+`pale flushed blue yellow sweating distended swollen-legs swollen-face in-pain breathless drowsy unconscious eyes-closed
+droop-left droop-right ptosis-left ptosis-right pupils-large pupils-small pupil-left-large pupil-right-large neck-veins-full
+lying-still restless red-eyes gaze-left gaze-right thin obese`. Mild 0.3, clear 0.6, marked 0.9. `drowsy` 0.35 heavy lids,
+0.9 nearly shut; `unconscious` 1. `blue` and `yellow` colour lips, nails and eyes first. A pregnancy or ascites that shows is
+`distended` with its amount (term 1).
+
+### Treating
+
+By hand: `cannula inject infuse swallow inhale mask cannula-nose airway monitor electrodes dress press compress-chest shock
+tube-nose sample needle warm cool splint wash apply`. With one long press: `call` (phoned or referred), `sign` (written,
+ordered, agreed, admitted, discharged, stopped), `tell` (explained to the patient or family), `team` (an operation, a scan-guided
+or specialist procedure, anything the team does while the learner directs), `raise-bed`, `lie-flat`, `turn`, `ventilator`,
+`private`, `catheter`, `drain`.
+
+- `inject` is a syringe: into a vein `forearm-right`, a muscle `thigh-right`, under the skin `lower-belly-left` (a child:
+  `thigh-right`). `infuse` is a bag or a pump through the cannula. Tablets, syrups, chewed or sublingual medicines are
+  `swallow` at `mouth`. Creams, dressings touched, a splint loosened, a sting scraped: `apply` or `dress` at the place.
+- Regimens for home, "start", "stop", "withhold", "continue" as a plan are `sign`. A side the case names is the side used.
+
+## Bodies, performance, sources
+
+`scripts/people/build-human.mjs` makes `packages/web/public/human/human.bin` from the MakeHuman base mesh, targets and rig
+(CC0 1.0; none of its program code is used): one body shaped by age, sex and weight, its skin, cloth, hair and signs worked out in
+shaders. Faces and hair a case does not describe come from its id: a figure, not a likeness. A slow machine gets fewer pixels, then a
+plainer picture (`laparoscopy/pace.ts`). Sounds are synthesised (`sound.ts`).
+
+`node packages/web/scripts/build-bedside-page.mjs --groups groups.json --out page.html` makes a stand-alone page of chosen cases.

@@ -1,0 +1,378 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "dka-adult",
+  "caseVersion": "1.1.4",
+  "raise": 40,
+  "signs": [
+    {
+      "kind": "redness",
+      "at": [
+        0.8,
+        1.35,
+        1.28
+      ],
+      "size": [
+        0.09,
+        0.09,
+        0.2
+      ],
+      "strength": 0.9,
+      "from": [
+        "ex-pump-site"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        0.42,
+        2.05,
+        1.45
+      ],
+      "size": [
+        0.22,
+        0.16,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 1.6,
+      "from": [
+        "ex-pump-site"
+      ]
+    },
+    {
+      "kind": "lump",
+      "at": [
+        -0.42,
+        1.95,
+        1.45
+      ],
+      "size": [
+        0.2,
+        0.16,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 1.4,
+      "from": [
+        "ex-pump-site"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.6,
+      "from": [
+        "ex-general"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-breathing-pattern": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "umbilical"
+      ]
+    },
+    "ex-breath-odour": {
+      "tool": "look",
+      "places": [
+        "face"
+      ]
+    },
+    "ex-hydration": {
+      "tool": "feel",
+      "places": [
+        "fingertip-right",
+        "hand-right",
+        "mouth"
+      ]
+    },
+    "ex-heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-chest": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "ex-abdomen": {
+      "tool": "listen",
+      "places": [
+        "epigastrium",
+        "umbilical",
+        "lower-belly-right"
+      ],
+      "sound": "bowel-quiet",
+      "response": "wince"
+    },
+    "ex-pump-site": {
+      "tool": "look",
+      "places": [
+        "lower-belly-left",
+        "umbilical"
+      ]
+    },
+    "ex-neuro": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-react"
+    },
+    "ex-power-reflexes": {
+      "tool": "hammer",
+      "places": [
+        "knee-left",
+        "knee-right",
+        "elbow-left",
+        "elbow-right"
+      ],
+      "response": "jerk"
+    },
+    "ex-fundi": {
+      "tool": "scope",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    },
+    "ex-skin": {
+      "tool": "look",
+      "places": [
+        "forearm-left",
+        "forearm-right",
+        "shin-left",
+        "shin-right"
+      ]
+    },
+    "ex-throat-ears": {
+      "tool": "torch",
+      "places": [
+        "mouth",
+        "ear-left",
+        "ear-right"
+      ]
+    },
+    "ex-renal-angle": {
+      "tool": "percuss",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "ex-thyroid-neck": {
+      "tool": "feel",
+      "places": [
+        "thyroid"
+      ]
+    },
+    "ex-weight": {
+      "tool": "ask",
+      "places": [],
+      "ask": "walk"
+    },
+    "ex-reassess-midway": {
+      "tool": "feel",
+      "places": [
+        "fingertip-right",
+        "epigastrium",
+        "mouth"
+      ],
+      "response": "wince"
+    },
+    "ex-reassess-resolved": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    }
+  },
+  "treat": {
+    "cardiac-monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "nacl-1l-1h": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "balanced-1l-1h": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "nacl-500-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "kcl-replacement": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "fluid-kcl-maintenance": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "friii": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "insulin-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "pump-correction-bolus": {
+      "act": "apply",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "suspend-pump": {
+      "act": "apply",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "sodium-bicarbonate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "kcl-push": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "phosphate": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ondansetron": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "antibiotics": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "oxygen": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "vte-prophylaxis": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "urinary-catheter": {
+      "act": "private",
+      "places": []
+    },
+    "monitoring-plan": {
+      "act": "sign",
+      "places": []
+    },
+    "hdu-referral": {
+      "act": "call",
+      "places": []
+    },
+    "ward-admission": {
+      "act": "sign",
+      "places": []
+    },
+    "dextrose-10": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hypo-rescue": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "sc-insulin-transition": {
+      "act": "inject",
+      "places": [
+        "lower-belly-left"
+      ]
+    },
+    "stop-friii": {
+      "act": "team",
+      "places": []
+    },
+    "diabetes-team-referral": {
+      "act": "call",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "ex-breath-odour",
+      "why": "A smell cannot be drawn."
+    },
+    {
+      "id": "ex-fundi",
+      "why": "No picture of the fundus is made up; the finding is told."
+    }
+  ]
+}

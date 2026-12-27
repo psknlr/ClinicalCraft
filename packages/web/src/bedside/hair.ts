@@ -261,7 +261,7 @@ export function growHair(s: Scalp, centre: Vector3, spec: HairSpec): { hair: Buf
     }
   }
   const fine = new Ribbons();
-  const thinning = (1 - 0.4 * (spec.thin ?? 0)) * (1 - 0.62 * (spec.young ?? 0));
+  const thinning = (1 - 0.4 * (spec.thin ?? 0)) * (1 - 0.78 * (spec.young ?? 0));
   for (const side of [-1, 1]) {
     // a brow: from beside the nose up and out over the eye, its hairs turning along it
     for (const r of roots(s, Math.round(300 * thinning), (c) => browDensity(c, side), rnd)) {

@@ -69,7 +69,7 @@ export function clothMaterial(body: BodyUniforms, o: ClothOptions): ClothMateria
         }`)
       .replace("#include <normal_fragment_maps>", `
         {
-          vec3 g = fold1.xyz * 0.16 + sign(fold2.a) * fold2.xyz * crease2 * 0.22 + sign(fold3.a) * fold3.xyz * crease3 * 0.16;
+          vec3 g = fold1.xyz * 0.16 + clamp(fold2.a * 7.0, -1.0, 1.0) * fold2.xyz * crease2 * 0.22 + clamp(fold3.a * 7.0, -1.0, 1.0) * fold3.xyz * crease3 * 0.16;
           g *= uCloth.y;
           float thread = uCloth.x * 3.6;
           g += vec3(sin(mm.x * thread) , sin(mm.y * thread), sin(mm.z * thread)) * 0.05 * uCloth.x / (1.0 + 60.0 * max(length(dFdx(mm)), length(dFdy(mm))) * max(length(dFdx(mm)), length(dFdy(mm))));

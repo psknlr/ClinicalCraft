@@ -19,8 +19,45 @@ function side(text: string): "left" | "right" | null {
 }
 const sided = (name: string, s: "left" | "right" | null): BodyPlace[] => (s ? [`${name}-${s}` as BodyPlace] : both(name));
 
+/** Whether some clause of a finding says this and does not deny it: a "no" holds to the end of its clause's list. */
+function says(text: string, what: RegExp): boolean {
+  for (const clause of text.toLowerCase().split(/[;:—]|\.\s|\bbut\b/)) {
+    let denied = false;
+    for (const part of clause.split(/,|\bwith\b|\band\b(?! no\b)/)) {
+      if (/\b(no|not|without|nor|neither|never|cannot|denies)\b/.test(part)) denied = true;
+      if (!denied && what.test(part) && !/\bnon-|\b(absent|free of|unable)\b/.test(part.replace(what, (m) => (/absent/.test(m) ? "" : m)))) return true;
+    }
+  }
+  return false;
+}
+
+/** What is heard, from the finding's own words. */
+function draftSound(f: ExamFinding, places: readonly string[]): BedsideExam["sound"] {
+  const x = t(f.finding, "en"), at: string = places[0] ?? "";
+  if (/umbil|belly|epigast/.test(at)) return says(x, /tinkl|high-pitched/) ? "bowel-tinkling" : /(absent|no) bowel sounds|bowel sounds (were )?absent/i.test(x) ? "bowel-none" : says(x, /reduced|quiet|faint|hypoactive|weak/) ? "bowel-quiet" : says(x, /bruit/) ? "bruit" : "bowel";
+  if (/aortic|pulmon|tricus|apex|sternum/.test(at)) {
+    if (says(x, /murmur/)) return says(x, /continuous/) ? "murmur-continuous" : says(x, /diastolic/) && !says(x, /systolic/) ? "murmur-diastolic" : "murmur-systolic";
+    return says(x, /\brub\b/) ? "rub" : says(x, /gallop|third heart sound|\bs3\b/) ? "gallop" : says(x, /muffled|distant/) ? "heart-muffled" : says(x, /irregular|fibrillation/) ? "heart-irregular" : "heart";
+  }
+  if (/neck|trachea/.test(at) && says(x, /stridor/)) return "stridor";
+  return says(x, /wheez/) ? "wheeze" : says(x, /crackl|crepit|rales/) ? "crackles" : says(x, /bronchial/) ? "breath-bronchial" : says(x, /\brub\b/) ? "rub" : says(x, /stridor/) ? "stridor" : says(x, /absent/) ? "breath-none" : says(x, /reduced|diminished|decreased|weak/) ? "breath-quiet" : "breath";
+}
+
+/** How the patient answers the touch, from the finding's own words. */
+function draftResponse(f: ExamFinding, tool: BedsideExam["tool"]): BedsideExam["response"] {
+  const x = t(f.finding, "en");
+  if (tool === "feel" || tool === "percuss") return says(x, /guard|rigid/) ? "guard" : says(x, /tender|pain/) ? "wince" : undefined;
+  if (tool === "hammer") return says(x, /absent/) ? "jerk-none" : says(x, /brisk|exaggerat|hyper|\+\+\+/) ? "jerk-brisk" : says(x, /reduced|weak|diminish|hypo/) ? "jerk-weak" : "jerk";
+  if (tool === "move") return says(x, /stiff|rigid|spastic/) ? "stiff" : says(x, /flaccid|limp|floppy/) ? "limp" : undefined;
+  return undefined;
+}
+
 /** How an examination is most naturally done, from its own words. */
 export function draftExam(f: ExamFinding): BedsideExam {
+  const e = manner(f), sound = e.tool === "listen" ? draftSound(f, e.places) : undefined, response = draftResponse(f, e.tool);
+  return { ...e, ...(sound ? { sound } : {}), ...(response ? { response } : {}) };
+}
+function manner(f: ExamFinding): BedsideExam {
   const m = t(f.maneuver, "en").toLowerCase(), s = side(m);
   const e = (tool: BedsideExam["tool"], places: BodyPlace[] = [], more: Partial<BedsideExam> = {}): BedsideExam => ({ tool, places, ...more });
   if (f.system === "genitourinary" && /genital|scrot|penis|testic|vagina|vulva|pelvic|specul/.test(m)) return e("private");
@@ -30,6 +67,9 @@ export function draftExam(f: ExamFinding): BedsideExam {
   if (/throat|oral|mouth|tonsil|tongue/.test(m) && f.system !== "neurological") return e("torch", ["mouth"]);
   if (/temperature/.test(m) && f.system === "vitals" && !/pulse|pressure|heart|vital/.test(m)) return e("thermometer", ["forehead"]);
   if (f.system === "vitals") return /weigh/.test(m) ? e("ask", [], { ask: "walk" }) : e("vitals", ["upper-arm-right", "fingertip-left", "forehead"]);
+  if (/trachea/.test(m) && !/auscult|expansion/.test(m)) return e("feel", ["trachea"]);
+  if (/precordi|apex beat/.test(m) && !/auscult|listen/.test(m)) return e("feel", ["apex", "sternum"]);
+  if (/\blegs?\b|\bcal(f|ves)\b|ankles?\b/.test(m) && f.system !== "neurological") return e("feel", [...sided("calf", s), ...sided("ankle", s)]);
   if (/auscult|listen|heart sounds|breath sounds|bowel sounds/.test(m)) return e("listen", /bowel|abdom/.test(m) ? ["umbilical", "lower-belly-right"] : /heart|cardi|valve/.test(m) || f.system === "cardiovascular" ? HEART : f.system === "abdomen" ? ["umbilical", "lower-belly-right"] : LUNGS);
   if (/percuss|shifting dull/.test(m)) return e("percuss", f.system === "respiratory" ? LUNGS : both("flank"));
   if (/gait|walk|stand/.test(m)) return e("ask", [], { ask: "walk" });
@@ -67,9 +107,10 @@ export function draftExam(f: ExamFinding): BedsideExam {
 export function draftTreatment(v: Intervention): BedsideTreatment {
   const n = `${t(v.name, "en")} ${v.dose ? t(v.dose, "en") : ""}`.toLowerCase();
   const a = (act: BedsideTreatment["act"], places: BodyPlace[] = []): BedsideTreatment => ({ act, places });
+  const arm: BodyPlace = side(n) === "left" ? "forearm-left" : "forearm-right";
   switch (v.kind) {
     case "monitoring":
-      return /ecg|cardiac|monitor/.test(n) ? a("monitor", ["shoulder-right", "shoulder-left", "chest-side-left", "fingertip-left"]) : a("team");
+      return /pads/.test(n) ? a("shock", ["shoulder-right", "chest-side-left"]) : /ecg|cardiac|monitor/.test(n) ? a("monitor", ["shoulder-right", "shoulder-left", "chest-side-left", "fingertip-left"]) : a("team");
     case "oxygen":
       return /nasal|cannula/.test(n) && !/mask/.test(n) ? a("cannula-nose", ["nose"]) : a("mask", ["mouth"]);
     case "airway":
@@ -84,16 +125,17 @@ export function draftTreatment(v: Intervention): BedsideTreatment {
       return a("sign");
     case "medication":
       if (/inhal|nebul|puff|spacer/.test(n)) return a("inhale", ["mouth"]);
-      if (/\boral|tablet|capsule|by mouth|chew|\bpo\b|swallow/.test(n)) return a("swallow", ["mouth"]);
+      if (/\boral|tablet|capsule|by mouth|chew|\bpo\b|swallow|sublingual|under the tongue/.test(n)) return a("swallow", ["mouth"]);
       if (/intramuscular|\bim\b/.test(n)) return a("inject", ["thigh-right"]);
       if (/subcutaneous|\bsc\b|insulin/.test(n)) return a("inject", ["lower-belly-left"]);
-      return a(/infusion|over \d+|drip/.test(n) ? "infuse" : "inject", ["forearm-right"]);
+      if (/prescri|stop |withhold|continue |restart/.test(n) && !/\biv\b|intraven/.test(n)) return a("sign");
+      return a(/infusion|over \d+|drip/.test(n) ? "infuse" : "inject", [arm]);
     case "procedure":
-      if (/iv access|cannula|venous access/.test(n)) return a("cannula", ["elbow-crease-right"]);
+      if (/iv access|cannula|venous access/.test(n)) return a("cannula", [side(n) === "left" ? "elbow-crease-left" : "elbow-crease-right"]);
       if (/catheter/.test(n) && /urin|bladder/.test(n)) return a("private");
       if (/nasogastric|ng tube/.test(n)) return a("tube-nose", ["nose"]);
+      if (/defib|cardioversion|\bshock\b/.test(n)) return a("shock", ["shoulder-right", "chest-side-left"]);
       if (/compression|cpr/.test(n)) return a("compress-chest", ["sternum"]);
-      if (/defib|cardioversion|shock/.test(n)) return a("shock", ["shoulder-right", "chest-side-left"]);
       if (/dressing|wound care/.test(n)) return a("dress");
       if (/blood sample|cultures|bloods/.test(n)) return a("sample", ["elbow-crease-right"]);
       return a("team");

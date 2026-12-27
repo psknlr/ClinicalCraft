@@ -245,7 +245,7 @@ vec3 skinColour() {
     float in1 = 1.0 - smoothstep(0.72, 1.02, r);
     if (kind == 0) { /* bruise: wine-dark in the middle, green and yellow at the rim */
       float core = (1.0 - smoothstep(0.15, 0.85, r + 0.25 * broad.a)) ;
-      vec3 b = mix(vec3(0.78, 0.74, 0.42), vec3(0.46, 0.30, 0.47), core);
+      vec3 b = mix(mix(vec3(0.90, 0.82, 0.60), vec3(0.72, 0.42, 0.50), smoothstep(-0.35, 0.25, mid.a + 0.3 * broad.a)), vec3(0.50, 0.26, 0.42), core);
       b = mix(b, vec3(0.28, 0.15, 0.27), core * smoothstep(-0.1, 0.5, mid.a + 0.4 * small.a));
       col *= mix(vec3(1.0), b, in1 * k);
     } else if (kind == 1) { /* redness */

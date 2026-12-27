@@ -26,6 +26,7 @@ import {
   Vector3,
   WebGLRenderer,
   type Object3D,
+  type Texture,
 } from "three";
 import type { Asked, BodyResponse, BodyState } from "@clinicalcraft/core";
 import { noiseVolume, vesselSheet } from "../laparoscopy/noise.js";
@@ -97,6 +98,8 @@ export interface BedsideView {
   setPlaces(places: readonly string[], marks: boolean): void;
   show(p: PatientShown): void;
   expose(e: Exposed): void;
+  /** The patient is somewhere else now. */
+  place(s: Setting): void;
   frame(f: Framing, at?: string): void;
   /** The patient answers a touch, does what is asked, or speaks. */
   respond(r: BodyResponse, place: string | null): void;
@@ -148,26 +151,33 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
   person.body.uNoise.value = noise;
   person.body.uVessels.value = vessels;
   const seed = [...o.person.seed].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7);
-  const room: Room = createRoom(person.body, o.setting, seed % 17);
+  let setting = o.setting;
   const tall = person.rig.heads[person.rig.index.get("head")!]!.y - person.rig.heads[person.rig.index.get("foot.L")!]!.y;
   const scale = clamp(tall / 1.36, 0.36, 1.08);
-  const bed: Bed = createBed(person.body, scale, seed % 13);
-  owned.push(room, bed);
+  let room: Room = createRoom(person.body, setting, seed % 17);
+  let bed: Bed = createBed(person.body, scale, seed % 13, setting === "garden");
   scene.add(room.root, bed.root, person.root);
-  const pmrem = new PMREMGenerator(renderer);
-  const env = pmrem.fromScene(room.surroundings, 0.03);
-  pmrem.dispose();
-  scene.environment = env.texture;
-  scene.environmentIntensity = 0.5;
-  owned.push(env);
+  let env: { texture: Texture; dispose(): void } | null = null;
+  const reflect = (): void => {
+    const pmrem = new PMREMGenerator(renderer);
+    env?.dispose();
+    env = pmrem.fromScene(room.surroundings, 0.03);
+    pmrem.dispose();
+    scene.environment = env.texture;
+    scene.environmentIntensity = 0.5;
+  };
+  reflect();
   person.root.rotation.x = -Math.PI / 2;
-  if (o.monitor) {
-    const tex = new CanvasTexture(o.monitor.canvas);
+  const tex = o.monitor ? new CanvasTexture(o.monitor.canvas) : null;
+  if (tex) owned.push(tex);
+  const lightScreen = (): void => {
+    if (!tex) return;
     const m = room.screen.material as MeshBasicMaterial;
     m.map = tex;
     m.color.setScalar(1.5);
-    owned.push(tex);
-  }
+    m.needsUpdate = true;
+  };
+  lightScreen();
 
   /* ---------------- the pose, the bedclothes ---------------- */
   let shown = o.shown;
@@ -525,7 +535,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       const shake = r === "unsteady" ? 1 : 0;
       acts.push({ age: 0, length: 6, pose: (t) => { const k = hold(t), w = 0.5 - 0.5 * Math.cos(t * Math.PI * 6); const m = between(posed(b, { armR: out }), posed(b, { armR: inn }), w).armR; const j = shake * w * 0.10 * Math.sin(t * 150); return posed(b, { armR: between(posed(b, {}), posed(b, { armR: { ...m, lower: [m.lower[0] + j, m.lower[1] + j * 0.6, m.lower[2]] } }), k).armR }); } });
     } else if (a === "smile" || a === "tongue" || a === "count" || a === "cough" || a === "breathe-in") {
-      acts.push({ age: 0, length: a === "count" ? 3.4 : 2.6, face: (t) => (a === "smile" ? { smile: hold(t) } : a === "count" ? { open: 0.35 * Math.abs(Math.sin(t * 22)) * hold(t) } : { open: 0.75 * hold(t) }), ...(a === "cough" ? { pose: (t: number) => posed(b, { raise: b.raise + 7 * Math.max(0, Math.sin(t * 19)) * hold(t) }) } : {}) });
+      acts.push({ age: 0, length: a === "count" ? 3.4 : 2.6, face: (t) => (a === "smile" ? { smile: hold(t), droopL: r === "droop-left" ? 0.8 * hold(t) : 0, droopR: r === "droop-right" ? 0.8 * hold(t) : 0 } : a === "count" ? { open: 0.35 * Math.abs(Math.sin(t * 22)) * hold(t) } : { open: 0.75 * hold(t) }), ...(a === "cough" ? { pose: (t: number) => posed(b, { raise: b.raise + 7 * Math.max(0, Math.sin(t * 19)) * hold(t) }) } : {}) });
       if (a === "breathe-in") deep = 1;
     } else if (a === "sit-up" || a === "walk") {
       acts.push({ age: 0, length: 4.5, pose: (t) => posed(b, { raise: b.raise + (Math.max(b.raise, 72) - b.raise) * hold(t), head: { nod: 2 } }) });
@@ -643,13 +653,14 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     talk = toward(talk, speaking ? 1 : 0, 10, dt);
     const words = talk * (0.22 + 0.26 * Math.sin(time * 13.1) * Math.sin(time * 5.3) + 0.12 * Math.sin(time * 21));
     face.open = Math.max(0, f.open ?? 0, words, (s.breathless ?? 0) * 0.22 * (0.5 + 0.5 * inn));
-    person.face({ blinkL: clamp(Math.max(lid, (s["ptosis-left"] ?? 0) * 0.75) + 0.08 + glare, 0, 1), blinkR: clamp(Math.max(lid, (s["ptosis-right"] ?? 0) * 0.75) + 0.08 + glare, 0, 1), pain: face.pain, open: face.open, smile: f.smile ?? 0 });
+    person.face({ blinkL: clamp(Math.max(lid, (s["ptosis-left"] ?? 0) * 0.75) + 0.08 + glare, 0, 1), blinkR: clamp(Math.max(lid, (s["ptosis-right"] ?? 0) * 0.75) + 0.08 + glare, 0, 1), pain: face.pain, open: face.open, smile: f.smile ?? 0, droopL: Math.max(s["droop-left"] ?? 0, f.droopL ?? 0), droopR: Math.max(s["droop-right"] ?? 0, f.droopR ?? 0) });
     if (time > glance) {
       glance = time + 1.6 + 2.4 * Math.abs(Math.sin(time * 3.3));
       gazeAt.set(0.02 * Math.sin(time * 9), 0.02 * Math.cos(time * 7), 0);
     }
     follow = Math.max(0, follow - dt);
-    const eyesTo = person.root.worldToLocal(follow > 0 ? at([0, 7.2, 1.4]).at.add(V(0.45 * Math.sin(follow * 2.8), 0.5, 0.25)) : camera.position.clone()).add(gazeAt);
+    const aside = (s["gaze-left"] ? 1 : 0) - (s["gaze-right"] ? 1 : 0);
+    const eyesTo = person.root.worldToLocal(aside ? at([0, 7.2, 1.4]).at.add(V(aside * 1.4, 0.7, 0)) : follow > 0 ? at([0, 7.2, 1.4]).at.add(V(0.45 * Math.sin(follow * 2.8), 0.5, 0.25)) : camera.position.clone()).add(gazeAt);
     const size = (left: boolean): number => {
       const b = s["pupils-large"] ? 6.2 : s["pupils-small"] ? 1.7 : 3.6;
       const mine = left ? (s["pupil-left-large"] ? 6.4 : b) : s["pupil-right-large"] ? 6.4 : b;
@@ -947,6 +958,20 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       person.lift(e === "belly" ? 3.25 : null);
       layMarks();
     },
+    place(s) {
+      if (s === setting) return;
+      setting = s;
+      room.dispose();
+      bed.dispose();
+      room = createRoom(person.body, s, seed % 17);
+      bed = createBed(person.body, scale, seed % 13, s === "garden");
+      scene.add(room.root, bed.root);
+      bagShown?.removeFromParent();
+      bagShown = null;
+      reflect();
+      lightScreen();
+      poseDirty = coverDirty = true;
+    },
     frame,
     respond(r, p) {
       stiff = r === "stiff" || r === "limp" ? r : null;
@@ -994,6 +1019,9 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("contextmenu", noMenu);
       for (const l of lines) l.geometry.dispose();
+      room.dispose();
+      bed.dispose();
+      env?.dispose();
       for (const x of owned) x.dispose();
       renderer.dispose();
       renderer.forceContextLoss?.();

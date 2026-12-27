@@ -104,7 +104,7 @@ export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUnifor
   const { refined, zones, canon } = commonTo(data);
   const { positions: low, joints } = shaped(data, shapeOf(spec));
   // lying down the chest's soft parts settle back and to the sides
-  if (spec.lying !== false)
+  if (spec.lying !== false && spec.age >= 14)
     for (let v = 0; v < data.parts[0]!.vertices[1]; v++) {
       const cx = data.base[v * 3]!, cy = data.base[v * 3 + 1]!, cz = data.base[v * 3 + 2]!;
       const w = smoothstep(3.3, 3.75, cy) * smoothstep(5.0, 4.5, cy) * smoothstep(1.7, 1.2, Math.abs(cx)) * smoothstep(0.6, 1.0, cz);
@@ -155,14 +155,36 @@ export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUnifor
   g.setAttribute("skinIndex", new BufferAttribute(bones.index, 4));
   g.setAttribute("skinWeight", new BufferAttribute(bones.weight, 4));
   g.setIndex(new BufferAttribute(Uint32Array.from(shown), 1));
-  const names = Object.keys(FACES).filter((k) => FACES[k as keyof Face].length) as (keyof Face)[];
+  // a smile is each side's own, and so is a side that hangs
+  const names = ["blinkL", "blinkR", "open", "pain", "smileL", "smileR", "droopL", "droopR"] as const;
+  const reachOf = (joints[data.bones.find((b) => b.name === "head")!.tail * 3 + 1]! - joints[data.bones.find((b) => b.name === "head")!.head * 3 + 1]!) / 0.2;
+  const shape = (k: (typeof names)[number]): Float32Array => {
+    if (k === "droopL" || k === "droopR") {
+      const out = new Float32Array(count * 3), s = k === "droopL" ? 1 : -1;
+      for (let v = 0; v < count; v++) {
+        const cx = data.base[v * 3]! * s, cy = data.base[v * 3 + 1]!, cz = data.base[v * 3 + 2]!;
+        if (cx < 0.02 || cy < 6.1 || cy > 7.3 || cz < 0.5) continue;
+        const w = Math.exp(-(((cx - 0.3) / 0.26) ** 2) - ((cy - 6.62) / 0.3) ** 2) * smoothstep(0.02, 0.16, cx);
+        out[v * 3 + 1] = -0.0085 * w * reachOf;
+        out[v * 3] = -0.0016 * w * s * reachOf;
+      }
+      return out;
+    }
+    const out = moved(data, new Map(FACES[k === "smileL" || k === "smileR" ? "smile" : k])).subarray(0, count * 3);
+    if (k === "smileL" || k === "smileR") for (let v = 0; v < count; v++) {
+      const w = smoothstep(-0.12, 0.12, data.base[v * 3]! * (k === "smileL" ? 1 : -1));
+      for (let a = 0; a < 3; a++) out[v * 3 + a] = out[v * 3 + a]! * w;
+    }
+    return out;
+  };
   g.morphAttributes.position = names.map((k) => {
-    const a = new BufferAttribute(carry(refined, moved(data, new Map(FACES[k])).subarray(0, count * 3), 3), 3);
+    const a = new BufferAttribute(carry(refined, shape(k), 3), 3);
     a.name = k;
     return a;
   });
   g.morphTargetsRelative = true;
   const skinMat = keep(skinMaterial(body, spec.look));
+  const looks: Face = { blinkL: 0, blinkR: 0, open: 0, pain: 0, smile: 0, droopL: 0, droopR: 0 };
   const mesh = new SkinnedMesh(g, skinMat);
   mesh.name = "skin";
   mesh.castShadow = mesh.receiveShadow = true;
@@ -202,7 +224,7 @@ export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUnifor
     }
     tg.setIndex(ix);
     tg.computeVertexNormals();
-    const m = new Mesh(tg, keep(new MeshPhysicalMaterial({ color: part.name === "teeth" ? "#d9cdb4" : "#8f3d38", roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.2 })));
+    const m = new Mesh(tg, keep(new MeshPhysicalMaterial({ color: part.name === "teeth" ? "#6d6350" : "#7a322e", roughness: 0.5, envMapIntensity: 0.35 })));
     head.add(m);
   }
 
@@ -273,9 +295,9 @@ export function createPerson(data: HumanData, spec: PersonSpec, body: BodyUnifor
     bone: (name) => skeletonBones[rig.index.get(name)!]!,
     pose,
     face(f) {
-      names.forEach((k, i) => {
-        if (f[k] !== undefined) mesh.morphTargetInfluences![i] = f[k]!;
-      });
+      Object.assign(looks, f);
+      const v = { ...looks, smileL: looks.smile * (1 - looks.droopL), smileR: looks.smile * (1 - looks.droopR) };
+      names.forEach((k, i) => (mesh.morphTargetInfluences![i] = v[k]));
     },
     gaze(target, pupils) {
       const hq = q[rig.index.get("head")!]!.clone().invert(), hp = at[rig.index.get("head")!]!;

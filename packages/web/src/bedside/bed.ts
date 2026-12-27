@@ -23,7 +23,7 @@ export interface Bed {
   dispose(): void;
 }
 
-export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
+export function createBed(u: BodyUniforms, scale = 1, seed = 1, outdoors = false): Bed {
   const root = new Group();
   const owned: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T): T => (owned.push(x), x);
@@ -35,12 +35,12 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
     to.add(mesh);
     return mesh;
   };
-  const frame = keep(new MeshPhysicalMaterial({ color: "#d9dcdc", roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.25 }));
+  const frame = keep(new MeshPhysicalMaterial({ color: outdoors ? "#7a5233" : "#d9dcdc", roughness: outdoors ? 0.7 : 0.34, clearcoat: outdoors ? 0.1 : 0.6, clearcoatRoughness: 0.25 }));
   const steel = keep(new MeshStandardMaterial({ color: "#b9bfc4", roughness: 0.28, metalness: 0.9 }));
   const accent = keep(new MeshPhysicalMaterial({ color: "#3d6f8c", roughness: 0.42, clearcoat: 0.4 }));
-  const linen = keep(clothMaterial(u, { colour: "#cdd3d4", weave: 1, folds: 0.55 }));
-  const cotton = keep(clothMaterial(u, { colour: "#d6dad9", weave: 1, folds: 0.8 }));
-  const blanket = keep(clothMaterial(u, { colour: "#c6d0d3", weave: 0.8, folds: 0.5, sheen: 0.5 }));
+  const linen = keep(clothMaterial(u, { colour: outdoors ? "#8c9a74" : "#c9cfd0", weave: 1, folds: 0.12 }));
+  const cotton = keep(clothMaterial(u, { colour: outdoors ? "#d8cfae" : "#d3d8d7", weave: 1, folds: 0.3 }));
+  const blanket = keep(clothMaterial(u, { colour: outdoors ? "#a65f4b" : "#c3ced1", ...(outdoors ? { print: "#d8c7a4" } : {}), weave: 0.8, folds: 0.34, sheen: 0.5 }));
   const T = BED.top, thick = 0.15;
 
   /* mattress: a flat part and a back that comes up */
@@ -65,8 +65,10 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
     add(new RoundedBoxGeometry(0.94, height, 0.045, 5, 0.02), frame, root, [0, T - 0.12 + height / 2, z]);
     add(new RoundedBoxGeometry(0.70, height * 0.45, 0.052, 5, 0.02), accent, root, [0, T - 0.10 + height * 0.55, z]);
   };
-  board(BED.head - 0.09, 0.50);
-  board(BED.foot + 0.09, 0.34);
+  if (!outdoors) {
+    board(BED.head - 0.09, 0.50);
+    board(BED.foot + 0.09, 0.34);
+  }
   // rails: the far one up, the near one let down so the learner reaches the patient
   const rail = (side: 1 | -1, up: boolean): void => {
     const g = new Group();
@@ -76,8 +78,10 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1): Bed {
     add(new TubeGeometry(path, 60, 0.0165, 12), frame, g, [0, 0, 0]);
     for (const y of [0.08, 0.17]) add(new CapsuleGeometry(0.010, 0.66, 6, 12), frame, g, [0, y, 0], [Math.PI / 2, 0, 0]);
   };
-  rail(1, true);
-  rail(-1, false);
+  if (!outdoors) {
+    rail(1, true);
+    rail(-1, false);
+  }
 
   /* the pillow, with the hollow the head makes */
   const pw = 0.31, pd = 0.20, ph = 0.075;

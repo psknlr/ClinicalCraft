@@ -41,11 +41,11 @@ export const SKIN_SIGNS = ["bruise", "redness", "rash", "purpura", "wheals", "wo
 export type SkinSignKind = (typeof SKIN_SIGNS)[number];
 
 /** Something about the whole patient. */
-export const BODY_STATES = ["pale", "flushed", "blue", "yellow", "sweating", "distended", "swollen-legs", "swollen-face", "in-pain", "breathless", "drowsy", "unconscious", "eyes-closed", "droop-left", "droop-right", "ptosis-left", "ptosis-right", "pupils-large", "pupils-small", "pupil-left-large", "pupil-right-large", "neck-veins-full", "lying-still", "restless", "red-eyes", "thin", "obese"] as const;
+export const BODY_STATES = ["pale", "flushed", "blue", "yellow", "sweating", "distended", "swollen-legs", "swollen-face", "in-pain", "breathless", "drowsy", "unconscious", "eyes-closed", "droop-left", "droop-right", "ptosis-left", "ptosis-right", "pupils-large", "pupils-small", "pupil-left-large", "pupil-right-large", "neck-veins-full", "lying-still", "restless", "red-eyes", "gaze-left", "gaze-right", "thin", "obese"] as const;
 export type BodyState = (typeof BODY_STATES)[number];
 
-/** How a treatment is given with the hands. `call`: said to a colleague; `sign`: written or agreed; `team`: done by the team while the learner directs; `private`: not drawn. */
-export const TREATMENT_ACTS = ["cannula", "inject", "infuse", "swallow", "inhale", "mask", "cannula-nose", "airway", "ventilator", "monitor", "electrodes", "raise-bed", "lie-flat", "turn", "dress", "press", "compress-chest", "shock", "tube-nose", "catheter", "drain", "needle", "sample", "warm", "cool", "splint", "wash", "call", "sign", "tell", "team", "private"] as const;
+/** How a treatment is given with the hands. `call`: said to a colleague; `sign`: written or agreed; `apply`: something put on, scraped off, loosened or looked at with the gloved hand at a place; `team`: done by the team while the learner directs; `private`: not drawn. */
+export const TREATMENT_ACTS = ["cannula", "inject", "infuse", "swallow", "inhale", "mask", "cannula-nose", "airway", "ventilator", "monitor", "electrodes", "raise-bed", "lie-flat", "turn", "dress", "press", "compress-chest", "shock", "tube-nose", "catheter", "drain", "needle", "sample", "warm", "cool", "splint", "wash", "apply", "call", "sign", "tell", "team", "private"] as const;
 export type TreatmentAct = (typeof TREATMENT_ACTS)[number];
 
 const FromSchema = z.array(IdSchema).min(1).max(12);

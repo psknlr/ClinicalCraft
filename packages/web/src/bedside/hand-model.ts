@@ -101,12 +101,12 @@ function sleeve(wrist: Vector3, toHand: Vector3): BufferGeometry {
   const back = toHand.clone().negate(), side = new Vector3(0, 0, 1).cross(back).normalize(), up = new Vector3().crossVectors(back, side);
   const p: number[] = [], e: number[] = [], ix: number[] = [], N = 36, M = 40;
   for (let j = 0; j <= M; j++) {
-    const t = j / M, s = 0.040 + 0.42 * t;
+    const t = j / M, s = 0.040 + 0.60 * t;
     const c = wrist.clone().addScaledVector(back, s).addScaledVector(up, 0.10 * t * t).addScaledVector(side, 0.03 * t * t);
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * 2 * Math.PI;
-      const knit = t < 0.12;
-      const r = knit ? 0.0335 + 0.0006 * Math.sin(a * 36) : 0.036 + 0.020 * Math.min(1, (t - 0.12) * 1.8) + (0.0022 * Math.sin(a * 5 + t * 21) + 0.0026 * Math.sin(a * 2 - t * 34) + 0.0016 * Math.sin(a * 9 + t * 60)) * Math.min(1, (t - 0.12) * 8);
+      const knit = t < 0.085;
+      const r = knit ? 0.0335 + 0.0006 * Math.sin(a * 36) : 0.036 + 0.020 * Math.min(1, (t - 0.085) * 1.8) + (0.0022 * Math.sin(a * 5 + t * 21) + 0.0026 * Math.sin(a * 2 - t * 34) + 0.0016 * Math.sin(a * 9 + t * 60)) * Math.min(1, (t - 0.085) * 8);
       const q = c.clone().addScaledVector(side, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r * 0.9);
       p.push(q.x, q.y, q.z);
       e.push(t);
@@ -133,7 +133,7 @@ function sleeveMaterial(): MeshStandardMaterial {
     // it fades out where the picture has no more need of it
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vEnd;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vEnd > 0.72 + 0.28 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;\nif (vEnd < 0.12) diffuseColor.rgb = vec3(0.62, 0.63, 0.62);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vEnd > 0.80 + 0.20 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;\nif (vEnd < 0.085) diffuseColor.rgb = vec3(0.62, 0.63, 0.62);");
   };
   return sleeveMat;
 }

@@ -30,6 +30,8 @@ import {
   Vector3,
   type Material,
   type Texture,
+  Float32BufferAttribute,
+  MirroredRepeatWrapping,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { fbm3 } from "../laparoscopy/noise.js";
@@ -82,6 +84,7 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
   const wall = paint(look.wall), lower = paint(look.lower, 0.6), white = plastic("#eceeee");
   const headZ = -1.62, farX = 2.35;
 
+  const indoors = (): void => {
   /* walls and floor */
   add(new PlaneGeometry(7, 2.0), wall, [0, 2.0, headZ]);
   add(new PlaneGeometry(7, 1.0), lower, [0, 0.5, headZ + 0.002]);
@@ -120,11 +123,45 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
   }
   add(new RoundedBoxGeometry(0.9, 0.05, 0.10, 3, 0.02), white, [0, 1.92, headZ + 0.06]);
   add(new PlaneGeometry(0.84, 0.05), keep(new MeshBasicMaterial({ color: new Color(look.warm).multiplyScalar(4) })), [0, 1.893, headZ + 0.07], [Math.PI / 2, 0, 0]);
+  };
+  /** A lawn, a hedge and trees out of focus, a stone path. */
+  const outdoors = (): void => {
+    const view = keep(skyTexture("garden", seed));
+    const far = add(new CylinderGeometry(4.6, 4.6, 4.2, 48, 1, true, 0, Math.PI * 2), keep(new MeshBasicMaterial({ map: view, side: BackSide, color: new Color(1, 1, 1).multiplyScalar(1.5) })), [0, 1.9, 0]);
+    far.receiveShadow = false;
+    view.repeat.set(3, 1);
+    view.wrapS = MirroredRepeatWrapping;
+    const grass = keep(new PlaneGeometry(11, 11, 150, 150)), p = grass.getAttribute("position"), tint: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), n = fbm3(x * 2.2 + seed, y * 2.2, 1, 3), fine = fbm3(x * 26, y * 26, seed, 2);
+      p.setZ(i, 0.025 * n + 0.018 * fine);
+      const l = 0.72 + 0.32 * n + 0.42 * fine;
+      tint.push(0.135 * l, 0.235 * l, 0.052 * l);
+    }
+    grass.setAttribute("color", new Float32BufferAttribute(tint, 3));
+    grass.computeVertexNormals();
+    add(grass, keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+    const stone = paint("#b5ab98", 0.9);
+    for (let i = 0; i < 9; i++) add(new CylinderGeometry(0.23, 0.25, 0.05, 9), stone, [1.55 + 0.16 * Math.sin(i * 2.1), 0.015, -2.6 + i * 0.62], [0, i, 0]);
+    const leaf = paint("#3f5f2c", 0.9);
+    for (let i = 0; i < 26; i++) {
+      const g = new SphereGeometry(0.34 + 0.12 * fbm3(i, seed, 1, 2), 18, 12), q = g.getAttribute("position");
+      for (let k = 0; k < q.count; k++) {
+        const d = 1 + 0.22 * fbm3(q.getX(k) * 9 + i, q.getY(k) * 9, q.getZ(k) * 9, 3);
+        q.setXYZ(k, q.getX(k) * d, q.getY(k) * d * 1.15, q.getZ(k) * d);
+      }
+      g.computeVertexNormals();
+      const a = -2.6 + (i / 25) * 4.4;
+      add(g, leaf, [Math.sin(a + Math.PI) * -3.1, 0.38, Math.cos(a + Math.PI) * 3.1], [0, i, 0], true);
+    }
+  };
+  if (setting === "garden") outdoors();
+  else indoors();
 
   /* the monitor on its arm, turned towards the learner */
   const mon = new Group();
-  mon.position.set(0.66, 1.52, -1.16);
-  mon.rotation.set(0.05, -0.72, 0);
+  mon.position.set(0.98, 1.24, -1.18);
+  mon.rotation.set(0.10, -0.92, 0);
   root.add(mon);
   const into = (g: BufferGeometry, m: Material, at: [number, number, number], rot: [number, number, number] = [0, 0, 0]): Mesh => {
     const mesh = add(g, m, at, rot, true);
@@ -137,8 +174,11 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
   screen.receiveShadow = false;
   into(new CylinderGeometry(0.018, 0.018, 0.012, 20), plastic("#3d6f8c"), [0.16, -0.145, 0.036], [Math.PI / 2, 0, 0]);
   into(new BoxGeometry(0.10, 0.02, 0.05), plastic("#8b9499"), [0, -0.05, -0.05]);
-  const arm = new CatmullRomCurve3([new Vector3(0.62, 1.5, headZ + 0.08), new Vector3(0.66, 1.5, -1.42), new Vector3(0.76, 1.52, -1.27)]);
+  if (setting === "garden") mon.visible = false;
+  else {
+  const arm = new CatmullRomCurve3([new Vector3(1.0, 1.5, headZ + 0.08), new Vector3(1.04, 1.44, -1.42), new Vector3(1.05, 1.24, -1.25)]);
   add(new TubeGeometry(arm, 24, 0.018, 12), steel, [0, 0, 0], [0, 0, 0], true);
+  }
 
   /* the drip stand on the far side */
   const px = 0.70, pz = -0.62;
@@ -152,10 +192,12 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
   const hook = new Vector3(px - 0.10, 1.99, pz);
 
   /* a locker with what stands on one */
+  if (setting !== "garden") {
   add(new RoundedBoxGeometry(0.44, 0.76, 0.42, 4, 0.015), plastic("#d8d2c4", 0.6), [1.12, 0.38, -1.32], [0, 0, 0], true);
   add(new RoundedBoxGeometry(0.47, 0.03, 0.45, 4, 0.01), plastic("#b99c74", 0.5), [1.12, 0.775, -1.32], [0, 0, 0], true);
   add(new CylinderGeometry(0.032, 0.027, 0.10, 28), keep(new MeshPhysicalMaterial({ color: "#dff0f4", roughness: 0.06, transparent: true, opacity: 0.35, clearcoat: 1 })), [1.05, 0.84, -1.26], [0, 0, 0], true);
   add(new RoundedBoxGeometry(0.12, 0.07, 0.11, 3, 0.01), plastic("#6fa0c0"), [1.2, 0.825, -1.36], [0, 0.3, 0], true);
+  }
 
   /* light: a big window from the patient's left, warm panels above, a lamp near the learner */
   const spot = (c: string, power: number, at: [number, number, number], to: [number, number, number], cast: boolean, angle = 0.55): SpotLight => {

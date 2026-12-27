@@ -1,0 +1,284 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "acute-appendicitis",
+  "caseVersion": "1.1.3",
+  "raise": 25,
+  "signs": [],
+  "states": [
+    {
+      "what": "flushed",
+      "amount": 0.6,
+      "from": [
+        "ex-general"
+      ]
+    },
+    {
+      "what": "in-pain",
+      "amount": 0.8,
+      "from": [
+        "ex-general"
+      ]
+    },
+    {
+      "what": "lying-still",
+      "amount": 1,
+      "from": [
+        "ex-general"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-hydration": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-cvs": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-resp": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "ex-abd-inspect": {
+      "tool": "look",
+      "places": [
+        "umbilical",
+        "lower-belly-left",
+        "lower-belly-right"
+      ]
+    },
+    "ex-abd-palp": {
+      "tool": "feel",
+      "places": [
+        "lower-belly-left",
+        "epigastrium",
+        "umbilical",
+        "lower-belly-right"
+      ],
+      "response": "wince"
+    },
+    "ex-guarding": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ],
+      "response": "guard"
+    },
+    "ex-rebound": {
+      "tool": "percuss",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ],
+      "response": "wince"
+    },
+    "ex-rovsing": {
+      "tool": "feel",
+      "places": [
+        "lower-belly-left"
+      ],
+      "response": "wince"
+    },
+    "ex-psoas": {
+      "tool": "move",
+      "places": [
+        "hip-right"
+      ],
+      "response": "wince"
+    },
+    "ex-obturator": {
+      "tool": "move",
+      "places": [
+        "knee-right"
+      ]
+    },
+    "ex-cough-heel": {
+      "tool": "ask",
+      "places": [],
+      "ask": "cough",
+      "response": "wince"
+    },
+    "ex-bowel-sounds": {
+      "tool": "listen",
+      "places": [
+        "umbilical",
+        "lower-belly-right"
+      ],
+      "sound": "bowel-quiet"
+    },
+    "ex-cva": {
+      "tool": "percuss",
+      "places": [
+        "flank-left",
+        "flank-right"
+      ]
+    },
+    "ex-testes": {
+      "tool": "private",
+      "places": []
+    },
+    "ex-hernia": {
+      "tool": "feel",
+      "places": [
+        "groin-left",
+        "groin-right"
+      ]
+    },
+    "ex-dre": {
+      "tool": "private",
+      "places": []
+    },
+    "ex-skin": {
+      "tool": "look",
+      "places": [
+        "forearm-right",
+        "umbilical",
+        "flank-right"
+      ]
+    },
+    "ex-lymph": {
+      "tool": "feel",
+      "places": [
+        "jaw-left",
+        "jaw-right",
+        "neck"
+      ]
+    }
+  },
+  "treat": {
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "npo": {
+      "act": "sign",
+      "places": []
+    },
+    "iv-fluids": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "morphine": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "paracetamol": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "parecoxib": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ondansetron": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-cefuroxime-metronidazole": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-ceftriaxone-metronidazole": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "abx-meropenem": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "surgical-consult": {
+      "act": "call",
+      "places": []
+    },
+    "shared-decision-consent": {
+      "act": "tell",
+      "places": []
+    },
+    "lap-appendectomy": {
+      "act": "sign",
+      "places": []
+    },
+    "abx-first-nom": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "withhold-analgesia": {
+      "act": "sign",
+      "places": []
+    },
+    "discharge": {
+      "act": "sign",
+      "places": []
+    },
+    "laxative": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oral-intake": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "ng-tube": {
+      "act": "tube-nose",
+      "places": [
+        "nose"
+      ]
+    }
+  },
+  "inWords": []
+}

@@ -1,0 +1,528 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "anaphylaxis-garden",
+  "caseVersion": "1.1.3",
+  "raise": 62,
+  "signs": [
+    {
+      "kind": "lump",
+      "place": "mouth",
+      "size": [
+        0.36,
+        0.17,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 4.2,
+      "from": [
+        "ex-airway-scene",
+        "ex-airway-treated"
+      ]
+    },
+    {
+      "kind": "lump",
+      "place": "mouth",
+      "size": [
+        0.36,
+        0.17,
+        0.3
+      ],
+      "strength": 1,
+      "raised": 1.6,
+      "from": [
+        "ex-airway-ed"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        0,
+        5.75,
+        0.7
+      ],
+      "size": [
+        0.75,
+        0.45,
+        0.75
+      ],
+      "strength": 1,
+      "from": [
+        "ex-skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        0,
+        2.2,
+        1.2
+      ],
+      "size": [
+        1.4,
+        1.1,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "ex-skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        3.35,
+        3.2,
+        0.7
+      ],
+      "size": [
+        1,
+        1.3,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "ex-skin"
+      ]
+    },
+    {
+      "kind": "wheals",
+      "at": [
+        -3.35,
+        3.2,
+        0.7
+      ],
+      "size": [
+        1,
+        1.3,
+        1
+      ],
+      "strength": 1,
+      "from": [
+        "ex-skin"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        -3.5,
+        3.05,
+        1.15
+      ],
+      "size": [
+        0.17,
+        0.17,
+        0.25
+      ],
+      "strength": 1,
+      "raised": 1.6,
+      "from": [
+        "ex-sting-site"
+      ]
+    },
+    {
+      "kind": "puncture",
+      "at": [
+        -3.5,
+        3.05,
+        1.15
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.2
+      ],
+      "strength": 1,
+      "from": [
+        "ex-sting-site"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        -3.5,
+        3.05,
+        1.15
+      ],
+      "size": [
+        0.21,
+        0.21,
+        0.25
+      ],
+      "strength": 0.6,
+      "raised": 1.8,
+      "from": [
+        "ex-skin-ed"
+      ]
+    },
+    {
+      "kind": "redness",
+      "at": [
+        0,
+        2.2,
+        1.2
+      ],
+      "size": [
+        1.2,
+        0.9,
+        0.9
+      ],
+      "strength": 0.16,
+      "from": [
+        "ex-skin-ed"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "flushed",
+      "amount": 0.75,
+      "from": [
+        "ex-general-scene"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.85,
+      "from": [
+        "ex-general-collapsed"
+      ]
+    },
+    {
+      "what": "sweating",
+      "amount": 0.8,
+      "from": [
+        "ex-general-collapsed"
+      ]
+    },
+    {
+      "what": "blue",
+      "amount": 0.45,
+      "from": [
+        "ex-general-collapsed"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.9,
+      "from": [
+        "ex-neuro-collapsed"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.85,
+      "from": [
+        "ex-wob-scene",
+        "ex-general-collapsed"
+      ]
+    },
+    {
+      "what": "red-eyes",
+      "amount": 0.8,
+      "from": [
+        "ex-eyes"
+      ]
+    }
+  ],
+  "exam": {
+    "ex-general-scene": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-general-collapsed": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-airway-scene": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-chest-scene": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "ex-wob-scene": {
+      "tool": "look",
+      "places": [
+        "sternum",
+        "neck"
+      ]
+    },
+    "ex-circ-scene": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "fingertip-right"
+      ]
+    },
+    "ex-circ-collapsed": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "neck",
+        "fingertip-right"
+      ]
+    },
+    "ex-skin": {
+      "tool": "look",
+      "places": [
+        "neck",
+        "forearm-left",
+        "forearm-right",
+        "umbilical"
+      ]
+    },
+    "ex-sting-site": {
+      "tool": "look",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "ex-eyes": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    },
+    "ex-neck": {
+      "tool": "feel",
+      "places": [
+        "neck",
+        "trachea"
+      ]
+    },
+    "ex-heart": {
+      "tool": "listen",
+      "places": [
+        "aortic",
+        "pulmonary",
+        "tricuspid",
+        "apex"
+      ],
+      "sound": "heart"
+    },
+    "ex-abdomen": {
+      "tool": "feel",
+      "places": [
+        "epigastrium",
+        "lower-belly-left",
+        "lower-belly-right",
+        "umbilical"
+      ]
+    },
+    "ex-neuro": {
+      "tool": "speak",
+      "places": []
+    },
+    "ex-neuro-collapsed": {
+      "tool": "speak",
+      "places": [],
+      "response": "cannot"
+    },
+    "ex-belongings": {
+      "tool": "private",
+      "places": []
+    },
+    "ex-general-treated": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-airway-treated": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-chest-treated": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "ex-circ-treated": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "fingertip-right"
+      ]
+    },
+    "ex-general-ed": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "ex-airway-ed": {
+      "tool": "torch",
+      "places": [
+        "mouth"
+      ]
+    },
+    "ex-chest-ed": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "wheeze"
+    },
+    "ex-circ-ed": {
+      "tool": "feel",
+      "places": [
+        "wrist-right",
+        "fingertip-right"
+      ]
+    },
+    "ex-skin-ed": {
+      "tool": "look",
+      "places": [
+        "umbilical",
+        "forearm-right"
+      ]
+    }
+  },
+  "treat": {
+    "call-help": {
+      "act": "call",
+      "places": []
+    },
+    "adrenaline-im": {
+      "act": "inject",
+      "places": [
+        "thigh-right"
+      ]
+    },
+    "adrenaline-iv-bolus": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "adrenaline-sc": {
+      "act": "inject",
+      "places": [
+        "upper-arm-right"
+      ]
+    },
+    "position-supine-legs": {
+      "act": "lie-flat",
+      "places": []
+    },
+    "position-sit-upright": {
+      "act": "raise-bed",
+      "places": []
+    },
+    "walk-to-ed": {
+      "act": "sign",
+      "places": []
+    },
+    "oxygen-high-flow": {
+      "act": "mask",
+      "places": [
+        "mouth"
+      ]
+    },
+    "monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "remove-sting": {
+      "act": "apply",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "iv-cannula": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-right"
+      ]
+    },
+    "fluid-bolus": {
+      "act": "infuse",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "salbutamol-neb": {
+      "act": "inhale",
+      "places": [
+        "mouth"
+      ]
+    },
+    "cetirizine-po": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "chlorphenamine-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "hydrocortisone-iv": {
+      "act": "inject",
+      "places": [
+        "forearm-right"
+      ]
+    },
+    "transfer-ed": {
+      "act": "sign",
+      "places": []
+    },
+    "observe-ed": {
+      "act": "sign",
+      "places": []
+    },
+    "prescribe-aai": {
+      "act": "sign",
+      "places": []
+    },
+    "allergy-referral": {
+      "act": "call",
+      "places": []
+    },
+    "discharge-now": {
+      "act": "sign",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "ex-belongings",
+      "why": "A handbag search, not something seen on the body."
+    }
+  ]
+}

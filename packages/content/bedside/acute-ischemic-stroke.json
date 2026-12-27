@@ -1,0 +1,291 @@
+{
+  "schema": "clinicalcraft/bedside@1",
+  "case": "acute-ischemic-stroke",
+  "caseVersion": "1.1.4",
+  "raise": 20,
+  "signs": [],
+  "states": [
+    {
+      "what": "droop-right",
+      "amount": 0.75,
+      "from": [
+        "face",
+        "general"
+      ]
+    },
+    {
+      "what": "gaze-left",
+      "amount": 0.8,
+      "from": [
+        "gaze-pupils"
+      ]
+    }
+  ],
+  "exam": {
+    "general": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
+    },
+    "airway": {
+      "tool": "look",
+      "places": [
+        "mouth",
+        "sternum"
+      ]
+    },
+    "gcs": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "nihss": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms",
+      "response": "weak-right"
+    },
+    "speech-language": {
+      "tool": "speak",
+      "places": [
+        "face"
+      ]
+    },
+    "gaze-pupils": {
+      "tool": "torch",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ],
+      "response": "pupils-react"
+    },
+    "visual-fields": {
+      "tool": "ask",
+      "places": [],
+      "ask": "follow-finger"
+    },
+    "face": {
+      "tool": "ask",
+      "places": [],
+      "ask": "smile",
+      "response": "droop-right"
+    },
+    "arm-motor": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-arms",
+      "response": "weak-right"
+    },
+    "leg-motor": {
+      "tool": "ask",
+      "places": [],
+      "ask": "raise-legs",
+      "response": "weak-right"
+    },
+    "tone-reflexes": {
+      "tool": "hammer",
+      "places": [
+        "elbow-left",
+        "elbow-right",
+        "knee-left",
+        "knee-right"
+      ],
+      "response": "jerk"
+    },
+    "sensation": {
+      "tool": "pin",
+      "places": [
+        "cheek-left",
+        "cheek-right",
+        "hand-left",
+        "hand-right",
+        "foot-left",
+        "foot-right"
+      ]
+    },
+    "coordination": {
+      "tool": "ask",
+      "places": [],
+      "ask": "finger-nose",
+      "response": "weak-right"
+    },
+    "extinction": {
+      "tool": "feel",
+      "places": [
+        "hand-left",
+        "hand-right"
+      ]
+    },
+    "head-skin": {
+      "tool": "look",
+      "places": [
+        "scalp",
+        "mouth",
+        "forearm-left",
+        "forearm-right"
+      ]
+    },
+    "neck-carotid": {
+      "tool": "listen",
+      "places": [
+        "neck-vein-left",
+        "neck-vein-right"
+      ],
+      "sound": "heart"
+    },
+    "cardiovascular": {
+      "tool": "listen",
+      "places": [
+        "wrist-right",
+        "apex"
+      ],
+      "sound": "heart-irregular"
+    },
+    "bilateral-bp": {
+      "tool": "cuff",
+      "places": [
+        "upper-arm-left",
+        "upper-arm-right"
+      ]
+    },
+    "respiratory": {
+      "tool": "listen",
+      "places": [
+        "lung-upper-left",
+        "lung-upper-right",
+        "lung-base-left",
+        "lung-base-right"
+      ],
+      "sound": "breath"
+    },
+    "fundoscopy": {
+      "tool": "scope",
+      "places": [
+        "eye-left",
+        "eye-right"
+      ]
+    }
+  },
+  "treat": {
+    "cardiac-monitoring": {
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
+    },
+    "iv-access": {
+      "act": "cannula",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "stroke-code": {
+      "act": "call",
+      "places": []
+    },
+    "oxygen": {
+      "act": "cannula-nose",
+      "places": [
+        "nose"
+      ]
+    },
+    "labetalol": {
+      "act": "inject",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "nicardipine": {
+      "act": "infuse",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "urapidil": {
+      "act": "inject",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "nifedipine-sl": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "consent-lysis": {
+      "act": "tell",
+      "places": []
+    },
+    "alteplase": {
+      "act": "infuse",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "tenecteplase": {
+      "act": "inject",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "aspirin": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "heparin": {
+      "act": "infuse",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "mannitol": {
+      "act": "infuse",
+      "places": [
+        "elbow-crease-left"
+      ]
+    },
+    "oral-intake": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "swallow-screen": {
+      "act": "swallow",
+      "places": [
+        "mouth"
+      ]
+    },
+    "post-lysis-monitoring": {
+      "act": "sign",
+      "places": []
+    },
+    "evt-activate": {
+      "act": "call",
+      "places": []
+    },
+    "transfer-angio": {
+      "act": "sign",
+      "places": []
+    },
+    "sich-protocol": {
+      "act": "team",
+      "places": []
+    }
+  },
+  "inWords": [
+    {
+      "id": "fundoscopy",
+      "why": "No picture of the fundus is made up; the finding is told."
+    }
+  ]
+}
