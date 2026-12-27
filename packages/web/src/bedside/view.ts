@@ -906,6 +906,11 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       aim(x, y);
       const h1 = cast();
       down = { x, y, hit: h1, place: h1 ? placeAt(h1.canon, places, 1.25) : null, travelled: 0 };
+      // a fresh press starts afresh, even at the place the last one finished at
+      if (tool?.gesture === "hold" || tool?.gesture === "drag") {
+        progress = 0;
+        spent = false;
+      }
       if (tool && h1 && (tool.gesture === "tap" || tool.gesture === "tap-twice")) {
         sinceTap = 0;
         const p = down.place;
@@ -919,10 +924,6 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
             o.onPlace(p, tool);
           }
         }
-      }
-      if (tool?.gesture === "drag") {
-        progress = 0;
-        spent = false;
       }
     } else if (kind === "up") {
       down = null;

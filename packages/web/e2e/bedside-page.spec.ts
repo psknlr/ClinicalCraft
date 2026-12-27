@@ -141,11 +141,16 @@ test("a typical examination is done by hand and says that it is synthetic, with 
   // a cannula is a procedure: clean the skin, enter the vein, secure it — in that order
   await page.locator(".bd-tools.acts button", { hasText: /^Treat/ }).click();
   await page.locator(".bd-sheet .bd-list button", { hasText: /cannula/i }).first().click();
-  for (const step of ["Clean the skin", "Enter at the ring", "Hold the dressing"]) {
+  const steps = ["Clean the skin", "Enter at the ring", "Hold the dressing"];
+  for (const [i, step] of steps.entries()) {
     await expect(page.locator(".bd-words"), step).toContainText(step, { timeout: 240_000 });
-    await page.locator(".bd-words button", { hasText: /^Show me/ }).click();
-    await expect(page.locator(".bd-words"), `${step} done`).not.toContainText(step, { timeout: 240_000 });
+    await expect(page.locator(".bd-words"), step).toContainText(`Step ${i + 1} of 3`);
+    // one press of Show me may carry on into the next step by itself: ask for it only while this one is up
+    if (await page.locator(".bd-words", { hasText: step }).count()) await page.locator(".bd-words button", { hasText: /^Show me/ }).click();
+    const next = steps[i + 1];
+    await expect(page.locator(".bd-words"), next ?? "given").toContainText(next ?? "Peripheral IV cannula", { timeout: 240_000 });
   }
+  await expect(page.locator(".bd-words")).not.toContainText("Step 3 of 3", { timeout: 240_000 });
   await picture(page, "steps");
   expect(wrong).toEqual([]);
 });
