@@ -103,11 +103,11 @@
   "inWords": [
     {
       "id": "general",
-      "why": "The breathing tube, ventilator and lines she already has are told; only what is put on during the case is drawn."
+      "why": "The breathing tube is drawn; the lines she already has are told."
     },
     {
       "id": "general-bridge",
-      "why": "The ventilator, balloon pump, ECMO and kidney machine are told; no machine is drawn from a finding."
+      "why": "The breathing tube is drawn; the balloon pump, ECMO and kidney machine are told."
     }
   ]
 }

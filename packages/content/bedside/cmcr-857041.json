@@ -216,7 +216,7 @@
   "inWords": [
     {
       "id": "general-icu",
-      "why": "The breathing tube, ventilator and running infusion are told; only what is put on during the case is drawn."
+      "why": "The breathing tube is drawn; the running infusion is told."
     }
   ]
 }

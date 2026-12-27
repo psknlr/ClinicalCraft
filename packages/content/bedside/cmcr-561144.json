@@ -183,10 +183,6 @@
   },
   "inWords": [
     {
-      "id": "convulsions",
-      "why": "The jerking of a convulsion is not drawn: told."
-    },
-    {
       "id": "pupils",
       "why": "The pupils are drawn equal; the right one's sluggish reaction is told."
     },
@@ -196,7 +192,7 @@
     },
     {
       "id": "icu-support",
-      "why": "The breathing tube and the ventilator are told."
+      "why": "The tube and the ventilator hose are drawn; its settings are told."
     }
   ]
 }
