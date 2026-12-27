@@ -138,6 +138,32 @@ of the reported patient and no clinician has reviewed them.
 
 `patternIssues` refuses what does not fit; `packages/core/src/engine/patterns.test.ts` and the bedside tests check every file.
 
+### Typical treatments
+
+The same file holds `treat`: the ordinary bedside care that goes with the case at that stage, for a record that leaves the
+learner almost nothing to do with their hands. A cannula, the blood for the tests the case itself orders, oxygen where the
+record or the saturation calls for it, fluid for a patient who is dry and not overloaded, something for fever or pain where
+nothing in the record argues against it, a blanket for a cold one.
+
+- Same rules as the examinations: id begins with `typical-`, laid over by `withPatterns`, marked `pattern` with its sources,
+  shown with `PATTERN_NOTE`, never required and never scored.
+- The parts of an intervention that score or harm are **not in the schema at all**: no `critical`, no `contraindicatedWhen`,
+  no `indicatedWhen`, no `harm`, no checklist, no dose to compare. The risk may only be `none` or `low`.
+- `safeBecause` says, in a line, what was looked for in the record before it was offered — liver disease before paracetamol,
+  heart or kidney failure before fluid — and `fits` names what in the case it follows from.
+- No dose is invented for the patient: the name says the dose is the one prescribed.
+- Sources are named per treatment and listed in the file: PubMed-indexed reviews and guidelines, with their DOIs.
+
+## Marks that stay, colour that settles
+
+A scar does not vanish because the case has moved to the next stage, and a bruise is still there a day later, fainter. Once
+the record has shown such a mark, `shownNow` keeps it and takes it down a stated amount for each stage since, no further than
+its floor (`HEALS`, `encounter.ts`): a scar and stretch marks stay as they are, a wound, a dead patch, a crust or a lump fade
+slowly, a bruise or purpura fade away. How fast is this simulation's convention, not a measurement.
+
+Skin colour settles rather than switches (`view.ts`): sweat and a flush in seconds, pallor over half a minute, yellow over
+minutes, because bilirubin leaves the skin slowly. A view asked to keep still is drawn as it is, with no easing.
+
 ## A body that answers
 
 A report that records no vital signs leaves the monitor dark and nothing to answer the learner. For those cases
@@ -169,6 +195,9 @@ measured, passed, listened for and taped; an airway is tilted, passed, listened 
 held. Each step has its own instrument, its own place and its own words (`STEP`), the next step is offered only once the
 one before it is done, and the engine receives the treatment only when the last step is finished. The steps are ordinary
 technique, the same for every patient, and no clinician has reviewed them.
+
+A step let go of part way is a slip: the patient winces, the step starts again, and the line says so and counts the try.
+A press anywhere but the step's own place does nothing, so the steps cannot be taken out of order.
 
 ## Bodies, performance, sources
 
