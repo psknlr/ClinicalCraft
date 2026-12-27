@@ -61,7 +61,7 @@ const outside = (page: Page): Promise<string[]> =>
     }),
   );
 
-test("a patient is examined and treated by hand", async ({ page }) => {
+test("a patient is examined and treated by hand @bedside-hand", async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 720 });
   const wrong = await open(page);
   await picture(page, "list");
@@ -99,7 +99,7 @@ test("a patient is examined and treated by hand", async ({ page }) => {
   expect(wrong).toEqual([]);
 });
 
-test("words, tests and treatments work, and the page fits a phone", async ({ page }) => {
+test("words, tests and treatments work, and the page fits a phone @bedside-phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
   const wrong = await open(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -116,7 +116,7 @@ test("words, tests and treatments work, and the page fits a phone", async ({ pag
   expect(wrong).toEqual([]);
 });
 
-test("the other settings draw: a garden, a rash", async ({ page }) => {
+test("the other settings draw: a garden, a rash @bedside-settings", async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 720 });
   const wrong = await open(page);
   for (const [n, name] of [[1, "garden"], [3, "rash"]] as const) {
@@ -131,7 +131,7 @@ test("the other settings draw: a garden, a rash", async ({ page }) => {
 
 test.describe("in the app", () => {
   test.use({ locale: "en-US" });
-  test("the bedside opens from the patient window and works on the running session", async ({ page }) => {
+  test("the bedside opens from the patient window and works on the running session @bedside-app", async ({ page }) => {
     const wrong: string[] = [];
     page.on("pageerror", (e) => wrong.push(String(e)));
     await freshStart(page);
