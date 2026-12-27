@@ -233,7 +233,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     }
     bed.cover(
       { positions: world, triangles: s.triangles, arms: (v) => armVertex[v] === 1, padding: (v) => { const y = o.human.base[v * 3 + 1]!, x = Math.abs(o.human.base[v * 3]!); return y > 0.2 && y < 5.4 && x < 1.95 ? 0.026 : 0; } },
-      { up: at([0, 3.1, 1.5]).at.z, down: at([0, 0.86, 1.4]).at.z, thigh: at([1.4, -1.55, 0.7]).at.z },
+      { up: at([0, 3.1, 1.5]).at.z, down: at([0, 0.86, 1.4]).at.z, thigh: at([1.4, -2.35, 0.7]).at.z },
     );
     bed.draw(mix.up, mix.down, mix.legs);
   };
@@ -568,8 +568,8 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     else if (f === "belly") set((c ?? at([0, 2.0, 1.45]).at), -0.82, 0.72, 0.58 + 0.52 * scale);
     else if (f === "arm-right") set(c ?? at(PLACES["forearm-right"]!.at).at, -0.85, 0.80, 0.42 + 0.42 * scale);
     else if (f === "arm-left") set(c ?? at(PLACES["forearm-left"]!.at).at, 0.70, 0.80, 0.42 + 0.42 * scale);
-    else if (f === "legs") set(c ?? at([0, -3.6, 0.7]).at, -0.80, 0.62, 0.85 + 0.62 * scale);
-    else set(c ?? at([0, -7.6, 1]).at, -0.62, 0.42, 0.62 + 0.55 * scale);
+    else if (f === "legs") set(c ?? at([0, -3.6, 0.7]).at, -1.12, 0.86, 0.85 + 0.62 * scale);
+    else set(c ?? at([0, -7.6, 1]).at, -0.98, 0.80, 0.62 + 0.55 * scale);
   };
 
   /* ---------------- drawing ---------------- */
@@ -1005,7 +1005,8 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     },
     orbit(dx, dy) {
       goal.yaw = clamp(goal.yaw - dx * 0.005, -2.0, 1.35);
-      goal.pitch = clamp(goal.pitch + dy * 0.004, 0.12, 1.25);
+      // (with the legs out, always from above)
+      goal.pitch = clamp(goal.pitch + dy * 0.004, exposure === "legs" ? 0.7 : 0.12, 1.25);
     },
     resize,
     step(dt) {

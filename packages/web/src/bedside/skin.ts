@@ -303,8 +303,9 @@ vec3 skinColour() {
     } else if (kind == 8) { /* brown pigment */
       col *= mix(vec3(1.0), vec3(0.50, 0.37, 0.29), in1 * k * (0.75 + 0.35 * mid.a));
     } else if (kind == 9) { /* mottling: a purple net */
-      float net = 1.0 - smoothstep(0.03, 0.22, abs(noiseAt(mm * 0.055 + 9.0).a + 0.4 * noiseAt(mm * 0.13).a));
-      col *= mix(vec3(1.0), vec3(0.62, 0.46, 0.60), (1.0 - smoothstep(0.7, 1.2, r)) * k * (0.25 + 0.75 * net));
+      float net = 1.0 - smoothstep(0.0, 0.42, abs(noiseAt(mm * 0.042 + 9.0).a + 0.35 * noiseAt(mm * 0.11).a));
+      net *= 0.75 + 0.5 * noiseAt(mm * 0.02 + 4.0).a;
+      col *= mix(vec3(1.0), vec3(0.66, 0.50, 0.66), (1.0 - smoothstep(0.7, 1.2, r)) * k * (0.22 + 0.72 * net));
     } else if (kind == 10) { /* blisters */
       vec2 s = spots(mm * 0.20, 0.5);
       float m = 1.0 - smoothstep(0.8, 1.1, r);

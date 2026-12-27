@@ -40,6 +40,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
+<meta name="claude:search" content="A medical teaching game: pick one of ${Object.keys(cases).length} virtual patients, talk to them, then examine and treat them by hand in a lifelike 3D ward, with a stethoscope, torch, reflex hammer and other instruments, and get a review at the end. In English and Chinese. A bedside simulator of ClinicalCraft cases.">
 <meta name="description" content="Clinical teaching cases worked by hand at a lifelike 3D bedside.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
