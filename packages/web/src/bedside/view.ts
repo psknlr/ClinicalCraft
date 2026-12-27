@@ -562,7 +562,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
       goal.pitch = pitch;
       goal.dist = dist * (canvas.clientWidth < canvas.clientHeight ? 1.35 : 1);
     };
-    if (f === "whole") set(at([0, 4.2, 1.2]).at.add(V(0, 0, 0.22 * scale)), -0.92, 0.50, 1.05 + 0.95 * scale);
+    if (f === "whole") set(at([0, 4.2, 1.2]).at.add(V(0, 0, 0.22 * scale)), -0.92, 0.50, 0.92 + 0.86 * scale);
     else if (f === "face") set(c ?? at([0, 7.0, 1.3]).at, -0.55, 0.42 + raise * 0.002, 0.42 + 0.46 * scale);
     else if (f === "chest") set((c ?? at([0, 4.5, 1.2]).at), -0.72, 0.62, 0.62 + 0.52 * scale);
     else if (f === "belly") set((c ?? at([0, 2.0, 1.45]).at), -0.82, 0.72, 0.58 + 0.52 * scale);

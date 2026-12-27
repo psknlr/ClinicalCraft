@@ -64,6 +64,8 @@ export function drape(o: DrapeSpec): Draped {
         else if (under[k]! < y) under[k] = y;
       }
   }
+  // (an arm on the sheet never presses it through the body or the mattress beneath)
+  for (let k = 0; k < lid.length; k++) lid[k] = Math.max(lid[k]!, under[k]! + 0.004);
   // cloth: taut between what holds it up, never below it
   let h = under.slice();
   for (let round = 0; round < 90; round++) {

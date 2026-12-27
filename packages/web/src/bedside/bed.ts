@@ -152,7 +152,8 @@ export function createBed(u: BodyUniforms, scale = 1, seed = 1, outdoors = false
     },
     cover(body, edges) {
       const slope = Math.tan((deg * Math.PI) / 180);
-      const top = (z: number): number => (z >= BED.hinge ? T : T + (BED.hinge - z) * slope + sunk);
+      // (the mattress swells a little where it bends)
+      const top = (z: number): number => (z >= BED.hinge ? T : T + (BED.hinge - z) * slope + sunk) + 0.014 * Math.min(1, slope * 2) * Math.exp(-(((z - BED.hinge) / 0.09) ** 2));
       const make = (from: number, to?: number, bare = false): ReturnType<typeof drape> => drape({ bed: { half: BED.half, foot: BED.foot, top }, positions: body.positions, triangles: body.triangles, over: body.arms, padding: bare ? undefined : body.padding, from, to, fold: 0.11 * scale + 0.02, hang: 0.24, seed });
       const a = make(edges.up);
       ways = [a.positions, make(edges.down, undefined, true).positions, make(edges.down - 0.10, edges.thigh).positions];
