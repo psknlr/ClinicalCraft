@@ -84,3 +84,11 @@ jobs:
           name: e2e-results-${{ strategy.job-index }}
           path: packages/web/test-results/
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        # The pictures the suite takes: a change to how things look is judged by eye.
+        if: always()
+        with:
+          name: e2e-shots-${{ strategy.job-index }}
+          path: packages/web/test-results/shots/
+          if-no-files-found: ignore
+          retention-days: 7

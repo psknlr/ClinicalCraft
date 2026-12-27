@@ -96,7 +96,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   const said: { q: string; a: string; who: string }[] = [];
   const put: PatientShown["worn"][number][] = [];
   let view: BedsideView | null = null;
-  let demo = 0, speakTimer: ReturnType<typeof setTimeout> | null = null, dead = false;
+  let demo = 0, landed = 0, speakTimer: ReturnType<typeof setTimeout> | null = null, dead = false;
   const bed = { c, scene };
 
   /* ---------------- the page ---------------- */
@@ -206,6 +206,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     if (r && h1.gesture === "drag") view?.respond(r, place);
   }
   function placed(place: string, h1: HandTool): void {
+    landed++;
     if (giving) return void gave(place);
     if (!tool) return;
     const all = choices(), here = all.filter((x) => (x.e.places as string[]).includes(place));
@@ -275,7 +276,10 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
           view.point("move", at.x + j * 4.5, at.y - j * 2);
           await pause(22);
         }
+        // held until it counts: on a slow machine that takes longer than the clock says
+        const n = landed;
         await pause(h1.gesture === "hold" ? h1.seconds * 1000 + 350 : 230);
+        for (let late = 0; h1.gesture === "hold" && landed === n && late < 100 && me === demo && !dead; late++) await pause(100);
         view.point("up", at.x, at.y);
         await pause(h1.id === "compress" ? 300 : 160);
       }

@@ -1,6 +1,6 @@
 /**
  * The published package ships every data directory the loaders read
- * (`files`) and exposes it by subpath (`exports`): cases, facilities,
+ * (`files`) and exposes it by subpath (`exports`): cases, their bedside scenes, facilities,
  * catalogs, JSON Schemas, benchmark scenarios, grounding sets, room
  * templates (facilities that place templates cannot be compiled without them)
  * and the built-in equipment models (`assets/models`).
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 const root = new URL("../", import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as { files: string[]; exports: Record<string, unknown> };
-const DATA_DIRS = ["cases", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"];
+const DATA_DIRS = ["cases", "bedside", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"];
 
 describe("@clinicalcraft/content packaging", () => {
   it("every data directory exists and is published and exported", () => {

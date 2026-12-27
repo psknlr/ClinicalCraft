@@ -716,6 +716,7 @@ export function createBedside(o: BedsideViewOptions): BedsideView {
     // a limb being moved stays in the hand
     hit = tool.gesture === "drag" && down?.hit ? { ...down.hit, ...(() => { const l = at(down!.hit!.canon); return { at: l.at, out: l.out }; })() } : cast();
     place = hit ? placeAt(hit.canon, places, 1.25) : null;
+    if ((canvas.dataset?.over ?? "") !== (place ?? "")) canvas.dataset.over = place ?? "";
     const torch = tool.held === "torch" || tool.held === "scope" || tool.id === "look";
     /* where the hand is */
     const goalAt = V(), n = V(), y = V();

@@ -9,6 +9,7 @@
   "exports": {
     ".": { "source": "./src/index.ts", "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./cases/*": "./cases/*",
+    "./bedside/*": "./bedside/*",
     "./facilities/*": "./facilities/*",
     "./catalogs/*": "./catalogs/*",
     "./schemas/*": "./schemas/*",
@@ -17,7 +18,7 @@
     "./templates/*": "./templates/*",
     "./assets/*": "./assets/*"
   },
-  "files": ["dist", "cases", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"],
+  "files": ["dist", "cases", "bedside", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"],
   "scripts": { "build": "tsc -b" },
   "dependencies": { "@clinicalcraft/core": "5.0.0" }
 }
