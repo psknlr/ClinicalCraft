@@ -33,6 +33,7 @@ export type PanelId =
   | "help"
   | "atlas"
   | "surgery"
+  | "operative"
   | "team"
   | "autopilot"
   | "elevator"

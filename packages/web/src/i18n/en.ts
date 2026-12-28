@@ -1,6 +1,7 @@
 /**
  * English UI strings — exactly the keys of zh-CN.ts (type-checked).
  */
+import { OPERATIVE_EN } from "./operative.js";
 import { SURGERY_EN } from "./surgery.js";
 import { TEAM_EN } from "./team.js";
 import type { Messages } from "./zh-CN.js";
@@ -1209,6 +1210,8 @@ const en: Messages = {
   /* ---------------- laparoscopic surgery (i18n/surgery.ts) ---------------- */
   ...SURGERY_EN,
   ...TEAM_EN,
+  /* ---------------- the hands-on operative field (i18n/operative.ts) ---------------- */
+  ...OPERATIVE_EN,
 };
 
 export default en;

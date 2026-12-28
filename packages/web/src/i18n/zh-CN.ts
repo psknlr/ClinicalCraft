@@ -5,6 +5,7 @@
  * Values may contain `{name}` placeholders. Values ending in `.html` keys
  * are trusted markup (our own <kbd>/<br>), never case or model text.
  */
+import { OPERATIVE_ZH } from "./operative.js";
 import { SURGERY_ZH } from "./surgery.js";
 import { TEAM_ZH } from "./team.js";
 
@@ -1212,6 +1213,8 @@ const zh = {
   /* ---------------- laparoscopic surgery (i18n/surgery.ts) ---------------- */
   ...SURGERY_ZH,
   ...TEAM_ZH,
+  /* ---------------- the hands-on operative field (i18n/operative.ts) ---------------- */
+  ...OPERATIVE_ZH,
 } as const;
 
 export default zh;

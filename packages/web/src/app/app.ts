@@ -18,6 +18,7 @@ import { PanelHost, type PanelBuilder } from "../ui/panel.js";
 import { atlasPanel } from "../ui/panels/atlas.js";
 import { ScopeDock } from "../ui/scope-dock.js";
 import { OperativePlayback } from "../ui/operative-playback.js";
+import { operativePanel } from "../ui/panels/operative.js";
 import { surgeryPanel } from "../ui/panels/surgery.js";
 import { teamPanel } from "../ui/panels/team.js";
 import { autopilotPanel } from "../ui/panels/autopilot.js";
@@ -399,6 +400,8 @@ export class ClinicalCraftApp implements App {
         return atlasPanel(this);
       case "surgery":
         return surgeryPanel(this);
+      case "operative":
+        return operativePanel(this);
       case "team":
         return teamPanel(this);
       case "autopilot":

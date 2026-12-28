@@ -47,6 +47,7 @@ names. Only the words around them follow the glossary.
 | grounding benchmark (`bench grounding`) | 语义落地基准 | **事实依据基准** | 语义落地 is NLP jargon; the benchmark checks that answers and acts rest on the case record (依据病例) |
 | debrief `boundaries` | 复评边界 / "Boundaries" (web), 证据边界 / "Evidence boundaries" (CLI) | **证据边界** / **evidence boundaries** | what the evidence does and does not show |
 | the operative field of a case's `procedure` | — | **术野** / **operative field** | the surgeon's word for what the laparoscope shows and the instruments act on |
+| a content pack's hands-on operative field ([HANDS_ON.md](HANDS_ON.md)) | — | **可亲手操作的术野** / **hands-on operative field**; the HUD button 术野 / Field | the learner performs the recorded step with the pointer instead of choosing it; "亲手" says who does it, and the window is still a view of the case's own operation |
 | `views[]` "cvs" | — | **关键安全视野** / **critical view of safety** (CVS) | the established term (Strasberg; SAGES); never "安全视图" |
 | `safety-pause` | — | **安全暂停** / **safety pause** | a pause before an irreversible step to state the critical view; it records the operator's judgement and is never shown as a verification |
 | `bailout` strategies | — | **补救策略** / **bail-out** (求助、胆囊次全切除、中转开腹) | the safe alternatives when the critical view cannot be reached; not "失败方案" |

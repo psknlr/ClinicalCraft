@@ -14,6 +14,10 @@
  * - `virtual:clinicalcraft/case-index` (src/build/case-index-plugin.ts): the
  *   case library index, built from packages/content at build/dev time; each
  *   full case is its own lazy chunk (src/app/content.ts).
+ * - `virtual:clinicalcraft/hands-on` (src/build/hands-on-plugin.ts): a content
+ *   pack's hands-on operative field, bundled from source only when
+ *   CLINICALCRAFT_HANDS_ON names its directory (docs/HANDS_ON.md); an empty
+ *   module otherwise, so a plain build carries no pack code.
  */
 import { defineConfig, type BuildOptions, type Connect, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
@@ -21,6 +25,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { caseIndexPlugin } from "./src/build/case-index-plugin.js";
+import { handsOnPlugin } from "./src/build/hands-on-plugin.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -169,7 +174,7 @@ export default defineConfig(({ mode }) => ({
     ],
   },
   // The bundled case index (`virtual:clinicalcraft/case-index`); full cases are lazy chunks.
-  plugins: [localAssets(), caseIndexPlugin({ contentDir: path.resolve(here, "../content") })],
+  plugins: [localAssets(), caseIndexPlugin({ contentDir: path.resolve(here, "../content") }), handsOnPlugin()],
   // three's loaders used by the world (equipment models) and the atlas: pre-bundled with three itself, so a
   // dev server never discovers them mid-session (re-optimising would load a second copy of three).
   optimizeDeps: {
