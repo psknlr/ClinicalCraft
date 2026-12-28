@@ -391,3 +391,10 @@ out from the field.
 - Tissue mechanics, bleeding rates and thermal spread are rule-based states, not calibrated models.
 - The score is a teaching-script measure. It is not a validated skills score, and not GOALS.
 - Content built on this model must say all of this in its case card and README.
+
+## 11. A content pack's own field
+
+This model is the engine's. A content pack may instead bring its own hands-on operative field for
+its cases, bundled into the web build by whoever builds it; the engine records each finished step
+as that case's intervention and nothing else. The contract, its limits and what it never does are
+in [HANDS_ON.md](HANDS_ON.md). Case 126 keeps the model above.

@@ -1,0 +1,22 @@
+/*
+ * The hands-on operative field window (ui/panels/operative.ts, docs/HANDS_ON.md). The field brings its own look,
+ * scoped to the element it is given; this file only gives it the room and shows the line under it.
+ */
+.operative-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+}
+.operative-field {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #041214;
+}
+#operative-note {
+  flex: none;
+  margin: 0 12px 10px;
+}

@@ -55,6 +55,7 @@ export type PanelName =
   | "help"
   | "atlas"
   | "surgery"
+  | "operative"
   | "team"
   | "autopilot"
   | "elevator"

@@ -24,6 +24,7 @@ import type { BlockInfo, InteractionTarget, MoveInfo } from "../contracts.js";
 import { caseDisclaimer, ct, getLocale, tr, trMaybe } from "../i18n/index.js";
 import { append, clear, clockLabel, h } from "./dom.js";
 import { phaseBadge } from "./panels/common.js";
+import { operativeOffered } from "../operative/hands-on.js";
 import { surgeryOffered } from "./panels/surgery-controls.js";
 import { nameLabel } from "./panels/trace-labels.js";
 import { placeTexts, type Where } from "./place.js";
@@ -175,6 +176,8 @@ export class Hud {
           (e.autopilot = h("button", { type: "button", id: "autopilot-btn", onclick: () => this.app.open("autopilot") }, tr("hud.autopilot"))),
           // the laparoscopic surgery window: only while the case's operation is under way in this phase
           (e.surgery = h("button", { type: "button", id: "surgery-btn", hidden: true, title: tr("surgery.hudTitle"), onclick: () => this.app.open("surgery") }, tr("surgery.hud"))),
+          // the hands-on operative field (docs/HANDS_ON.md): when this build carries the pack's field for the case
+          (e.operative = h("button", { type: "button", id: "operative-btn", hidden: true, title: tr("operative.hudTitle"), onclick: () => this.app.open("operative") }, tr("operative.hud"))),
           // the care team (docs/TEAM.md): while the case's team works on its own in this phase
           (e.team = h("button", { type: "button", id: "team-btn", hidden: true, title: tr("team.hudTitle"), onclick: () => this.app.open("team") }, tr("team.hud"))),
           btn("pause-btn", tr("hud.pause"), "Esc", () => this.app.open("pause")),
@@ -388,6 +391,8 @@ export class Hud {
     e.phase.textContent = phaseBadge(c, s.phase, L);
     const surgery = surgeryOffered(c, s.phase);
     if (e.surgery.hidden === surgery) e.surgery.hidden = !surgery;
+    const operative = operativeOffered(c.id);
+    if (e.operative.hidden === operative) e.operative.hidden = !operative;
     const team = !!game.embodied && !!c.team?.phases.includes(s.phase);
     if (e.team.hidden === team) e.team.hidden = !team;
     if (c.clock.mode === "simulated") {
