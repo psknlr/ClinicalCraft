@@ -376,7 +376,7 @@ function apply(x: Step, op: ProcedureOp): void {
       const { p } = working(x, op.port, "retract");
       const st = structureOf(def, op.structure);
       if (!st || !isVisible(def, s, st)) return reject("unknown-id", `"${op.structure}" is not in view.`);
-      if (isTubular(st)) return reject("invalid", "Grasp the gallbladder or an organ, not a duct or vessel.");
+      if (isTubular(st)) return reject("invalid", "Grasp an organ, not a duct or vessel.");
       workAt(x, p, pointOf(st));
       for (const [k, r] of Object.entries(s.retractions)) if (r.port === p.site) delete s.retractions[k];
       s.retractions[st.id] = { port: p.site, direction: directionVector(op.direction), force: op.force };
@@ -567,7 +567,7 @@ function apply(x: Step, op: ProcedureOp): void {
     case "bag": {
       working(x, op.port, "bag");
       if (!def.specimen) return reject("invalid", "This operation takes nothing out: there is nothing to bag.");
-      if (s.specimen !== "detached") return reject("requirements-unmet", "The gallbladder is not free yet.");
+      if (s.specimen !== "detached") return reject("requirements-unmet", `The ${def.specimen ?? "specimen"} is not free yet.`);
       s.specimen = "bagged";
       return;
     }
@@ -583,7 +583,7 @@ function apply(x: Step, op: ProcedureOp): void {
       if (!def.bailouts.includes(op.strategy)) return reject("invalid", `"${op.strategy}" is not available in this operation.`);
       // asked again: nothing more happens and no time passes
       if (s.bailouts.includes(op.strategy)) return reject("invalid", `"${op.strategy}" is already under way: nothing more was done.`);
-      if (op.strategy.startsWith("subtotal") && s.specimen !== "in-situ") return reject("requirements-unmet", "The gallbladder is already free: a subtotal is no longer the question.");
+      if (op.strategy.startsWith("subtotal") && s.specimen !== "in-situ") return reject("requirements-unmet", `The ${def.specimen ?? "specimen"} is already free: a subtotal is no longer the question.`);
       const committed = s.bailouts.find((b) => b.startsWith("subtotal"));
       if (op.strategy.startsWith("subtotal") && committed) {
         // a change of subtotal technique is a revision of the plan, made explicitly
