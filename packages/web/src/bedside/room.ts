@@ -4,6 +4,7 @@
  * drawn in code: no image, no outside asset.
  */
 import {
+  CircleGeometry,
   BackSide,
   BoxGeometry,
   BufferAttribute,
@@ -99,15 +100,29 @@ export function createRoom(u: BodyUniforms, setting: Setting, seed: number): Roo
   add(new PlaneGeometry(7, 7), paint("#e6e8e6"), [0, 3.0, 1.6], [Math.PI / 2, 0, 0]);
   add(new PlaneGeometry(7, 3), wall, [0, 1.5, 4.6], [0, Math.PI, 0]);
 
+  /* an operating theatre has no window; everywhere else, the far wall has one: sky, trees, frame and blind */
+  if (setting === "theatre") {
+    // the operating light overhead, on its arm
+    add(new CylinderGeometry(0.03, 0.03, 0.9, 16), steel, [0.1, 2.55, -0.2]);
+    add(new CylinderGeometry(0.035, 0.035, 1.1, 16), steel, [0.1, 2.5, 0.35], [Math.PI / 2, 0, 0]);
+    const head = (at: [number, number, number], r: number): void => {
+      add(new CylinderGeometry(r, r * 0.92, 0.07, 32), white, at);
+      const glass = add(new CircleGeometry(r * 0.92, 32), keep(new MeshBasicMaterial({ color: new Color("#fff6e8").multiplyScalar(6) })), [at[0], at[1] - 0.037, at[2]], [Math.PI / 2, 0, 0]);
+      glass.receiveShadow = false;
+    };
+    head([0.1, 2.08, -0.2], 0.33);
+    head([0.1, 2.14, 0.62], 0.26);
+  } else {
   /* the window on the far wall: sky, a line of trees, frame and blind */
-  const view = keep(skyTexture(setting, seed));
-  const pane = add(new PlaneGeometry(1.7, 1.25), keep(new MeshBasicMaterial({ map: view, color: new Color(1, 1, 1).multiplyScalar(5.5 * look.day) })), [farX - 0.03, 1.72, -0.35], [0, -Math.PI / 2, 0]);
-  pane.receiveShadow = false;
-  for (const z of [-1.2, -0.35, 0.5]) add(new BoxGeometry(0.06, 1.32, 0.05), white, [farX - 0.05, 1.72, z]);
-  for (const y of [1.08, 2.36]) add(new BoxGeometry(0.08, 0.05, 1.76), white, [farX - 0.05, y, -0.35]);
-  const slats = keep(new MeshStandardMaterial({ color: "#eef0ec", roughness: 0.7, side: DoubleSide }));
-  for (let i = 0; i < 9; i++) add(new BoxGeometry(0.05, 0.003, 1.66), slats, [farX - 0.1, 2.32 - i * 0.045, -0.35], [0, 0, 0.5]);
+    const view = keep(skyTexture(setting, seed));
+    const pane = add(new PlaneGeometry(1.7, 1.25), keep(new MeshBasicMaterial({ map: view, color: new Color(1, 1, 1).multiplyScalar(5.5 * look.day) })), [farX - 0.03, 1.72, -0.35], [0, -Math.PI / 2, 0]);
+    pane.receiveShadow = false;
+    for (const z of [-1.2, -0.35, 0.5]) add(new BoxGeometry(0.06, 1.32, 0.05), white, [farX - 0.05, 1.72, z]);
+    for (const y of [1.08, 2.36]) add(new BoxGeometry(0.08, 0.05, 1.76), white, [farX - 0.05, y, -0.35]);
+    const slats = keep(new MeshStandardMaterial({ color: "#eef0ec", roughness: 0.7, side: DoubleSide }));
+    for (let i = 0; i < 9; i++) add(new BoxGeometry(0.05, 0.003, 1.66), slats, [farX - 0.1, 2.32 - i * 0.045, -0.35], [0, 0, 0.5]);
 
+  }
   /* the curtain, gathered on its rail beyond the foot of the bed and part of the far side */
   const cloth = keep(clothMaterial(u, { colour: look.curtain, weave: 0.5, folds: 0.4, sheen: 0.3 }));
   add(curtain([[1.55, 1.7], [1.5, 1.2], [1.42, 0.75]], 2.35, 26, seed), cloth, [0, 0, 0], [0, 0, 0], true);

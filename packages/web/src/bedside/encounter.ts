@@ -46,8 +46,23 @@ export function personOf(c: CaseDefinition, scene: BedsideScene): PersonSpec {
   };
 }
 
+/**
+ * Which room the patient is in. The case says where the care happens, but a case runs through places: a patient
+ * admitted to a ward goes to theatre and comes back, and sees a clinic weeks later. So the phase decides when its
+ * own name says a place, and the case's setting decides the rest.
+ */
+const PHASE_ROOM: [RegExp, Setting][] = [
+  [/theatre|theater|operat|intra-?op|surger/i, "theatre"],
+  [/\bicu\b|critical|intensive|hdu|resus/i, "icu"],
+  [/\bed\b|emergenc|casualty|triage|ambulance|arrival|presentation/i, "emergency"],
+  [/follow-?up|clinic|outpatient|review|discharge|home|community/i, "clinic"],
+  [/ward|post-?op|inpatient|admission|day-?\d/i, "ward"],
+];
+
 export function settingOf(c: CaseDefinition, phase: string): Setting {
-  if (c.setting === "community") return /^(ed|icu|ward)\b/.test(phase) ? "emergency" : "garden";
+  const here = PHASE_ROOM.find(([re]) => re.test(phase))?.[1];
+  if (c.setting === "community") return here === "clinic" || !here ? "garden" : here;
+  if (here) return here;
   return c.setting === "emergency" ? "emergency" : c.setting === "icu" ? "icu" : c.setting === "outpatient" ? "clinic" : c.setting === "operating-room" ? "theatre" : "ward";
 }
 
