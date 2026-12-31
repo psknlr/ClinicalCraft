@@ -65,6 +65,8 @@ export function exposure(def: ProcedureDefinition, s: ProcedureState, regionId: 
 export function isVisible(def: ProcedureDefinition, s: ProcedureState, st: Structure, seen: boolean = fieldOpen(def, s)): boolean {
   // `seen`: the field is seen at all — through the laparoscope, or with the eye after a conversion
   if (!seen) return false;
+  // what has been bagged or taken out is no longer in the field
+  if ((s.specimen === "bagged" || s.specimen === "extracted") && specimenParts(def).has(st.id)) return false;
   if (!st.in) return true;
   return clearedFraction(def, s, st.in) >= (st.revealAt ?? 0.5);
 }

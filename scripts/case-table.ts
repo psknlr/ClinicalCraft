@@ -13,6 +13,7 @@ import {
   createSession,
   ExamPatternsSchema,
   isTypical,
+  OperationModelSchema,
   parseCase,
   reduce,
   sceneWithPatterns,
@@ -46,6 +47,7 @@ const head = [
   "Treatments done by hand (of all the case holds)",
   "Hand actions in all (examinations, treatments and their steps)",
   "Procedures done step by step",
+  "The operation, if the case records one",
   "What shows on the patient",
   "Sounds",
   "The patient answers",
@@ -55,6 +57,20 @@ const head = [
   "What is missing",
   "Against the old count (hands only)",
 ];
+/** Whether the operation a case records can be performed here, and if not, why it stays told. */
+function operationNote(c: CaseDefinition, id: string): string {
+  const ops = c.interventions.filter((v) => v.kind === "procedure" && !/cannula|access|catheter and|sample/i.test(v.id));
+  if (!ops.length) return "";
+  if (has(`operations/${id}.json`)) {
+    const m = OperationModelSchema.parse(read(`operations/${id}.json`));
+    const def = m.procedure;
+    return `can be performed: ${en(def.name)} (${def.regions.length} planes, ${def.anatomy.filter((a) => a.role === "critical").length} to spare, ${m.path.length} steps done well)`;
+  }
+  const safe = ops.filter((v) => !v.contraindicatedWhen);
+  if (!safe.length) return "told in words: every operation this case records is one it argues against";
+  return `told in words: ${safe.map((v) => en(v.name)).join("; ")}`;
+}
+
 const totals = { met: 0, hands: 0, looks: 0, body: 0, typical: 0, steps: 0, exams: 0, old: 0 };
 
 for (const id of fs.readdirSync(path.join(content, "cases")).sort()) {
@@ -108,6 +124,7 @@ for (const id of fs.readdirSync(path.join(content, "cases")).sort()) {
     `${st.numbers.treatmentsByHand} of ${st.numbers.treatments}`,
     String(st.numbers.examsByHand + st.numbers.treatmentsByHand + steps),
     String(procedures),
+    operationNote(parsed.value, id),
     [...drawn].join(", ") || "nothing: the illness shows nothing on the body",
     [...sounds].join(", "),
     String(answers),
