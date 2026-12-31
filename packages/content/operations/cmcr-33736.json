@@ -80,7 +80,8 @@
             "en": "muscle under great tension, dusky, bulging out of the wound"
           }
         },
-        "provenance": "published-case"
+        "provenance": "published-case",
+        "looks": "muscle"
       },
       {
         "id": "lateral-muscle",
@@ -103,7 +104,8 @@
           ]
         ],
         "radius": 0.011,
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "muscle"
       },
       {
         "id": "superficial-posterior-muscle",
@@ -126,7 +128,8 @@
           ]
         ],
         "radius": 0.014,
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "muscle"
       },
       {
         "id": "deep-posterior-muscle",
@@ -155,7 +158,8 @@
             "en": "the deep muscle, each belly to be looked at for colour and tension"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "muscle"
       },
       {
         "id": "deep-peroneal-nerve",

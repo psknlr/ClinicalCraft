@@ -61,32 +61,32 @@
         "role": "target",
         "points": [
           [
-            0.0,
-            0.0,
+            -0.028,
+            0.002,
+            0.0158
+          ],
+          [
+            -0.014,
+            -0.002,
             0.016
           ],
           [
-            0.016,
-            0.004,
-            0.0155
+            0.0,
+            0.001,
+            0.0162
           ],
           [
-            -0.016,
-            -0.004,
-            0.0155
+            0.014,
+            0.002,
+            0.016
           ],
           [
-            0.004,
-            0.015,
-            0.0155
-          ],
-          [
-            -0.004,
-            -0.015,
-            0.0155
+            0.028,
+            -0.002,
+            0.0158
           ]
         ],
-        "radius": 0.0085,
+        "radius": 0.0075,
         "appearsAs": {
           "default": {
             "zh-CN": "发黑、没有张力的筋膜，切开时不出血，有恶臭渗液",
@@ -94,7 +94,8 @@
           }
         },
         "provenance": "published-case",
-        "dead": true
+        "dead": true,
+        "looks": "fascia"
       },
       {
         "id": "healthy-fascia",
@@ -106,12 +107,47 @@
         "role": "landmark",
         "points": [
           [
+            -0.042,
             0.0,
+            0.0145
+          ],
+          [
+            -0.026,
+            0.016,
+            0.0145
+          ],
+          [
             0.0,
-            0.013
+            0.019,
+            0.0145
+          ],
+          [
+            0.026,
+            0.016,
+            0.0145
+          ],
+          [
+            0.042,
+            0.0,
+            0.0145
+          ],
+          [
+            0.026,
+            -0.016,
+            0.0145
+          ],
+          [
+            0.0,
+            -0.019,
+            0.0145
+          ],
+          [
+            -0.026,
+            -0.016,
+            0.0145
           ]
         ],
-        "radius": 0.022,
+        "radius": 0.0075,
         "in": "dead-fascia",
         "revealAt": 0.5,
         "appearsAs": {
@@ -120,7 +156,8 @@
             "en": "pale fascia with spring in it that bleeds in points when cut"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fascia"
       },
       {
         "id": "peritoneum",
@@ -132,12 +169,22 @@
         "role": "critical",
         "points": [
           [
+            -0.02,
             0.0,
+            0.008
+          ],
+          [
+            0.0,
+            0.0,
+            0.0075
+          ],
+          [
+            0.02,
             0.0,
             0.008
           ]
         ],
-        "radius": 0.02,
+        "radius": 0.011,
         "in": "margins",
         "revealAt": 0.85,
         "appearsAs": {
@@ -146,7 +193,8 @@
             "en": "a thin shining layer under the fascia"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fascia"
       },
       {
         "id": "epigastric-artery",
@@ -224,7 +272,7 @@
           0.0,
           0.03
         ],
-        "radius": 0.028,
+        "radius": 0.032,
         "exposure": [
           {
             "structure": "necrotic-fascia",
@@ -248,7 +296,7 @@
           0.0,
           0.018
         ],
-        "radius": 0.021,
+        "radius": 0.024,
         "after": [
           "open-the-wound"
         ],

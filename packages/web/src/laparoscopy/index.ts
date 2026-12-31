@@ -27,6 +27,8 @@ import {
   LinearSRGBColorSpace,
   Mesh,
   MeshBasicMaterial,
+  CircleGeometry,
+  CylinderGeometry,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoToneMapping,
@@ -34,6 +36,7 @@ import {
   PerspectiveCamera,
   PMREMGenerator,
   PropertyBinding,
+  Quaternion,
   Scene,
   SphereGeometry,
   SpotLight,
@@ -50,7 +53,7 @@ import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { noise3, noiseVolume, vesselSheet } from "./noise.js";
-import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, openWound, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
+import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
 import { Picker, type Hit } from "./pick.js";
@@ -85,7 +88,13 @@ const smooth = (a: number, b: number, x: number): number => {
 };
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 
-const TISSUE: Record<LapSceneSpec["organs"][number]["tint"], TissueKind> = { liver: "liver", gallbladder: "gallbladder", bowel: "bowel", stomach: "bowel", plate: "plate", ligament: "fat", tissue: "fat" };
+const TISSUE: Record<LapSceneSpec["organs"][number]["tint"], TissueKind> = { liver: "liver", gallbladder: "gallbladder", bowel: "bowel", stomach: "bowel", plate: "plate", ligament: "fat", tissue: "fat", muscle: "wall", fascia: "plate", gland: "gallbladder" };
+/** A colour over the tissue's own, where the case names what the tissue is. */
+const LOOK_TINT: Partial<Record<LapSceneSpec["organs"][number]["tint"], readonly [number, number, number]>> = {
+  muscle: [1.05, 0.52, 0.46],
+  fascia: [0.93, 0.89, 0.84],
+  gland: [1.0, 0.92, 0.86],
+};
 
 interface Tool {
   id: string;
@@ -235,7 +244,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     view.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     if (spec?.open) {
       // the operating light stands over the wound and off to one side, as it does in theatre
-      lamp.position.copy(home.target).addScaledVector(view.dir, -0.42).addScaledVector(view.up, 0.12);
+      // the theatre lamp is aimed into the wound from over the surgeon's shoulder, so the floor of the wound is lit
+      lamp.position.copy(home.target).addScaledVector(view.dir, -0.42).addScaledVector(view.up, 0.05);
       lamp.target.position.copy(home.target);
       lamp.target.updateMatrixWorld();
       lamp.angle = 0.5;
@@ -249,9 +259,10 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       field.uLamp.value.copy(lamp.position);
       lamp.intensity = 0.5;
       // a theatre is lit all round, so the walls of the wound are never black
-      sky.intensity = 0.3;
+      // the room and the towels throw light back, so nothing in the wound falls to black
+      sky.intensity = 0.62;
       sky.color.setHex(0xfff2ea);
-      sky.groundColor.setHex(0x6b3a30);
+      sky.groundColor.setHex(0x9a6a58);
     } else {
       // the light comes out beside the lens: instruments throw a thin shadow on the tissue
       lamp.position.copy(at).addScaledVector(view.up, 0.0042).addScaledVector(view.right, -0.0016);
@@ -354,6 +365,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const livers: BufferGeometry[] = [];
     for (const o of sp.organs) {
       if (o === body || parts.has(o.id)) continue;
+      if (sp.open && sp.closed) continue; // the wound is closed: the field is the skin over it
       const g = surface(o);
       if (!g) continue;
       if (o.tint === "liver") {
@@ -364,19 +376,21 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           return [0.1 * Math.max(0, 1 - near / 0.012), along(p), 1 - smooth(0.0035, 0.0085, near)];
         });
         organMeshes.set(o.id, solid(g, tissue("liver", { attributes: true }), statics));
-      } else if (o.tint === "plate" && !sp.open) continue; // in the abdomen the plate lies in the bed: drawn with it
-      else if (o.tint === "plate") {
-        // in an open wound the plate is the floor the learner looks at: drawn flat, as it lies
+      } else if ((o.tint === "plate" || o.tint === "fascia") && !sp.open) continue; // in the abdomen the plate lies in the bed: drawn with it
+      else if (o.tint === "plate" || o.tint === "fascia") {
+        // in an open wound the plate is the floor the learner looks at: a layer lying flat, not a lump
+        if (sp.open) flatten(g, sight.to.clone().sub(sight.from).normalize(), 0.34);
         relief(g, 50, 0.0008, 2);
         fieldAttribute(g, () => [0.02, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.34, 0.3, 0.26] as const } : {}) }), statics));
+        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.13, 0.12, 0.12] as const, dull: true } : LOOK_TINT[o.tint] ? { tint: LOOK_TINT[o.tint]! } : {}) }), statics));
       }
       else {
         const hollow = o.tint === "stomach" || o.tint === "bowel";
         if (hollow) settle(g, sight, o.tint === "stomach" ? 0.033 : 0.027, o.tint === "stomach" ? 0.5 : 0.2);
         relief(g, 55, hollow ? 0.0016 : 0.001, 3);
         fieldAttribute(g, () => [0.04, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...(o.dead ? { tint: [0.34, 0.3, 0.26] as const } : {}) }), statics));
+        const paint = o.dead ? ([0.13, 0.12, 0.12] as const) : LOOK_TINT[o.tint];
+        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...(paint ? { tint: paint, dull: true } : {}) }), statics));
       }
     }
     if (gb && body) {
@@ -403,8 +417,17 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           near.radius = Math.max(near.radius, spot.radius);
         } else clusters.push({ at: spot.at.clone(), radius: spot.radius });
       }
-      const below = sp.organs.flatMap((o) => o.points.map((p) => ({ at: v3(p), depth: target.clone().sub(v3(p)).dot(out) })));
-      const holes: { u: number; v: number; ru: number; rv: number; turn: number }[] = [];
+      const axisPre = new Vector3(0, 1, 0).cross(out).normalize();
+      const boundPre = Math.max(...clusters.map((c) => c.at.distanceTo(target) + c.radius));
+      const biggestPre = Math.max(0.02, ...clusters.map((c) => c.radius));
+      const skinOut = Math.max(boundPre * 1.45, biggestPre * 3.2);
+      // how round the part of the body is, across the line of the cuts: the wounds must stay on top of it
+      const curve = Math.max(boundPre * 1.9, skinOut * 1.1);
+      const below = sp.organs.flatMap((o) => o.points.map((p) => ({ at: v3(p), depth: target.clone().sub(v3(p)).dot(out), r: o.radius })));
+      // the skin lies this far above the target; closed, it lies over everything the wound held
+      const over = Math.max(0, ...below.map((b) => b.r - b.depth)) + 0.004;
+      const high = Math.max(0.008, biggestPre * 0.45, sp.closed ? over : 0);
+      const wounds: { at: Vector3; cut: number; stretch: number; along: Vector3 }[] = [];
       for (const c of clusters) {
         const wide = Math.max(0.02, c.radius);
         const mine = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.depth);
@@ -415,27 +438,72 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const along = out.clone().cross(axis).normalize();
         const mineAt = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.at);
         const reach = (dir: Vector3): number => Math.max(wide * 0.5, ...mineAt.map((p) => Math.abs(p.clone().sub(c.at).dot(dir))));
-        const stretch = Math.min(3.2, Math.max(1, (reach(along) + wide * 0.4) / wide));
-        const wound = openWound(c.at, out, wide, up, down, stretch, along);
-        solid(wound.edge, tissue("fat"), statics);
-        solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
-        holes.push({ u: c.at.clone().sub(target).dot(axis), v: c.at.clone().sub(target).dot(along), ru: wide, rv: wide * stretch, turn: 0 });
+        // a cut is long and narrow: it gapes across, and runs the length of what it has to reach
+        const cut = wide * 0.62;
+        const stretch = Math.min(4.5, Math.max(1.4, (reach(along) + wide * 0.4) / cut));
+        /*
+         * The body is round, so a wound away from the middle sits lower. The cut edge has to start exactly
+         * where the skin is, or the picture opens onto nothing at the rim: the wound is built from the skin
+         * plane down to the deepest tissue under it.
+         */
+        const sink = roll(curve, c.at.clone().sub(target).dot(axisPre));
+        const rim = c.at.clone().addScaledVector(out, high - c.at.clone().sub(target).dot(out) - sink);
+        if (!sp.closed) {
+          const wound = openWound(rim, out, cut, 0.0004, high - sink + down, stretch, along);
+          solid(wound.edge, tissue("fat"), statics);
+          solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
+        }
+        wounds.push({ at: rim, cut, stretch, along: along.clone() });
       }
-      // one sheet of skin for the whole field, with an opening for each wound
-      const axis0 = new Vector3(0, 1, 0).cross(out).normalize();
-      const along0 = out.clone().cross(axis0).normalize();
-      const biggest = Math.max(0.02, ...clusters.map((c) => c.radius));
-      const bound = Math.max(...clusters.map((c) => c.at.distanceTo(target) + c.radius));
+      /*
+       * One sheet of skin for the whole field, with an opening for each wound. The sheet is cut flat and then
+       * turned to face the surgeon, so each opening is placed and turned in the sheet's own two directions,
+       * or it would sit beside its wound rather than over it.
+       */
+      const turnTo = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize());
+      const EX = new Vector3(1, 0, 0).applyQuaternion(turnTo);
+      const EZ = new Vector3(0, 0, 1).applyQuaternion(turnTo);
+      // once the wound is closed the skin is whole again, so the sheet has no opening in it
+      const holes = (sp.closed ? [] : wounds).map((w) => {
+        const d = w.at.clone().sub(target);
+        return { u: d.dot(EX), v: -d.dot(EZ), ru: w.cut, rv: w.cut * w.stretch, turn: Math.atan2(-w.along.dot(EX), -w.along.dot(EZ)) };
+      });
       // skin well past the wounds, so the drapes lie at the edge of the picture and not round the wound itself
-      const skinOut = Math.max(bound * 1.2, biggest * 2.8);
+      const biggest = biggestPre;
       const skin = solid(
-        skinSheet(target.clone().addScaledVector(out, Math.max(0.008, biggest * 0.45)), out, skinOut, holes),
+        skinSheet(target.clone().addScaledVector(out, high), out, skinOut, holes, curve),
         tissue("plate", { tint: [1.08, 0.86, 0.78] }),
         statics,
       );
       skin.castShadow = false;
       // one set of towels round the whole field, so that two wounds are not each covered by the other's
-      const drape = solid(drapeRing(target.clone().addScaledVector(out, Math.max(0.008, biggest * 0.4)), out, skinOut * 0.99), drapeMat, statics);
+      // behind it all, the rest of the draped table: the picture never opens onto nothing
+      const far = solid(new CircleGeometry(0.45, 48), drapeMat, statics);
+      far.position.copy(target).addScaledVector(out, -0.3);
+      far.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), out.clone().normalize());
+      far.castShadow = false;
+      far.receiveShadow = false;
+      if (sp.closed) {
+        for (const w of wounds) {
+          const long = w.along.clone().normalize();
+          const across = long.clone().cross(out).normalize();
+          const half = w.cut * w.stretch;
+          const n = Math.max(3, Math.round(half / 0.005));
+          for (let i = -n; i <= n; i++) {
+            const at = w.at.clone().addScaledVector(long, (half * i) / (n + 0.5)).addScaledVector(out, 0.0012);
+            const st = solid(new CylinderGeometry(0.00035, 0.00035, w.cut * 1.05, 7), stitchMat, statics);
+            st.position.copy(at);
+            st.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), across);
+            st.castShadow = false;
+          }
+          // the line of the cut itself, healing under the stitches
+          const line = solid(new CylinderGeometry(0.0007, 0.0007, half * 2, 8), tissue("plate", { tint: [0.86, 0.5, 0.47] }), statics);
+          line.position.copy(w.at).addScaledVector(out, 0.0008);
+          line.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), long);
+          line.castShadow = false;
+        }
+      }
+      const drape = solid(drapeRing(target.clone().addScaledVector(out, high * 0.9), out, skinOut * 0.99, curve), drapeMat, statics);
       drape.castShadow = false;
     } else {
       const wall = solid(abdominalWall(target.clone().add(new Vector3(-0.02, -0.045, -0.022))), tissue("wall"), statics);
@@ -467,7 +535,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const held = gb && nearSpecimen ? [{ g: gb, near: nearSpecimen }] : [];
     inSpecimen = (p) => inside(held, new Vector3().copy(p).sub(displacement(motion, p, 1, along(p), new Vector3())));
 
-    const regions = coverRegions(sp);
+    const regions = sp.open && sp.closed ? [] : coverRegions(sp);
     if (regions.length) {
       const neck: Vector3[] = [];
       if (gb) {
@@ -478,7 +546,16 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         for (let i = 0; i < pos.count; i++) if (p.fromBufferAttribute(pos, i).distanceTo(target) < regions[0].radius * 1.15) { c.add(p); n++; }
         if (n) neck.push(c.divideScalar(n));
       }
-      cover = new Cover({ regions, neck, view: target.clone().sub(home.port).normalize(), mobility });
+      // in an open field the wounds are far apart: one grid over them all, coarse enough to reach, and no
+      // tissue slung from one wound to the next
+      const span = Math.max(0.02, ...regions.map((a) => Math.max(...regions.map((b) => a.centre.distanceTo(b.centre) + a.radius + b.radius))));
+      cover = new Cover({
+        regions,
+        neck,
+        view: target.clone().sub(home.port).normalize(),
+        mobility,
+        ...(sp.open ? { separate: true, cell: Math.max(0.00105, span / 90) } : {}),
+      });
       cover.update(regions, bareTubes(sp));
       cover.tick(10);
       coverMesh = solid(cover.geometry, tissue("fat", { attributes: true }), statics);
@@ -542,6 +619,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const had = new Map([...tubeMeshes].map(([h, t]) => [h, t.clipCount] as const));
     tubeKey = k;
     clearTubes();
+    if (sp.open && sp.closed) return; // closed: the vessels are under the skin, where they belong
     for (const t of sp.tubes) {
       const shape = drawnTube(sp, t);
       const { geometry, curve } = tubeGeometry(shape, mobility, alongSpecimen, flare, view.dir, t.kind === "duct" ? 1 : 0.15, (p) => sp.tubes.some((o) => o !== t && restOf(sp, o.handle).some((q) => q.distanceTo(p) < o.radius + 0.003)));
@@ -602,6 +680,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
 
   /** The towels round an open wound: woven cloth, the green of a theatre. */
   const drapeMat = new MeshStandardMaterial({ color: 0x3f7f76, roughness: 0.95, metalness: 0 });
+  /** The thread the wound is closed with. */
+  const stitchMat = new MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6, metalness: 0 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
   /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
   const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });

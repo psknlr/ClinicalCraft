@@ -257,8 +257,9 @@ vec3 lapColour() {
 `;
 
 /** A tissue material bound to the field's and the motion's uniforms. */
-export function tissueMaterial(kind: TissueKind, field: FieldUniforms, motion: MotionUniforms, o: { mob?: number; along?: number; attributes?: boolean; tint?: readonly [number, number, number]; side?: Side; opacity?: number } = {}): MeshPhysicalMaterial {
-  const mat = new MeshPhysicalMaterial({ color: new Color(1, 1, 1), roughness: 0.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.13, ior: 1.38, side: o.side ?? DoubleSide, transparent: (o.opacity ?? 1) < 1, opacity: o.opacity ?? 1 });
+export function tissueMaterial(kind: TissueKind, field: FieldUniforms, motion: MotionUniforms, o: { mob?: number; along?: number; attributes?: boolean; tint?: readonly [number, number, number]; side?: Side; opacity?: number; dull?: boolean } = {}): MeshPhysicalMaterial {
+  // dead tissue has no shine on it: it is dry and it does not glisten
+  const mat = new MeshPhysicalMaterial({ color: new Color(1, 1, 1), roughness: o.dull ? 0.92 : 0.5, metalness: 0, clearcoat: o.dull ? 0.04 : 1, clearcoatRoughness: o.dull ? 0.8 : 0.13, ior: 1.38, side: o.side ?? DoubleSide, transparent: (o.opacity ?? 1) < 1, opacity: o.opacity ?? 1 });
   mat.envMapIntensity = 0.25;
   const own = { uMob: { value: { x: o.mob ?? 0, y: o.along ?? -1 } }, uGlow: { value: 0 }, uTint: { value: new Vector3(...(o.tint ?? [1, 1, 1])) }, uSeed: { value: new Vector3(KIND_ID[kind] * 7.3, KIND_ID[kind] * 3.1, 0) } };
   mat.userData.own = own;

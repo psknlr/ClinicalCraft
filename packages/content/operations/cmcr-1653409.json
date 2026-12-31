@@ -110,7 +110,8 @@
             "en": "a well defined lump under the skin, about two centimetres, that moves with the fat"
           }
         },
-        "provenance": "published-case"
+        "provenance": "published-case",
+        "looks": "gland"
       },
       {
         "id": "lump-capsule",
@@ -135,7 +136,8 @@
             "en": "a thin shining shell over the lump"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fascia"
       },
       {
         "id": "fat-plane",
@@ -153,7 +155,8 @@
           ]
         ],
         "radius": 0.02,
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fat"
       },
       {
         "id": "deep-fascia",
@@ -179,7 +182,8 @@
             "en": "a pale, tough sheet at the floor of the wound"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fascia"
       },
       {
         "id": "epigastric-vein",

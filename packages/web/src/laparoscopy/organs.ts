@@ -409,7 +409,7 @@ export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) =>
  * The skin of a whole field, with an opening for each wound: one sheet, so that two wounds lie in one skin and
  * nothing shows between them. `holes` are given in the plane of the skin: u across the line of sight, v along it.
  */
-export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: readonly { u: number; v: number; ru: number; rv: number; turn: number }[]): BufferGeometry {
+export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: readonly { u: number; v: number; ru: number; rv: number; turn: number }[], curve = 0): BufferGeometry {
   const shape = new Shape();
   shape.absellipse(0, 0, outer, outer, 0, Math.PI * 2, false, 0);
   for (const h of holes) {
@@ -424,7 +424,8 @@ export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: r
   const v = new Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
-    pos.setY(i, 0.0014 * fbm3(v.x * 70, v.z * 70, 2, 3));
+    // the body is round: the skin falls away to either side of the limb or the belly, so the field reads as a part of a person
+    pos.setY(i, 0.0014 * fbm3(v.x * 70, v.z * 70, 2, 3) - roll(curve, v.x));
   }
   g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize()));
   g.translate(centre.x, centre.y, centre.z);
@@ -432,9 +433,46 @@ export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: r
   return g;
 }
 
-/** The towels round a whole field: a flat ring from `inner` outwards, facing the surgeon. */
-export function drapeRing(centre: Vector3, out: Vector3, inner: number): BufferGeometry {
-  const g = new RingGeometry(inner, inner * 14, 56, 1).rotateX(-Math.PI / 2) as BufferGeometry;
+/**
+ * How far the skin has fallen away `x` to the side of a body of radius `curve`: round the body while it is
+ * in sight, then straight on down the way the body was going, so the towels hang off the side of the limb.
+ */
+/** Squash a surface towards the plane it lies in, so a layer of tissue reads as a layer. */
+export function flatten(g: BufferGeometry, normal: Vector3, by: number): void {
+  const pos = g.getAttribute("position");
+  const n = normal.clone().normalize();
+  const c = new Vector3(), v = new Vector3();
+  for (let i = 0; i < pos.count; i++) c.add(v.fromBufferAttribute(pos, i));
+  c.divideScalar(Math.max(1, pos.count));
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const d = v.clone().sub(c).dot(n);
+    v.addScaledVector(n, -d * (1 - by));
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+}
+
+export function roll(curve: number, x: number): number {
+  if (!curve) return 0;
+  const d = Math.abs(x), knee = curve * 0.86;
+  if (d <= knee) return curve - Math.sqrt(curve * curve - d * d);
+  const at = curve - Math.sqrt(curve * curve - knee * knee);
+  return at + ((d - knee) * knee) / Math.sqrt(curve * curve - knee * knee);
+}
+
+/** The towels round a whole field: a ring from `inner` outwards, following the body, facing the surgeon. */
+export function drapeRing(centre: Vector3, out: Vector3, inner: number, curve = 0): BufferGeometry {
+  const g = new RingGeometry(inner, inner * 6, 56, 14).rotateX(-Math.PI / 2) as BufferGeometry;
+  if (curve) {
+    const pos = g.getAttribute("position");
+    const v = new Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      // the towels hang off the body, but never so far that they fall out of the picture altogether
+      pos.setY(i, -Math.min(roll(curve, v.x), curve * 2.2));
+    }
+  }
   g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize()));
   g.translate(centre.x, centre.y, centre.z);
   g.computeVertexNormals();
@@ -451,7 +489,7 @@ export function openWound(centre: Vector3, out: Vector3, radius: number, up: num
   const spin = along ? Math.atan2(zWorld.clone().cross(along).dot(n0), zWorld.dot(along)) : 0;
   const place = (g: BufferGeometry, at: Vector3): BufferGeometry => {
     if (stretch !== 1) g.scale(1, 1, stretch);
-    if (spin) g.rotateY(-spin);
+    if (spin) g.rotateY(spin);
     g.applyQuaternion(turn);
     g.translate(at.x, at.y, at.z);
     g.computeVertexNormals();

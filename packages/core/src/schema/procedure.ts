@@ -58,6 +58,11 @@ export const StructureSchema = z
     radius: z.number().positive(),
     /** The tissue is dead: black, dull and without spring, and it is drawn that way. */
     dead: z.boolean().default(false),
+    /**
+     * What this tissue looks like, where its kind does not say: muscle is red and fibred, fascia white and
+     * glistening, a gland pale and smooth, fat yellow and lobulated. Left out: drawn by its kind.
+     */
+    looks: z.enum(["muscle", "fascia", "gland", "fat"]).optional(),
     /** Hidden until this region is cleared to `revealAt` (absent: visible once the abdomen is open). */
     in: IdSchema.optional(),
     /** Fraction of `in` cleared at which the structure comes into view (default 0.5). */

@@ -70,37 +70,38 @@
           [
             0.0,
             -0.03,
-            0.025
+            0.0255
           ],
           [
             0.011,
             -0.03,
-            0.022
+            0.023
           ],
           [
             -0.011,
             -0.03,
-            0.022
+            0.023
           ],
           [
             0.0,
             -0.019,
-            0.023
+            0.0235
           ],
           [
             0.0,
             -0.041,
-            0.023
+            0.0235
           ]
         ],
-        "radius": 0.015,
+        "radius": 0.016,
         "appearsAs": {
           "default": {
             "zh-CN": "会阴部一枚可触及的睾丸，表面光滑",
             "en": "a smooth testis lying in the perineum, out of its scrotum"
           }
         },
-        "provenance": "published-case"
+        "provenance": "published-case",
+        "looks": "gland"
       },
       {
         "id": "tunica",
@@ -114,10 +115,20 @@
           [
             0.0,
             -0.03,
-            0.031
+            0.0295
+          ],
+          [
+            0.009,
+            -0.03,
+            0.029
+          ],
+          [
+            -0.009,
+            -0.03,
+            0.029
           ]
         ],
-        "radius": 0.016,
+        "radius": 0.009,
         "parent": "right-testis",
         "appearsAs": {
           "default": {
@@ -125,7 +136,8 @@
             "en": "a shining sheath over the testis"
           }
         },
-        "provenance": "reference"
+        "provenance": "reference",
+        "looks": "fascia"
       },
       {
         "id": "dartos",
@@ -137,13 +149,49 @@
         "role": "organ",
         "points": [
           [
-            0.0,
+            0.025,
             -0.03,
-            0.036
+            0.0305
+          ],
+          [
+            0.0177,
+            -0.0123,
+            0.0305
+          ],
+          [
+            0.0,
+            -0.005,
+            0.0305
+          ],
+          [
+            -0.0177,
+            -0.0123,
+            0.0305
+          ],
+          [
+            -0.025,
+            -0.03,
+            0.0305
+          ],
+          [
+            -0.0177,
+            -0.0477,
+            0.0305
+          ],
+          [
+            -0.0,
+            -0.055,
+            0.0305
+          ],
+          [
+            0.0177,
+            -0.0477,
+            0.0305
           ]
         ],
-        "radius": 0.022,
-        "provenance": "reference"
+        "radius": 0.008,
+        "provenance": "reference",
+        "looks": "muscle"
       },
       {
         "id": "fibrous-bands",
@@ -155,19 +203,35 @@
         "role": "organ",
         "points": [
           [
-            0.0,
+            0.016,
             -0.03,
-            0.017
+            0.0195
+          ],
+          [
+            -0.016,
+            -0.03,
+            0.0195
+          ],
+          [
+            0.0,
+            -0.045,
+            0.0195
+          ],
+          [
+            0.0,
+            -0.015,
+            0.0195
           ]
         ],
-        "radius": 0.018,
+        "radius": 0.008,
         "appearsAs": {
           "default": {
             "zh-CN": "睾丸周围致密的白色纤维带，是伤后十三天形成的",
             "en": "dense white bands round the testis, thirteen days in the making"
           }
         },
-        "provenance": "published-case"
+        "provenance": "published-case",
+        "looks": "fascia"
       },
       {
         "id": "scrotal-septum",
@@ -193,7 +257,8 @@
             "en": "a torn gap in the wall between the two sides of the scrotum"
           }
         },
-        "provenance": "published-case"
+        "provenance": "published-case",
+        "looks": "fascia"
       },
       {
         "id": "vas-deferens",

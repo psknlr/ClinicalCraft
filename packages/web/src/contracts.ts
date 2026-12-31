@@ -357,6 +357,8 @@ export type LapVec3 = [number, number, number];
 export interface LapSceneSpec {
   /** An open operation: the surgeon's own view of the wound, with no scope and no round image edge. */
   open?: boolean;
+  /** The operation is over and the wound is closed: the skin is whole again, with its stitches. */
+  closed?: boolean;
   /** A picture: the abdomen is insufflated and the laparoscope is in. */
   live: boolean;
   /** The scope: at the camera port, looking at the operative target. */
@@ -367,7 +369,7 @@ export interface LapSceneSpec {
     points: LapVec3[];
     radius: number;
     shape: "blob" | "plate" | "band";
-    tint: "liver" | "gallbladder" | "bowel" | "stomach" | "plate" | "ligament" | "tissue";
+    tint: "liver" | "gallbladder" | "bowel" | "stomach" | "plate" | "ligament" | "tissue" | "muscle" | "fascia" | "gland";
     /** Dead tissue: drawn dark and dull, whatever its tint. */
     dead?: boolean;
     /** Drawn translucent: it would otherwise hide the operative target. */

@@ -34,6 +34,11 @@ const TUBULAR = new Set(["duct", "artery", "vein"]);
 
 /** The colour family an organ is drawn in (the operator recognises organs; a duct's identity is never shown). */
 export function organTint(def: ProcedureDefinition, st: Structure): LapSceneSpec["organs"][number]["tint"] {
+  // what the case says this tissue looks like comes first: muscle, fascia, a gland, fat
+  if (st.looks === "muscle") return "muscle";
+  if (st.looks === "fascia") return "fascia";
+  if (st.looks === "gland") return "gland";
+  if (st.looks === "fat") return "tissue";
   if (st.kind === "plate") return "plate";
   if (st.kind === "ligament") return "ligament";
   // `def.specimen` is absent in an operation that removes nothing, and then nothing is the specimen
@@ -182,6 +187,8 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     ? state.ports.flatMap((p) => {
         const site = sites.get(p.site);
         if (!site || !p.instrument || p === scope) return [];
+        // in the open, the surgeon holds what is in use: an instrument that has not worked yet is not in the wound
+        if (def.approach === "open" && !p.tip) return [];
         const diameter = def.instruments.find((i) => i.id === p.instrument)?.diameterMm ?? 5;
         return [{ port: p.site, from: [...site.at] as LapVec3, to: [...(p.tip ?? def.target)] as LapVec3, radius: diameter / 2000, instrument: p.instrument }];
       })
@@ -193,6 +200,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     live,
     camera,
     open: def.approach === "open",
+    closed: state.closed,
     organs,
     tubes,
     tissue,

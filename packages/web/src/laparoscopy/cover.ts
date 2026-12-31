@@ -34,6 +34,11 @@ export interface CoverOptions {
   /** Mobility of a point (0 fixed … 1 moves with the specimen). */
   mobility: (p: Vector3) => number;
   cell?: number;
+  /**
+   * The regions lie in wounds of their own (an open operation): each keeps its own tissue, with no sheet
+   * slung between them and no root running back into the peritoneum.
+   */
+  separate?: boolean;
 }
 
 const CELL = 0.00105;
@@ -125,12 +130,14 @@ export class Cover {
     for (let i = 0; i < regions.length; i++) {
       const r = regions[i];
       bones.push([r.centre, r.centre, r.radius * 0.7, r.radius * 0.7]);
-      if (i) bones.push([regions[0].centre, r.centre, regions[0].radius * 0.68, r.radius * 0.66]);
+      if (i && !this.o.separate) bones.push([regions[0].centre, r.centre, regions[0].radius * 0.68, r.radius * 0.66]);
     }
-    for (const p of neck) bones.push([regions[0].centre, p, regions[0].radius * 0.66, regions[0].radius * 0.4]);
-    // behind, it runs into the peritoneum: a broad root across the line of sight
-    const root = regions[0].centre.clone().addScaledVector(view, 0.016);
-    bones.push([root.clone().add(new Vector3(-0.022, 0.004, 0.002)), root.clone().add(new Vector3(0.012, 0, 0)), 0.0105, 0.009]);
+    if (!this.o.separate) {
+      for (const p of neck) bones.push([regions[0].centre, p, regions[0].radius * 0.66, regions[0].radius * 0.4]);
+      // behind, it runs into the peritoneum: a broad root across the line of sight
+      const root = regions[0].centre.clone().addScaledVector(view, 0.016);
+      bones.push([root.clone().add(new Vector3(-0.022, 0.004, 0.002)), root.clone().add(new Vector3(0.012, 0, 0)), 0.0105, 0.009]);
+    }
     const p = new Vector3();
     this.each((i, x, y, z) => {
       let d = 1;
