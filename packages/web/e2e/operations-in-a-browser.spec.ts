@@ -78,35 +78,37 @@ for (const { id, what } of OPERATIONS) {
 
 test("@operations a pull that is too hard shows as too hard, and the operation records it", async ({ page }) => {
   test.setTimeout(15 * 60_000);
-  const id = "cmcr-33736";
+  // the lump comes out whole or not at all: it is the one thing in these four that a hand can really drag
+  const id = "cmcr-1653409";
   await page.setViewportSize({ width: 1000, height: 700 });
   const wrong = await open(page, id);
   await page.locator("#watch").click();
-  // let the demonstration open the wounds, then take over with the muscle in view
+  // let the demonstration open the wound, then take over with the lump in view
   await expect(page.locator("#stop")).toBeVisible({ timeout: 120_000 });
-  // the first stage is behind us: the skin is open and the muscle is in the wound
   await expect.poll(() => page.locator(".guide .steps i.done").count(), { timeout: 4 * 60_000, intervals: [500] }).toBeGreaterThan(0);
   await expect(page.locator("#stop")).toBeVisible();
   await page.locator("#stop").click();
   await expect(page.locator("#stop")).toHaveCount(0);
   await frames(page, 6);
 
-  // take an instrument in hand: nothing answers to the pointer until the surgeon is holding something
-  const hands = page.locator("[data-hand]");
-  await expect(hands.first()).toBeVisible({ timeout: 60_000 });
+  // forceps in the working hand: a scalpel cuts, it does not hold
+  await page.locator("[data-hand]").first().click();
+  await page.locator('[data-tool="forceps"]').first().click();
+  await expect(page.locator('[data-tool="forceps"]').first()).toHaveAttribute("aria-pressed", "true");
+  await frames(page, 4);
+
+  // find the lump under the pointer
   const box = (await page.locator(".stage-canvas").boundingBox())!;
   let grip: [number, number] | null = null;
-  for (let h = 0; h < (await hands.count()) && !grip; h++) {
-    await hands.nth(h).click();
-    await frames(page, 4);
-    for (let y = 0.26; y < 0.8 && !grip; y += 0.04)
-      for (let x = 0.2; x < 0.82 && !grip; x += 0.035) {
-        await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
-        await frames(page);
-        if (await page.locator(".hud-tip").isVisible()) grip = [box.x + box.width * x, box.y + box.height * y];
-      }
-  }
-  expect(grip, "something in the wound answers to the pointer").not.toBeNull();
+  for (let y = 0.26; y < 0.8 && !grip; y += 0.04)
+    for (let x = 0.2; x < 0.82 && !grip; x += 0.035) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      await frames(page);
+      const tip = page.locator(".hud-tip");
+      if ((await tip.isVisible()) && /lump/i.test((await tip.textContent()) ?? "")) grip = [box.x + box.width * x, box.y + box.height * y];
+    }
+  expect(grip, "the lump answers to the pointer").not.toBeNull();
+
   // drag it the width of the field: the page says, while it is being done, how hard the pull is
   await page.mouse.down();
   const far = box.x + box.width * 0.95;
