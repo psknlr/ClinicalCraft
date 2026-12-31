@@ -50,7 +50,7 @@ import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { noise3, noiseVolume, vesselSheet } from "./noise.js";
-import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, openWound, surfaceOf, undersurface, type Sight } from "./organs.js";
+import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, openWound, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
 import { Picker, type Hit } from "./pick.js";
@@ -247,9 +247,9 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         lamp.shadow.camera.updateProjectionMatrix();
       }
       field.uLamp.value.copy(lamp.position);
-      lamp.intensity = 0.95;
+      lamp.intensity = 0.5;
       // a theatre is lit all round, so the walls of the wound are never black
-      sky.intensity = 0.22;
+      sky.intensity = 0.3;
       sky.color.setHex(0xfff2ea);
       sky.groundColor.setHex(0x6b3a30);
     } else {
@@ -387,20 +387,55 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       for (const id of parts) organMeshes.set(id, mesh);
     }
     if (sp.open) {
-      // an open operation: no cavity round the field, but the wound itself — skin and fat, the cut edge, the drapes
+      /*
+       * An open operation: no cavity round the field, but the wounds themselves — skin and fat, the cut edge, the
+       * floor and the drapes. An operation can have more than one (a fasciotomy has two), so the regions are
+       * gathered into clusters that lie together, and each cluster gets a wound of its own.
+       */
       const out = home.port.clone().sub(target).normalize();
-      const wide = Math.max(0.02, ...(sp.regions ?? []).map((r) => r.radius), ...sp.organs.map((o) => (o.tint === "gallbladder" ? o.radius * 1.8 : 0)));
-      // the floor lies under the deepest thing in the wound, so that what the learner works on is never buried
-      // the rim stands a little above the field, and the floor lies under the deepest thing a hand works on
-      const below = sp.organs.flatMap((o) => o.points.map((p) => target.clone().sub(v3(p)).dot(out)));
-      const up = Math.max(0.008, wide * 0.45);
-      const down = Math.min(wide, Math.max(0.005, ...below.map((d) => d + 0.006)));
-      const wound = openWound(target, out, wide, up, down);
-      const skin = solid(wound.skin, tissue("plate", { tint: [1.08, 0.86, 0.78] }), statics);
+      const spots = (sp.regions ?? []).map((r) => ({ at: v3(r.centre), radius: r.radius }));
+      if (!spots.length) spots.push({ at: target.clone(), radius: 0.025 });
+      const clusters: { at: Vector3; radius: number }[] = [];
+      for (const spot of spots) {
+        const near = clusters.find((c) => c.at.distanceTo(spot.at) < Math.max(c.radius, spot.radius) * 2.2);
+        if (near) {
+          near.at.lerp(spot.at, 0.5);
+          near.radius = Math.max(near.radius, spot.radius);
+        } else clusters.push({ at: spot.at.clone(), radius: spot.radius });
+      }
+      const below = sp.organs.flatMap((o) => o.points.map((p) => ({ at: v3(p), depth: target.clone().sub(v3(p)).dot(out) })));
+      const holes: { u: number; v: number; ru: number; rv: number; turn: number }[] = [];
+      for (const c of clusters) {
+        const wide = Math.max(0.02, c.radius);
+        const mine = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.depth);
+        const up = Math.max(0.008, wide * 0.45);
+        const down = Math.min(wide, Math.max(0.005, ...mine.map((d) => d + 0.006)));
+        // how long the cut is: the spread of what this wound holds, across the line of sight
+        const axis = new Vector3(0, 1, 0).cross(out).normalize();
+        const along = out.clone().cross(axis).normalize();
+        const mineAt = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.at);
+        const reach = (dir: Vector3): number => Math.max(wide * 0.5, ...mineAt.map((p) => Math.abs(p.clone().sub(c.at).dot(dir))));
+        const stretch = Math.min(3.2, Math.max(1, (reach(along) + wide * 0.4) / wide));
+        const wound = openWound(c.at, out, wide, up, down, stretch, along);
+        solid(wound.edge, tissue("fat"), statics);
+        solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
+        holes.push({ u: c.at.clone().sub(target).dot(axis), v: c.at.clone().sub(target).dot(along), ru: wide, rv: wide * stretch, turn: 0 });
+      }
+      // one sheet of skin for the whole field, with an opening for each wound
+      const axis0 = new Vector3(0, 1, 0).cross(out).normalize();
+      const along0 = out.clone().cross(axis0).normalize();
+      const biggest = Math.max(0.02, ...clusters.map((c) => c.radius));
+      const bound = Math.max(...clusters.map((c) => c.at.distanceTo(target) + c.radius));
+      // skin well past the wounds, so the drapes lie at the edge of the picture and not round the wound itself
+      const skinOut = Math.max(bound * 1.2, biggest * 2.8);
+      const skin = solid(
+        skinSheet(target.clone().addScaledVector(out, Math.max(0.008, biggest * 0.45)), out, skinOut, holes),
+        tissue("plate", { tint: [1.08, 0.86, 0.78] }),
+        statics,
+      );
       skin.castShadow = false;
-      solid(wound.edge, tissue("fat"), statics);
-      solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
-      const drape = solid(wound.drape, drapeMat, statics);
+      // one set of towels round the whole field, so that two wounds are not each covered by the other's
+      const drape = solid(drapeRing(target.clone().addScaledVector(out, Math.max(0.008, biggest * 0.4)), out, skinOut * 0.99), drapeMat, statics);
       drape.castShadow = false;
     } else {
       const wall = solid(abdominalWall(target.clone().add(new Vector3(-0.02, -0.045, -0.022))), tissue("wall"), statics);

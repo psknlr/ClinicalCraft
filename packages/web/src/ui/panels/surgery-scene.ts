@@ -108,7 +108,8 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
    * An open operation is seen from over the wound, far enough back that the hands do not fill the picture, and a
    * little away from the hands, so that the view is not straight down the instruments the surgeon holds.
    */
-  const wound = Math.max(0.02, ...def.regions.map((r) => r.radius));
+  // the whole field, which for an operation with two incisions is both of them
+  const wound = Math.max(0.02, ...def.regions.map((r) => len(sub(r.centre, def.target)) + r.radius));
   const hands = def.portSites.map((p) => sub(p.at, def.target)).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
   const away: Vec3 = [-hands[0], -hands[1], 0];
   const over = add(scale(out, 1 / (len(out) || 1)), scale(away, 0.5 / (len(away) || 1)));

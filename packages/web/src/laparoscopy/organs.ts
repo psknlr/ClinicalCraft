@@ -5,7 +5,7 @@
  * are drawn as the pneumoperitoneum, an emptied stomach and head-up tilt leave them — fallen away from the
  * line of sight to the target —, never as a finding about the patient.
  */
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, Quaternion, RingGeometry, SphereGeometry, TubeGeometry, Vector3, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, Path, Quaternion, RingGeometry, Shape, ShapeGeometry, SphereGeometry, TubeGeometry, Vector3, type Object3D } from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { netBuffers, surfaceNets, type Grid } from "./nets.js";
 import { fbm3, noise3 } from "./noise.js";
@@ -405,11 +405,53 @@ export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) =>
  * floor of the wound, and the drapes beyond. `out` points out of the wound toward the surgeon; `radius` is how
  * wide the opening is and `depth` how far the floor lies below the skin (m).
  */
-export function openWound(centre: Vector3, out: Vector3, radius: number, up: number, down: number): { skin: BufferGeometry; edge: BufferGeometry; floor: BufferGeometry; drape: BufferGeometry } {
+/**
+ * The skin of a whole field, with an opening for each wound: one sheet, so that two wounds lie in one skin and
+ * nothing shows between them. `holes` are given in the plane of the skin: u across the line of sight, v along it.
+ */
+export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: readonly { u: number; v: number; ru: number; rv: number; turn: number }[]): BufferGeometry {
+  const shape = new Shape();
+  shape.absellipse(0, 0, outer, outer, 0, Math.PI * 2, false, 0);
+  for (const h of holes) {
+    const path = new Path();
+    path.absellipse(h.u, h.v, h.ru, h.rv, 0, Math.PI * 2, true, h.turn);
+    shape.holes.push(path);
+  }
+  const g = new ShapeGeometry(shape, 64) as BufferGeometry;
+  g.rotateX(-Math.PI / 2);
+  // a little relief, so the skin is not a flat card
+  const pos = g.getAttribute("position");
+  const v = new Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    pos.setY(i, 0.0014 * fbm3(v.x * 70, v.z * 70, 2, 3));
+  }
+  g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize()));
+  g.translate(centre.x, centre.y, centre.z);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** The towels round a whole field: a flat ring from `inner` outwards, facing the surgeon. */
+export function drapeRing(centre: Vector3, out: Vector3, inner: number): BufferGeometry {
+  const g = new RingGeometry(inner, inner * 14, 56, 1).rotateX(-Math.PI / 2) as BufferGeometry;
+  g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize()));
+  g.translate(centre.x, centre.y, centre.z);
+  g.computeVertexNormals();
+  return g;
+}
+
+export function openWound(centre: Vector3, out: Vector3, radius: number, up: number, down: number, stretch = 1, along?: Vector3): { skin: BufferGeometry; edge: BufferGeometry; floor: BufferGeometry; drape: BufferGeometry } {
   const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize());
   const n = out.clone().normalize();
   const lift = centre.clone().addScaledVector(n, up);
+  // an incision is longer than it is wide: the wound is stretched along the cut, which lies at `spin` in its plane
+  const zWorld = new Vector3(0, 0, 1).applyQuaternion(turn);
+  const n0 = out.clone().normalize();
+  const spin = along ? Math.atan2(zWorld.clone().cross(along).dot(n0), zWorld.dot(along)) : 0;
   const place = (g: BufferGeometry, at: Vector3): BufferGeometry => {
+    if (stretch !== 1) g.scale(1, 1, stretch);
+    if (spin) g.rotateY(-spin);
     g.applyQuaternion(turn);
     g.translate(at.x, at.y, at.z);
     g.computeVertexNormals();
