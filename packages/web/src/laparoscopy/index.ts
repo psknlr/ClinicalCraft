@@ -50,7 +50,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { LapSceneSpec, LapVec3, LaparoscopeApi, LaparoscopeOptions } from "../contracts.js";
 import { Cover, type CoverRegion } from "./cover.js";
 import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
-import { Hand } from "./hands.js";
+import { grasps, Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
@@ -967,7 +967,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const hit = picker.at(camera, u, v);
     if (hit?.target.kind === "organ") hit.target = { kind: "organ", id: partOf(hit.target.id, hit.rest) };
     // a grasper closed on the fat over the specimen holds the specimen
-    else if (hit?.target.kind === "cover" && holding() === "grasper" && spec?.specimen && overSpecimen(hit.rest) < 0.0115) hit.target = { kind: "organ", id: partOf(spec.specimen.id, hit.rest) };
+    else if (hit?.target.kind === "cover" && grasps(holding()) && spec?.specimen && overSpecimen(hit.rest) < 0.0115) hit.target = { kind: "organ", id: partOf(spec.specimen.id, hit.rest) };
     return hit;
   }
 
@@ -1005,7 +1005,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       return;
     }
     if (pointer.inside) {
-      const pulling = hand.core.working && t.id === "grasper";
+      const pulling = hand.core.working && grasps(t.id);
       const hit = pulling ? null : hitAt(pointer.x, pointer.y);
       if (hit) handDepth += (hit.depth - handDepth) * (hand.core.working ? ease(12, dt) : 1);
       const at = pointAt(pointer.x, pointer.y, handDepth, new Vector3());
@@ -1074,7 +1074,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       if (hit) handDepth = hit.depth;
       const port = hand.host.port();
       // a grasper takes a new hold where it is pressed
-      if (port && toolset.get(port)?.id === "grasper" && hit?.target.kind === "organ") grabs.delete(port);
+      if (port && grasps(toolset.get(port)?.id) && hit?.target.kind === "organ") grabs.delete(port);
       hand.core.press(hit, pointAt(pointer.x, pointer.y, handDepth, new Vector3()), pointer.x, pointer.y);
     }
   };

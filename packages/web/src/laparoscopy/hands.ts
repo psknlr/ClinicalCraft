@@ -19,8 +19,16 @@ const STROKE_S = 0.85;
 /** Holding times (s) for what is done to a duct or vessel, and for suction. */
 export const HOLD_S: Record<string, number> = { isolate: 0.9, clip: 0.35, divide: 0.4, coagulate: 0.8, suction: 0.8, irrigate: 0.8, organ: 0.6, image: 0.8 };
 
-const GRASPS = new Set(["grasper"]);
-const DISSECTS = new Set(["maryland", "hook", "scissors"]);
+/**
+ * What takes hold of tissue and what cuts with a stroke, in both kinds of operation: a laparoscopic grasper and
+ * an open forceps hold, a retractor holds tissue aside; the hook, the Maryland and the scissors dissect, and so
+ * do the scalpel and the diathermy pencil in an open wound.
+ */
+const GRASPS = new Set(["grasper", "forceps", "retractor"]);
+const DISSECTS = new Set(["maryland", "hook", "scissors", "scalpel", "diathermy"]);
+
+/** Does this instrument take hold of tissue (so that a drag pulls it)? */
+export const grasps = (instrument: string | null | undefined): boolean => GRASPS.has(instrument ?? "");
 
 export function pullForce(length: number): "gentle" | "firm" | "excessive" {
   return length < FORCE_AT.firm ? "gentle" : length < FORCE_AT.excessive ? "firm" : "excessive";

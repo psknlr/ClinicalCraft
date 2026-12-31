@@ -6,6 +6,7 @@
  */
 import type { FieldView, InstrumentId, ProcedureDefinition, ProcedureOp } from "@clinicalcraft/core";
 import type { LapGesture, LapHands, LapHandState, LaparoscopeApi } from "../../contracts.js";
+import { grasps } from "../../laparoscopy/hands.js";
 import { ct, tr } from "../../i18n/index.js";
 import { h, mount } from "../dom.js";
 import { activePort, ENERGY_INSTRUMENTS, gestureOp, label } from "./surgery-controls.js";
@@ -164,7 +165,7 @@ export function surgeryHud(host: SurgeryHudHost): SurgeryHud {
     }
     const organ = v?.organs.find((o) => o.id === over.id);
     if (now === "retrieval-bag") return v?.specimen === "detached" ? tr("surgery.hud.tip.bag") : "";
-    return organ ? (now === "grasper" ? tr("surgery.hud.tip.grasp", { what: ct(organ.name) }) : ct(organ.name)) : "";
+    return organ ? (grasps(now) ? tr("surgery.hud.tip.grasp", { what: ct(organ.name) }) : ct(organ.name)) : "";
   }
 
   const at = (e: HTMLElement, s: LapHandState, dx: number, dy: number): void => {
