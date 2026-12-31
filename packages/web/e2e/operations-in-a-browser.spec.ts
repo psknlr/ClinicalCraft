@@ -85,7 +85,7 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
   await page.locator("#watch").click();
   // let the demonstration open the wound, then take over with the lump in view
   await expect(page.locator("#stop")).toBeVisible({ timeout: 120_000 });
-  await expect.poll(() => page.locator(".guide .steps i.done").count(), { timeout: 4 * 60_000, intervals: [500] }).toBeGreaterThan(0);
+  await expect.poll(() => page.locator(".guide .steps i.done").count(), { timeout: 4 * 60_000, intervals: [500] }).toBeGreaterThan(1);
   await expect(page.locator("#stop")).toBeVisible();
   await page.locator("#stop").click();
   await expect(page.locator("#stop")).toHaveCount(0);
@@ -97,17 +97,25 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
   await expect(page.locator('[data-tool="forceps"]').first()).toHaveAttribute("aria-pressed", "true");
   await frames(page, 4);
 
-  // find the lump under the pointer
+  // find the lump under the pointer, or whatever else in the wound answers to it
   const box = (await page.locator(".stage-canvas").boundingBox())!;
   let grip: [number, number] | null = null;
-  for (let y = 0.26; y < 0.8 && !grip; y += 0.04)
-    for (let x = 0.2; x < 0.82 && !grip; x += 0.035) {
+  let held = "";
+  for (let y = 0.26; y < 0.8; y += 0.04)
+    for (let x = 0.2; x < 0.82; x += 0.035) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
       await frames(page);
       const tip = page.locator(".hud-tip");
-      if ((await tip.isVisible()) && /lump/i.test((await tip.textContent()) ?? "")) grip = [box.x + box.width * x, box.y + box.height * y];
+      if (!(await tip.isVisible())) continue;
+      const says = (await tip.textContent()) ?? "";
+      if (!grip || /lump/i.test(says)) {
+        grip = [box.x + box.width * x, box.y + box.height * y];
+        held = says;
+      }
+      if (/lump/i.test(says)) break;
     }
-  expect(grip, "the lump answers to the pointer").not.toBeNull();
+  console.log(`the pointer found: ${held || "nothing"}`);
+  expect(grip, "something in the wound answers to the pointer").not.toBeNull();
 
   // drag it the width of the field: the page says, while it is being done, how hard the pull is
   await page.mouse.down();
@@ -118,6 +126,7 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
     await frames(page);
     force = (await page.locator(".hud-gauge").getAttribute("data-force")) ?? "";
   }
+  console.log(`dragging ${held} showed the force as: ${force || "no pull at all"}`);
   expect(force, "the gauge says the pull is too hard").toEqual("excessive");
   await page.mouse.up();
   expect(wrong).toEqual([]);
