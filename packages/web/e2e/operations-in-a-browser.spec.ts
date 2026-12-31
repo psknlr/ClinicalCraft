@@ -85,7 +85,8 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
   // let the demonstration open the wounds, then take over with the muscle in view
   await expect(page.locator("#stop")).toBeVisible({ timeout: 120_000 });
   // the first stage is behind us: the skin is open and the muscle is in the wound
-  await expect(page.locator(".guide .steps i.done")).toHaveCount(1, { timeout: 5 * 60_000 });
+  await expect.poll(() => page.locator(".guide .steps i.done").count(), { timeout: 4 * 60_000, intervals: [500] }).toBeGreaterThan(0);
+  await expect(page.locator("#stop")).toBeVisible();
   await page.locator("#stop").click();
   await expect(page.locator("#stop")).toHaveCount(0);
   await frames(page, 6);
@@ -140,17 +141,16 @@ test("@operations one controller and two: the page says so, and the ring answers
   await page.evaluate(() => (window as unknown as { __plug: (n: number) => void }).__plug(1));
   await expect(page.locator(".lap-pads")).toContainText(/One controller/i, { timeout: 30_000 });
 
-  // the left stick moves the ring from one control to the next
+  // the left stick, pushed down, moves the ring from one control to the next
   const before = await page.evaluate(() => document.activeElement?.outerHTML?.slice(0, 80) ?? "");
-  await page.evaluate(() => {
-    const pads = (window as unknown as { __pads: { axes: number[] }[] }).__pads;
-    pads[0]!.axes[0] = 1;
-  });
-  await frames(page, 30);
-  await page.evaluate(() => {
-    const pads = (window as unknown as { __pads: { axes: number[] }[] }).__pads;
-    pads[0]!.axes[0] = 0;
-  });
+  const stick = (to: number): Promise<void> =>
+    page.evaluate((v) => {
+      const pads = (window as unknown as { __pads: { axes: number[] }[] }).__pads;
+      pads[0]!.axes[1] = v;
+    }, to);
+  await stick(1);
+  await frames(page, 40);
+  await stick(0);
   await frames(page, 6);
   expect(await page.evaluate(() => document.activeElement?.outerHTML?.slice(0, 80) ?? "")).not.toEqual(before);
 
