@@ -103,7 +103,15 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
   const scopeAt = scope ? sites.get(scope.site)?.at : undefined;
   // an open operation has no scope: the picture is the surgeon's own view, from above the wound
   const out = def.portSites.map((p) => p.normal ?? ([0, 0, 1] as Vec3)).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
-  const eye = def.approach === "open" ? (add(def.target, scale(out, 0.3 / (len(out) || 1))) as Vec3) : undefined;
+  /*
+   * An open operation is seen from over the wound, far enough back that the hands do not fill the picture, and a
+   * little away from the hands, so that the view is not straight down the instruments the surgeon holds.
+   */
+  const wound = Math.max(0.02, ...def.regions.map((r) => r.radius));
+  const hands = def.portSites.map((p) => sub(p.at, def.target)).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
+  const away: Vec3 = [-hands[0], -hands[1], 0];
+  const over = add(scale(out, 1 / (len(out) || 1)), scale(away, 0.5 / (len(away) || 1)));
+  const eye = def.approach === "open" ? (add(def.target, scale(over, (wound * 6) / (len(over) || 1))) as Vec3) : undefined;
   const at = scopeAt ?? eye;
   const live = field.inView && !!at;
   const camera = live && at ? { at: [...at] as LapVec3, target: [...def.target] as LapVec3, up: viewUp(at, def.target) } : null;
@@ -179,6 +187,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
   return {
     live,
     camera,
+    open: def.approach === "open",
     organs,
     tubes,
     tissue,

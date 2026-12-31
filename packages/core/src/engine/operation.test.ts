@@ -10,7 +10,7 @@ import type { CaseDefinition } from "../schema/case.js";
 import type { ProcedureOp } from "../schema/procedure.js";
 import { createSession, reduce } from "./reducer.js";
 import { parseCase } from "./parse.js";
-import { operationIssues, withOperation } from "./operation.js";
+import { operationIssues, pathIssues, withOperation } from "./operation.js";
 import { procedureStateOf } from "./procedure/state.js";
 import { checkCaseIntegrity } from "./integrity.js";
 
@@ -133,5 +133,30 @@ describe("the lump above the pubic bone, taken out by hand", () => {
     const { field } = play([...open, ...Array.from({ length: 5 }, () => ({ op: "dissect", port: "surgeon-right", region: "around-lump", energy: true }) as ProcedureOp)]);
     expect(field.injuries.map((i) => i.structure)).toContain("ilioinguinal-nerve");
     expect(field.unsafe.some((u) => u.code === "energy-near-hidden-hazard")).toBe(true);
+  });
+});
+
+describe("the path the operation is measured against", () => {
+  const m = OperationModelSchema.parse(json("operations/cmcr-1653409.json"));
+
+  it("plays from the start with nothing refused, nothing hurt and nothing left behind", () => {
+    expect(pathIssues(m)).toEqual([]);
+  });
+
+  it("is refused when it hurts something", () => {
+    const rough = { ...m, path: [...m.path.slice(0, 10), { op: "retract" as const, port: "surgeon-left", structure: "lump", direction: ["anterior" as const], force: "excessive" as const }, ...m.path.slice(10)] };
+    expect(pathIssues(OperationModelSchema.parse(rough)).join(" ")).toMatch(/hurts something/);
+  });
+
+  it("is refused when its safety pause states what the field does not show", () => {
+    const liar = {
+      ...m,
+      path: m.path.map((op) => (op.op === "safety-pause" ? { ...op, claims: { ...op.claims, "off-the-floor": false } } : op)),
+    };
+    expect(pathIssues(OperationModelSchema.parse(liar)).join(" ")).toMatch(/does not show/);
+  });
+
+  it("is refused when it never closes", () => {
+    expect(pathIssues(OperationModelSchema.parse({ ...m, path: m.path.filter((op) => op.op !== "close") })).join(" ")).toMatch(/never closes/);
   });
 });

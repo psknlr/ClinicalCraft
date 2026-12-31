@@ -355,6 +355,8 @@ export type LapVec3 = [number, number, number];
  * are keyed by their handle ("T1"…) — never by a structure id or name.
  */
 export interface LapSceneSpec {
+  /** An open operation: the surgeon's own view of the wound, with no scope and no round image edge. */
+  open?: boolean;
   /** A picture: the abdomen is insufflated and the laparoscope is in. */
   live: boolean;
   /** The scope: at the camera port, looking at the operative target. */

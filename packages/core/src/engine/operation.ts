@@ -2,6 +2,7 @@
 import type { CaseDefinition } from "../schema/case.js";
 import { OperationModelSchema, type OperationModel } from "../schema/operation.js";
 import type { LocalizedText } from "../i18n.js";
+import { createProcedureState, observeField, operate, resolveProcedure } from "./procedure/index.js";
 
 /** Shown wherever the operation is shown. */
 export const OPERATION_NOTE = {
@@ -31,6 +32,34 @@ export function operationIssues(c: CaseDefinition, m: OperationModel): string[] 
   const known = new Set(m.procedure.instruments.map((i) => i.id));
   if (!known.size) out.push("the operation lists no instruments");
   if (m.procedure.approach === "open" && m.procedure.instruments.some((i) => i.id === "laparoscope")) out.push("an open operation has no laparoscope");
+  out.push(...pathIssues(m));
+  return out;
+}
+
+/**
+ * What does not hold about the operation's own path: played from the start of the operation, nothing may be
+ * refused, nothing hurt and nothing left open, because this is the path a learner is shown and measured against.
+ */
+export function pathIssues(m: OperationModel): string[] {
+  if (!m.path.length) return [];
+  const def = resolveProcedure(m.procedure, null);
+  let state = createProcedureState(), minutes = 0;
+  for (const [i, op] of m.path.entries()) {
+    const r = operate(def, state, op, minutes);
+    if (r.rejected) return [`step ${i + 1} of its own path (${op.op}) is refused: ${r.rejected.message}`];
+    state = r.state;
+    minutes += r.minutes;
+  }
+  const out: string[] = [];
+  for (const p of state.pauses) {
+    const said = Object.entries(p.claims).filter(([k, val]) => p.truth[k] !== val);
+    if (said.length) out.push(`at its own safety pause it states what the field does not show: ${said.map(([k]) => k).join(", ")}`);
+  }
+  if (state.injuries.length) out.push(`its own path hurts something: ${state.injuries.map((x) => `${x.kind} (${x.structure})`).join(", ")}`);
+  if (state.unsafe.length) out.push(`its own path does something unsafe: ${state.unsafe.map((x) => x.code).join(", ")}`);
+  const v = observeField(def, state);
+  if (def.specimen && v.specimen !== "extracted") out.push(`its own path leaves the ${def.specimen} ${v.specimen ?? "where it was"}`);
+  if (!state.closed) out.push("its own path never closes");
   return out;
 }
 

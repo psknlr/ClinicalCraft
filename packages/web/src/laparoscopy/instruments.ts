@@ -3,29 +3,7 @@
  * working end of each — jaws that open and close, a hook, a loaded clip applier, scissors, suction, a
  * retrieval bag. Built in code (no asset). The working end points along +z with its tip at the origin.
  */
-import {
-  BoxGeometry,
-  BufferGeometry,
-  CapsuleGeometry,
-  CatmullRomCurve3,
-  CylinderGeometry,
-  DoubleSide,
-  ExtrudeGeometry,
-  Float32BufferAttribute,
-  Group,
-  LatheGeometry,
-  Matrix4,
-  Mesh,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  Quaternion,
-  Shape,
-  TorusGeometry,
-  TubeGeometry,
-  Vector2,
-  Vector3,
-  type Material,
-} from "three";
+import { BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Shape, TorusGeometry, TubeGeometry, Vector2, Vector3, type Material } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export interface InstrumentModel {
@@ -177,6 +155,43 @@ export function buildInstrument(id: string, radius: number): InstrumentModel {
       add(bag.translate(0, 0, -0.004), film).castShadow = false;
       add(new CylinderGeometry(radius * 0.4, radius * 0.4, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0, -0.027), steel).name = "rod";
       neck = 0.033;
+      break;
+    }
+    case "scalpel": {
+      // a number 15 blade on its handle: the belly of the blade curves, the back is straight
+      const blade = new Shape();
+      blade.moveTo(0, 0);
+      blade.lineTo(0.0165, 0.0006);
+      blade.quadraticCurveTo(0.013, -0.0042, 0, -0.0038);
+      const g = new ExtrudeGeometry(blade, { depth: 0.00042, bevelEnabled: true, bevelSize: 0.00018, bevelThickness: 0.00016, bevelSegments: 2 });
+      g.rotateY(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, -0.0165);
+      add(g.rotateX(Math.PI / 2), steel);
+      add(new BoxGeometry(radius * 1.5, radius * 0.7, 0.016).translate(0, 0, 0.0075), steel);
+      neck = 0.001;
+      break;
+    }
+    case "forceps":
+      // toothed tissue forceps: two straight tines that meet at a point
+      pair(0.026, () => jawGeometry(0.026, radius * 0.5, radius * 0.22, { teeth: true, blunt: 0.05, curve: 0 }), 0.22);
+      break;
+    case "needle-holder":
+      // short, heavy jaws that hold a needle without turning it
+      pair(0.013, () => jawGeometry(0.013, radius * 0.9, radius * 0.75, { blunt: 0.85, curve: 0 }), 0.3);
+      break;
+    case "retractor": {
+      // a Langenbeck: a flat blade bent square to its handle, holding the wound open
+      add(new BoxGeometry(radius * 3.4, 0.0012, 0.022).translate(0, 0, -0.011), steel);
+      add(new BoxGeometry(radius * 3.4, 0.0012, 0.0022).translate(0, -0.0012, -0.0215), steel);
+      add(new BoxGeometry(radius * 2.4, radius * 0.9, 0.02).translate(0, 0, 0.009), steel);
+      neck = 0.001;
+      break;
+    }
+    case "diathermy": {
+      // a pencil with a flat blade tip: it glows as it is used
+      add(new BoxGeometry(radius * 0.5, 0.0016, 0.012).translate(0, 0, -0.006), hot);
+      add(new CylinderGeometry(radius * 0.55, radius * 0.75, 0.01, 24).rotateX(Math.PI / 2).translate(0, 0, 0.0045), steel);
+      add(new CylinderGeometry(radius * 0.8, radius * 0.8, 0.022, 24).rotateX(Math.PI / 2).translate(0, 0, 0.02), new MeshPhysicalMaterial({ color: 0x2f70c0, roughness: 0.4, clearcoat: 0.7 }));
+      neck = 0.001;
       break;
     }
     default:

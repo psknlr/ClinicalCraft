@@ -28,6 +28,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  MeshStandardMaterial,
   NoToneMapping,
   PCFSoftShadowMap,
   PerspectiveCamera,
@@ -49,7 +50,7 @@ import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { noise3, noiseVolume, vesselSheet } from "./noise.js";
-import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, surfaceOf, undersurface, type Sight } from "./organs.js";
+import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, openWound, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
 import { Picker, type Hit } from "./pick.js";
@@ -65,6 +66,8 @@ const SCOPE_RANGE = [0.18, 0.62] as const;
 /** Orbit limit about the scope's own view (radians). */
 const ORBIT = 0.3;
 const FOV = 58;
+/** The eye over an open wound sees a narrower field than a scope inside the abdomen. */
+const OPEN_FOV = 25;
 /** Reach of a pull through tissue still attached, and once the specimen is free (m). */
 const PULL_REACH = 0.026;
 const PULL_REACH_FREE = 0.06;
@@ -151,7 +154,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   lamp.shadow.bias = -0.0012;
   lamp.shadow.normalBias = 0.002;
   lamp.shadow.radius = 3;
-  scene.add(lamp, lamp.target, new HemisphereLight(0xffd6c6, 0x401008, 0.03));
+  const sky = new HemisphereLight(0xffd6c6, 0x401008, 0.03);
+  scene.add(lamp, lamp.target, sky);
   const environment = cavityLight(renderer);
   scene.environment = environment;
   const tissue = (kind: TissueKind, o: Parameters<typeof tissueMaterial>[3] = {}) => {
@@ -229,13 +233,34 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     view.dir.set(0, 0, -1).applyQuaternion(camera.quaternion);
     view.right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     view.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-    // the light comes out beside the lens: instruments throw a thin shadow on the tissue
-    lamp.position.copy(at).addScaledVector(view.up, 0.0042).addScaledVector(view.right, -0.0016);
-    lamp.target.position.copy(at).addScaledVector(view.dir, 0.08).addScaledVector(view.up, 0.0042);
-    lamp.target.updateMatrixWorld();
-    field.uLamp.value.copy(lamp.position);
-    // the camera's own exposure: the same brightness at the target however near the scope is
-    lamp.intensity = 0.82 * Math.pow(Math.max(0.03, at.distanceTo(home.target)), 2);
+    if (spec?.open) {
+      // the operating light stands over the wound and off to one side, as it does in theatre
+      lamp.position.copy(home.target).addScaledVector(view.dir, -0.42).addScaledVector(view.up, 0.12);
+      lamp.target.position.copy(home.target);
+      lamp.target.updateMatrixWorld();
+      lamp.angle = 0.5;
+      lamp.penumbra = 0.6;
+      // the theatre light stands well back: the shadow camera has to reach that far, or the field goes dark
+      if (lamp.shadow.camera.far < 1) {
+        lamp.shadow.camera.near = 0.05;
+        lamp.shadow.camera.far = 1.4;
+        lamp.shadow.camera.updateProjectionMatrix();
+      }
+      field.uLamp.value.copy(lamp.position);
+      lamp.intensity = 0.95;
+      // a theatre is lit all round, so the walls of the wound are never black
+      sky.intensity = 0.22;
+      sky.color.setHex(0xfff2ea);
+      sky.groundColor.setHex(0x6b3a30);
+    } else {
+      // the light comes out beside the lens: instruments throw a thin shadow on the tissue
+      lamp.position.copy(at).addScaledVector(view.up, 0.0042).addScaledVector(view.right, -0.0016);
+      lamp.target.position.copy(at).addScaledVector(view.dir, 0.08).addScaledVector(view.up, 0.0042);
+      lamp.target.updateMatrixWorld();
+      field.uLamp.value.copy(lamp.position);
+      // the camera's own exposure: the same brightness at the target however near the scope is
+      lamp.intensity = 0.82 * Math.pow(Math.max(0.03, at.distanceTo(home.target)), 2);
+    }
   }
 
   /* ---------------- the cavity and the organs (once a case) ---------------- */
@@ -339,7 +364,13 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           return [0.1 * Math.max(0, 1 - near / 0.012), along(p), 1 - smooth(0.0035, 0.0085, near)];
         });
         organMeshes.set(o.id, solid(g, tissue("liver", { attributes: true }), statics));
-      } else if (o.tint === "plate") continue; // the plate lies in the bed: drawn with it
+      } else if (o.tint === "plate" && !sp.open) continue; // in the abdomen the plate lies in the bed: drawn with it
+      else if (o.tint === "plate") {
+        // in an open wound the plate is the floor the learner looks at: drawn flat, as it lies
+        relief(g, 50, 0.0008, 2);
+        fieldAttribute(g, () => [0.02, -1, 0]);
+        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true }), statics));
+      }
       else {
         const hollow = o.tint === "stomach" || o.tint === "bowel";
         if (hollow) settle(g, sight, o.tint === "stomach" ? 0.033 : 0.027, o.tint === "stomach" ? 0.5 : 0.2);
@@ -355,12 +386,26 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       organMeshes.set(body.id, mesh);
       for (const id of parts) organMeshes.set(id, mesh);
     }
-    const wall = solid(abdominalWall(target.clone().add(new Vector3(-0.02, -0.045, -0.022))), tissue("wall"), statics);
-    wall.castShadow = false;
-    solid(omentum(target, sight), tissue("fat"), statics);
-    const sheet = backdrop(target, target.clone().sub(home.port).normalize(), home.up);
-    fieldAttribute(sheet, (p) => [0, -1, 0.85 + 0.3 * noise3(p.x * 40, p.y * 40, p.z * 40)]);
-    solid(sheet, tissue("fat", { attributes: true, tint: [0.5, 0.3, 0.27] }), statics);
+    if (sp.open) {
+      // an open operation: no cavity round the field, but the wound itself — skin and fat, the cut edge, the drapes
+      const out = home.port.clone().sub(target).normalize();
+      const wide = Math.max(0.02, ...(sp.regions ?? []).map((r) => r.radius), ...sp.organs.map((o) => (o.tint === "gallbladder" ? o.radius * 1.8 : 0)));
+      const deep = Math.max(0.012, wide * 0.8);
+      const wound = openWound(target, out, wide, deep);
+      const skin = solid(wound.skin, tissue("plate", { tint: [1.08, 0.86, 0.78] }), statics);
+      skin.castShadow = false;
+      solid(wound.edge, tissue("fat"), statics);
+      solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
+      const drape = solid(wound.drape, drapeMat, statics);
+      drape.castShadow = false;
+    } else {
+      const wall = solid(abdominalWall(target.clone().add(new Vector3(-0.02, -0.045, -0.022))), tissue("wall"), statics);
+      wall.castShadow = false;
+      solid(omentum(target, sight), tissue("fat"), statics);
+      const sheet = backdrop(target, target.clone().sub(home.port).normalize(), home.up);
+      fieldAttribute(sheet, (p) => [0, -1, 0.85 + 0.3 * noise3(p.x * 40, p.y * 40, p.z * 40)]);
+      solid(sheet, tissue("fat", { attributes: true, tint: [0.5, 0.3, 0.27] }), statics);
+    }
 
     const nearLiver = livers.map((g) => nearestTo(g, 0.012));
     mobility = (p) => {
@@ -516,7 +561,11 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
 
   /* ---------------- instruments ---------------- */
 
+  /** The towels round an open wound: woven cloth, the green of a theatre. */
+  const drapeMat = new MeshStandardMaterial({ color: 0x3f7f76, roughness: 0.95, metalness: 0 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
+  /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
+  const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });
 
   /** Where a shaft seems to come from: its port, swung clear of an organ it would otherwise pass through. */
   function clearLine(port: Vector3, tip: Vector3, holds: boolean): Vector3 {
@@ -546,7 +595,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       if (!t) {
         const root = new Group();
         const m = buildInstrument(s.instrument, s.radius);
-        const shaft = new Mesh(shaftGeometry(s.radius), shaftMat);
+        const shaft = new Mesh(shaftGeometry(s.radius), sp.open ? handMat : shaftMat);
         shaft.castShadow = true;
         root.add(m.group, shaft);
         tools.add(root);
@@ -578,8 +627,10 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       t.root.position.copy(t.tip);
       const back = tmpA.copy(t.from).sub(t.tip);
       aim(t.root, tmpB.copy(back).negate(), view.up);
-      t.shaft.position.z = -t.model.neck - Math.max(0.01, back.length());
-      t.shaft.scale.z = Math.max(0.01, back.length());
+      // a hand instrument is held near its tip: only the first few centimetres are drawn, not a trocar's whole shaft
+      const drawn = spec?.open ? Math.min(back.length(), 0.03) : back.length();
+      t.shaft.position.z = -t.model.neck - Math.max(0.01, drawn);
+      t.shaft.scale.z = Math.max(0.01, drawn);
       t.model.setOpen(t.open);
       t.model.setHeat(t.heat);
     }
@@ -957,7 +1008,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     renderer.setSize(Math.round(w * density), Math.round(h * density), false);
     chain.resize(w * density, h * density);
     camera.aspect = w / h;
-    camera.fov = w / h < 1 ? Math.min(78, FOV / Math.sqrt(w / h)) : FOV;
+    const fov = spec?.open ? OPEN_FOV : FOV;
+    camera.fov = w / h < 1 ? Math.min(78, fov / Math.sqrt(w / h)) : fov;
     camera.updateProjectionMatrix();
   };
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
@@ -1113,7 +1165,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
 
   function draw(): void {
     placeLabels();
-    chain.render(scene, camera, { exposure: 1, blood: fluid.lens, fog: Math.min(0.26, particles.smoking * 0.3), smear: 0, time: life.t });
+    chain.render(scene, camera, { exposure: spec?.open ? 0.72 : 1, blood: fluid.lens, fog: Math.min(0.26, particles.smoking * 0.3), smear: 0, time: life.t, round: spec?.open ? 0 : 1 });
   }
 
   function frame(): void {
@@ -1209,6 +1261,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       shadowOf.still.dispose();
       shadowOf.moving.dispose();
       shaftMat.dispose();
+      handMat.dispose();
+      drapeMat.dispose();
       model?.traverse((c) => (c as Mesh).geometry?.dispose());
       renderer.dispose();
       // a fresh canvas per window: release its WebGL context now, not at GC time (Chrome keeps ~16)

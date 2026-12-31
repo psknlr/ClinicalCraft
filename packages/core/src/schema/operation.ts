@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import { IdSchema, LocalizedTextSchema } from "./common.js";
-import { ProcedureDefinitionSchema } from "./procedure.js";
+import { ProcedureDefinitionSchema, ProcedureOpSchema } from "./procedure.js";
 import { PatternSourceSchema } from "./patterns.js";
 
 export const OPERATION_SCHEMA_ID = "clinicalcraft/operation@1";
@@ -30,6 +30,13 @@ export const OperationModelSchema = z
     /** What the case itself records that the operation follows from (ids of its findings, tests and treatments). */
     fits: z.array(IdSchema).max(12).default([]),
     procedure: ProcedureDefinitionSchema,
+    /**
+     * The operation done well, step by step: the path a learner is shown and measured against. It must play from
+     * the start of the operation with nothing refused, nothing hurt and nothing left open, and the engine checks
+     * that it does (engine/operation.ts). The first steps of it — the plan, the gas, the instruments — are what a
+     * page that begins in the middle of an operation opens with.
+     */
+    path: z.array(ProcedureOpSchema).max(80).default([]),
   })
   .strict();
 export type OperationModel = z.infer<typeof OperationModelSchema>;

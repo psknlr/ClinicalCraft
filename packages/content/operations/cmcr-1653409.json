@@ -149,10 +149,10 @@
           [
             0.015,
             0.045,
-            0.048
+            0.044
           ]
         ],
-        "radius": 0.05,
+        "radius": 0.02,
         "provenance": "reference"
       },
       {
@@ -170,7 +170,7 @@
             0.014
           ]
         ],
-        "radius": 0.05,
+        "radius": 0.035,
         "in": "around-lump",
         "revealAt": 0.6,
         "appearsAs": {
@@ -591,5 +591,158 @@
       "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。",
       "en": "The operation is the record's; where things lie and how many steps they take is a teaching model."
     }
-  }
+  },
+  "path": [
+    {
+      "op": "plan-ports",
+      "plan": "two-handed"
+    },
+    {
+      "op": "insert",
+      "port": "assistant",
+      "instrument": "retractor"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-left",
+      "instrument": "forceps"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "scalpel"
+    },
+    {
+      "op": "retract",
+      "port": "assistant",
+      "structure": "fat-plane",
+      "direction": [
+        "anterior"
+      ],
+      "force": "firm"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-fat",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-fat",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-fat",
+      "energy": false
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "diathermy"
+    },
+    {
+      "op": "retract",
+      "port": "surgeon-left",
+      "structure": "lump",
+      "direction": [
+        "anterior"
+      ],
+      "force": "gentle"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "around-lump",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "around-lump",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "around-lump",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "around-lump",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "around-lump",
+      "energy": true
+    },
+    {
+      "op": "retract",
+      "port": "surgeon-left",
+      "structure": "lump",
+      "direction": [
+        "anterior",
+        "cephalad"
+      ],
+      "force": "gentle"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "lump-base",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "lump-base",
+      "energy": true
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "lump-base",
+      "energy": true
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "retrieval-bag"
+    },
+    {
+      "op": "bag",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "safety-pause",
+      "view": "lump-free",
+      "claims": {
+        "all-round": true,
+        "off-the-floor": true,
+        "held-up": true
+      }
+    },
+    {
+      "op": "extract",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "close"
+    }
+  ]
 }

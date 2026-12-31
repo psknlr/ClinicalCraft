@@ -5,7 +5,7 @@
  * are drawn as the pneumoperitoneum, an emptied stomach and head-up tilt leave them — fallen away from the
  * line of sight to the target —, never as a finding about the patient.
  */
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Matrix4, Mesh, SphereGeometry, TubeGeometry, Vector3, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, Quaternion, RingGeometry, SphereGeometry, TubeGeometry, Vector3, type Object3D } from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { netBuffers, surfaceNets, type Grid } from "./nets.js";
 import { fbm3, noise3 } from "./noise.js";
@@ -398,4 +398,50 @@ export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) =>
   const v = new Vector3();
   for (let i = 0; i < pos.count; i++) out.set(of(v.fromBufferAttribute(pos, i), i), i * 3);
   g.setAttribute("aField", new BufferAttribute(out, 3));
+}
+
+/**
+ * An open wound as the surgeon sees it: the skin and fat round the opening, the cut edge going down to the
+ * floor of the wound, and the drapes beyond. `out` points out of the wound toward the surgeon; `radius` is how
+ * wide the opening is and `depth` how far the floor lies below the skin (m).
+ */
+export function openWound(centre: Vector3, out: Vector3, radius: number, depth: number): { skin: BufferGeometry; edge: BufferGeometry; floor: BufferGeometry; drape: BufferGeometry } {
+  const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize());
+  const lift = centre.clone().addScaledVector(out.clone().normalize(), depth);
+  const place = (g: BufferGeometry, at: Vector3): BufferGeometry => {
+    g.applyQuaternion(turn);
+    g.translate(at.x, at.y, at.z);
+    g.computeVertexNormals();
+    return g;
+  };
+  // the skin and fat lying round the opening, rumpled a little as skin is
+  const skin = new RingGeometry(radius, radius * 2.6, 72, 3).rotateX(-Math.PI / 2) as BufferGeometry;
+  const pos = skin.getAttribute("position");
+  const v = new Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const r = Math.hypot(v.x, v.z);
+    pos.setY(i, 0.004 * Math.exp(-(((r - radius) / (radius * 1.6)) ** 2)) + 0.0012 * fbm3(v.x * 90, v.z * 90, 3, 3));
+  }
+  const edge = new CylinderGeometry(radius, radius * 0.92, depth, 64, 3, true).translate(0, -depth / 2, 0) as BufferGeometry;
+  const ep = edge.getAttribute("position");
+  for (let i = 0; i < ep.count; i++) {
+    v.fromBufferAttribute(ep, i);
+    const k = 1 + 0.07 * fbm3(v.x * 70, v.y * 70, v.z * 70, 3);
+    ep.setXYZ(i, v.x * k, v.y, v.z * k);
+  }
+  // the floor of the wound: the tissue not yet cut, so that the wound is never a hole into nothing
+  const floor = new CircleGeometry(radius * 0.94, 64, 0, Math.PI * 2).rotateX(-Math.PI / 2) as BufferGeometry;
+  const fp = floor.getAttribute("position");
+  for (let i = 0; i < fp.count; i++) {
+    v.fromBufferAttribute(fp, i);
+    fp.setY(i, -0.0025 * (1 - Math.hypot(v.x, v.z) / (radius * 0.94)) + 0.0012 * fbm3(v.x * 80, v.z * 80, 7, 3));
+  }
+  const drape = new RingGeometry(radius * 2.55, radius * 26, 48, 1).rotateX(-Math.PI / 2) as BufferGeometry;
+  return {
+    skin: place(skin, lift),
+    edge: place(edge, lift),
+    floor: place(floor, lift.clone().addScaledVector(out.clone().normalize(), -depth)),
+    drape: place(drape, lift.clone().addScaledVector(out.clone().normalize(), 0.004)),
+  };
 }

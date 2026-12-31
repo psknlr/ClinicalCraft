@@ -168,6 +168,8 @@ void main() {
 }`;
 
 export interface Finish {
+  /** The round image edge a scope shows: 1 through a scope, 0 for an open wound seen with the eye. */
+  round?: number;
   exposure: number;
   blood: number;
   fog: number;
@@ -254,6 +256,7 @@ export function cameraChain(renderer: WebGLRenderer, quality: "high" | "low"): C
       f.uBlood.value = finish.blood;
       f.uFog.value = finish.fog;
       f.uSmear.value = finish.smear;
+      f.uRound.value = finish.round ?? 1;
       f.uAoOn.value = q === "high" ? 1 : 0;
       pass(mFinal, out);
       renderer.setRenderTarget(null);
