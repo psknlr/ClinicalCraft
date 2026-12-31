@@ -3,8 +3,8 @@
  * pointer, on tissue that is cut, clipped, drilled and sutured, instead of choosing the step from a list
  * (docs/HANDS_ON.md). Only a build that was told where the pack is carries one; every other build has none.
  *
- * The field reports a step by the case's own intervention id, and this module turns that into the learner's usual
- * action. Nothing a field reports changes the session by itself: `app.act` still decides, as for any other control.
+ * The field reports a step by the case's own intervention id, and an examination made on the body by the case's own
+ * finding id, and this module turns each into the learner's usual action. Nothing a field reports changes the session by itself: `app.act` still decides, as for any other control.
  */
 import type { ClinicalAction } from "@clinicalcraft/core";
 
@@ -19,17 +19,23 @@ export interface HandsOnField {
 export interface HandsOnModule {
   /** The pack's own number for a case, or null when that case has no operation to perform. */
   operationOf(caseId: string): number | null;
-  /** Put the operation into an element and begin. `onStep` fires once per recorded step, with its intervention id. */
+  /** Put the operation into an element and begin. `onStep` fires once per recorded step, with its intervention id;
+   * `onFound` once per examination made by hand (a tongue looked at, a pulse felt), with its finding id. */
   mount(
     root: HTMLElement,
     caseId: string,
-    o: { onStep: (stepId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
+    o: { onStep: (stepId: string) => void; onFound?: (findingId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
   ): Promise<HandsOnField>;
 }
 
 /** The action a finished step becomes: the same one the Treat tab sends. */
 export function stepAction(stepId: string): ClinicalAction {
   return { type: "intervene", interventionId: stepId };
+}
+
+/** The action an examination made in the field becomes: the same one the Exam tab sends. */
+export function foundAction(findingId: string): ClinicalAction {
+  return { type: "examine", findingId };
 }
 
 /** Whether a case has a hands-on operation in this build. */

@@ -5,12 +5,13 @@
  * a build without one never offers the window.
  *
  * Every step the hands finish is submitted as `{ type: "intervene", interventionId }` through `app.act` — the
- * learner's usual action path, so approvals, the transcript and the in-world rules apply as in the Treat tab.
+ * learner's usual action path — and every examination made there as `{ type: "examine", findingId }`, so approvals, the transcript and the in-world rules apply as in the Treat tab.
  * Nothing changes in the session until the session says so.
  */
+import type { ClinicalAction } from "@clinicalcraft/core";
 import type { App } from "../../app/context.js";
 import { getLocale, tr } from "../../i18n/index.js";
-import { handsOn, stepAction, type HandsOnField } from "../../operative/hands-on.js";
+import { foundAction, handsOn, stepAction, type HandsOnField } from "../../operative/hands-on.js";
 import { h, mount } from "../dom.js";
 import type { PanelView } from "../panel.js";
 
@@ -22,8 +23,13 @@ export function operativePanel(app: App): () => PanelView {
     const where = h("div", { class: "operative-field", id: "operative-field" });
     const note = h("p", { class: "small muted", id: "operative-note" }, tr("operative.loading"));
     const body = h("div", { class: "operative-body" }, where, note);
-    /** Steps already submitted, so that a field reporting one twice never gives it twice. */
+    /** What was already submitted, so that a field reporting one thing twice never gives it twice. */
     const sent = new Set<string>();
+    const send = (key: string, action: ClinicalAction): void => {
+      if (closed || sent.has(key)) return;
+      sent.add(key);
+      if (!app.act(action)) mount(note, tr("operative.notSent"));
+    };
     let field: HandsOnField | null = null;
     let closed = false;
 
@@ -33,11 +39,8 @@ export function operativePanel(app: App): () => PanelView {
       try {
         field = await mod.mount(where, caseId, {
           lang: getLocale() === "zh-CN" ? "zh" : "en",
-          onStep: (stepId) => {
-            if (closed || sent.has(stepId)) return;
-            sent.add(stepId);
-            if (!app.act(stepAction(stepId))) mount(note, tr("operative.notSent"));
-          },
+          onStep: (stepId) => send(`step:${stepId}`, stepAction(stepId)),
+          onFound: (findingId) => send(`found:${findingId}`, foundAction(findingId)),
           onEnd: () => {
             if (!closed) mount(note, tr("operative.done"));
           },

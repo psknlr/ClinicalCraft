@@ -36,7 +36,7 @@ export function operationOf(caseId: string): number | null;
 export function mount(
   root: HTMLElement,
   caseId: string,
-  o: { onStep: (stepId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
+  o: { onStep: (stepId: string) => void; onFound?: (findingId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
 ): Promise<{ dispose(): void; resize(): void; pause(on: boolean): void }>;
 ```
 
@@ -44,6 +44,12 @@ export function mount(
 - `onStep` fires once for each recorded step, with **the id of the case's intervention for that
   step**. The engine submits `{ type: "intervene", interventionId }` through the learner's usual
   action path. An id the case does not have is refused by the session, like any other bad action.
+- `onFound` fires once for each examination the learner makes in the field with their own hands and
+  eyes (a tongue looked at, a pulse felt), with **the id of the case's own finding**. The engine
+  submits `{ type: "examine", findingId }` through the same path. A field without examinations never
+  calls it.
+- A field that needs pictures or models of its own reads them from `/local-assets/` (passive files
+  only: `docs/ASSETS.md`), put there by whoever installs the pack.
 - `mount` owns everything inside `root`, including its look; it must scope its styles to that
   element. The window calls `dispose()` when it closes and `resize()` when it changes size.
 - Both languages come from the pack. The engine passes the learner's language and translates
