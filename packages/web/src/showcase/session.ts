@@ -59,11 +59,36 @@ export class Operation {
 }
 
 /** The stages of the operation, read from what the operator can see — never from the hidden anatomy. */
-export type Stage = "expose" | "triangle" | "plate" | "free" | "name" | "pause" | "clip" | "divide" | "bed" | "bag" | "out" | "close" | "over" | "bleeding" | "spill";
+export type Stage = "expose" | "triangle" | "plate" | "free" | "name" | "pause" | "clip" | "divide" | "bed" | "bag" | "out" | "close" | "over" | "bleeding" | "spill" | "hold" | "work";
 
 export const STAGES: readonly Stage[] = ["expose", "triangle", "plate", "free", "name", "pause", "clip", "divide", "bed", "bag", "out", "close"];
 
+/** The stages of an open operation: hold the tissue, work each plane in turn, pause, take the specimen, close. */
+export const OPEN_STAGES: readonly Stage[] = ["hold", "work", "pause", "bag", "out", "close"];
+
+/** The plane the hands are working now: the first that is not finished. */
+export function planeNow(def: ProcedureDefinition, v: FieldView): FieldView["regions"][number] | undefined {
+  return v.regions.find((r) => r.dissection !== "cleared");
+}
+
+/**
+ * An open operation has no scope, no ducts to name and often nothing to clip: the learner opens each plane in
+ * turn, holding the tissue up as they go, pauses before the step that cannot be undone, and closes.
+ */
+function openStage(def: ProcedureDefinition, v: FieldView): Stage {
+  if (v.closed || v.bailouts.includes("convert-open") || v.bailouts.includes("abandon-refer")) return "over";
+  if (v.findings.includes("field-obscured") || v.findings.includes("bleeding") || v.findings.includes("major-bleeding")) return "bleeding";
+  if (v.specimen === "extracted") return "close";
+  if (v.specimen === "bagged") return "out";
+  if (v.specimen === "detached") return "bag";
+  const plane = planeNow(def, v);
+  if (plane) return plane.exposure === "none" ? "hold" : "work";
+  if (def.views.length && !v.pauses) return "pause";
+  return "close";
+}
+
 export function stageOf(def: ProcedureDefinition, v: FieldView): Stage {
+  if (def.approach === "open") return openStage(def, v);
   if (v.closed || v.bailouts.includes("convert-open")) return "over";
   if (v.findings.includes("field-obscured") || v.findings.includes("bleeding") || v.findings.includes("major-bleeding")) return "bleeding";
   if (v.findings.includes("bile")) return "spill";

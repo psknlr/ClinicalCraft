@@ -2,10 +2,10 @@
  * The stand-alone operation page's session: the case's own engine decides every step; the coach reads only
  * what the operator can see; the review tells what really happened.
  */
-import { t, type ProcedureOp } from "@clinicalcraft/core";
+import { t, type FieldView, type ProcedureDefinition, type ProcedureOp } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
 import { lapCholeCase } from "../ui/panels/__fixtures__/lap-chole-sit.js";
-import { opening, Operation, review, stageOf, type ShowcaseCase } from "./session.js";
+import { opening, Operation, review, stageOf, type ShowcaseCase, planeNow } from "./session.js";
 
 const c = lapCholeCase();
 const steps = (n: number, region: string, energy = false): ProcedureOp[] => Array.from({ length: n }, () => ({ op: "dissect", port: "C", region, energy }));
@@ -86,5 +86,44 @@ describe("the operation page's session", () => {
     const r = o.send({ op: "extract", port: "A" });
     expect(r.ok).toBe(false);
     expect(JSON.stringify(o.state)).toBe(before);
+  });
+});
+
+describe("an open operation's stages", () => {
+  const open = (regions: { id: string; dissection: string; exposure: string }[], over: Partial<Record<string, unknown>> = {}) =>
+    ({
+      closed: false,
+      bailouts: [],
+      findings: [],
+      specimen: undefined,
+      pauses: null,
+      tubes: [],
+      regions: regions.map((r) => ({ ...r, name: { en: r.id, "zh-CN": r.id } })),
+      ...over,
+    }) as unknown as FieldView;
+  const def = { approach: "open", views: [{ id: "v", name: { en: "v", "zh-CN": "v" }, criteria: [] }] } as unknown as ProcedureDefinition;
+
+  it("asks for the tissue to be held up before a plane with no traction on it", () => {
+    expect(stageOf(def, open([{ id: "skin", dissection: "untouched", exposure: "none" }]))).toBe("hold");
+  });
+
+  it("works the first plane that is not finished, and names it", () => {
+    const v = open([
+      { id: "skin", dissection: "cleared", exposure: "good" },
+      { id: "deep", dissection: "begun", exposure: "good" },
+    ]);
+    expect(stageOf(def, v)).toBe("work");
+    expect(planeNow(def, v)?.id).toBe("deep");
+  });
+
+  it("asks for the safety pause once every plane is open, then closes", () => {
+    const done = [{ id: "skin", dissection: "cleared", exposure: "good" }];
+    expect(stageOf(def, open(done))).toBe("pause");
+    expect(stageOf(def, open(done, { pauses: { view: "v" } }))).toBe("close");
+  });
+
+  it("never asks an open operation to free, name or clip ducts", () => {
+    const v = open([{ id: "skin", dissection: "begun", exposure: "good" }]);
+    expect(["free", "name", "clip", "divide", "triangle", "plate", "bed"]).not.toContain(stageOf(def, v));
   });
 });

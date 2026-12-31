@@ -13,7 +13,7 @@ import { h, mount, prefersReducedMotion, type Child } from "../ui/dom.js";
 import { identifyChoices, isCounting, label, labelList, safetyPauseOp } from "../ui/panels/surgery-controls.js";
 import { surgeryHud, type SurgeryHud } from "../ui/panels/surgery-hud.js";
 import { lapScene } from "../ui/panels/surgery-scene.js";
-import { Operation, review, stageOf, STAGES, type ShowcaseCase } from "./session.js";
+import { OPEN_STAGES, Operation, planeNow, review, stageOf, STAGES, type ShowcaseCase, type Stage } from "./session.js";
 import { STAGE_TEXT, TEXT } from "./text.js";
 
 declare global {
@@ -122,13 +122,18 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
     function renderGuide(): void {
       const v = op.field();
       const stage = stageOf(op.def, v);
-      const text = STAGE_TEXT[stage];
-      const n = STAGES.indexOf(stage);
+      const open = op.def.approach === "open";
+      const order: readonly Stage[] = open ? OPEN_STAGES : STAGES;
+      const plane = open ? planeNow(op.def, v) : undefined;
+      const base = STAGE_TEXT[stage];
+      // in an open operation the guide names the plane the hands are on
+      const text = plane && (stage === "work" || stage === "hold") ? { title: plane.name, how: base.how } : base;
+      const n = order.indexOf(stage);
       const noticed = op.signals.length ? labelList("signal", op.signals) : "";
       guide.hidden = !begun || op.over;
       mount(
         guide,
-        h("div", { class: "steps", "aria-hidden": "true" }, STAGES.map((_, i) => h("i", { class: n >= 0 && i < n ? "done" : i === n ? "now" : "" }))),
+        h("div", { class: "steps", "aria-hidden": "true" }, order.map((_, i) => h("i", { class: n >= 0 && i < n ? "done" : i === n ? "now" : "" }))),
         h("h2", null, say(text.title)),
         h("p", null, say(text.how)),
         noticed ? h("p", { class: "noticed" }, tr("surgery.status.signals", { signals: noticed })) : null,
@@ -215,8 +220,8 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
       mount(
         veil,
         h("button", { type: "button", id: "language", class: "lang", onclick: () => (initLocale(other), build()) }, other === "en" ? "English" : "中文"),
-        h("h1", null, say(TEXT.heading)),
-        h("p", { class: "lead" }, say(TEXT.lead)),
+        h("h1", null, c.procedure.approach === "open" ? t(c.procedure.name, getLocale()) : say(TEXT.heading)),
+        h("p", { class: "lead" }, c.procedure.approach === "open" ? t(c.title, getLocale()) : say(TEXT.lead)),
         h("p", null, say(TEXT.patient, { age: c.patient.age, complaint: t(c.patient.complaint, getLocale()) })),
         h(
           "div",
@@ -230,7 +235,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
           h("button", { type: "button", id: "start", class: "main", onclick: () => begin(false) }, say(TEXT.start)),
           h("button", { type: "button", id: "watch", onclick: () => begin(true) }, say(TEXT.watch)),
         ),
-        h("p", { class: "small" }, say(TEXT.hands)),
+        h("p", { class: "small" }, say(c.procedure.approach === "open" ? TEXT.handsOpen : TEXT.hands)),
         h("p", { class: "small" }, t(c.disclaimer, getLocale())),
         h("p", { class: "small" }, `${say(TEXT.source)} ${c.citation}`),
         model ? h("p", { class: "small" }, say(TEXT.credit)) : null,
