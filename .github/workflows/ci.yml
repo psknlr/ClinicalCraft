@@ -74,7 +74,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -w @clinicalcraft/web -- --shard=${{ matrix.shard }} --grep-invert @bedside
+      - run: npm run test:e2e -w @clinicalcraft/web -- --shard=${{ matrix.shard }} --grep-invert "@bedside|@operations"
         env:
           # Read by packages/web/playwright.config.ts: use the browser `playwright install` just fetched.
           CLINICALCRAFT_E2E_CHROMIUM: playwright
@@ -118,6 +118,31 @@ jobs:
         if: always()
         with:
           name: bedside-shots-${{ matrix.part }}
+          path: packages/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  operations:
+    # The four operations a learner can perform, each played through in a real browser: it takes minutes a page,
+    # so it runs in a job of its own.
+    name: operations in a browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -w @clinicalcraft/web -- --grep @operations --workers=2
+        env:
+          CLINICALCRAFT_E2E_CHROMIUM: playwright
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operation-shots
           path: packages/web/test-results/
           if-no-files-found: ignore
           retention-days: 7

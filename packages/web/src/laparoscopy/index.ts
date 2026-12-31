@@ -257,7 +257,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         lamp.shadow.camera.updateProjectionMatrix();
       }
       field.uLamp.value.copy(lamp.position);
-      lamp.intensity = 0.5;
+      lamp.intensity = 0.42;
       // a theatre is lit all round, so the walls of the wound are never black
       // the room and the towels throw light back, so nothing in the wound falls to black
       sky.intensity = 0.62;
@@ -1284,7 +1284,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
 
   function draw(): void {
     placeLabels();
-    chain.render(scene, camera, { exposure: spec?.open ? 0.72 : 1, blood: fluid.lens, fog: Math.min(0.26, particles.smoking * 0.3), smear: 0, time: life.t, round: spec?.open ? 0 : 1 });
+    chain.render(scene, camera, { exposure: spec?.open ? 0.56 : 1, blood: fluid.lens, fog: Math.min(0.26, particles.smoking * 0.3), smear: 0, time: life.t, round: spec?.open ? 0 : 1 });
   }
 
   function frame(): void {

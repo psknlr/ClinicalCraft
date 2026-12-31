@@ -55,3 +55,7 @@ html, body { margin: 0; height: 100%; background: #000; color: var(--linen); fon
   #operation .hud-scope { top: auto; bottom: 128px; }
   .hud-hands { width: 100%; justify-content: center; }
 }
+
+/* what the controllers do, shown only once one is plugged in */
+#operation .lap-pads { margin: 6px 0 0; font-size: 12px; opacity: 0.75; text-align: center; }
+#operation .lap-pads[hidden] { display: none !important; }

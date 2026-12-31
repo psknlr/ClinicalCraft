@@ -11,6 +11,7 @@ import { createLaparoscope } from "../laparoscopy/index.js";
 import { operativeSound } from "../laparoscopy/sound.js";
 import { h, mount, prefersReducedMotion, type Child } from "../ui/dom.js";
 import { identifyChoices, isCounting, label, labelList, safetyPauseOp } from "../ui/panels/surgery-controls.js";
+import { padLine, padRing, type PadWatch } from "../bedside/pad.js";
 import { surgeryHud, type SurgeryHud } from "../ui/panels/surgery-hud.js";
 import { lapScene } from "../ui/panels/surgery-scene.js";
 import { OPEN_STAGES, Operation, planeNow, review, stageOf, STAGES, type ShowcaseCase, type Stage } from "./session.js";
@@ -54,6 +55,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
   let demo: ReturnType<typeof setTimeout> | null = null;
   let lap: LaparoscopeApi | null = null;
   let hud: SurgeryHud | null = null;
+  let pads: PadWatch | null = null;
   const sound = operativeSound(() => soundOn);
   window.claude?.hot?.snapshot?.(() => ({ ops: op.log, variant: op.variant, locale: getLocale(), begun }) satisfies Saved);
 
@@ -74,7 +76,36 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
       sound: { on: () => soundOn, toggle: () => (soundOn = !soundOn) },
     });
     const stage = h("div", { class: "lap-stage" }, canvas, labels, hud.el);
-    mount(root, stage, guide, card, veil, notice);
+    const padHint = h("p", { class: "lap-pads", hidden: true });
+    mount(root, stage, guide, card, veil, notice, padHint);
+
+    /*
+     * Game controllers (src/bedside/pad.ts): the ring moves through the page's own controls and presses one,
+     * and the shoulders change instrument. Two controllers take a hand each: each player moves its own ring
+     * through the same page. The pointer, the finger and the keyboard are untouched.
+     */
+    pads?.stop();
+    pads = padRing({
+      root,
+      back: () => {
+        const port = op.field().ports.find((x) => x.instrument && x.role !== "camera");
+        if (port) send({ op: "withdraw", port: port.port });
+      },
+      hand: (by) => {
+        const port = op.field().ports.find((x) => x.role !== "camera" && x.instrument);
+        if (!port) return;
+        const all = op.def.instruments.map((i) => i.id);
+        const next = all[(all.indexOf(port.instrument!) + by + all.length) % all.length];
+        if (!next || next === port.instrument) return;
+        send({ op: "withdraw", port: port.port });
+        send({ op: "insert", port: port.port, instrument: next });
+      },
+      changed: (now) => {
+        const line = padLine(now, { blocked: say(TEXT.padsBlocked), one: say(TEXT.padsOne), two: say(TEXT.padsTwo), keys: say(TEXT.padKeys) });
+        padHint.hidden = !line;
+        padHint.textContent = line ?? "";
+      },
+    });
 
     const show = (state: ProcedureState): void => lap?.update(lapScene(op.def, state, op.field()));
 
