@@ -107,13 +107,16 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
       }
   }
   expect(grip, "something in the wound answers to the pointer").not.toBeNull();
+  // drag it the width of the field: the page says, while it is being done, how hard the pull is
   await page.mouse.down();
-  for (let i = 1; i <= 16; i++) {
-    await page.mouse.move(grip![0] + i * 12, grip![1] + i * 6);
+  const far = box.x + box.width * 0.95;
+  let force = "";
+  for (let i = 1; i <= 40 && force !== "excessive"; i++) {
+    await page.mouse.move(grip![0] + ((far - grip![0]) * i) / 40, grip![1] + i * 3);
     await frames(page);
+    force = (await page.locator(".hud-gauge").getAttribute("data-force")) ?? "";
   }
-  // the page says, while it is being done, that the pull is too hard
-  await expect(page.locator('.hud-gauge[data-force="excessive"]')).toBeVisible({ timeout: 30_000 });
+  expect(force, "the gauge says the pull is too hard").toEqual("excessive");
   await page.mouse.up();
   expect(wrong).toEqual([]);
 });
