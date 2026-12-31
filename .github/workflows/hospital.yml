@@ -1,0 +1,42 @@
+name: Hospital pictures
+
+# A quick look at the walkable hospitals while they are being worked on: the full checks are ci.yml's.
+on:
+  push:
+    branches: ["wip/hospital-walk"]
+
+concurrency:
+  group: hospital-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Draw
+        run: |
+          cd packages/web
+          (npx vite --port 5199 --strictPort --host 127.0.0.1 > /tmp/vite.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://127.0.0.1:5199/world-harness.html > /dev/null && break; sleep 1; done
+          node scripts/hospital-shots.mjs --out /tmp/shots $(cat scripts/hospital-shots.args 2>/dev/null || true)
+        env:
+          CLINICALCRAFT_QA: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: |
+            /tmp/shots
+            /tmp/vite.log
+          retention-days: 5
