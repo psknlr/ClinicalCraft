@@ -218,7 +218,7 @@
         "radius": 0.0015,
         "enters": "right-testis",
         "in": "free-the-testis",
-        "revealAt": 0.35,
+        "revealAt": 0.8,
         "appearsAs": {
           "default": {
             "zh-CN": "精索中一条质韧的细管，捻起来像细绳",
@@ -250,7 +250,7 @@
         "radius": 0.0012,
         "enters": "right-testis",
         "in": "free-the-testis",
-        "revealAt": 0.35,
+        "revealAt": 0.8,
         "appearsAs": {
           "default": {
             "zh-CN": "精索内一条搏动的细动脉",
@@ -282,7 +282,7 @@
         "radius": 0.002,
         "enters": "right-testis",
         "in": "free-the-testis",
-        "revealAt": 0.35,
+        "revealAt": 0.75,
         "appearsAs": {
           "default": {
             "zh-CN": "精索内一簇迂曲的静脉",
@@ -313,7 +313,7 @@
         ],
         "radius": 0.0012,
         "in": "skin-and-dartos",
-        "revealAt": 0.4,
+        "revealAt": 0.7,
         "appearsAs": {
           "default": {
             "zh-CN": "皮下一条细白的神经",

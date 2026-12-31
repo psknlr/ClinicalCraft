@@ -89,6 +89,8 @@ export type Imaging = z.infer<typeof ImagingSchema>;
 
 export const InjuryKindSchema = z.enum([
   "bile-duct-injury",
+  /** A duct cut or torn outside the biliary tree: the vas, a ureter, a salivary duct. */
+  "duct-injury",
   "vascular-injury",
   "bleeding",
   "perforation",

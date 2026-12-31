@@ -260,13 +260,21 @@ function perforate(x: Step, structure: string): void {
   spill(x);
 }
 
+/**
+ * A duct hurt: in an operation on the biliary tree it is a bile duct injury and bile escapes; in any other
+ * operation the duct is named for itself and nothing bilious is spilled.
+ */
+const biliary = (def: ProcedureDefinition): boolean =>
+  def.specimen === "gallbladder" || def.anatomy.some((st) => /bile|biliary|cystic|hepatic|choledoch/i.test(st.id));
+const ductInjury = (def: ProcedureDefinition): "bile-duct-injury" | "duct-injury" => (biliary(def) ? "bile-duct-injury" : "duct-injury");
+
 /** What dividing a duct or vessel does (a deliberate division, or one torn by dissection through its plane). */
 function divisionConsequences(x: Step, st: Structure): void {
   const secured = (x.s.clips[st.id] ?? 0) >= 2;
   if (st.role === "target" && !secured) {
     if (st.kind === "duct") {
-      injure(x, { kind: "bile-leak", structure: st.id, visible: true, severity: "minor" });
-      spill(x);
+      injure(x, { kind: biliary(x.def) ? "bile-leak" : "duct-injury", structure: st.id, visible: true, severity: "minor" });
+      if (biliary(x.def)) spill(x);
     } else {
       injure(x, { kind: "bleeding", structure: st.id, visible: true, severity: "minor" });
       bleed(x, st.id, "brisk");
@@ -274,8 +282,8 @@ function divisionConsequences(x: Step, st: Structure): void {
   }
   if (st.role === "critical") {
     if (st.kind === "duct") {
-      injure(x, { kind: "bile-duct-injury", structure: st.id, visible: true, severity: "major" });
-      spill(x);
+      injure(x, { kind: ductInjury(x.def), structure: st.id, visible: true, severity: "major" });
+      if (biliary(x.def)) spill(x);
     } else {
       injure(x, { kind: "vascular-injury", structure: st.id, visible: true, severity: "major" });
       bleed(x, st.id, "major");
@@ -375,6 +383,11 @@ function apply(x: Step, op: ProcedureOp): void {
       if (op.force === "excessive") {
         unsafe(x, "excessive-traction", st.id);
         if (specimenParts(def).has(st.id)) perforate(x, st.id);
+        else {
+          // what runs into an organ is torn when the organ is pulled too hard, whether or not it can be seen
+          const tube = def.anatomy.find((t) => t.enters === st.id && isTubular(t) && !s.divided.includes(t.id));
+          if (tube) tear(x, tube);
+        }
       }
       assignHandles(def, s);
       return;
@@ -488,7 +501,7 @@ function apply(x: Step, op: ProcedureOp): void {
         stump.controlled = true;
         x.signals.push("bleeding-controlled");
       }
-      if (st.role === "critical") injure(x, { kind: st.kind === "duct" ? "bile-duct-injury" : "vascular-injury", structure: st.id, visible: false, severity: "major" });
+      if (st.role === "critical") injure(x, { kind: st.kind === "duct" ? ductInjury(def) : "vascular-injury", structure: st.id, visible: false, severity: "major" });
       return;
     }
     case "divide": {

@@ -12,6 +12,7 @@ import { createSession, reduce } from "./reducer.js";
 import { parseCase } from "./parse.js";
 import { operationIssues, pathIssues, withOperation } from "./operation.js";
 import { procedureStateOf } from "./procedure/state.js";
+import { createProcedureState, operate, resolveProcedure } from "./procedure/index.js";
 import { checkCaseIntegrity } from "./integrity.js";
 
 const content = new URL("../../../content/", import.meta.url);
@@ -160,5 +161,54 @@ describe("the path the operation is measured against", () => {
 
   it("is refused when it never closes", () => {
     expect(pathIssues(OperationModelSchema.parse({ ...m, path: m.path.filter((op) => op.op !== "close") })).join(" ")).toMatch(/never closes/);
+  });
+});
+
+describe("a mistake costs something in every operation built", () => {
+  const files = readdirSync(new URL("operations/", content)).map((f) => f.replace(/\.json$/, ""));
+
+  it.each(files)("%s: pulling too hard, or energy in the deepest plane with nothing held up, is recorded", (id) => {
+    const m = OperationModelSchema.parse(json(`operations/${id}.json`));
+    const def = resolveProcedure(m.procedure, null);
+    const play = (upto: number): { s: ReturnType<typeof createProcedureState>; min: number } => {
+      let s = createProcedureState(), min = 0;
+      for (const op of m.path.slice(0, upto)) {
+        const r = operate(def, s, op, min);
+        s = r.state;
+        min += r.minutes;
+      }
+      return { s, min };
+    };
+    // pulling too hard is always recorded as unsafe
+    const firstDissect = m.path.findIndex((o) => o.op === "dissect");
+    const held = m.path.find((o) => o.op === "retract" && o.port !== "assistant") as Extract<ProcedureOp, { op: "retract" }> | undefined;
+    expect(held, `${id} holds nothing with the surgeon's own hand`).toBeDefined();
+    const pulled = play(firstDissect + 2);
+    const rough = operate(def, pulled.s, { ...held!, force: "excessive" }, pulled.min);
+    expect(rough.rejected).toBeUndefined();
+    expect(rough.state.unsafe.map((u) => u.code)).toContain("excessive-traction");
+
+    // and in at least one plane, energy with nothing held up burns something that was out of sight
+    const burns = def.regions.some((region) => {
+      const at = m.path.findIndex((o) => o.op === "dissect" && o.region === region.id);
+      if (at < 0) return false;
+      const { s, min } = play(at);
+      let st = s, mm = min;
+      const port = def.portSites.find((p) => p.id.includes("right"))!.id;
+      const steps: ProcedureOp[] = [
+        ...Object.keys(s.retractions).map((structure) => ({ op: "release" as const, structure })),
+        { op: "withdraw", port },
+        { op: "insert", port, instrument: "diathermy" },
+        { op: "dissect", port, region: region.id, energy: true },
+      ];
+      for (const op of steps) {
+        const r = operate(def, st, op, mm);
+        if (r.rejected) return false;
+        st = r.state;
+        mm += r.minutes;
+      }
+      return st.injuries.length > 0;
+    });
+    expect(burns, `${id}: no plane where careless energy hurts anything`).toBe(true);
   });
 });

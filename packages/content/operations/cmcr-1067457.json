@@ -139,7 +139,7 @@
         ],
         "radius": 0.02,
         "in": "margins",
-        "revealAt": 0.6,
+        "revealAt": 0.85,
         "appearsAs": {
           "default": {
             "zh-CN": "筋膜深面一层薄而发亮的膜",
@@ -170,7 +170,7 @@
         ],
         "radius": 0.0015,
         "in": "dead-fascia",
-        "revealAt": 0.3,
+        "revealAt": 0.8,
         "appearsAs": {
           "default": {
             "zh-CN": "筋膜深面一条搏动的动脉",
@@ -201,7 +201,7 @@
         ],
         "radius": 0.002,
         "in": "dead-fascia",
-        "revealAt": 0.3,
+        "revealAt": 0.75,
         "appearsAs": {
           "default": {
             "zh-CN": "与动脉伴行的一条静脉",

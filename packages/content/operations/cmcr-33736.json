@@ -179,7 +179,7 @@
         ],
         "radius": 0.0012,
         "in": "anterior-compartment",
-        "revealAt": 0.4,
+        "revealAt": 0.8,
         "appearsAs": {
           "default": {
             "zh-CN": "胫前肌群深面一条细白的神经，与动脉伴行",
@@ -210,7 +210,7 @@
         ],
         "radius": 0.0015,
         "in": "anterior-compartment",
-        "revealAt": 0.4,
+        "revealAt": 0.8,
         "provenance": "reference"
       },
       {
@@ -235,7 +235,7 @@
         ],
         "radius": 0.0012,
         "in": "lateral-compartment",
-        "revealAt": 0.25,
+        "revealAt": 0.7,
         "appearsAs": {
           "default": {
             "zh-CN": "外侧筋膜室表面走行的一条细神经，切开时最易损伤",
@@ -266,7 +266,7 @@
         ],
         "radius": 0.0025,
         "in": "medial-skin",
-        "revealAt": 0.3,
+        "revealAt": 0.7,
         "provenance": "reference"
       },
       {
@@ -291,7 +291,7 @@
         ],
         "radius": 0.0012,
         "in": "medial-skin",
-        "revealAt": 0.3,
+        "revealAt": 0.75,
         "provenance": "reference"
       },
       {
@@ -316,7 +316,7 @@
         ],
         "radius": 0.0018,
         "in": "deep-posterior",
-        "revealAt": 0.4,
+        "revealAt": 0.85,
         "provenance": "reference"
       },
       {
@@ -341,7 +341,7 @@
         ],
         "radius": 0.0015,
         "in": "deep-posterior",
-        "revealAt": 0.4,
+        "revealAt": 0.85,
         "provenance": "reference"
       }
     ],
