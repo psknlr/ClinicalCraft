@@ -166,8 +166,8 @@ export function buildInstrument(id: string, radius: number): InstrumentModel {
       const g = new ExtrudeGeometry(blade, { depth: 0.00042, bevelEnabled: true, bevelSize: 0.00018, bevelThickness: 0.00016, bevelSegments: 2 });
       g.rotateY(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, -0.0165);
       add(g.rotateX(Math.PI / 2), steel);
-      add(new BoxGeometry(radius * 1.5, radius * 0.7, 0.016).translate(0, 0, 0.0075), steel);
-      neck = 0.001;
+      add(new BoxGeometry(radius * 1.5, radius * 0.7, 0.016).translate(0, 0, -0.0245), steel);
+      neck = 0.0325;
       break;
     }
     case "forceps":
@@ -182,16 +182,16 @@ export function buildInstrument(id: string, radius: number): InstrumentModel {
       // a Langenbeck: a flat blade bent square to its handle, holding the wound open
       add(new BoxGeometry(radius * 3.4, 0.0012, 0.022).translate(0, 0, -0.011), steel);
       add(new BoxGeometry(radius * 3.4, 0.0012, 0.0022).translate(0, -0.0012, -0.0215), steel);
-      add(new BoxGeometry(radius * 2.4, radius * 0.9, 0.02).translate(0, 0, 0.009), steel);
-      neck = 0.001;
+      add(new BoxGeometry(radius * 2.4, radius * 0.9, 0.02).translate(0, 0, -0.032), steel);
+      neck = 0.042;
       break;
     }
     case "diathermy": {
       // a pencil with a flat blade tip: it glows as it is used
       add(new BoxGeometry(radius * 0.5, 0.0016, 0.012).translate(0, 0, -0.006), hot);
-      add(new CylinderGeometry(radius * 0.55, radius * 0.75, 0.01, 24).rotateX(Math.PI / 2).translate(0, 0, 0.0045), steel);
-      add(new CylinderGeometry(radius * 0.8, radius * 0.8, 0.022, 24).rotateX(Math.PI / 2).translate(0, 0, 0.02), new MeshPhysicalMaterial({ color: 0x2f70c0, roughness: 0.4, clearcoat: 0.7 }));
-      neck = 0.001;
+      add(new CylinderGeometry(radius * 0.55, radius * 0.75, 0.01, 24).rotateX(Math.PI / 2).translate(0, 0, -0.017), steel);
+      add(new CylinderGeometry(radius * 0.8, radius * 0.8, 0.022, 24).rotateX(Math.PI / 2).translate(0, 0, -0.033), new MeshPhysicalMaterial({ color: 0x2f70c0, roughness: 0.4, clearcoat: 0.7 }));
+      neck = 0.044;
       break;
     }
     default:

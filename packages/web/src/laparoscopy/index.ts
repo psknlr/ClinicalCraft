@@ -52,7 +52,7 @@ import { Cover, type CoverRegion } from "./cover.js";
 import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { grasps, Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
-import { noise3, noiseVolume, vesselSheet } from "./noise.js";
+import { fbm3, noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
@@ -255,6 +255,13 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         lamp.shadow.camera.near = 0.05;
         lamp.shadow.camera.far = 1.4;
         lamp.shadow.camera.updateProjectionMatrix();
+        // the theatre lamp stands half a metre back: at the ward's settings one shadow texel is a millimetre of
+        // skin, which shows as a speck of light beside the wound
+        lamp.shadow.mapSize.set(2048, 2048);
+        lamp.shadow.map?.dispose();
+        lamp.shadow.map = null;
+        lamp.shadow.bias = -0.0006;
+        lamp.shadow.normalBias = 0.006;
       }
       field.uLamp.value.copy(lamp.position);
       lamp.intensity = 0.42;
@@ -484,7 +491,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       const biggest = biggestPre;
       const skin = solid(
         skinSheet(target.clone().addScaledVector(out, high), out, skinOut, holes, curve),
-        tissue("plate", { tint: [1.08, 0.86, 0.78] }),
+        // prepped skin is matte: a wet sheen on it reads as a speck of something lying there
+        tissue("plate", { tint: [1.08, 0.86, 0.78], dull: true }),
         statics,
       );
       skin.castShadow = false;
@@ -524,8 +532,18 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           const long = w.along.clone().normalize();
           const at = w.at.clone().addScaledVector(out, 0.0018);
           const spin = Math.atan2(EZ.clone().cross(long).dot(out), EZ.dot(long));
-          const pad = new CircleGeometry(w.cut * 1.18, 40).rotateX(-Math.PI / 2) as BufferGeometry;
+          // gauze, not a film: it lies a little proud of the skin and its weave catches the light
+          const pad = new CircleGeometry(w.cut * 1.18, 40, 0, Math.PI * 2) as BufferGeometry;
+          pad.rotateX(-Math.PI / 2);
           pad.scale(1, 1, Math.max(1, w.stretch * 0.9));
+          const pp = pad.getAttribute("position");
+          const q = new Vector3();
+          for (let i = 0; i < pp.count; i++) {
+            q.fromBufferAttribute(pp, i);
+            const r = Math.min(1, Math.hypot(q.x / (w.cut * 1.18), q.z / (w.cut * 1.18 * Math.max(1, w.stretch * 0.9))));
+            pp.setY(i, (1 - r * r) * 0.0016 + 0.0004 * fbm3(q.x * 420, q.z * 420, 2, 2));
+          }
+          relief(pad, 260, 0.0003, 2);
           pad.rotateY(spin);
           pad.applyQuaternion(turnTo);
           pad.translate(at.x, at.y, at.z);
@@ -585,7 +603,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         neck,
         view: target.clone().sub(home.port).normalize(),
         mobility,
-        ...(sp.open ? { separate: true, cell: Math.max(0.00105, span / 90) } : {}),
+        ...(sp.open ? { separate: true, cell: Math.max(0.00105, span / 90), lid: { at: target.clone().addScaledVector(home.port.clone().sub(target).normalize(), skinOutAt - 0.003), normal: home.port.clone().sub(target).normalize() } } : {}),
       });
       cover.update(regions, bareTubes(sp));
       cover.tick(10);
@@ -714,7 +732,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   /** The thread the wound is closed with. */
   const stitchMat = new MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6, metalness: 0 });
   /** The gauze over a wound that is left open. */
-  const gauzeMat = new MeshStandardMaterial({ color: 0xe9dcc2, roughness: 0.97, metalness: 0, transparent: true, opacity: 0.62 });
+  const gauzeMat = new MeshStandardMaterial({ color: 0xd8c8a8, roughness: 0.99, metalness: 0, transparent: true, opacity: 0.58 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
   /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
   const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });

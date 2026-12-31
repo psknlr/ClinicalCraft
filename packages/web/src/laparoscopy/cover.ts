@@ -39,6 +39,8 @@ export interface CoverOptions {
    * slung between them and no root running back into the peritoneum.
    */
   separate?: boolean;
+  /** In an open operation, the plane of the skin: no covering tissue is made above it. */
+  lid?: { at: Vector3; normal: Vector3 };
 }
 
 const CELL = 0.00105;
@@ -139,8 +141,13 @@ export class Cover {
       bones.push([root.clone().add(new Vector3(-0.022, 0.004, 0.002)), root.clone().add(new Vector3(0.012, 0, 0)), 0.0105, 0.009]);
     }
     const p = new Vector3();
+    const lid = this.o.lid ? { at: this.o.lid.at.clone(), n: this.o.lid.normal.clone().normalize() } : null;
     this.each((i, x, y, z) => {
       let d = 1;
+      if (lid && (x - lid.at.x) * lid.n.x + (y - lid.at.y) * lid.n.y + (z - lid.at.z) * lid.n.z > 0) {
+        this.rest[i] = 1; // above the skin there is nothing to dissect
+        return;
+      }
       for (const [a, b, ra, rb] of bones) {
         const [dist, t] = segment(x, y, z, a, b);
         d = smin(d, dist - (ra + (rb - ra) * t), 0.014);
