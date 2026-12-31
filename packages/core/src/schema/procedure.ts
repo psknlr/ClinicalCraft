@@ -197,6 +197,12 @@ export type PortPlan = z.infer<typeof PortPlanSchema>;
 
 /** The engine's instrument vocabulary (docs/PROCEDURE.md §3): what each one can do is fixed. */
 export const InstrumentIdSchema = z.enum([
+  // open instruments
+  "scalpel",
+  "forceps",
+  "retractor",
+  "diathermy",
+  "needle-holder",
   "laparoscope",
   "grasper",
   "maryland",
@@ -275,12 +281,23 @@ export const ProcedureDefinitionSchema = z
   .object({
     id: IdSchema,
     name: LocalizedTextSchema,
+    /**
+     * `laparoscopic` (the default): ports, gas and a scope, and the field is in view once it is insufflated and the
+     * scope is in. `open`: the wound is the access, there is no gas and no scope, the field is in view from the
+     * start, and the stations of `portSites` are the hands and retractors at the wound rather than ports.
+     */
+    approach: z.enum(["laparoscopic", "open"]).default("laparoscopic"),
     /** Case phases in which `operate` is accepted. */
     phases: z.array(IdSchema).min(1),
     /** The organ removed (its parts are `specimen` structures with this parent). */
     specimen: IdSchema,
     /** The specimen holds stones (a perforation spills them as well as bile). */
     stones: z.boolean().default(false),
+    /**
+     * Words for this operation where the engine's own are a gallbladder's: `spill` is what escapes when the
+     * specimen is opened (for a lump: its contents in the wound), `specimen` what the specimen is called.
+     */
+    words: z.object({ spill: LocalizedTextSchema.optional(), specimen: LocalizedTextSchema.optional() }).strict().optional(),
     anatomy: z.array(StructureSchema).min(1),
     regions: z.array(RegionSchema).min(1),
     portSites: z.array(PortSiteSchema).min(2),

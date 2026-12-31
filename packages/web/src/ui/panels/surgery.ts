@@ -15,6 +15,7 @@ import type { App, Game } from "../../app/context.js";
 import type { LaparoscopeApi } from "../../contracts.js";
 import { createLaparoscope } from "../../laparoscopy/index.js";
 import { ct, getLocale, joinList, tr } from "../../i18n/index.js";
+import { padLine, padRing } from "../../bedside/pad.js";
 import { h, mount, prefersReducedMotion, type Child } from "../dom.js";
 import { focusKey, type PanelView } from "../panel.js";
 import {
@@ -129,6 +130,7 @@ export function surgeryPanel(app: App): () => PanelView {
     const dark = h("div", { class: "lap-dark", role: "status" }, tr("surgery.dark"));
     const status = h("div", { class: "lap-status", id: "lap-status", role: "status", "aria-live": "polite" });
     const side = h("div", { class: "surgery-side", id: "surgery-side" });
+    const padHint = h("p", { class: "lap-pads", hidden: true });
     const orbitBtn = h("button", { type: "button", id: "lap-orbit", "aria-pressed": "false", title: tr("surgery.orbitTitle"), onclick: () => orbitBtn.setAttribute("aria-pressed", String((d.orbit = !!lap?.setOrbit(!d.orbit)))) }, tr("surgery.orbit"));
     const resetBtn = h("button", { type: "button", id: "lap-reset", onclick: () => lap?.resetView() }, tr("surgery.resetView"));
     let lap: LaparoscopeApi | null = null;
@@ -178,7 +180,7 @@ export function surgeryPanel(app: App): () => PanelView {
             { class: "lap-line", dataset: { status: "step" } },
             tr("surgery.status.last", { op: label("op", step.op) }),
             " · ",
-            step.signals.length ? tr("surgery.status.signals", { signals: labelList("signal", step.signals) }) : tr("surgery.status.quiet"),
+            step.signals.length ? tr("surgery.status.signals", { signals: joinList(step.signals.map((sig) => (sig === "bile-in-field" && def?.words?.spill ? ct(def.words.spill) : label("signal", sig)))) }) : tr("surgery.status.quiet"),
           ),
         );
       if (v.findings.length) lines.push(h("div", { class: "lap-line warn" }, tr("surgery.findings", { list: labelList("finding", v.findings) })));
@@ -633,7 +635,7 @@ export function surgeryPanel(app: App): () => PanelView {
     const body = h(
       "div",
       { class: ["surgery", wide && "wide"] },
-      h("div", { class: "lap-stage-wrap" }, h("div", { class: "lap-top" }, orbitBtn, resetBtn), h("div", { class: "lap-stage" }, canvas, labels, dark, hud?.el), status, h("div", { class: "lap-note" }, tr("surgery.note"))),
+      h("div", { class: "lap-stage-wrap" }, h("div", { class: "lap-top" }, orbitBtn, resetBtn), h("div", { class: "lap-stage" }, canvas, labels, dark, hud?.el), status, h("div", { class: "lap-note" }, tr("surgery.note")), padHint),
       side,
     );
     body.addEventListener("keydown", (e) => {
@@ -679,6 +681,36 @@ export function surgeryPanel(app: App): () => PanelView {
     if (modelUrl) void assetExists(modelUrl).then((ok) => start(ok ? modelUrl : null));
     else queueMicrotask(() => start(null));
 
+    /*
+     * Game controllers (src/bedside/pad.ts): the ring moves through the controls of the operation panel and
+     * presses one, and the shoulders change instrument. Two controllers take a hand each in the sense that each
+     * player moves its own ring through the same panel; the pointer and the keyboard are untouched.
+     */
+    const pads = padRing({
+      root: body,
+      back: () => {
+        const v = field()?.v;
+        const inHand = v?.ports.find((x) => x.instrument && x.role !== "camera");
+        if (inHand) send({ op: "withdraw", port: inHand.port });
+      },
+      hand: (by) => {
+        const v = field()?.v;
+        const port = v?.ports.find((x) => x.role !== "camera" && x.instrument);
+        if (!def || !port) return;
+        const all = def.instruments.map((i) => i.id);
+        const now = all.indexOf(port.instrument!);
+        const next = all[(now + by + all.length) % all.length];
+        if (!next || next === port.instrument) return;
+        send({ op: "withdraw", port: port.port });
+        send({ op: "insert", port: port.port, instrument: next });
+      },
+      changed: (now) => {
+        const line = padLine(now, { blocked: tr("surgery.pads.blocked"), one: tr("surgery.pads.one"), two: tr("surgery.pads.two"), keys: tr("surgery.pads.keys") });
+        padHint.hidden = !line;
+        padHint.textContent = line ?? "";
+      },
+    });
+
     let last = store.version;
     return {
       id: "surgery",
@@ -696,6 +728,7 @@ export function surgeryPanel(app: App): () => PanelView {
       },
       dispose() {
         disposed = true;
+        pads.stop();
         offPlayback();
         sound.stop();
         lap?.dispose();

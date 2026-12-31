@@ -23,6 +23,7 @@ import {
   AssetRefSchema,
   BedsideSceneSchema,
   BodyModelSchema,
+  OperationModelSchema,
   ExamPatternsSchema,
   CapabilitySchema,
   CaseSchema,
@@ -110,6 +111,14 @@ const targets: Target[] = [
     title: "ClinicalCraft typical body model (clinicalcraft/body-model@1)",
     description: "A typical, synthetic course of the vital signs for a case whose report records none (docs/BEDSIDE.md): never measurements of the reported patient, and not reviewed by a clinician.",
     schema: BodyModelSchema,
+    definitions: { Id: IdSchema, LocalizedText: LocalizedTextSchema },
+  },
+  {
+    file: "operation.schema.json",
+    name: "OperationModel",
+    title: "ClinicalCraft operation written for a case (clinicalcraft/operation@1)",
+    description: "An operation a case records in words, written so that it can be performed (docs/PROCEDURE.md): the operation is the record's, and where each structure lies, how many steps a plane takes and what is at risk are a teaching model from published sources, not reviewed by a clinician.",
+    schema: OperationModelSchema,
     definitions: { Id: IdSchema, LocalizedText: LocalizedTextSchema },
   },
   {

@@ -7,11 +7,16 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "source": "./src/index.ts", "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./cases/*": "./cases/*",
     "./bedside/*": "./bedside/*",
     "./patterns/*": "./patterns/*",
     "./body/*": "./body/*",
+    "./operations/*": "./operations/*",
     "./facilities/*": "./facilities/*",
     "./catalogs/*": "./catalogs/*",
     "./schemas/*": "./schemas/*",
@@ -20,7 +25,25 @@
     "./templates/*": "./templates/*",
     "./assets/*": "./assets/*"
   },
-  "files": ["dist", "cases", "bedside", "patterns", "body", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"],
-  "scripts": { "build": "tsc -b" },
-  "dependencies": { "@clinicalcraft/core": "5.0.0" }
+  "files": [
+    "dist",
+    "cases",
+    "bedside",
+    "patterns",
+    "body",
+    "operations",
+    "facilities",
+    "catalogs",
+    "schemas",
+    "bench",
+    "grounding",
+    "templates",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@clinicalcraft/core": "5.0.0"
+  }
 }

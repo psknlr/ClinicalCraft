@@ -943,6 +943,14 @@ export const CaseSchema = z
     debrief: DebriefSchema,
     /** The operation the case's operative phases carry out (docs/PROCEDURE.md); `operate` acts on it. */
     procedure: ProcedureDefinitionSchema.optional(),
+    /**
+     * Set by the engine only (`withOperation`, schema/operation.ts), never in a published case: the operation
+     * being played is a teaching model laid over the case, and these are its sources.
+     */
+    operationPattern: z
+      .object({ intervention: IdSchema, sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) })
+      .strict()
+      .optional(),
     /** The care team of the case's room, who work on their own in its phases (docs/TEAM.md). */
     team: CaseTeamSchema.optional(),
     /**

@@ -24,13 +24,15 @@ export function clearedFraction(def: ProcedureDefinition, s: ProcedureState, reg
 }
 
 /** The laparoscope is in, the abdomen is insufflated and the camera and light source work: the operator sees the field. */
-export function fieldOpen(s: ProcedureState): boolean {
+export function fieldOpen(def: ProcedureDefinition, s: ProcedureState): boolean {
+  // an open operation is in view as soon as it starts: there is no gas to hold and no camera to lose
+  if (def.approach === "open") return true;
   return s.insufflated && s.ports.some((p) => p.instrument === "laparoscope") && s.supply?.image !== false;
 }
 
 /** Why the operator does not see the field (null: they do). */
-export function fieldClosedReason(s: ProcedureState): string | null {
-  if (fieldOpen(s)) return null;
+export function fieldClosedReason(def: ProcedureDefinition, s: ProcedureState): string | null {
+  if (fieldOpen(def, s)) return null;
   if (s.supply?.image === false) return "There is no picture: the laparoscopic camera or light source is not working (switched off or out of service). Switch the tower on, or connect a working one (or convert).";
   return "The field is not in view: insufflate and put the laparoscope in.";
 }
@@ -60,7 +62,7 @@ export function exposure(def: ProcedureDefinition, s: ProcedureState, regionId: 
 }
 
 /** The structure is in view: the field is open and its region (if any) is cleared to `revealAt`. Divided parts stay in view. */
-export function isVisible(def: ProcedureDefinition, s: ProcedureState, st: Structure, seen: boolean = fieldOpen(s)): boolean {
+export function isVisible(def: ProcedureDefinition, s: ProcedureState, st: Structure, seen: boolean = fieldOpen(def, s)): boolean {
   // `seen`: the field is seen at all — through the laparoscope, or with the eye after a conversion
   if (!seen) return false;
   if (!st.in) return true;
@@ -114,7 +116,7 @@ export function apparentlyEntering(def: ProcedureDefinition, s: ProcedureState, 
 export function criterionHolds(def: ProcedureDefinition, s: ProcedureState, viewId: string, id: string): boolean {
   const view = def.views.find((v) => v.id === viewId);
   const criterion = view?.criteria.find((c) => c.id === id);
-  if (!criterion || !fieldOpen(s)) return false;
+  if (!criterion || !fieldOpen(def, s)) return false;
   const test = criterion.test;
   if ("cleared" in test) return clearedFraction(def, s, test.cleared) >= test.atLeast;
   if ("exposure" in test) return exposure(def, s, test.exposure) >= test.atLeast;

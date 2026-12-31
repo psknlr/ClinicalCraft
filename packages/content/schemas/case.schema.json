@@ -1476,6 +1476,11 @@
                     "instrument": {
                       "type": "string",
                       "enum": [
+                        "scalpel",
+                        "forceps",
+                        "retractor",
+                        "diathermy",
+                        "needle-holder",
                         "laparoscope",
                         "grasper",
                         "maryland",
@@ -5754,6 +5759,14 @@
             "name": {
               "$ref": "#/definitions/LocalizedText"
             },
+            "approach": {
+              "type": "string",
+              "enum": [
+                "laparoscopic",
+                "open"
+              ],
+              "default": "laparoscopic"
+            },
             "phases": {
               "type": "array",
               "items": {
@@ -5767,6 +5780,18 @@
             "stones": {
               "type": "boolean",
               "default": false
+            },
+            "words": {
+              "type": "object",
+              "properties": {
+                "spill": {
+                  "$ref": "#/definitions/LocalizedText"
+                },
+                "specimen": {
+                  "$ref": "#/definitions/LocalizedText"
+                }
+              },
+              "additionalProperties": false
             },
             "anatomy": {
               "type": "array",
@@ -6223,6 +6248,11 @@
                   "id": {
                     "type": "string",
                     "enum": [
+                      "scalpel",
+                      "forceps",
+                      "retractor",
+                      "diathermy",
+                      "needle-holder",
                       "laparoscope",
                       "grasper",
                       "maryland",
@@ -6762,6 +6792,37 @@
             "portPlans",
             "target",
             "instruments"
+          ],
+          "additionalProperties": false
+        },
+        "operationPattern": {
+          "type": "object",
+          "properties": {
+            "intervention": {
+              "$ref": "#/definitions/Id"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "intervention",
+            "sources"
           ],
           "additionalProperties": false
         },

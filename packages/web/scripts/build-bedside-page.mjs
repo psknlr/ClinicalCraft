@@ -5,7 +5,7 @@
  *   node packages/web/scripts/build-bedside-page.mjs --groups groups.json --out /tmp/bedside.html
  *
  * `groups.json`: { "title", "lead", "groups": [{ "name": {…}, "cases": ["id", …] }] }. Each case is embedded with its
- * bedside scene (packages/content/bedside/<id>.json) its typical examinations (packages/content/patterns) and its body model (packages/content/body), if any; a case without one is refused. Figures are not embedded.
+ * bedside scene (packages/content/bedside/<id>.json) its typical examinations (packages/content/patterns) and its body model (packages/content/body) and the operation written for it (packages/content/operations), if any; a case without one is refused. Figures are not embedded.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,11 +28,13 @@ for (const id of plan.groups.flatMap((g) => g.cases)) {
   const c = JSON.parse(fs.readFileSync(path.join(content, "cases", id, "case.json"), "utf8"));
   delete c.solution;
   const typical = path.join(content, "patterns", `${id}.json`), body = path.join(content, "body", `${id}.json`);
+  const operation = path.join(content, "operations", `${id}.json`);
   cases[id] = {
     c: { ...c, solution: [] },
     scene: JSON.parse(fs.readFileSync(scene, "utf8")),
     ...(fs.existsSync(typical) ? { patterns: JSON.parse(fs.readFileSync(typical, "utf8")) } : {}),
     ...(fs.existsSync(body) ? { body: JSON.parse(fs.readFileSync(body, "utf8")) } : {}),
+    ...(fs.existsSync(operation) ? { operation: JSON.parse(fs.readFileSync(operation, "utf8")) } : {}),
   };
 }
 const pack = zlib.gzipSync(JSON.stringify({ ...plan, cases }), { level: 9 }).toString("base64");

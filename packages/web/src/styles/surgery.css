@@ -566,3 +566,6 @@
     height: 140px;
   }
 }
+/* what a game controller does here, shown only while one is plugged in (src/bedside/pad.ts) */
+.surgery .lap-pads { margin: 4px 0 0; font-size: 12px; opacity: 0.75; }
+.surgery .lap-pads[hidden] { display: none !important; }

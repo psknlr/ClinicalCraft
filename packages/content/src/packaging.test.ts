@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 const root = new URL("../", import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as { files: string[]; exports: Record<string, unknown> };
-const DATA_DIRS = ["cases", "bedside", "patterns", "body", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"];
+const DATA_DIRS = ["cases", "bedside", "patterns", "body", "operations", "facilities", "catalogs", "schemas", "bench", "grounding", "templates", "assets"];
 
 describe("@clinicalcraft/content packaging", () => {
   it("every data directory exists and is published and exported", () => {

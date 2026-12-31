@@ -1,0 +1,1166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ClinicalCraft operation written for a case (clinicalcraft/operation@1)",
+  "description": "An operation a case records in words, written so that it can be performed (docs/PROCEDURE.md): the operation is the record's, and where each structure lies, how many steps a plane takes and what is at risk are a teaching model from published sources, not reviewed by a clinician.",
+  "$ref": "#/definitions/OperationModel",
+  "definitions": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "LocalizedText": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        }
+      ]
+    },
+    "OperationModel": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "clinicalcraft/operation@1"
+        },
+        "case": {
+          "$ref": "#/definitions/Id"
+        },
+        "caseVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "synthetic": {
+          "type": "boolean",
+          "const": true
+        },
+        "clinicianReviewed": {
+          "type": "boolean",
+          "const": false
+        },
+        "intervention": {
+          "$ref": "#/definitions/Id"
+        },
+        "pattern": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 300
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https\\:\\/\\/"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "clinical",
+                  "reference-range",
+                  "synthetic-data",
+                  "teaching-model"
+                ],
+                "default": "clinical"
+              },
+              "licence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "fits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Id"
+          },
+          "maxItems": 12,
+          "default": []
+        },
+        "procedure": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "name": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "approach": {
+              "type": "string",
+              "enum": [
+                "laparoscopic",
+                "open"
+              ],
+              "default": "laparoscopic"
+            },
+            "phases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Id"
+              },
+              "minItems": 1
+            },
+            "specimen": {
+              "$ref": "#/definitions/Id"
+            },
+            "stones": {
+              "type": "boolean",
+              "default": false
+            },
+            "words": {
+              "type": "object",
+              "properties": {
+                "spill": {
+                  "$ref": "#/definitions/LocalizedText"
+                },
+                "specimen": {
+                  "$ref": "#/definitions/LocalizedText"
+                }
+              },
+              "additionalProperties": false
+            },
+            "anatomy": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "organ",
+                      "duct",
+                      "artery",
+                      "vein",
+                      "ligament",
+                      "plate"
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "specimen",
+                      "target",
+                      "critical",
+                      "organ",
+                      "landmark"
+                    ]
+                  },
+                  "parent": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "joins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Id"
+                    },
+                    "default": []
+                  },
+                  "enters": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "points": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "in": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "revealAt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "appearsAs": {
+                    "type": "object",
+                    "properties": {
+                      "default": {
+                        "$ref": "#/definitions/LocalizedText"
+                      },
+                      "when": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "exposure": {
+                              "$ref": "#/definitions/Id"
+                            },
+                            "cleared": {
+                              "$ref": "#/definitions/Id"
+                            },
+                            "below": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "text": {
+                              "$ref": "#/definitions/LocalizedText"
+                            },
+                            "appearsToEnter": {
+                              "$ref": "#/definitions/Id"
+                            }
+                          },
+                          "required": [
+                            "below",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "default": []
+                      }
+                    },
+                    "required": [
+                      "default"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "crosses": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "mesh": {
+                    "type": "string"
+                  },
+                  "provenance": {
+                    "type": "string",
+                    "enum": [
+                      "published-case",
+                      "imaging",
+                      "reference",
+                      "guideline",
+                      "authored",
+                      "synthetic"
+                    ]
+                  },
+                  "note": {
+                    "$ref": "#/definitions/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind",
+                  "role",
+                  "points",
+                  "radius",
+                  "provenance"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "units": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "centre": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Id"
+                    },
+                    "default": []
+                  },
+                  "exposure": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "structure": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "direction": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "minItems": 3,
+                              "maxItems": 3,
+                              "items": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "cephalad",
+                                  "caudal",
+                                  "patient-left",
+                                  "patient-right",
+                                  "anterior",
+                                  "posterior"
+                                ]
+                              },
+                              "minItems": 1
+                            }
+                          ]
+                        },
+                        "full": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "structure",
+                        "direction"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "default": []
+                  },
+                  "hazards": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Id"
+                    },
+                    "default": []
+                  },
+                  "bed": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "fibrosis": {
+                    "type": "object",
+                    "properties": {
+                      "safeTo": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 1
+                      },
+                      "injures": {
+                        "$ref": "#/definitions/Id"
+                      },
+                      "finding": {
+                        "$ref": "#/definitions/LocalizedText"
+                      }
+                    },
+                    "required": [
+                      "safeTo",
+                      "finding"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "units",
+                  "centre",
+                  "radius"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "portSites": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "normal": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2
+            },
+            "portPlans": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "surgeonSide": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  },
+                  "ports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "site": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "camera",
+                            "working",
+                            "assist"
+                          ]
+                        },
+                        "sizeMm": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "hand": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "site",
+                        "role",
+                        "sizeMm"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2
+                  },
+                  "provenance": {
+                    "type": "string",
+                    "enum": [
+                      "published-case",
+                      "imaging",
+                      "reference",
+                      "guideline",
+                      "authored",
+                      "synthetic"
+                    ]
+                  },
+                  "note": {
+                    "$ref": "#/definitions/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "surgeonSide",
+                  "ports",
+                  "provenance"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "target": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "instruments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "scalpel",
+                      "forceps",
+                      "retractor",
+                      "diathermy",
+                      "needle-holder",
+                      "laparoscope",
+                      "grasper",
+                      "maryland",
+                      "hook",
+                      "scissors",
+                      "clip-applier",
+                      "suction",
+                      "retrieval-bag",
+                      "cholangiocatheter",
+                      "lap-us"
+                    ]
+                  },
+                  "diameterMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "lengthM": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "name": {
+                          "$ref": "#/definitions/LocalizedText"
+                        },
+                        "test": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "cleared": {
+                                  "$ref": "#/definitions/Id"
+                                },
+                                "atLeast": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "cleared",
+                                "atLeast"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "onlyEntering": {
+                                  "$ref": "#/definitions/Id"
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9
+                                }
+                              },
+                              "required": [
+                                "onlyEntering"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "exposure": {
+                                  "$ref": "#/definitions/Id"
+                                },
+                                "atLeast": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "exposure",
+                                "atLeast"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "test"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "gatesIrreversible": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "criteria"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            },
+            "bailouts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "call-help",
+                  "subtotal-fenestrating",
+                  "subtotal-reconstituting",
+                  "convert-open",
+                  "abandon-refer"
+                ]
+              },
+              "default": [
+                "call-help",
+                "subtotal-fenestrating",
+                "subtotal-reconstituting",
+                "convert-open"
+              ]
+            },
+            "insufflation": {
+              "type": "object",
+              "properties": {
+                "usual": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "default": 12
+                },
+                "max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "default": 15
+                }
+              },
+              "additionalProperties": false,
+              "default": {}
+            },
+            "minutes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              },
+              "default": {}
+            },
+            "variants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Id"
+                  },
+                  "name": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "summary": {
+                    "$ref": "#/definitions/LocalizedText"
+                  },
+                  "provenance": {
+                    "type": "string",
+                    "enum": [
+                      "published-case",
+                      "imaging",
+                      "reference",
+                      "guideline",
+                      "authored",
+                      "synthetic"
+                    ]
+                  },
+                  "references": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "maxItems": 8,
+                    "default": []
+                  },
+                  "anatomy": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "name": {
+                          "$ref": "#/definitions/LocalizedText"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "organ",
+                            "duct",
+                            "artery",
+                            "vein",
+                            "ligament",
+                            "plate"
+                          ]
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "specimen",
+                            "target",
+                            "critical",
+                            "organ",
+                            "landmark"
+                          ]
+                        },
+                        "parent": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "joins": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/definitions/Id"
+                          },
+                          "default": []
+                        },
+                        "enters": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        "radius": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "in": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "revealAt": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "appearsAs": {
+                          "type": "object",
+                          "properties": {
+                            "default": {
+                              "$ref": "#/definitions/LocalizedText"
+                            },
+                            "when": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "exposure": {
+                                    "$ref": "#/definitions/Id"
+                                  },
+                                  "cleared": {
+                                    "$ref": "#/definitions/Id"
+                                  },
+                                  "below": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "text": {
+                                    "$ref": "#/definitions/LocalizedText"
+                                  },
+                                  "appearsToEnter": {
+                                    "$ref": "#/definitions/Id"
+                                  }
+                                },
+                                "required": [
+                                  "below",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "default": []
+                            }
+                          },
+                          "required": [
+                            "default"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "crosses": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "mesh": {
+                          "type": "string"
+                        },
+                        "provenance": {
+                          "type": "string",
+                          "enum": [
+                            "published-case",
+                            "imaging",
+                            "reference",
+                            "guideline",
+                            "authored",
+                            "synthetic"
+                          ]
+                        },
+                        "note": {
+                          "$ref": "#/definitions/LocalizedText"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "kind",
+                        "role",
+                        "points",
+                        "radius",
+                        "provenance"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "default": []
+                  },
+                  "remove": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Id"
+                    },
+                    "default": []
+                  },
+                  "regions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/definitions/Id"
+                        },
+                        "name": {
+                          "$ref": "#/definitions/LocalizedText"
+                        },
+                        "units": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "centre": {
+                          "type": "array",
+                          "minItems": 3,
+                          "maxItems": 3,
+                          "items": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "after": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/definitions/Id"
+                          },
+                          "default": []
+                        },
+                        "exposure": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "structure": {
+                                "$ref": "#/definitions/Id"
+                              },
+                              "direction": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "minItems": 3,
+                                    "maxItems": 3,
+                                    "items": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "number"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "cephalad",
+                                        "caudal",
+                                        "patient-left",
+                                        "patient-right",
+                                        "anterior",
+                                        "posterior"
+                                      ]
+                                    },
+                                    "minItems": 1
+                                  }
+                                ]
+                              },
+                              "full": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "structure",
+                              "direction"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "default": []
+                        },
+                        "hazards": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/definitions/Id"
+                          },
+                          "default": []
+                        },
+                        "bed": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "fibrosis": {
+                          "type": "object",
+                          "properties": {
+                            "safeTo": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "exclusiveMaximum": 1
+                            },
+                            "injures": {
+                              "$ref": "#/definitions/Id"
+                            },
+                            "finding": {
+                              "$ref": "#/definitions/LocalizedText"
+                            }
+                          },
+                          "required": [
+                            "safeTo",
+                            "finding"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "default": []
+                  },
+                  "stones": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "summary",
+                  "provenance"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            },
+            "note": {
+              "$ref": "#/definitions/LocalizedText"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "phases",
+            "specimen",
+            "anatomy",
+            "regions",
+            "portSites",
+            "portPlans",
+            "target",
+            "instruments"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "case",
+        "caseVersion",
+        "synthetic",
+        "clinicianReviewed",
+        "intervention",
+        "pattern",
+        "sources",
+        "procedure"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

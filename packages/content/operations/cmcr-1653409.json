@@ -1,0 +1,595 @@
+{
+  "schema": "clinicalcraft/operation@1",
+  "case": "cmcr-1653409",
+  "caseVersion": "1.1.2",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "intervention": "excision",
+  "pattern": {
+    "zh-CN": "记录中的手术是完整切除耻骨上皮下肿物并送病理。此处把它写成可以动手完成的手术：肿物大小与质地来自病例记录，其余（各结构的位置、分离层次的步数、周围需要避开的血管与神经）是依据公开资料编写的教学模型。",
+    "en": "The operation is the one the record names: the lump above the pubic bone taken out whole and sent for histology. Its size and feel come from the record; where each structure lies, how many steps a plane takes and which vessels and nerves are nearby are a teaching model written from published sources."
+  },
+  "sources": [
+    {
+      "id": "whoops",
+      "title": "Melis AS et al. Incidence of unplanned excisions of soft tissue sarcomas in the Netherlands: a population-based study. Eur J Surg Oncol 2022 (PubMed)",
+      "url": "https://doi.org/10.1016/j.ejso.2021.11.123",
+      "kind": "clinical"
+    },
+    {
+      "id": "residual",
+      "title": "Fromm J et al. Unplanned resections of soft tissue sarcomas: necessity of re-resection? Cancers 2024 (PubMed)",
+      "url": "https://doi.org/10.3390/cancers16101851",
+      "kind": "clinical"
+    },
+    {
+      "id": "groin",
+      "title": "Konschake M et al. The inguinal region revisited: the surgical point of view. Hernia 2020 (PubMed)",
+      "url": "https://doi.org/10.1007/s10029-019-02070-z",
+      "kind": "clinical"
+    },
+    {
+      "id": "model",
+      "title": "A teaching convention of this simulation: the distances, the number of steps a plane takes and where the hands stand, none of it measured in this patient",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "mass",
+    "excision",
+    "ultrasound",
+    "gross"
+  ],
+  "procedure": {
+    "id": "suprapubic-lump-excision",
+    "name": {
+      "zh-CN": "耻骨上皮下肿物完整切除",
+      "en": "Complete excision of the lump above the pubic bone"
+    },
+    "approach": "open",
+    "phases": [
+      "excision"
+    ],
+    "specimen": "lump",
+    "stones": false,
+    "words": {
+      "spill": {
+        "zh-CN": "肿物被切破，内容物进入创面",
+        "en": "the lump is cut into and its contents are in the wound"
+      },
+      "specimen": {
+        "zh-CN": "肿物",
+        "en": "the lump"
+      }
+    },
+    "target": [
+      0.015,
+      0.045,
+      0.03
+    ],
+    "anatomy": [
+      {
+        "id": "lump",
+        "name": {
+          "zh-CN": "皮下肿物",
+          "en": "The lump"
+        },
+        "kind": "organ",
+        "role": "specimen",
+        "points": [
+          [
+            0.015,
+            0.045,
+            0.04
+          ],
+          [
+            0.026,
+            0.045,
+            0.03
+          ],
+          [
+            0.004,
+            0.045,
+            0.03
+          ],
+          [
+            0.015,
+            0.056,
+            0.031
+          ],
+          [
+            0.015,
+            0.034,
+            0.031
+          ]
+        ],
+        "radius": 0.011,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "皮下一个界限清楚、可推动的肿物，约两厘米",
+            "en": "a well defined lump under the skin, about two centimetres, that moves with the fat"
+          }
+        },
+        "provenance": "published-case"
+      },
+      {
+        "id": "lump-capsule",
+        "name": {
+          "zh-CN": "肿物包膜",
+          "en": "The lump's shell"
+        },
+        "kind": "organ",
+        "role": "specimen",
+        "parent": "lump",
+        "points": [
+          [
+            0.015,
+            0.045,
+            0.041
+          ]
+        ],
+        "radius": 0.012,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "肿物表面一层薄而发亮的包膜",
+            "en": "a thin shining shell over the lump"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "fat-plane",
+        "name": {
+          "zh-CN": "皮下脂肪",
+          "en": "The fat under the skin"
+        },
+        "kind": "organ",
+        "role": "organ",
+        "points": [
+          [
+            0.015,
+            0.045,
+            0.048
+          ]
+        ],
+        "radius": 0.05,
+        "provenance": "reference"
+      },
+      {
+        "id": "deep-fascia",
+        "name": {
+          "zh-CN": "腹外斜肌腱膜（创面底），",
+          "en": "The floor of the wound: the external oblique aponeurosis"
+        },
+        "kind": "plate",
+        "role": "landmark",
+        "points": [
+          [
+            0.015,
+            0.045,
+            0.014
+          ]
+        ],
+        "radius": 0.05,
+        "in": "around-lump",
+        "revealAt": 0.6,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "创面底部一层发白、致密的筋膜",
+            "en": "a pale, tough sheet at the floor of the wound"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "epigastric-vein",
+        "name": {
+          "zh-CN": "腹壁浅静脉",
+          "en": "The superficial epigastric vein"
+        },
+        "kind": "vein",
+        "role": "critical",
+        "points": [
+          [
+            0.03,
+            0.012,
+            0.028
+          ],
+          [
+            0.022,
+            0.09,
+            0.03
+          ]
+        ],
+        "radius": 0.0015,
+        "in": "skin-and-fat",
+        "revealAt": 0.3,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "脂肪中一条走行向上的蓝色细静脉",
+            "en": "a thin blue vein running up through the fat"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "epigastric-artery",
+        "name": {
+          "zh-CN": "腹壁浅动脉",
+          "en": "The superficial epigastric artery"
+        },
+        "kind": "artery",
+        "role": "critical",
+        "points": [
+          [
+            0.036,
+            0.014,
+            0.026
+          ],
+          [
+            0.028,
+            0.086,
+            0.028
+          ]
+        ],
+        "radius": 0.001,
+        "in": "skin-and-fat",
+        "revealAt": 0.5,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "与静脉并行、有搏动的细动脉",
+            "en": "a thin pulsating artery beside the vein"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "ilioinguinal-nerve",
+        "name": {
+          "zh-CN": "髂腹股沟神经",
+          "en": "The ilioinguinal nerve"
+        },
+        "kind": "ligament",
+        "role": "critical",
+        "points": [
+          [
+            0.05,
+            0.022,
+            0.022
+          ],
+          [
+            0.01,
+            0.034,
+            0.024
+          ]
+        ],
+        "radius": 0.0012,
+        "in": "around-lump",
+        "revealAt": 0.5,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "一条扁平、发白的细索，贴着筋膜走行",
+            "en": "a flat pale cord lying on the fascia"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "round-ligament",
+        "name": {
+          "zh-CN": "子宫圆韧带（腹股沟管内）",
+          "en": "The round ligament in the inguinal canal"
+        },
+        "kind": "ligament",
+        "role": "critical",
+        "points": [
+          [
+            0.046,
+            0.016,
+            0.018
+          ],
+          [
+            0.006,
+            0.006,
+            0.016
+          ]
+        ],
+        "radius": 0.002,
+        "in": "lump-base",
+        "revealAt": 0.6,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "创面外下方一条较粗的索状结构",
+            "en": "a thicker cord at the lower outer corner of the wound"
+          }
+        },
+        "provenance": "reference"
+      }
+    ],
+    "regions": [
+      {
+        "id": "skin-and-fat",
+        "name": {
+          "zh-CN": "切开皮肤与皮下脂肪",
+          "en": "Through the skin and the fat"
+        },
+        "units": 3,
+        "centre": [
+          0.015,
+          0.045,
+          0.04
+        ],
+        "radius": 0.03,
+        "exposure": [
+          {
+            "structure": "fat-plane",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.5
+          }
+        ],
+        "hazards": [
+          "epigastric-vein",
+          "epigastric-artery"
+        ]
+      },
+      {
+        "id": "around-lump",
+        "name": {
+          "zh-CN": "沿包膜外游离肿物四周",
+          "en": "Round the lump, outside its shell"
+        },
+        "units": 5,
+        "centre": [
+          0.015,
+          0.045,
+          0.03
+        ],
+        "radius": 0.022,
+        "after": [
+          "skin-and-fat"
+        ],
+        "exposure": [
+          {
+            "structure": "lump",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.6
+          }
+        ],
+        "hazards": [
+          "epigastric-vein",
+          "epigastric-artery",
+          "ilioinguinal-nerve"
+        ]
+      },
+      {
+        "id": "lump-base",
+        "name": {
+          "zh-CN": "肿物基底与筋膜之间",
+          "en": "The lump's base, on the fascia"
+        },
+        "units": 3,
+        "centre": [
+          0.015,
+          0.045,
+          0.018
+        ],
+        "radius": 0.018,
+        "after": [
+          "around-lump"
+        ],
+        "bed": true,
+        "exposure": [
+          {
+            "structure": "lump",
+            "direction": [
+              "anterior",
+              "cephalad"
+            ],
+            "full": 0.6
+          }
+        ],
+        "hazards": [
+          "round-ligament",
+          "deep-fascia"
+        ]
+      }
+    ],
+    "portSites": [
+      {
+        "id": "surgeon-right",
+        "name": {
+          "zh-CN": "术者右手",
+          "en": "The surgeon's right hand"
+        },
+        "at": [
+          0.12,
+          0.02,
+          0.12
+        ],
+        "normal": [
+          0.5,
+          0,
+          0.87
+        ]
+      },
+      {
+        "id": "surgeon-left",
+        "name": {
+          "zh-CN": "术者左手",
+          "en": "The surgeon's left hand"
+        },
+        "at": [
+          -0.06,
+          0.03,
+          0.12
+        ],
+        "normal": [
+          -0.4,
+          0,
+          0.92
+        ]
+      },
+      {
+        "id": "assistant",
+        "name": {
+          "zh-CN": "助手（牵开）",
+          "en": "The assistant, holding the wound open"
+        },
+        "at": [
+          0.02,
+          0.15,
+          0.12
+        ],
+        "normal": [
+          0,
+          0.5,
+          0.87
+        ]
+      }
+    ],
+    "portPlans": [
+      {
+        "id": "two-handed",
+        "name": {
+          "zh-CN": "术者两只手，助手牵开",
+          "en": "The surgeon's two hands, the assistant holding the wound open"
+        },
+        "surgeonSide": "right",
+        "ports": [
+          {
+            "site": "surgeon-right",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "right"
+          },
+          {
+            "site": "surgeon-left",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "left"
+          },
+          {
+            "site": "assistant",
+            "role": "assist",
+            "sizeMm": 10
+          }
+        ],
+        "provenance": "authored"
+      },
+      {
+        "id": "alone",
+        "name": {
+          "zh-CN": "术者独自完成，自持牵开器",
+          "en": "The surgeon working alone, holding the retractor"
+        },
+        "surgeonSide": "right",
+        "ports": [
+          {
+            "site": "surgeon-right",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "right"
+          },
+          {
+            "site": "surgeon-left",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "left"
+          }
+        ],
+        "provenance": "authored"
+      }
+    ],
+    "instruments": [
+      {
+        "id": "scalpel"
+      },
+      {
+        "id": "forceps"
+      },
+      {
+        "id": "retractor"
+      },
+      {
+        "id": "diathermy"
+      },
+      {
+        "id": "scissors"
+      },
+      {
+        "id": "needle-holder"
+      },
+      {
+        "id": "suction"
+      },
+      {
+        "id": "retrieval-bag",
+        "diameterMm": 10
+      }
+    ],
+    "views": [
+      {
+        "id": "lump-free",
+        "name": {
+          "zh-CN": "肿物完整游离",
+          "en": "The lump is free and unbroken"
+        },
+        "criteria": [
+          {
+            "id": "all-round",
+            "name": {
+              "zh-CN": "四周已完全游离",
+              "en": "Freed all round"
+            },
+            "test": {
+              "cleared": "around-lump",
+              "atLeast": 1
+            }
+          },
+          {
+            "id": "off-the-floor",
+            "name": {
+              "zh-CN": "基底已与筋膜分离",
+              "en": "Off the fascia at its base"
+            },
+            "test": {
+              "cleared": "lump-base",
+              "atLeast": 0.8
+            }
+          },
+          {
+            "id": "held-up",
+            "name": {
+              "zh-CN": "牵开充分",
+              "en": "Held up well enough to see"
+            },
+            "test": {
+              "exposure": "around-lump",
+              "atLeast": 0.6
+            }
+          }
+        ]
+      }
+    ],
+    "bailouts": [
+      "call-help"
+    ],
+    "minutes": {
+      "dissect": 2,
+      "retract": 1,
+      "divide": 1,
+      "clip": 1,
+      "close": 6,
+      "bag": 2,
+      "extract": 2
+    },
+    "note": {
+      "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。",
+      "en": "The operation is the record's; where things lie and how many steps they take is a teaching model."
+    }
+  }
+}

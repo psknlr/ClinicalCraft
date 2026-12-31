@@ -13,6 +13,8 @@ import type { ProcedureState } from "./state.js";
 import { tubeVocabulary } from "./variant.js";
 
 export interface FieldView {
+  /** The operation is worked open: no scope, no gas — an open approach, or one converted to it. */
+  openSurgery: boolean;
   plan: string | null;
   /** `holder`: the colleague holding the port's instrument (absent: the operator). */
   ports: { port: string; role: "camera" | "working" | "assist"; sizeMm: number; hand?: "left" | "right"; instrument: InstrumentId | null; holder?: string }[];
@@ -72,7 +74,7 @@ function exposureBin(e: number): FieldView["regions"][number]["exposure"] {
 /** The operator's view of the field. */
 export function observeField(def: ProcedureDefinition, s: ProcedureState, view: "scope" | "open" = "scope"): FieldView {
   // `open`: the field seen with the eye after a conversion — what the laparoscope would show, without it
-  const open = view === "open" ? (s.bailouts ?? []).includes("convert-open") || fieldOpen(s) : fieldOpen(s);
+  const open = view === "open" ? (s.bailouts ?? []).includes("convert-open") || fieldOpen(def, s) : fieldOpen(def, s);
   const imagedDucts = s.imaged.includes("ioc") || s.imaged.includes("lap-us");
   const imagedVessels = s.imaged.includes("lap-us");
   const findings = new Set<FieldView["findings"][number]>();
@@ -88,7 +90,8 @@ export function observeField(def: ProcedureDefinition, s: ProcedureState, view: 
     ports: s.ports.map((p) => ({ port: p.site, role: p.role, sizeMm: p.sizeMm, ...(p.hand ? { hand: p.hand } : {}), instrument: p.instrument, ...(p.holder ? { holder: p.holder } : {}) })),
     insufflated: s.insufflated,
     pressure: s.pressure,
-    inView: fieldOpen(s),
+    inView: fieldOpen(def, s),
+    openSurgery: def.approach === "open" || (s.bailouts ?? []).includes("convert-open"),
     supply: { image: s.supply?.image !== false, gas: s.supply?.gas !== false },
     organs: open ? def.anatomy.filter((st) => !isTubular(st) && isVisible(def, s, st, open)).map((st) => ({ id: st.id, name: st.name })) : [],
     tubes: open

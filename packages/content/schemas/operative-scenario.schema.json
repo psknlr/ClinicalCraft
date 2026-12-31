@@ -2488,6 +2488,11 @@
             "instrument": {
               "type": "string",
               "enum": [
+                "scalpel",
+                "forceps",
+                "retractor",
+                "diathermy",
+                "needle-holder",
                 "laparoscope",
                 "grasper",
                 "maryland",

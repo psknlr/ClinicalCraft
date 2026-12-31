@@ -37,7 +37,8 @@ import type { HumanData } from "./human-data.js";
 import { icon } from "./icons.js";
 import { monitorScreen } from "./monitor.js";
 import { bodySounds } from "./sound.js";
-import { ACT, BY_HAND, KIND, say, STEP, TEXT, TOOL } from "./text.js";
+import { padLine, padRing, type PadRead } from "./pad.js";
+import { ACT, BY_HAND, KIND, OP, say, STEP, TEXT, TOOL } from "./text.js";
 import { createBedside, type BedsideView, type HandTool, type PatientShown } from "./view.js";
 
 export type Answer = { ok: true } | { ok: false; message: string };
@@ -58,6 +59,8 @@ export interface DeskHost {
   review?(): void;
   leave?(): void;
   leaveLabel?: LocalizedText;
+  /** Go to the operation the case holds (absent: it is not offered here). */
+  operate?(): void;
   restart?(): void;
   sound?: { on(): boolean; toggle(): void };
 }
@@ -117,8 +120,9 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
   const vit = h("section", { class: "bd-vitals", "aria-label": "monitor" });
   const words = h("section", { class: "bd-words", "aria-live": "polite" });
   const tray = h("nav", { class: "bd-tray" });
+  const padHint = h("p", { class: "bd-pads", hidden: true });
   const side = h("aside", { class: "bd-sheet", hidden: true });
-  mount(root, h("div", { class: "bd-stage" }, canvas, ring), who, goal, vit, h("div", { class: "bd-foot" }, words, tray), side);
+  mount(root, h("div", { class: "bd-stage" }, canvas, ring), who, goal, vit, h("div", { class: "bd-foot" }, words, tray, padHint), side);
 
   const screen = monitorScreen(c, host.state);
   try {
@@ -456,6 +460,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
         c.clock.mode === "simulated" ? h("span", { class: "bd-clock" }, say(TEXT.minutes, { n: Math.round(s.clock) })) : null,
         host.setLocale ? button(say(TEXT.language), () => host.setLocale!(getLocale() === "en" ? "zh-CN" : "en")) : null,
         button(say(hears() ? TEXT.soundOn : TEXT.soundOff), toggleSound),
+        host.operate && c.procedure?.phases.includes(s.phase) ? button(say(TEXT.operate), () => host.operate!(), { class: "main" }) : null,
         host.leave ? button(tx(host.leaveLabel ?? TEXT.close), () => host.leave!()) : null,
       ),
     );
@@ -715,6 +720,33 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     paint();
   };
   root.addEventListener("keydown", key);
+
+  /*
+   * Game controllers (src/bedside/pad.ts). At the bedside both controllers work the same patient, because the
+   * moves here take turns: a controller moves the ring through the controls on screen and presses one, so every
+   * button is reachable without naming each. In theatre each controller holds a hand of its own (operate.ts).
+   * The pointer, a finger and the keyboard keep working, and nothing here depends on a controller being plugged in.
+   */
+  const padBack = (): void => {
+    if (sheet) sheet = null;
+    else if (tool || giving || holding) reachedReset();
+    else return;
+    paint();
+  };
+  const padHand = (by: number): void => {
+    const kinds = [...examsNow(bed, host.state()).keys()];
+    if (!kinds.length) return;
+    const now = tool ? kinds.indexOf(tool) : -1;
+    const next = kinds[(now + by + kinds.length) % kinds.length];
+    if (next) take(next);
+  };
+  const padsSay = (now: PadRead[]): void => {
+    const line = padLine(now, { blocked: say(OP.padsBlocked), one: say(OP.padsOne), two: say(OP.padsTwo), keys: say(OP.padKeys) });
+    padHint.hidden = !line;
+    padHint.textContent = line ?? "";
+  };
+  const pads = padRing({ root, back: padBack, hand: padHand, changed: padsSay });
+
   root.classList.add("bedside-desk");
   if (!line) {
     const lead = c.patient.persona.companion && historyVoice(c, host.state()) === "companion" ? c.patient.persona.companion.name : c.patient.displayName;
@@ -727,6 +759,7 @@ export function createDesk(root: HTMLElement, host: DeskHost): Desk {
     dispose() {
       dead = true;
       demo++;
+      pads.stop();
       if (speakTimer) clearTimeout(speakTimer);
       root.removeEventListener("keydown", key);
       root.classList.remove("bedside-desk", "bd-open");

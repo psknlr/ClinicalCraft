@@ -183,4 +183,5 @@ export { bedsideIssues, draftBedside, draftExam, draftTreatment, pictured } from
 // typical examinations laid over a case (docs/BEDSIDE.md)
 export { isTypical, PATTERN_NOTE, patternIssues, sceneWithPatterns, withPatterns } from "./patterns.js";
 export { BODY_NOTE, bodyIssues, hasTypicalBody, withBody } from "./body.js";
+export { hasBuiltOperation, OPERATION_NOTE, operationIssues, withOperation } from "./operation.js";
 export { STANDARD_PARTS, standardOf, type Standard, type StandardCount } from "./standard.js";

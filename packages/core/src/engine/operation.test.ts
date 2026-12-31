@@ -1,0 +1,137 @@
+/**
+ * Operations written for a case (docs/PROCEDURE.md): the operation is the one the record names, everything
+ * around it is a teaching model, the record itself is untouched, the operation can be carried through to the
+ * end, and the wrong moves have consequences.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { OperationModelSchema, type OperationModel } from "../schema/operation.js";
+import type { CaseDefinition } from "../schema/case.js";
+import type { ProcedureOp } from "../schema/procedure.js";
+import { createSession, reduce } from "./reducer.js";
+import { parseCase } from "./parse.js";
+import { operationIssues, withOperation } from "./operation.js";
+import { procedureStateOf } from "./procedure/state.js";
+import { checkCaseIntegrity } from "./integrity.js";
+
+const content = new URL("../../../content/", import.meta.url);
+const json = (p: string): unknown => JSON.parse(readFileSync(new URL(p, content), "utf8"));
+const files = readdirSync(new URL("operations/", content)).map((f) => f.replace(/\.json$/, ""));
+const caseOf = (id: string): CaseDefinition => {
+  const r = parseCase(json(`cases/${id}/case.json`));
+  if (!r.ok) throw new Error(id);
+  return r.value;
+};
+
+describe.each(files)("the operation written for %s", (id) => {
+  const c = caseOf(id), m: OperationModel = OperationModelSchema.parse(json(`operations/${id}.json`)), before = JSON.stringify(c);
+  const all = withOperation(c, m);
+
+  it("fits the case, and performs a treatment the case itself calls for", () => {
+    expect(operationIssues(c, m)).toEqual([]);
+    expect(m.synthetic && !m.clinicianReviewed).toBe(true);
+    expect(c.interventions.some((v) => v.id === m.intervention && !v.contraindicatedWhen)).toBe(true);
+    expect(m.sources.length).toBeGreaterThan(0);
+    expect(m.sources.some((s) => s.kind === "clinical")).toBe(true);
+    for (const x of [m.pattern, m.procedure.name]) expect(Object.keys(x as object).sort()).toEqual(["en", "zh-CN"]);
+  });
+
+  it("leaves the case as it was, and says on the case that it is laid over", () => {
+    expect(JSON.stringify(c)).toBe(before);
+    expect(c.procedure).toBeUndefined();
+    expect(all.procedure?.id).toBe(m.procedure.id);
+    expect(all.operationPattern?.intervention).toBe(m.intervention);
+    expect(all.operationPattern?.sources.length).toBe(m.sources.length);
+    expect({ ...all, procedure: undefined, operationPattern: undefined }).toEqual({ ...c, procedure: undefined, operationPattern: undefined });
+    // the engine refuses an operation written into a published case
+    expect(checkCaseIntegrity(all).some((i) => i.severity === "error" && i.path.includes("operationPattern"))).toBe(true);
+  });
+
+  it("every structure, region and station of it holds together", () => {
+    const def = all.procedure!;
+    const ids = new Set(def.anatomy.map((s) => s.id));
+    expect(ids.has(def.specimen)).toBe(true);
+    for (const r of def.regions) for (const haz of r.hazards) expect(ids.has(haz), `${r.id} names ${haz}`).toBe(true);
+    for (const s of def.anatomy) if (s.in) expect(def.regions.some((r) => r.id === s.in), `${s.id} is in ${s.in}`).toBe(true);
+    if (def.approach === "open") {
+      expect(def.instruments.some((i) => i.id === "laparoscope")).toBe(false);
+      expect(def.portPlans.every((p) => p.ports.every((x) => x.role !== "camera"))).toBe(true);
+    }
+  });
+});
+
+/** The case played to the phase the operation belongs to. */
+function atOperation(c: CaseDefinition): ReturnType<typeof createSession> {
+  let s = createSession(c);
+  const phase = c.procedure!.phases[0]!;
+  for (const step of c.solution) {
+    s = reduce(c, s, step).state;
+    if (s.phase === phase) return s;
+  }
+  throw new Error(`the case never reaches ${phase}`);
+}
+
+describe("the lump above the pubic bone, taken out by hand", () => {
+  const c = withOperation(caseOf("cmcr-1653409"), OperationModelSchema.parse(json("operations/cmcr-1653409.json")));
+  const open: ProcedureOp[] = [
+    { op: "plan-ports", plan: "two-handed" },
+    { op: "insert", port: "assistant", instrument: "retractor" },
+    { op: "insert", port: "surgeon-left", instrument: "forceps" },
+    { op: "insert", port: "surgeon-right", instrument: "diathermy" },
+    { op: "retract", port: "assistant", structure: "fat-plane", direction: ["anterior"], force: "firm" },
+    ...Array.from({ length: 3 }, () => ({ op: "dissect", port: "surgeon-right", region: "skin-and-fat", energy: false }) as ProcedureOp),
+  ];
+  const play = (ops: ProcedureOp[]) => {
+    let s = atOperation(c);
+    const rejected: string[] = [];
+    for (const op of ops) {
+      const r = reduce(c, s, { type: "operate", op });
+      if (r.rejected) rejected.push(`${op.op}: ${r.rejected.message}`);
+      s = r.state;
+    }
+    return { field: procedureStateOf(s), rejected };
+  };
+
+  it("needs no gas and no scope: the wound is the way in", () => {
+    const { rejected } = play([...open]);
+    expect(rejected).toEqual([]);
+    expect(play([{ op: "insufflate", pressure: 12 }]).rejected[0]).toMatch(/open/);
+  });
+
+  it("comes out whole when it is freed all round and held gently", () => {
+    const { field, rejected } = play([
+      ...open,
+      { op: "retract", port: "surgeon-left", structure: "lump", direction: ["anterior"], force: "gentle" },
+      ...Array.from({ length: 5 }, () => ({ op: "dissect", port: "surgeon-right", region: "around-lump", energy: true }) as ProcedureOp),
+      { op: "retract", port: "surgeon-left", structure: "lump", direction: ["anterior", "cephalad"], force: "gentle" },
+      ...Array.from({ length: 3 }, () => ({ op: "dissect", port: "surgeon-right", region: "lump-base", energy: true }) as ProcedureOp),
+      { op: "safety-pause", view: "lump-free", claims: { "all-round": true, "off-the-floor": true, "held-up": true } },
+      { op: "withdraw", port: "surgeon-right" },
+      { op: "insert", port: "surgeon-right", instrument: "retrieval-bag" },
+      { op: "bag", port: "surgeon-right" },
+      { op: "extract", port: "surgeon-right" },
+      { op: "inspect" },
+      { op: "close" },
+    ]);
+    expect(rejected).toEqual([]);
+    expect(field.specimen).toBe("extracted");
+    expect(field.closed).toBe(true);
+    expect(field.injuries).toEqual([]);
+    expect(field.unsafe).toEqual([]);
+    expect(field.spillage.bile, "the lump was not cut into").toBe(false);
+    expect(field.pauses[0]).toMatchObject({ view: "lump-free", achieved: true });
+  });
+
+  it("is cut into when it is pulled too hard, and the wound shows it", () => {
+    const { field } = play([...open, { op: "retract", port: "surgeon-left", structure: "lump", direction: ["anterior"], force: "excessive" }]);
+    expect(field.injuries.map((i) => i.kind)).toContain("perforation");
+    expect(field.spillage.bile).toBe(true);
+    expect(field.unsafe.some((u) => u.code === "excessive-traction")).toBe(true);
+  });
+
+  it("burns what it cannot see when the diathermy is used with nothing held up", () => {
+    const { field } = play([...open, ...Array.from({ length: 5 }, () => ({ op: "dissect", port: "surgeon-right", region: "around-lump", energy: true }) as ProcedureOp)]);
+    expect(field.injuries.map((i) => i.structure)).toContain("ilioinguinal-nerve");
+    expect(field.unsafe.some((u) => u.code === "energy-near-hidden-hazard")).toBe(true);
+  });
+});

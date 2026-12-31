@@ -101,8 +101,12 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
   const sites = new Map(def.portSites.map((s) => [s.id, s]));
   const scope = scopePort(state);
   const scopeAt = scope ? sites.get(scope.site)?.at : undefined;
-  const live = field.inView && !!scopeAt;
-  const camera = live && scopeAt ? { at: [...scopeAt] as LapVec3, target: [...def.target] as LapVec3, up: viewUp(scopeAt, def.target) } : null;
+  // an open operation has no scope: the picture is the surgeon's own view, from above the wound
+  const out = def.portSites.map((p) => p.normal ?? ([0, 0, 1] as Vec3)).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
+  const eye = def.approach === "open" ? (add(def.target, scale(out, 0.3 / (len(out) || 1))) as Vec3) : undefined;
+  const at = scopeAt ?? eye;
+  const live = field.inView && !!at;
+  const camera = live && at ? { at: [...at] as LapVec3, target: [...def.target] as LapVec3, up: viewUp(at, def.target) } : null;
   const displace = retractionField(def, state);
   const moved = (st: Structure): LapVec3[] => st.points.map((p) => add(p, displace(st, p)));
   const specimenParts = new Set([def.specimen, ...def.anatomy.filter((x) => x.parent === def.specimen).map((x) => x.id)]);

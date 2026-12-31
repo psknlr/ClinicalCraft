@@ -117,7 +117,8 @@ function checkResolved(c: CaseDefinition, def: ProcedureDefinition, base: PathPa
     plan.ports.forEach((p, k) => {
       if (!sites.has(p.site)) issues.push(err([...at, "ports", k, "site"], `unknown port site "${p.site}"`));
     });
-    if (!plan.ports.some((p) => p.role === "camera")) issues.push(err([...at, "ports"], "a port plan needs a camera port"));
+    if (def.approach !== "open" && !plan.ports.some((p) => p.role === "camera")) issues.push(err([...at, "ports"], "a port plan needs a camera port"));
+    if (def.approach === "open" && plan.ports.some((p) => p.role === "camera")) issues.push(err([...at, "ports"], "an open operation has no camera port: its stations are the hands at the wound"));
     if (plan.ports.every((p) => sites.has(p.site)) && portReport(def, plan).warnings.includes("out-of-reach"))
       issues.push(warn([...at, "ports"], "a port of this plan cannot reach the operative target with a standard shaft"));
   });

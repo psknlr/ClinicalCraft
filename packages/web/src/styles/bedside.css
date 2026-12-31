@@ -113,3 +113,6 @@
 .bedside-root { flex: 1; position: relative; min-height: 0; }
 .bedside-wait { padding: 24px; margin: 0; }
 .by-hand { width: 100%; margin-bottom: 10px; min-height: 44px; }
+/* what a game controller does here, shown only while one is plugged in (src/bedside/pad.ts) */
+.bedside-desk .bd-pads { margin: 6px 0 0; font-size: 12px; color: var(--bd-dim); }
+.bedside-desk .bd-pads[hidden] { display: none !important; }

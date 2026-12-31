@@ -204,6 +204,7 @@ function checkAllConditions(c: CaseDefinition, ids: Ids): Issue[] {
     o.waypoints.forEach((w, j) => issues.push(...checkCondition(c, ids, w.unless, ["objectives", i, "waypoints", j, "unless"])));
   });
   c.decisions.forEach((d, i) => issues.push(...checkCondition(c, ids, d.requires, ["decisions", i, "requires"])));
+  if (c.operationPattern) issues.push(err(["operationPattern"], "is set by the engine only: an operation written for a case belongs in packages/content/operations, apart from the case (docs/PROCEDURE.md)"));
   c.interventions.forEach((iv, i) => {
     if (iv.pattern) issues.push(err(["interventions", i, "pattern"], "is set by the engine only: a typical treatment belongs in packages/content/patterns, apart from the case (docs/BEDSIDE.md)"));
   });

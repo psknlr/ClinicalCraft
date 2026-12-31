@@ -25,6 +25,11 @@ export interface SurgeryHudHost {
 
 /** Outlines of the working ends, drawn for this tray. */
 const ICONS: Record<InstrumentId, string> = {
+  scalpel: '<path d="M3 16h13"/><path d="M16 16l13-5v10z"/>',
+  forceps: '<path d="M5 6l11 10 11-10"/><path d="M5 26l11-10 11 10"/>',
+  retractor: '<path d="M16 3v16"/><path d="M8 19c0 5 3 8 8 8s8-3 8-8"/><path d="M8 19h16"/>',
+  diathermy: '<path d="M3 16h17"/><path d="M20 16l6-4-2 4 5 4-9 0z"/>',
+  "needle-holder": '<path d="M4 8l12 8-12 8"/><path d="M16 16h7"/><path d="M23 16c3-3 6-3 6 0s-3 3-6 0z"/>',
   laparoscope: '<circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3.5"/>',
   grasper: '<path d="M3 16h11"/><path d="M14 16c5-5 9-5 14-4.500M14 16c5 5 9 5 14 4.5"/><path d="M19 12.500v1.500M23 11.900v1.600M19 19.500V18M23 20.100v-1.6"/>',
   maryland: '<path d="M3 16h11"/><path d="M14 16c5-6 10-8 15-6-5 0-8 3-10 6"/><path d="M14 16c5 4 10 3 15-6"/>',

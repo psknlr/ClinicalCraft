@@ -75,6 +75,11 @@ const MINUTES: Record<string, number> = {
 
 /** What each instrument can do (docs/PROCEDURE.md §2); front-ends offer these and nothing else. */
 export const INSTRUMENT_OPS: Readonly<Record<InstrumentId, readonly ProcedureOpType[]>> = {
+  scalpel: ["dissect", "divide"],
+  forceps: ["retract"],
+  retractor: ["retract"],
+  diathermy: ["dissect", "isolate", "coagulate", "divide"],
+  "needle-holder": [],
   laparoscope: [],
   grasper: ["retract"],
   maryland: ["retract", "dissect", "isolate", "coagulate"],
@@ -88,12 +93,17 @@ export const INSTRUMENT_OPS: Readonly<Record<InstrumentId, readonly ProcedureOpT
 };
 
 /** Instruments that deliver energy (monopolar hook, Maryland). */
-export const ENERGY_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set(["hook", "maryland"]);
+export const ENERGY_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set(["hook", "maryland", "diathermy"]);
 const CAN = INSTRUMENT_OPS;
 const ENERGY = ENERGY_INSTRUMENTS;
 
 /** Default instrument diameters (mm). */
 const DIAMETER: Record<InstrumentId, number> = {
+  scalpel: 5,
+  forceps: 5,
+  retractor: 10,
+  diathermy: 5,
+  "needle-holder": 5,
   laparoscope: 10,
   grasper: 5,
   maryland: 5,
@@ -170,7 +180,7 @@ function working(x: Step, port: string, op: ProcedureOpType): { p: PortState; in
   const p = ownPort(x, port);
   if (!p.instrument) reject("requirements-unmet", `No instrument is in port "${port}".`);
   if (!CAN[p.instrument!].includes(op)) reject("invalid", `The ${p.instrument} in port "${port}" cannot ${op}.`);
-  if (!fieldOpen(x.s)) reject("requirements-unmet", fieldClosedReason(x.s)!);
+  if (!fieldOpen(x.def, x.s)) reject("requirements-unmet", fieldClosedReason(x.def, x.s)!);
   return { p, instrument: p.instrument! };
 }
 
@@ -301,6 +311,7 @@ function apply(x: Step, op: ProcedureOp): void {
       return;
     }
     case "insufflate": {
+      if (def.approach === "open") return reject("requirements-unmet", "This operation is open: there is no gas to put in.");
       if (!s.plan) return reject("requirements-unmet", "Choose the port plan first.");
       // no gas, no pneumoperitoneum: the insufflator must work (a backup connected restores it)
       if (s.supply?.gas === false) return reject("requirements-unmet", "There is no CO₂ supply: the insufflator is not working (switched off or out of service). Switch it on, or connect a working one, first.");
@@ -322,7 +333,7 @@ function apply(x: Step, op: ProcedureOp): void {
       if (!def.instruments.some((i) => i.id === op.instrument)) return reject("unknown-id", `No ${op.instrument} is on the instrument table.`);
       const diameter = def.instruments.find((i) => i.id === op.instrument)?.diameterMm ?? DIAMETER[op.instrument];
       if (diameter > p.sizeMm) return reject("invalid", `A ${diameter} mm ${op.instrument} does not pass a ${p.sizeMm} mm port.`);
-      if (!s.insufflated) return reject("requirements-unmet", "Insufflate before inserting instruments.");
+      if (!s.insufflated && def.approach !== "open") return reject("requirements-unmet", "Insufflate before inserting instruments.");
       if (p.instrument === op.instrument) return;
       if (p.instrument) {
         s.counters.exchanges++;
@@ -531,7 +542,7 @@ function apply(x: Step, op: ProcedureOp): void {
       return;
     }
     case "inspect":
-      if (!fieldOpen(s) && !ended(x)) return reject("requirements-unmet", fieldClosedReason(s)!);
+      if (!fieldOpen(def, s) && !ended(x)) return reject("requirements-unmet", fieldClosedReason(def, s)!);
       s.inspected = true;
       return;
     case "recognise": {

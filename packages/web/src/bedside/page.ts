@@ -3,10 +3,11 @@
  * engine in the browser. Built into one file by `scripts/build-bedside-page.mjs`, which embeds the cases, their
  * scenes and the body.
  */
-import { BodyModelSchema, createSession, ExamPatternsSchema, parseCase, reduce, sceneWithPatterns, t, withBody, withPatterns, type BedsideScene, type CaseDefinition, type ClinicalAction, type LocalizedText, type SessionState } from "@clinicalcraft/core";
+import { BodyModelSchema, createSession, ExamPatternsSchema, OperationModelSchema, parseCase, reduce, sceneWithPatterns, t, withBody, withOperation, withPatterns, type BedsideScene, type CaseDefinition, type ClinicalAction, type LocalizedText, type SessionState } from "@clinicalcraft/core";
 import { getLocale, initLocale, setLocale } from "../i18n/index.js";
 import { h, mount, prefersReducedMotion } from "../ui/dom.js";
 import { createDesk, type Desk } from "./desk.js";
+import { createOperate, type Operate } from "./operate.js";
 import { readHuman, type HumanData } from "./human-data.js";
 import { say, TEXT } from "./text.js";
 
@@ -17,6 +18,8 @@ export interface PackedCase {
   patterns?: unknown;
   /** Its typical body model, when it has one (schema/body.ts). */
   body?: unknown;
+  /** The operation written for it, when it has one (schema/operation.ts). */
+  operation?: unknown;
 }
 export interface Pack {
   title: LocalizedText;
@@ -85,7 +88,8 @@ export function run(root: HTMLElement, pack: Pack, human: HumanData, saved: Save
     const parsed = parseCase(found.c);
     if (!parsed.ok) throw new Error(`case ${k} does not parse`);
     const typical = found.patterns ? ExamPatternsSchema.parse(found.patterns) : null;
-    const c = withBody(withPatterns(parsed.value, typical), found.body ? BodyModelSchema.parse(found.body) : null);
+    const alive = withBody(withPatterns(parsed.value, typical), found.body ? BodyModelSchema.parse(found.body) : null);
+    const c = withOperation(alive, found.operation ? OperationModelSchema.parse(found.operation) : null);
     mount(root, h("p", { class: "wait" }, say(TEXT.loading)));
     // the words show before the body is made
     setTimeout(() => {
@@ -102,7 +106,27 @@ export function run(root: HTMLElement, pack: Pack, human: HumanData, saved: Save
       send({ type: "start" });
       for (const a of before.slice(1)) send(a);
       const el = h("main", { class: "desk" });
-      mount(root, el);
+      const theatre = h("main", { class: "theatre", hidden: true });
+      mount(root, [el, theatre]);
+      let operate: Operate | null = null;
+      const toTheatre = (): void => {
+        theatre.hidden = false;
+        el.hidden = true;
+        operate?.dispose();
+        operate = createOperate(theatre, {
+          c,
+          state: () => s,
+          act: send,
+          reducedMotion: prefersReducedMotion,
+          close: () => {
+            operate?.dispose();
+            operate = null;
+            theatre.hidden = true;
+            el.hidden = false;
+            desk?.refresh();
+          },
+        });
+      };
       desk?.dispose();
       desk = createDesk(el, {
         c,
@@ -118,6 +142,7 @@ export function run(root: HTMLElement, pack: Pack, human: HumanData, saved: Save
         leave: list,
         leaveLabel: TEXT.cases,
         restart: () => open(k),
+        operate: toTheatre,
       });
     }, 30);
   };
