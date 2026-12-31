@@ -91,15 +91,21 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
   await expect(page.locator("#stop")).toHaveCount(0);
   await frames(page, 6);
 
-  // find tissue under the pointer and drag it well past what it will take
+  // take an instrument in hand: nothing answers to the pointer until the surgeon is holding something
+  const hands = page.locator("[data-hand]");
+  await expect(hands.first()).toBeVisible({ timeout: 60_000 });
   const box = (await page.locator(".stage-canvas").boundingBox())!;
   let grip: [number, number] | null = null;
-  for (let y = 0.3; y < 0.75 && !grip; y += 0.05)
-    for (let x = 0.25; x < 0.78 && !grip; x += 0.04) {
-      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
-      await frames(page);
-      if (await page.locator(".hud-tip").isVisible()) grip = [box.x + box.width * x, box.y + box.height * y];
-    }
+  for (let h = 0; h < (await hands.count()) && !grip; h++) {
+    await hands.nth(h).click();
+    await frames(page, 4);
+    for (let y = 0.26; y < 0.8 && !grip; y += 0.04)
+      for (let x = 0.2; x < 0.82 && !grip; x += 0.035) {
+        await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+        await frames(page);
+        if (await page.locator(".hud-tip").isVisible()) grip = [box.x + box.width * x, box.y + box.height * y];
+      }
+  }
   expect(grip, "something in the wound answers to the pointer").not.toBeNull();
   await page.mouse.down();
   for (let i = 1; i <= 16; i++) {
