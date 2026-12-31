@@ -719,7 +719,8 @@
     "note": {
       "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。两个切口本在小腿的内外两侧，画面把它们并排画在一个视野里，真实的一个视野看不到两侧。创面不缝合。",
       "en": "The operation is the record's; where things lie and how many steps they take is a teaching model. The two incisions lie on opposite sides of the calf, and the picture shows them side by side in one view, which one real view could not. The wounds are left open."
-    }
+    },
+    "wound": "left-open"
   },
   "path": [
     {

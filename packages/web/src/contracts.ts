@@ -357,8 +357,10 @@ export type LapVec3 = [number, number, number];
 export interface LapSceneSpec {
   /** An open operation: the surgeon's own view of the wound, with no scope and no round image edge. */
   open?: boolean;
-  /** The operation is over and the wound is closed: the skin is whole again, with its stitches. */
+  /** The operation is over: the wound is closed and dressed, or left open and dressed. */
   closed?: boolean;
+  /** The skin is stitched. False for a wound left open on purpose, which is dressed and looked at again. */
+  stitched?: boolean;
   /** A picture: the abdomen is insufflated and the laparoscope is in. */
   live: boolean;
   /** The scope: at the camera port, looking at the operative target. */

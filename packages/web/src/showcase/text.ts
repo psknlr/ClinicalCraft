@@ -50,7 +50,7 @@ export const TEXT = {
   only: w("This page judges the operation only. The full case, from history to recovery, runs in ClinicalCraft.", "此页只评判手术部分。从问诊到恢复的完整病例在 ClinicalCraft 中进行。"),
 } as const;
 
-export const STAGE_TEXT: Record<Stage, { title: LocalizedText; how: LocalizedText }> = {
+export const STAGE_TEXT: Record<Stage | "leaveOpen", { title: LocalizedText; how: LocalizedText }> = {
   expose: { title: w("Open the triangle", "展开胆囊三角"), how: w("With the grasper, take the neck of the gallbladder and draw it to the patient's left, a little down. That is the right of the screen.", "用抓钳夹住胆囊颈部，向患者左侧并略向下牵拉，也就是画面的右侧。") },
   triangle: { title: w("Clear the triangle", "清除三角内组织"), how: w("Take the dissector in your right hand and stroke the fat away. Ducts and vessels appear as you go.", "右手用分离钳来回划动，清除脂肪。管道会随分离逐渐显露。") },
   plate: { title: w("Lift the neck off the liver", "将胆囊颈部与肝床分开"), how: w("Go on until the lower third of the gallbladder is off its bed.", "继续分离，直到胆囊下三分之一离开胆囊床。") },
@@ -63,6 +63,11 @@ export const STAGE_TEXT: Record<Stage, { title: LocalizedText; how: LocalizedTex
   bag: { title: w("Bag it", "装袋"), how: w("Take the retrieval bag and hold it on the gallbladder.", "换取物袋，按住胆囊。") },
   out: { title: w("Bring it out", "取出标本"), how: w("Extract the specimen through the widest port.", "经最大的孔取出标本。") },
   close: { title: w("Look once more, then finish", "再检查一遍，然后结束"), how: w("Check the bed and the stumps, then take out the instruments.", "检查胆囊床和残端，然后撤出器械。") },
+  /** The close stage of an operation whose wound is left open on purpose. */
+  leaveOpen: {
+    title: w("Dress the wound and leave it open", "敷料覆盖，切口开放"),
+    how: w("This wound is not closed today: closing it now would undo the operation. Look over what you have opened, cover it, and plan the next look.", "今日不缝合切口：此时缝合会使手术前功尽弃。再检查一遍已切开的范围，覆盖敷料，并安排下一次探查。"),
+  },
   hold: { title: w("Hold the tissue up", "牵开显露"), how: w("With your other hand, take hold of the tissue the plane runs under and lift it, so that you can see what you are cutting.", "用另一只手夹住该层次下方的组织并提起，使切开处清晰可见。") },
   work: { title: w("Work the plane that is open", "沿已显露的层次分离"), how: w("Hold the instrument on the plane and work along it, a step at a time, while the other hand keeps it taut. Energy near anything you cannot see is how structures are burnt.", "将器械按在该层次上逐步分离，另一只手保持张力。在看不见的结构附近使用电能，正是灼伤的来源。") },
   bleeding: { title: w("It is bleeding", "正在出血"), how: w("Take suction and clear the field, find the stump, then clip or coagulate it. Say aloud what has happened.", "先用吸引清理术野，找到残端，再上夹或电凝，并说出发生了什么。") },

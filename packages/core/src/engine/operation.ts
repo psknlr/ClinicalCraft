@@ -10,6 +10,12 @@ export const OPERATION_NOTE = {
   en: "Operation you can perform, synthetic: the operation itself is the one the record names, while where each structure lies, how many steps a plane takes and what is at risk are a teaching model written from published sources, and no clinician has reviewed them.",
 } as const satisfies LocalizedText;
 
+/**
+ * Is the skin stitched now? Only an operation whose wound is closed at the end ends stitched: a fasciotomy and a
+ * wound left open for another look are dressed and left open, however the operation was finished.
+ */
+export const woundStitched = (def: { wound?: "closed" | "left-open" }, state: { closed: boolean }): boolean => state.closed && def.wound !== "left-open";
+
 export const hasBuiltOperation = (c: CaseDefinition): boolean => c.operationPattern !== undefined;
 
 /** What does not fit between an operation model and its case (empty: it fits). */

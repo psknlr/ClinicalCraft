@@ -61,32 +61,32 @@
         "role": "target",
         "points": [
           [
-            -0.028,
+            -0.03,
             0.002,
-            0.0158
+            0.0172
           ],
           [
-            -0.014,
+            -0.015,
             -0.002,
-            0.016
+            0.0174
           ],
           [
             0.0,
             0.001,
-            0.0162
+            0.0176
           ],
           [
-            0.014,
+            0.015,
             0.002,
-            0.016
+            0.0174
           ],
           [
-            0.028,
+            0.03,
             -0.002,
-            0.0158
+            0.0172
           ]
         ],
-        "radius": 0.0075,
+        "radius": 0.009,
         "appearsAs": {
           "default": {
             "zh-CN": "发黑、没有张力的筋膜，切开时不出血，有恶臭渗液",
@@ -532,7 +532,8 @@
     "note": {
       "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。创面不缝合，仅填塞包扎；此处的“关闭”指结束本次手术。",
       "en": "The operation is the record's; where things lie and how many steps they take is a teaching model. The wound is packed, not sewn up: closing here means ending this operation."
-    }
+    },
+    "wound": "left-open"
   },
   "path": [
     {

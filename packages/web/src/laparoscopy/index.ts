@@ -92,7 +92,7 @@ const TISSUE: Record<LapSceneSpec["organs"][number]["tint"], TissueKind> = { liv
 /** A colour over the tissue's own, where the case names what the tissue is. */
 const LOOK_TINT: Partial<Record<LapSceneSpec["organs"][number]["tint"], readonly [number, number, number]>> = {
   muscle: [1.05, 0.52, 0.46],
-  fascia: [0.93, 0.89, 0.84],
+  fascia: [1.02, 0.98, 0.92],
   gland: [1.0, 0.92, 0.86],
 };
 
@@ -362,10 +362,23 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       return gb && hit && hit.index >= 0 ? new Vector3().fromBufferAttribute(gb.getAttribute("position"), hit.index) : null;
     };
 
+    /*
+     * In an open operation the skin lies at a known height over the target: nothing of the body may be drawn
+     * above it, or tissue appears to spill out of the wound and over the skin beside it.
+     */
+    const skinOutAt = ((): number => {
+      const dir = home.port.clone().sub(target).normalize();
+      const spots = (sp.regions ?? []).map((r) => ({ at: v3(r.centre), radius: r.radius }));
+      const widest = Math.max(0.02, ...spots.map((x) => x.radius));
+      const over = Math.max(0, ...sp.organs.flatMap((o) => o.points.map((p) => o.radius - target.clone().sub(v3(p)).dot(dir))));
+      // the skin is always the lid: it lies over the deepest and the highest of what the wound holds
+      return Math.max(0.008, widest * 0.45, over + 0.004);
+    })();
+
     const livers: BufferGeometry[] = [];
     for (const o of sp.organs) {
       if (o === body || parts.has(o.id)) continue;
-      if (sp.open && sp.closed) continue; // the wound is closed: the field is the skin over it
+      if (sp.open && sp.stitched) continue; // the skin is stitched: the field is the skin over it
       const g = surface(o);
       if (!g) continue;
       if (o.tint === "liver") {
@@ -382,14 +395,14 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         if (sp.open) flatten(g, sight.to.clone().sub(sight.from).normalize(), 0.34);
         relief(g, 50, 0.0008, 2);
         fieldAttribute(g, () => [0.02, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.13, 0.12, 0.12] as const, dull: true } : LOOK_TINT[o.tint] ? { tint: LOOK_TINT[o.tint]! } : {}) }), statics));
+        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.1, 0.11, 0.1] as const, dull: true } : LOOK_TINT[o.tint] ? { tint: LOOK_TINT[o.tint]! } : {}) }), statics));
       }
       else {
         const hollow = o.tint === "stomach" || o.tint === "bowel";
         if (hollow) settle(g, sight, o.tint === "stomach" ? 0.033 : 0.027, o.tint === "stomach" ? 0.5 : 0.2);
         relief(g, 55, hollow ? 0.0016 : 0.001, 3);
         fieldAttribute(g, () => [0.04, -1, 0]);
-        const paint = o.dead ? ([0.13, 0.12, 0.12] as const) : LOOK_TINT[o.tint];
+        const paint = o.dead ? ([0.1, 0.11, 0.1] as const) : LOOK_TINT[o.tint];
         organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...(paint ? { tint: paint, dull: true } : {}) }), statics));
       }
     }
@@ -424,9 +437,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       // how round the part of the body is, across the line of the cuts: the wounds must stay on top of it
       const curve = Math.max(boundPre * 1.9, skinOut * 1.1);
       const below = sp.organs.flatMap((o) => o.points.map((p) => ({ at: v3(p), depth: target.clone().sub(v3(p)).dot(out), r: o.radius })));
-      // the skin lies this far above the target; closed, it lies over everything the wound held
-      const over = Math.max(0, ...below.map((b) => b.r - b.depth)) + 0.004;
-      const high = Math.max(0.008, biggestPre * 0.45, sp.closed ? over : 0);
+      // the skin lies this far above the target: the same height the organs were clipped to
+      const high = skinOutAt;
       const wounds: { at: Vector3; cut: number; stretch: number; along: Vector3 }[] = [];
       for (const c of clusters) {
         const wide = Math.max(0.02, c.radius);
@@ -448,7 +460,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
          */
         const sink = roll(curve, c.at.clone().sub(target).dot(axisPre));
         const rim = c.at.clone().addScaledVector(out, high - c.at.clone().sub(target).dot(out) - sink);
-        if (!sp.closed) {
+        if (!sp.stitched) {
           const wound = openWound(rim, out, cut, 0.0004, high - sink + down, stretch, along);
           solid(wound.edge, tissue("fat"), statics);
           solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
@@ -463,8 +475,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       const turnTo = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize());
       const EX = new Vector3(1, 0, 0).applyQuaternion(turnTo);
       const EZ = new Vector3(0, 0, 1).applyQuaternion(turnTo);
-      // once the wound is closed the skin is whole again, so the sheet has no opening in it
-      const holes = (sp.closed ? [] : wounds).map((w) => {
+      // once the skin is stitched it is whole again, so the sheet has no opening in it
+      const holes = (sp.stitched ? [] : wounds).map((w) => {
         const d = w.at.clone().sub(target);
         return { u: d.dot(EX), v: -d.dot(EZ), ru: w.cut, rv: w.cut * w.stretch, turn: Math.atan2(-w.along.dot(EX), -w.along.dot(EZ)) };
       });
@@ -483,7 +495,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       far.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), out.clone().normalize());
       far.castShadow = false;
       far.receiveShadow = false;
-      if (sp.closed) {
+      if (sp.stitched) {
         for (const w of wounds) {
           const long = w.along.clone().normalize();
           const across = long.clone().cross(out).normalize();
@@ -501,6 +513,25 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           line.position.copy(w.at).addScaledVector(out, 0.0008);
           line.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), long);
           line.castShadow = false;
+        }
+      }
+      /*
+       * A wound left open on purpose is dressed, not stitched: gauze lies over it, and the open wound shows
+       * through. Closing a fasciotomy at the first operation is the mistake the operation exists to avoid.
+       */
+      if (sp.closed && !sp.stitched) {
+        for (const w of wounds) {
+          const long = w.along.clone().normalize();
+          const at = w.at.clone().addScaledVector(out, 0.0018);
+          const spin = Math.atan2(EZ.clone().cross(long).dot(out), EZ.dot(long));
+          const pad = new CircleGeometry(w.cut * 1.45, 40).rotateX(-Math.PI / 2) as BufferGeometry;
+          pad.scale(1, 1, Math.max(1, w.stretch * 0.95));
+          pad.rotateY(spin);
+          pad.applyQuaternion(turnTo);
+          pad.translate(at.x, at.y, at.z);
+          pad.computeVertexNormals();
+          const mesh = solid(pad, gauzeMat, statics);
+          mesh.castShadow = false;
         }
       }
       const drape = solid(drapeRing(target.clone().addScaledVector(out, high * 0.9), out, skinOut * 0.99, curve), drapeMat, statics);
@@ -535,7 +566,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const held = gb && nearSpecimen ? [{ g: gb, near: nearSpecimen }] : [];
     inSpecimen = (p) => inside(held, new Vector3().copy(p).sub(displacement(motion, p, 1, along(p), new Vector3())));
 
-    const regions = sp.open && sp.closed ? [] : coverRegions(sp);
+    const regions = sp.open && sp.stitched ? [] : coverRegions(sp);
     if (regions.length) {
       const neck: Vector3[] = [];
       if (gb) {
@@ -619,7 +650,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     const had = new Map([...tubeMeshes].map(([h, t]) => [h, t.clipCount] as const));
     tubeKey = k;
     clearTubes();
-    if (sp.open && sp.closed) return; // closed: the vessels are under the skin, where they belong
+    if (sp.open && sp.stitched) return; // stitched: the vessels are under the skin, where they belong
     for (const t of sp.tubes) {
       const shape = drawnTube(sp, t);
       const { geometry, curve } = tubeGeometry(shape, mobility, alongSpecimen, flare, view.dir, t.kind === "duct" ? 1 : 0.15, (p) => sp.tubes.some((o) => o !== t && restOf(sp, o.handle).some((q) => q.distanceTo(p) < o.radius + 0.003)));
@@ -682,6 +713,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const drapeMat = new MeshStandardMaterial({ color: 0x3f7f76, roughness: 0.95, metalness: 0 });
   /** The thread the wound is closed with. */
   const stitchMat = new MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6, metalness: 0 });
+  /** The gauze over a wound that is left open. */
+  const gauzeMat = new MeshStandardMaterial({ color: 0xf1e7d6, roughness: 0.96, metalness: 0, transparent: true, opacity: 0.66 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
   /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
   const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });
@@ -746,8 +779,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       t.root.position.copy(t.tip);
       const back = tmpA.copy(t.from).sub(t.tip);
       aim(t.root, tmpB.copy(back).negate(), view.up);
-      // a hand instrument is held near its tip: only the first few centimetres are drawn, not a trocar's whole shaft
-      const drawn = spec?.open ? Math.min(back.length(), 0.03) : back.length();
+      // a hand instrument is held near its tip, but far enough back that the hand is clear of the skin
+      const drawn = spec?.open ? Math.min(back.length(), 0.085) : back.length();
       t.shaft.position.z = -t.model.neck - Math.max(0.01, drawn);
       t.shaft.scale.z = Math.max(0.01, drawn);
       t.model.setOpen(t.open);

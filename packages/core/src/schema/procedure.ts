@@ -294,6 +294,13 @@ export const ProcedureDefinitionSchema = z
      * start, and the stations of `portSites` are the hands and retractors at the wound rather than ports.
      */
     approach: z.enum(["laparoscopic", "open"]).default("laparoscopic"),
+    /**
+     * How the wound is left when the operation ends. `closed` (the default): the layers are closed and the skin
+     * stitched. `left-open`: the wound is dressed and left open on purpose — a fasciotomy, a wound debrided for
+     * dead or infected tissue — to be closed, grafted or looked at again days later. Stitching such a wound at
+     * the first operation is the mistake the operation exists to avoid, so nothing ever draws it stitched.
+     */
+    wound: z.enum(["closed", "left-open"]).default("closed"),
     /** Case phases in which `operate` is accepted. */
     phases: z.array(IdSchema).min(1),
     /**

@@ -5,7 +5,7 @@
  * vessels in view keyed by their handle ("T1"…, never a structure id or name), the tissue still covering
  * each region, the instruments, blood, bile and stones. Pure: no DOM, no three.js.
  */
-import { directionVector, type FieldView, type ProcedureDefinition, type ProcedureState, type Structure, type Vec3 } from "@clinicalcraft/core";
+import { woundStitched, directionVector, type FieldView, type ProcedureDefinition, type ProcedureState, type Structure, type Vec3 } from "@clinicalcraft/core";
 import type { LapSceneSpec, LapVec3 } from "../../contracts.js";
 
 /** How far a retraction pulls the part it holds (m), by force. */
@@ -201,6 +201,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
     camera,
     open: def.approach === "open",
     closed: state.closed,
+    stitched: woundStitched(def, state),
     organs,
     tubes,
     tissue,

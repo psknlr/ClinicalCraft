@@ -10,7 +10,7 @@ import type { CaseDefinition } from "../schema/case.js";
 import type { ProcedureOp } from "../schema/procedure.js";
 import { createSession, reduce } from "./reducer.js";
 import { parseCase } from "./parse.js";
-import { operationIssues, pathIssues, withOperation } from "./operation.js";
+import { operationIssues, pathIssues, withOperation, woundStitched } from "./operation.js";
 import { procedureStateOf } from "./procedure/state.js";
 import { createProcedureState, operate, resolveProcedure } from "./procedure/index.js";
 import { checkCaseIntegrity } from "./integrity.js";
@@ -161,6 +161,37 @@ describe("the path the operation is measured against", () => {
 
   it("is refused when it never closes", () => {
     expect(pathIssues(OperationModelSchema.parse({ ...m, path: m.path.filter((op) => op.op !== "close") })).join(" ")).toMatch(/never closes/);
+  });
+});
+
+describe("the wound is left as the record leaves it", () => {
+  const files = readdirSync(new URL("operations/", content)).map((f) => f.replace(/\.json$/, ""));
+
+  it.each(files)("%s: says what becomes of the wound, and a wound left open never ends stitched", (id) => {
+    // an author states it: the default must not decide for a wound that the record leaves open
+    const raw = json(`operations/${id}.json`) as { procedure: { wound?: string } };
+    expect(raw.procedure.wound, `${id} does not say what becomes of its wound`).toBeDefined();
+
+    const m = OperationModelSchema.parse(raw);
+    const def = resolveProcedure(m.procedure, null);
+    let s = createProcedureState(), min = 0;
+    for (const op of m.path) {
+      const r = operate(def, s, op, min);
+      expect(r.rejected, `${id}: ${JSON.stringify(op)}`).toBeUndefined();
+      s = r.state;
+      min += r.minutes;
+    }
+    expect(s.closed, `${id} never finishes`).toBe(true);
+    // closing a fasciotomy, or a wound debrided for dead tissue, at the first operation undoes the operation
+    expect(woundStitched(def, s)).toBe(def.wound !== "left-open");
+    if (def.wound === "left-open") expect(woundStitched(def, s)).toBe(false);
+  });
+
+  it("the leg the record closed a week later is left open today, and so is the infected caesarean wound", () => {
+    for (const id of ["cmcr-33736", "cmcr-1067457"]) {
+      const m = OperationModelSchema.parse(json(`operations/${id}.json`));
+      expect(m.procedure.wound, id).toBe("left-open");
+    }
   });
 });
 

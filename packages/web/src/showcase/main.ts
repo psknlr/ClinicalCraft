@@ -156,7 +156,8 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
       const open = op.def.approach === "open";
       const order: readonly Stage[] = open ? OPEN_STAGES : STAGES;
       const plane = open ? planeNow(op.def, v) : undefined;
-      const base = STAGE_TEXT[stage];
+      // a wound that is left open on purpose is dressed, not closed, and the page says so where it matters
+      const base = stage === "close" && op.def.wound === "left-open" ? STAGE_TEXT.leaveOpen : STAGE_TEXT[stage];
       // in an open operation the guide names the plane the hands are on
       const text = plane && (stage === "work" || stage === "hold") ? { title: plane.name, how: base.how } : base;
       const n = order.indexOf(stage);
