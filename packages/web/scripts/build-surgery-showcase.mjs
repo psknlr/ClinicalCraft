@@ -107,6 +107,8 @@ const page = {
   disclaimer: c.disclaimer,
   procedure,
   reference: c.solution.filter((a) => a.type === "operate").map((a) => a.op),
+  // an operation laid over the case says so on the page, with what it was built from
+  ...(c.operationPattern ? { operationPattern: c.operationPattern } : {}),
 };
 const organs = new Set(procedure.anatomy.filter((s) => !["duct", "artery", "vein", "plate"].includes(s.kind)).map((s) => s.mesh ?? s.id));
 for (const id of ["pancreas", "spleen"]) organs.delete(id);

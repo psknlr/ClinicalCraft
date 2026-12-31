@@ -46,6 +46,7 @@ export const TEXT = {
   padsOne: w("One controller: the left stick or the d-pad moves, A presses, B goes back, LB and RB change instrument", "一个手柄：左摇杆或十字键选择，A 确认，B 返回，LB/RB 换器械"),
   padsTwo: w("Two controllers: one hand each, A presses, B goes back, LB and RB change instrument", "两个手柄：各自操作一只手，A 确认，B 返回，LB/RB 换器械"),
   padKeys: w("the pointer, your finger and the keyboard work the same", "鼠标、触屏与键盘同样可用"),
+  builtFrom: w("The operation was built from:", "本手术模型依据："),
   only: w("This page judges the operation only. The full case, from history to recovery, runs in ClinicalCraft.", "此页只评判手术部分。从问诊到恢复的完整病例在 ClinicalCraft 中进行。"),
 } as const;
 

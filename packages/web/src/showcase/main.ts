@@ -4,7 +4,7 @@
  * (`ui/panels/surgery-hud.ts`) and the project's own engine deciding every step. Built into one file by
  * `scripts/build-surgery-showcase.mjs`, which embeds the case and its anatomy.
  */
-import { t, type LocalizedText, type ProcedureOp, type ProcedureState } from "@clinicalcraft/core";
+import { OPERATION_NOTE, t, type LocalizedText, type ProcedureOp, type ProcedureState } from "@clinicalcraft/core";
 import type { LaparoscopeApi } from "../contracts.js";
 import { ct, getLocale, initLocale, tr } from "../i18n/index.js";
 import { createLaparoscope } from "../laparoscopy/index.js";
@@ -268,6 +268,8 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
         ),
         h("p", { class: "small" }, say(c.procedure.approach === "open" ? TEXT.handsOpen : TEXT.hands)),
         h("p", { class: "small" }, t(c.disclaimer, getLocale())),
+        c.operationPattern ? h("p", { class: "small synthetic" }, t(OPERATION_NOTE, getLocale())) : null,
+        c.operationPattern?.sources.length ? h("p", { class: "small" }, `${say(TEXT.builtFrom)} ${c.operationPattern.sources.map((x: { title: string }) => x.title).join(" · ")}`) : null,
         h("p", { class: "small" }, `${say(TEXT.source)} ${c.citation}`),
         model ? h("p", { class: "small" }, say(TEXT.credit)) : null,
       );

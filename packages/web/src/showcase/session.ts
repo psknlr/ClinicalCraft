@@ -14,6 +14,8 @@ export interface ShowcaseCase {
   procedure: ProcedureDefinition;
   /** The case's reference path: its `operate` steps in order. */
   reference: ProcedureOp[];
+  /** Where the operation came from, when it was laid over the case: the intervention and what it was built from. */
+  operationPattern?: { intervention: string; sources: { title: string; url?: string }[] };
 }
 
 export type Outcome = { ok: true; signals: ProcedureSignal[] } | { ok: false; message: string };
