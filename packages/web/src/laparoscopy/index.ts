@@ -524,8 +524,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           const long = w.along.clone().normalize();
           const at = w.at.clone().addScaledVector(out, 0.0018);
           const spin = Math.atan2(EZ.clone().cross(long).dot(out), EZ.dot(long));
-          const pad = new CircleGeometry(w.cut * 1.45, 40).rotateX(-Math.PI / 2) as BufferGeometry;
-          pad.scale(1, 1, Math.max(1, w.stretch * 0.95));
+          const pad = new CircleGeometry(w.cut * 1.18, 40).rotateX(-Math.PI / 2) as BufferGeometry;
+          pad.scale(1, 1, Math.max(1, w.stretch * 0.9));
           pad.rotateY(spin);
           pad.applyQuaternion(turnTo);
           pad.translate(at.x, at.y, at.z);
@@ -714,7 +714,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   /** The thread the wound is closed with. */
   const stitchMat = new MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6, metalness: 0 });
   /** The gauze over a wound that is left open. */
-  const gauzeMat = new MeshStandardMaterial({ color: 0xf1e7d6, roughness: 0.96, metalness: 0, transparent: true, opacity: 0.66 });
+  const gauzeMat = new MeshStandardMaterial({ color: 0xe9dcc2, roughness: 0.97, metalness: 0, transparent: true, opacity: 0.62 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
   /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
   const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });
