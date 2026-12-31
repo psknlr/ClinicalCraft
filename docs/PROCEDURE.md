@@ -405,3 +405,35 @@ out from the field.
 - Tissue mechanics, bleeding rates and thermal spread are rule-based states, not calibrated models.
 - The score is a teaching-script measure. It is not a validated skills score, and not GOALS.
 - Content built on this model must say all of this in its case card and README.
+
+## 11. Operations laid over a case (`clinicalcraft/operation@1`)
+
+A published case may only name an operation in words. `packages/content/operations/<case id>.json`
+(`schema/operation.ts`) writes that operation as a field a learner can work in: the anatomy, the regions, the
+hazards, the safety view and the path done well. It is merged at play time (`withOperation`), never written into
+the case, and `checkCaseIntegrity` refuses a published case that carries the merge.
+
+What the layer refuses (`operationIssues`):
+
+- an intervention the case does not record, or one it argues against (`contraindicatedWhen`), because an operation
+  a case warns against is not one to perform;
+- an operation for a case that already has one of its own;
+- a path that is turned away, hurts something, does something unsafe, states at its safety pause what the field
+  does not show, leaves the specimen behind or never closes.
+
+`approach: "open"` gives an operation with no gas and no camera port; the view is then the surgeon's own, over a
+wound with skin, a cut edge, a floor and towels, and the regions are gathered into one wound each. `specimen` is
+left out by an operation that removes nothing, and bagging and extracting are then refused.
+
+### What this model cannot hold
+
+Three kinds of procedure in the cases are not operations with a field, and nothing in this model fits them. They
+stay told in words until a model of their own exists:
+
+- **Catheter work under imaging** (PCI and stenting, an intra-aortic balloon pump): the learner steers a wire and a
+  catheter through vessels under fluoroscopy. This model has planes to dissect and tissue to hold, and no vessel
+  tree to navigate, no wire, no contrast and no screen.
+- **Machine procedures** (plasma exchange, continuous renal replacement therapy, VA-ECMO once it runs): the work is
+  a circuit, its settings and the patient's response over hours, not a field.
+- **An operation on two sides of a limb seen at once**: the drawing shows the wounds of a fasciotomy side by side
+  in one view, which one real view could not. The file says so in its note.
