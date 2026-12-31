@@ -75,7 +75,7 @@ function checkResolved(c: CaseDefinition, def: ProcedureDefinition, base: PathPa
   def.phases.forEach((p, i) => {
     if (!phases.has(p)) issues.push(err([...base, "phases", i], `unknown phase "${p}"`));
   });
-  if (!structures.has(def.specimen)) issues.push(err([...base, "specimen"], `unknown structure "${def.specimen}"`));
+  if (def.specimen && !structures.has(def.specimen)) issues.push(err([...base, "specimen"], `unknown structure "${def.specimen}"`));
   def.anatomy.forEach((s, i) => {
     const at = [...base, "anatomy", i];
     for (const [key, id] of [["parent", s.parent], ["enters", s.enters]] as const)

@@ -1,0 +1,750 @@
+{
+  "schema": "clinicalcraft/operation@1",
+  "case": "cmcr-1322371",
+  "caseVersion": "1.1.0",
+  "synthetic": true,
+  "clinicianReviewed": false,
+  "intervention": "open-reduction-fixation",
+  "pattern": {
+    "zh-CN": "记录中的手术是：松解纤维粘连，把睾丸复位到右侧阴囊并固定，修补阴囊中隔。此处把它写成可以动手完成的手术：手术方式与伤后十三天的粘连来自病例记录，其余（各结构的位置、分离层次的步数、精索内需要避开的输精管与血管）是依据公开资料编写的教学模型。",
+    "en": "The operation is the one the record names: the fibrous bands released, the testis put back in its own side of the scrotum and fixed there, and the torn septum repaired. The operation and the thirteen-day-old adhesions come from the record; where each structure lies, how many steps a plane takes and which parts of the cord must be spared are a teaching model written from published sources."
+  },
+  "sources": [
+    {
+      "id": "series",
+      "title": "Gómez RG et al. Traumatic testicular dislocation. Int Urol Nephrol 2014 (PubMed): delayed cases need release of peri-testicular adhesions before orchidopexy",
+      "url": "https://doi.org/10.1007/s11255-014-0736-8",
+      "kind": "clinical"
+    },
+    {
+      "id": "delayed",
+      "title": "Colalillo G et al. Traumatic testicular dislocation in the abdomen: diagnosis and management. BMJ Case Rep 2023 (PubMed)",
+      "url": "https://doi.org/10.1136/bcr-2022-254530",
+      "kind": "clinical"
+    },
+    {
+      "id": "cord",
+      "title": "Osama M et al. Duplication of the vas deferens: a rare anomaly. Ochsner J 2021 (PubMed): the vas and the vessels are what cord dissection must spare",
+      "url": "https://doi.org/10.31486/toj.19.0114",
+      "kind": "clinical"
+    },
+    {
+      "id": "model",
+      "title": "A teaching convention of this simulation: the distances, the number of steps a plane takes and where the hands stand, none of it measured in this patient",
+      "kind": "teaching-model"
+    }
+  ],
+  "fits": [
+    "right-hemiscrotum",
+    "perineal-palpation",
+    "scrotal-us",
+    "pelvic-mri",
+    "open-reduction-fixation"
+  ],
+  "procedure": {
+    "id": "testis-release-and-orchidopexy",
+    "name": {
+      "zh-CN": "松解、复位与睾丸固定",
+      "en": "Release, reduction and orchidopexy"
+    },
+    "approach": "open",
+    "phases": [
+      "theatre"
+    ],
+    "stones": false,
+    "target": [
+      0.0,
+      -0.03,
+      0.022
+    ],
+    "anatomy": [
+      {
+        "id": "right-testis",
+        "name": {
+          "zh-CN": "右侧睾丸",
+          "en": "The right testis"
+        },
+        "kind": "organ",
+        "role": "target",
+        "points": [
+          [
+            0.0,
+            -0.03,
+            0.025
+          ],
+          [
+            0.011,
+            -0.03,
+            0.022
+          ],
+          [
+            -0.011,
+            -0.03,
+            0.022
+          ],
+          [
+            0.0,
+            -0.019,
+            0.023
+          ],
+          [
+            0.0,
+            -0.041,
+            0.023
+          ]
+        ],
+        "radius": 0.015,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "会阴部一枚可触及的睾丸，表面光滑",
+            "en": "a smooth testis lying in the perineum, out of its scrotum"
+          }
+        },
+        "provenance": "published-case"
+      },
+      {
+        "id": "tunica",
+        "name": {
+          "zh-CN": "睾丸鞘膜",
+          "en": "The sheath over the testis"
+        },
+        "kind": "organ",
+        "role": "target",
+        "points": [
+          [
+            0.0,
+            -0.03,
+            0.031
+          ]
+        ],
+        "radius": 0.016,
+        "parent": "right-testis",
+        "appearsAs": {
+          "default": {
+            "zh-CN": "睾丸表面一层发亮的鞘膜",
+            "en": "a shining sheath over the testis"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "dartos",
+        "name": {
+          "zh-CN": "阴囊肉膜",
+          "en": "The dartos under the scrotal skin"
+        },
+        "kind": "organ",
+        "role": "organ",
+        "points": [
+          [
+            0.0,
+            -0.03,
+            0.036
+          ]
+        ],
+        "radius": 0.022,
+        "provenance": "reference"
+      },
+      {
+        "id": "fibrous-bands",
+        "name": {
+          "zh-CN": "纤维粘连带",
+          "en": "The fibrous bands holding it there"
+        },
+        "kind": "organ",
+        "role": "organ",
+        "points": [
+          [
+            0.0,
+            -0.03,
+            0.017
+          ]
+        ],
+        "radius": 0.018,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "睾丸周围致密的白色纤维带，是伤后十三天形成的",
+            "en": "dense white bands round the testis, thirteen days in the making"
+          }
+        },
+        "provenance": "published-case"
+      },
+      {
+        "id": "scrotal-septum",
+        "name": {
+          "zh-CN": "阴囊中隔（撕裂处）",
+          "en": "The scrotal septum, torn"
+        },
+        "kind": "plate",
+        "role": "landmark",
+        "points": [
+          [
+            0.006,
+            -0.02,
+            0.016
+          ]
+        ],
+        "radius": 0.026,
+        "in": "free-the-testis",
+        "revealAt": 0.5,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "阴囊中隔上一处撕裂的缺口",
+            "en": "a torn gap in the wall between the two sides of the scrotum"
+          }
+        },
+        "provenance": "published-case"
+      },
+      {
+        "id": "vas-deferens",
+        "name": {
+          "zh-CN": "输精管",
+          "en": "The vas deferens"
+        },
+        "kind": "duct",
+        "role": "critical",
+        "points": [
+          [
+            0.008,
+            -0.009,
+            0.019
+          ],
+          [
+            0.002,
+            -0.026,
+            0.022
+          ]
+        ],
+        "radius": 0.0015,
+        "enters": "right-testis",
+        "in": "free-the-testis",
+        "revealAt": 0.35,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索中一条质韧的细管，捻起来像细绳",
+            "en": "a firm cord-like tube in the spermatic cord, like string between the fingers"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "testicular-artery",
+        "name": {
+          "zh-CN": "睾丸动脉",
+          "en": "The testicular artery"
+        },
+        "kind": "artery",
+        "role": "critical",
+        "points": [
+          [
+            0.011,
+            -0.008,
+            0.021
+          ],
+          [
+            0.004,
+            -0.026,
+            0.024
+          ]
+        ],
+        "radius": 0.0012,
+        "enters": "right-testis",
+        "in": "free-the-testis",
+        "revealAt": 0.35,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索内一条搏动的细动脉",
+            "en": "a thin pulsing artery in the cord"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "pampiniform-plexus",
+        "name": {
+          "zh-CN": "蔓状静脉丛",
+          "en": "The pampiniform veins"
+        },
+        "kind": "vein",
+        "role": "critical",
+        "points": [
+          [
+            0.014,
+            -0.008,
+            0.024
+          ],
+          [
+            0.005,
+            -0.026,
+            0.026
+          ]
+        ],
+        "radius": 0.002,
+        "enters": "right-testis",
+        "in": "free-the-testis",
+        "revealAt": 0.35,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索内一簇迂曲的静脉",
+            "en": "a bunch of winding veins in the cord"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "ilioinguinal-nerve",
+        "name": {
+          "zh-CN": "髂腹股沟神经",
+          "en": "The ilioinguinal nerve"
+        },
+        "kind": "ligament",
+        "role": "critical",
+        "points": [
+          [
+            0.024,
+            -0.004,
+            0.02
+          ],
+          [
+            0.016,
+            -0.018,
+            0.021
+          ]
+        ],
+        "radius": 0.0012,
+        "in": "skin-and-dartos",
+        "revealAt": 0.4,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "皮下一条细白的神经",
+            "en": "a fine white nerve under the skin"
+          }
+        },
+        "provenance": "reference"
+      }
+    ],
+    "regions": [
+      {
+        "id": "skin-and-dartos",
+        "name": {
+          "zh-CN": "切开阴囊皮肤与肉膜",
+          "en": "Through the scrotal skin and the dartos"
+        },
+        "units": 3,
+        "centre": [
+          0.0,
+          -0.03,
+          0.034
+        ],
+        "radius": 0.026,
+        "exposure": [
+          {
+            "structure": "dartos",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.5
+          }
+        ],
+        "hazards": [
+          "ilioinguinal-nerve"
+        ]
+      },
+      {
+        "id": "free-the-testis",
+        "name": {
+          "zh-CN": "松解睾丸周围的纤维粘连",
+          "en": "Freeing the testis from the fibrous bands"
+        },
+        "units": 5,
+        "centre": [
+          0.0,
+          -0.03,
+          0.024
+        ],
+        "radius": 0.02,
+        "after": [
+          "skin-and-dartos"
+        ],
+        "exposure": [
+          {
+            "structure": "right-testis",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.6
+          }
+        ],
+        "hazards": [
+          "vas-deferens",
+          "testicular-artery",
+          "pampiniform-plexus"
+        ]
+      },
+      {
+        "id": "cord-and-septum",
+        "name": {
+          "zh-CN": "显露精索并修补中隔缺口",
+          "en": "Along the cord, to the tear in the septum"
+        },
+        "units": 3,
+        "centre": [
+          0.006,
+          -0.022,
+          0.018
+        ],
+        "radius": 0.018,
+        "after": [
+          "free-the-testis"
+        ],
+        "exposure": [
+          {
+            "structure": "right-testis",
+            "direction": [
+              "anterior",
+              "cephalad"
+            ],
+            "full": 0.6
+          }
+        ],
+        "hazards": [
+          "vas-deferens",
+          "testicular-artery",
+          "scrotal-septum"
+        ]
+      }
+    ],
+    "portSites": [
+      {
+        "id": "surgeon-right",
+        "name": {
+          "zh-CN": "术者右手",
+          "en": "The surgeon's right hand"
+        },
+        "at": [
+          0.11,
+          -0.05,
+          0.12
+        ],
+        "normal": [
+          0.45,
+          -0.1,
+          0.89
+        ]
+      },
+      {
+        "id": "surgeon-left",
+        "name": {
+          "zh-CN": "术者左手",
+          "en": "The surgeon's left hand"
+        },
+        "at": [
+          -0.07,
+          -0.04,
+          0.12
+        ],
+        "normal": [
+          -0.42,
+          0,
+          0.91
+        ]
+      },
+      {
+        "id": "assistant",
+        "name": {
+          "zh-CN": "助手（牵开）",
+          "en": "The assistant, holding the wound open"
+        },
+        "at": [
+          0.02,
+          0.1,
+          0.12
+        ],
+        "normal": [
+          0,
+          0.45,
+          0.89
+        ]
+      }
+    ],
+    "portPlans": [
+      {
+        "id": "two-handed",
+        "name": {
+          "zh-CN": "术者两只手，助手牵开",
+          "en": "The surgeon's two hands, the assistant holding the wound open"
+        },
+        "surgeonSide": "right",
+        "ports": [
+          {
+            "site": "surgeon-right",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "right"
+          },
+          {
+            "site": "surgeon-left",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "left"
+          },
+          {
+            "site": "assistant",
+            "role": "assist",
+            "sizeMm": 10
+          }
+        ],
+        "provenance": "authored"
+      },
+      {
+        "id": "alone",
+        "name": {
+          "zh-CN": "术者独自完成，自持牵开器",
+          "en": "The surgeon working alone, holding the retractor"
+        },
+        "surgeonSide": "right",
+        "ports": [
+          {
+            "site": "surgeon-right",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "right"
+          },
+          {
+            "site": "surgeon-left",
+            "role": "working",
+            "sizeMm": 10,
+            "hand": "left"
+          }
+        ],
+        "provenance": "authored"
+      }
+    ],
+    "instruments": [
+      {
+        "id": "scalpel"
+      },
+      {
+        "id": "forceps"
+      },
+      {
+        "id": "retractor"
+      },
+      {
+        "id": "diathermy"
+      },
+      {
+        "id": "scissors"
+      },
+      {
+        "id": "needle-holder"
+      },
+      {
+        "id": "suction"
+      }
+    ],
+    "views": [
+      {
+        "id": "cord-safe",
+        "name": {
+          "zh-CN": "精索结构清楚且未受损",
+          "en": "The cord is seen and unharmed"
+        },
+        "criteria": [
+          {
+            "id": "bands-free",
+            "name": {
+              "zh-CN": "纤维粘连已完全松解",
+              "en": "The bands are fully released"
+            },
+            "test": {
+              "cleared": "free-the-testis",
+              "atLeast": 1
+            }
+          },
+          {
+            "id": "cord-seen",
+            "name": {
+              "zh-CN": "输精管与血管清晰可见",
+              "en": "The vas and the vessels are in sight"
+            },
+            "test": {
+              "exposure": "free-the-testis",
+              "atLeast": 0.6
+            }
+          },
+          {
+            "id": "septum-open",
+            "name": {
+              "zh-CN": "中隔缺口已显露",
+              "en": "The tear in the septum is exposed"
+            },
+            "test": {
+              "cleared": "cord-and-septum",
+              "atLeast": 0.6
+            }
+          }
+        ]
+      }
+    ],
+    "bailouts": [
+      "call-help"
+    ],
+    "minutes": {
+      "dissect": 2,
+      "retract": 1,
+      "divide": 1,
+      "clip": 1,
+      "close": 8
+    },
+    "note": {
+      "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。",
+      "en": "The operation is the record's; where things lie and how many steps they take is a teaching model."
+    }
+  },
+  "path": [
+    {
+      "op": "plan-ports",
+      "plan": "two-handed"
+    },
+    {
+      "op": "insert",
+      "port": "assistant",
+      "instrument": "retractor"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-left",
+      "instrument": "forceps"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "scalpel"
+    },
+    {
+      "op": "retract",
+      "port": "assistant",
+      "structure": "dartos",
+      "direction": [
+        "anterior"
+      ],
+      "force": "firm"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-dartos",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-dartos",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "skin-and-dartos",
+      "energy": false
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "scissors"
+    },
+    {
+      "op": "retract",
+      "port": "surgeon-left",
+      "structure": "right-testis",
+      "direction": [
+        "anterior"
+      ],
+      "force": "gentle"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-testis",
+      "energy": false
+    },
+    {
+      "op": "retract",
+      "port": "surgeon-left",
+      "structure": "right-testis",
+      "direction": [
+        "anterior",
+        "cephalad"
+      ],
+      "force": "gentle"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "cord-and-septum",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "cord-and-septum",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "cord-and-septum",
+      "energy": false
+    },
+    {
+      "op": "safety-pause",
+      "view": "cord-safe",
+      "claims": {
+        "bands-free": true,
+        "cord-seen": true,
+        "septum-open": true
+      }
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "needle-holder"
+    },
+    {
+      "op": "close"
+    }
+  ]
+}

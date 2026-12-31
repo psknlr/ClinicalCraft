@@ -36,7 +36,8 @@ const TUBULAR = new Set(["duct", "artery", "vein"]);
 export function organTint(def: ProcedureDefinition, st: Structure): LapSceneSpec["organs"][number]["tint"] {
   if (st.kind === "plate") return "plate";
   if (st.kind === "ligament") return "ligament";
-  if (st.id === def.specimen || st.parent === def.specimen || st.role === "specimen") return "gallbladder";
+  // `def.specimen` is absent in an operation that removes nothing, and then nothing is the specimen
+  if (st.role === "specimen" || (def.specimen !== undefined && (st.id === def.specimen || st.parent === def.specimen))) return "gallbladder";
   const id = st.id.toLowerCase();
   if (/liver|hepat/.test(id)) return "liver";
   if (/stomach|gastr|pylor/.test(id)) return "stomach";
@@ -117,7 +118,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
   const camera = live && at ? { at: [...at] as LapVec3, target: [...def.target] as LapVec3, up: viewUp(at, def.target) } : null;
   const displace = retractionField(def, state);
   const moved = (st: Structure): LapVec3[] => st.points.map((p) => add(p, displace(st, p)));
-  const specimenParts = new Set([def.specimen, ...def.anatomy.filter((x) => x.parent === def.specimen).map((x) => x.id)]);
+  const specimenParts = new Set(def.specimen ? [def.specimen, ...def.anatomy.filter((x) => x.parent === def.specimen).map((x) => x.id)] : []);
 
   const organs: LapSceneSpec["organs"] = live
     ? field.organs.flatMap((o) => {
@@ -128,7 +129,9 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
         const offset = scale(offsets.reduce<LapVec3>((a, b) => add(a, b), [0, 0, 0]), 1 / offsets.length);
         // an organ that would wrap the target or the scope is drawn see-through (never the specimen)
         const wraps = (p: Vec3) => nearest(p, st.points) < st.radius;
-        const seeThrough = !specimenParts.has(st.id) && (wraps(def.target) || (!!scopeAt && wraps(scopeAt)));
+        // in the abdomen an organ wrapping the scope is drawn see-through, so the learner can see out of it; over an
+        // open wound the surgeon looks down at the tissue itself, and nothing is see-through
+        const seeThrough = def.approach !== "open" && !specimenParts.has(st.id) && (wraps(def.target) || (!!scopeAt && wraps(scopeAt)));
         return [
           {
             id: st.id,
@@ -136,6 +139,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
             radius: st.radius,
             shape: st.kind === "plate" ? "plate" : st.kind === "ligament" ? "band" : "blob",
             tint: organTint(def, st),
+            ...(st.dead ? { dead: true } : {}),
             seeThrough,
             ...(st.mesh ? { mesh: st.mesh } : {}),
             offset,
@@ -217,7 +221,7 @@ export function lapScene(def: ProcedureDefinition, state: ProcedureState, field:
           return region ? [{ id: region.id, centre: [...region.centre] as LapVec3, radius: region.radius, cleared: BIN_CLEARED[r.dissection], exposure: WINDOW_OPEN[r.exposure], bed: !!region.bed, covers: covers.has(region.id), open: region.after.every((a) => BIN_CLEARED[field.regions.find((x) => x.id === a)?.dissection ?? "untouched"] >= 0.5) }] : [];
         })
       : [],
-    specimen: { id: def.specimen, parts: [...specimenParts].filter((x) => x !== def.specimen), state: field.specimen },
+    ...(def.specimen ? { specimen: { id: def.specimen, parts: [...specimenParts].filter((x) => x !== def.specimen), state: field.specimen } } : {}),
   };
 }
 

@@ -147,5 +147,6 @@ export function obscured(s: ProcedureState): boolean {
 
 /** The specimen and its parts. */
 export function specimenParts(def: ProcedureDefinition): Set<string> {
+  if (!def.specimen) return new Set<string>();
   return new Set([def.specimen, ...def.anatomy.filter((x) => x.parent === def.specimen).map((x) => x.id)]);
 }

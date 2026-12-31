@@ -368,6 +368,8 @@ export interface LapSceneSpec {
     radius: number;
     shape: "blob" | "plate" | "band";
     tint: "liver" | "gallbladder" | "bowel" | "stomach" | "plate" | "ligament" | "tissue";
+    /** Dead tissue: drawn dark and dull, whatever its tint. */
+    dead?: boolean;
     /** Drawn translucent: it would otherwise hide the operative target. */
     seeThrough: boolean;
     /** Node name in the case's anatomy model (GLB), when it has one. */

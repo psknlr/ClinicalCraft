@@ -420,7 +420,7 @@ function apply(x: Step, op: ProcedureOp): void {
           unsafe(x, "energy-near-hidden-hazard", hazardId);
           if (e < 0.4) injure(x, { kind: "thermal-injury", structure: hazardId, visible: false, severity: "major" });
         }
-        if (region.bed && e < 0.5) perforate(x, def.specimen);
+        if (region.bed && e < 0.5 && def.specimen) perforate(x, def.specimen);
       }
       assignHandles(def, s);
       // a duct or vessel crossing the plane is divided when the dissection through it is completed
@@ -553,12 +553,14 @@ function apply(x: Step, op: ProcedureOp): void {
     }
     case "bag": {
       working(x, op.port, "bag");
+      if (!def.specimen) return reject("invalid", "This operation takes nothing out: there is nothing to bag.");
       if (s.specimen !== "detached") return reject("requirements-unmet", "The gallbladder is not free yet.");
       s.specimen = "bagged";
       return;
     }
     case "extract": {
       const p = portOf(x, op.port);
+      if (!def.specimen) return reject("invalid", "This operation takes nothing out: there is nothing to extract.");
       if (s.specimen !== "bagged") return reject("requirements-unmet", "Bag the specimen before taking it out.");
       if (p.sizeMm < 10) return reject("invalid", `A ${p.sizeMm} mm port is too small to extract the specimen.`);
       s.specimen = "extracted";
@@ -593,7 +595,7 @@ function apply(x: Step, op: ProcedureOp): void {
     }
     case "close": {
       const subtotal = s.bailouts.some((b) => b.startsWith("subtotal"));
-      if (s.specimen !== "extracted" && !subtotal) return reject("requirements-unmet", "The specimen is still inside: take it out, or choose a bail-out first.");
+      if (def.specimen && s.specimen !== "extracted" && !subtotal) return reject("requirements-unmet", "The specimen is still inside: take it out, or choose a bail-out first.");
       continuing(x);
       s.closed = true;
       s.insufflated = false;

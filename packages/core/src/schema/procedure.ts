@@ -56,6 +56,8 @@ export const StructureSchema = z
     points: z.array(Vec3Schema).min(1),
     /** Bounding radius (organ) or half-diameter (tube), m. */
     radius: z.number().positive(),
+    /** The tissue is dead: black, dull and without spring, and it is drawn that way. */
+    dead: z.boolean().default(false),
     /** Hidden until this region is cleared to `revealAt` (absent: visible once the abdomen is open). */
     in: IdSchema.optional(),
     /** Fraction of `in` cleared at which the structure comes into view (default 0.5). */
@@ -289,8 +291,11 @@ export const ProcedureDefinitionSchema = z
     approach: z.enum(["laparoscopic", "open"]).default("laparoscopic"),
     /** Case phases in which `operate` is accepted. */
     phases: z.array(IdSchema).min(1),
-    /** The organ removed (its parts are `specimen` structures with this parent). */
-    specimen: IdSchema,
+    /**
+     * The organ removed (its parts are `specimen` structures with this parent). Left out by an operation that
+     * removes nothing — an orchidopexy, a fasciotomy, a repair — where bagging and extracting do not arise.
+     */
+    specimen: IdSchema.optional(),
     /** The specimen holds stones (a perforation spills them as well as bile). */
     stones: z.boolean().default(false),
     /**

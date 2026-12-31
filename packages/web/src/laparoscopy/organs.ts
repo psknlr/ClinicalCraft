@@ -405,9 +405,10 @@ export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) =>
  * floor of the wound, and the drapes beyond. `out` points out of the wound toward the surgeon; `radius` is how
  * wide the opening is and `depth` how far the floor lies below the skin (m).
  */
-export function openWound(centre: Vector3, out: Vector3, radius: number, depth: number): { skin: BufferGeometry; edge: BufferGeometry; floor: BufferGeometry; drape: BufferGeometry } {
+export function openWound(centre: Vector3, out: Vector3, radius: number, up: number, down: number): { skin: BufferGeometry; edge: BufferGeometry; floor: BufferGeometry; drape: BufferGeometry } {
   const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize());
-  const lift = centre.clone().addScaledVector(out.clone().normalize(), depth);
+  const n = out.clone().normalize();
+  const lift = centre.clone().addScaledVector(n, up);
   const place = (g: BufferGeometry, at: Vector3): BufferGeometry => {
     g.applyQuaternion(turn);
     g.translate(at.x, at.y, at.z);
@@ -423,14 +424,16 @@ export function openWound(centre: Vector3, out: Vector3, radius: number, depth: 
     const r = Math.hypot(v.x, v.z);
     pos.setY(i, 0.004 * Math.exp(-(((r - radius) / (radius * 1.6)) ** 2)) + 0.0012 * fbm3(v.x * 90, v.z * 90, 3, 3));
   }
-  const edge = new CylinderGeometry(radius, radius * 0.92, depth, 64, 3, true).translate(0, -depth / 2, 0) as BufferGeometry;
+  // the cut edge, from the skin down to the floor of the wound
+  const deep = up + down;
+  const edge = new CylinderGeometry(radius, radius * 0.92, deep, 64, 3, true).translate(0, -deep / 2, 0) as BufferGeometry;
   const ep = edge.getAttribute("position");
   for (let i = 0; i < ep.count; i++) {
     v.fromBufferAttribute(ep, i);
     const k = 1 + 0.07 * fbm3(v.x * 70, v.y * 70, v.z * 70, 3);
     ep.setXYZ(i, v.x * k, v.y, v.z * k);
   }
-  // the floor of the wound: the tissue not yet cut, so that the wound is never a hole into nothing
+  // the floor: the tissue not yet cut, so that the wound is never a hole into nothing
   const floor = new CircleGeometry(radius * 0.94, 64, 0, Math.PI * 2).rotateX(-Math.PI / 2) as BufferGeometry;
   const fp = floor.getAttribute("position");
   for (let i = 0; i < fp.count; i++) {
@@ -441,7 +444,7 @@ export function openWound(centre: Vector3, out: Vector3, radius: number, depth: 
   return {
     skin: place(skin, lift),
     edge: place(edge, lift),
-    floor: place(floor, lift.clone().addScaledVector(out.clone().normalize(), -depth)),
-    drape: place(drape, lift.clone().addScaledVector(out.clone().normalize(), 0.004)),
+    floor: place(floor, centre.clone().addScaledVector(n, -down)),
+    drape: place(drape, lift.clone().addScaledVector(n, 0.004)),
   };
 }

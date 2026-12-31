@@ -369,14 +369,14 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         // in an open wound the plate is the floor the learner looks at: drawn flat, as it lies
         relief(g, 50, 0.0008, 2);
         fieldAttribute(g, () => [0.02, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true }), statics));
+        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.34, 0.3, 0.26] as const } : {}) }), statics));
       }
       else {
         const hollow = o.tint === "stomach" || o.tint === "bowel";
         if (hollow) settle(g, sight, o.tint === "stomach" ? 0.033 : 0.027, o.tint === "stomach" ? 0.5 : 0.2);
         relief(g, 55, hollow ? 0.0016 : 0.001, 3);
         fieldAttribute(g, () => [0.04, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true }), statics));
+        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...(o.dead ? { tint: [0.34, 0.3, 0.26] as const } : {}) }), statics));
       }
     }
     if (gb && body) {
@@ -390,8 +390,12 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       // an open operation: no cavity round the field, but the wound itself — skin and fat, the cut edge, the drapes
       const out = home.port.clone().sub(target).normalize();
       const wide = Math.max(0.02, ...(sp.regions ?? []).map((r) => r.radius), ...sp.organs.map((o) => (o.tint === "gallbladder" ? o.radius * 1.8 : 0)));
-      const deep = Math.max(0.012, wide * 0.8);
-      const wound = openWound(target, out, wide, deep);
+      // the floor lies under the deepest thing in the wound, so that what the learner works on is never buried
+      // the rim stands a little above the field, and the floor lies under the deepest thing a hand works on
+      const below = sp.organs.flatMap((o) => o.points.map((p) => target.clone().sub(v3(p)).dot(out)));
+      const up = Math.max(0.008, wide * 0.45);
+      const down = Math.min(wide, Math.max(0.005, ...below.map((d) => d + 0.006)));
+      const wound = openWound(target, out, wide, up, down);
       const skin = solid(wound.skin, tissue("plate", { tint: [1.08, 0.86, 0.78] }), statics);
       skin.castShadow = false;
       solid(wound.edge, tissue("fat"), statics);

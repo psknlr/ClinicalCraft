@@ -50,7 +50,9 @@ describe.each(files)("the operation written for %s", (id) => {
   it("every structure, region and station of it holds together", () => {
     const def = all.procedure!;
     const ids = new Set(def.anatomy.map((s) => s.id));
-    expect(ids.has(def.specimen)).toBe(true);
+    // an operation that removes nothing (an orchidopexy, a repair) names no specimen; one that does must name a real structure
+    if (def.specimen !== undefined) expect(ids.has(def.specimen)).toBe(true);
+    expect(def.anatomy.some((s) => s.role === "specimen" || s.role === "target")).toBe(true);
     for (const r of def.regions) for (const haz of r.hazards) expect(ids.has(haz), `${r.id} names ${haz}`).toBe(true);
     for (const s of def.anatomy) if (s.in) expect(def.regions.some((r) => r.id === s.in), `${s.id} is in ${s.in}`).toBe(true);
     if (def.approach === "open") {
