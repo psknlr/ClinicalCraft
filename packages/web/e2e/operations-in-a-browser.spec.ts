@@ -91,11 +91,13 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
   await expect(page.locator("#stop")).toHaveCount(0);
   await frames(page, 6);
 
-  // forceps in the working hand: a scalpel cuts, it does not hold
-  await page.locator("[data-hand]").first().click();
-  await page.locator('[data-tool="forceps"]').first().click();
-  await expect(page.locator('[data-tool="forceps"]').first()).toHaveAttribute("aria-pressed", "true");
+  // the hand that holds the forceps: a scalpel cuts, it does not hold. If it is already holding the lump, let go first
+  await page.locator('[data-hand="surgeon-left"]').click();
   await frames(page, 4);
+  if (await page.locator('[data-hud="release"]').isVisible()) {
+    await page.locator('[data-hud="release"]').click();
+    await frames(page, 4);
+  }
 
   // find the lump under the pointer, or whatever else in the wound answers to it
   const box = (await page.locator(".stage-canvas").boundingBox())!;
@@ -127,6 +129,7 @@ test("@operations a pull that is too hard shows as too hard, and the operation r
     force = (await page.locator(".hud-gauge").getAttribute("data-force")) ?? "";
   }
   console.log(`dragging ${held} showed the force as: ${force || "no pull at all"}`);
+  expect(force, "the page shows how hard the pull is").not.toEqual("");
   expect(force, "the gauge says the pull is too hard").toEqual("excessive");
   await page.mouse.up();
   expect(wrong).toEqual([]);
