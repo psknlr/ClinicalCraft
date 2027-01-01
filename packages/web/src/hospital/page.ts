@@ -453,7 +453,14 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     }
   }
 
-  const use = (g: InteractionTarget): void => {
+  /** The bed someone is in stands for whoever is in it. */
+  const inBed = (g: InteractionTarget): InteractionTarget => {
+    if (g.kind !== "equipment") return g;
+    const slot = place.facility.patientSlots.find((s) => s.bed === g.placementId), who = byId.get(slot ? (seats()[slot.id] ?? "") : "");
+    return slot && who ? { kind: "patient", slotId: slot.id, caseId: who.id, name: who.name[loc()], hint: g.hint } : g;
+  };
+  const use = (aimed: InteractionTarget): void => {
+    const g = inBed(aimed);
     if (g.kind === "patient") {
       const e = byId.get(g.caseId);
       if (!e) return;
@@ -479,9 +486,6 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     }
     if (g.kind === "equipment") {
       const type = place.catalogs.flatMap((c) => c.equipment).find((x) => x.id === g.type);
-      // the bed someone is in: whoever is in it
-      const slot = place.facility.patientSlots.find((s) => s.bed === g.placementId), who = slot ? seats()[slot.id] : undefined;
-      if (slot && who) return use({ kind: "patient", slotId: slot.id, caseId: who, name: g.name, hint: "" });
       return show("person", g.name, [type?.description ? h("p", null, tx(type.description)) : null, type?.usage ? [h("h3", null, say(TEXT.equipment)), h("p", null, tx(type.usage))] : null]);
     }
   };
@@ -516,7 +520,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
       callbacks: {
         onInteract: (g) => use(g),
         onTarget: (g, _b, who = 0) => {
-          aims[who] = g;
+          aims[who] = g && inBed(g);
           paintPrompt(who);
         },
         onMove: (m) => {

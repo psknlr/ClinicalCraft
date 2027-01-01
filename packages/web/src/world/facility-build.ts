@@ -194,7 +194,8 @@ export class EquipmentModels {
       const hidden = new Set<Object3D>();
       req.fallback.traverse((o) => hidden.add(o));
       for (let i = ctx.pickables.length - 1; i >= 0; i--) if (hidden.has(ctx.pickables[i])) ctx.pickables.splice(i, 1);
-      ctx.pickables.push(proxy);
+      // a table that does nothing by itself does not stand between the aim and the patient lying on it
+      if (ctx.targets.has(req.placementId) || !ctx.facility.patientSlots.some((s) => s.bed === req.placementId)) ctx.pickables.push(proxy);
       modelState.loaded.push(req.placementId);
     };
     const fail = (reqs: readonly ModelRequest[], err: unknown) => {
