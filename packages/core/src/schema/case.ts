@@ -948,7 +948,12 @@ export const CaseSchema = z
      * being played is a teaching model laid over the case, and these are its sources.
      */
     operationPattern: z
-      .object({ intervention: IdSchema, sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()) })
+      .object({
+        intervention: IdSchema,
+        sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).strict()),
+        /** What a clinician's review of this operation does not cover, where something was changed after it. */
+        reviewNote: LocalizedTextSchema.optional(),
+      })
       .strict()
       .optional(),
     /** The care team of the case's room, who work on their own in its phases (docs/TEAM.md). */

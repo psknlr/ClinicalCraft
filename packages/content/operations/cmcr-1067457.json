@@ -1,665 +1,702 @@
 {
-  "schema": "clinicalcraft/operation@1",
-  "case": "cmcr-1067457",
-  "caseVersion": "1.1.0",
-  "synthetic": true,
-  "clinicianReviewed": false,
-  "intervention": "planned-relook",
-  "pattern": {
-    "zh-CN": "记录中的手术是计划性再次探查与清创：筋膜发黑坏死、有恶臭渗液。此处把它写成可以动手完成的手术：坏死筋膜的样子来自病例记录，其余（切口位置、层次步数、腹壁下血管与腹膜的位置）是依据公开资料编写的教学模型；病例未记录切口与坏死范围。",
-    "en": "The operation is the one the record names: a planned second look, with black necrotic fascia and foul exudate. How the dead fascia looks comes from the record; the incision, how many steps a plane takes and where the epigastric vessels and the peritoneum lie are a teaching model written from published sources, because the record gives none of them."
+ "schema": "clinicalcraft/operation@1",
+ "case": "cmcr-1067457",
+ "caseVersion": "1.1.0",
+ "synthetic": true,
+ "clinicianReviewed": false,
+ "intervention": "planned-relook",
+ "reviewNote": {
+  "zh-CN": "临床医生的审核是在本手术加入“取出坏死筋膜”这一步之前完成的，因此该步骤不在审核范围内。",
+  "en": "The clinician's review was made before the step that lifts the dead fascia out of the wound, so it does not cover that step."
+ },
+ "pattern": {
+  "zh-CN": "记录中的手术是计划性再次探查与清创：筋膜发黑坏死、有恶臭渗液。此处把它写成可以动手完成的手术：坏死筋膜的样子来自病例记录，其余（切口位置、层次步数、腹壁下血管与腹膜的位置）是依据公开资料编写的教学模型；病例未记录切口与坏死范围。",
+  "en": "The operation is the one the record names: a planned second look, with black necrotic fascia and foul exudate. How the dead fascia looks comes from the record; the incision, how many steps a plane takes and where the epigastric vessels and the peritoneum lie are a teaching model written from published sources, because the record gives none of them."
+ },
+ "sources": [
+  {
+   "id": "idsa",
+   "title": "Stevens DL et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the IDSA (PubMed): repeat debridement until no necrosis remains",
+   "url": "https://doi.org/10.1093/cid/ciu296",
+   "kind": "clinical"
   },
-  "sources": [
-    {
-      "id": "idsa",
-      "title": "Stevens DL et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the IDSA (PubMed): repeat debridement until no necrosis remains",
-      "url": "https://doi.org/10.1093/cid/ciu296",
-      "kind": "clinical"
-    },
-    {
-      "id": "wses",
-      "title": "Sartelli M et al. 2018 WSES/SIS-E consensus conference: recommendations for the management of skin and soft-tissue infections. World J Emerg Surg (PubMed): re-exploration within 12-24 hours",
-      "url": "https://doi.org/10.1186/s13017-018-0219-9",
-      "kind": "clinical"
-    },
-    {
-      "id": "model",
-      "title": "A teaching convention of this simulation: the distances, the number of steps a plane takes and where the hands stand, none of it measured in this patient",
-      "kind": "teaching-model"
-    }
+  {
+   "id": "wses",
+   "title": "Sartelli M et al. 2018 WSES/SIS-E consensus conference: recommendations for the management of skin and soft-tissue infections. World J Emerg Surg (PubMed): re-exploration within 12-24 hours",
+   "url": "https://doi.org/10.1186/s13017-018-0219-9",
+   "kind": "clinical"
+  },
+  {
+   "id": "model",
+   "title": "A teaching convention of this simulation: the distances, the number of steps a plane takes and where the hands stand, none of it measured in this patient",
+   "kind": "teaching-model"
+  }
+ ],
+ "fits": [
+  "operative-findings",
+  "skin-fluid-culture",
+  "ct",
+  "planned-relook"
+ ],
+ "procedure": {
+  "id": "abdominal-wall-second-look",
+  "name": {
+   "zh-CN": "腹壁坏死性筋膜炎计划性再次清创",
+   "en": "Planned second look at the abdominal wall, and debridement"
+  },
+  "approach": "open",
+  "phases": [
+   "theatre"
   ],
-  "fits": [
-    "operative-findings",
-    "skin-fluid-culture",
-    "ct",
-    "planned-relook"
+  "stones": false,
+  "target": [
+   0.0,
+   0.0,
+   0.016
   ],
-  "procedure": {
-    "id": "abdominal-wall-second-look",
+  "anatomy": [
+   {
+    "id": "necrotic-fascia",
     "name": {
-      "zh-CN": "腹壁坏死性筋膜炎计划性再次清创",
-      "en": "Planned second look at the abdominal wall, and debridement"
+     "zh-CN": "坏死筋膜",
+     "en": "The dead fascia"
     },
-    "approach": "open",
-    "phases": [
-      "theatre"
+    "kind": "organ",
+    "role": "specimen",
+    "points": [
+     [
+      -0.03,
+      0.002,
+      0.0172
+     ],
+     [
+      -0.015,
+      -0.002,
+      0.0174
+     ],
+     [
+      0.0,
+      0.001,
+      0.0176
+     ],
+     [
+      0.015,
+      0.002,
+      0.0174
+     ],
+     [
+      0.03,
+      -0.002,
+      0.0172
+     ]
     ],
-    "stones": false,
-    "target": [
+    "radius": 0.009,
+    "appearsAs": {
+     "default": {
+      "zh-CN": "发黑、没有张力的筋膜，切开时不出血，有恶臭渗液",
+      "en": "black fascia with no spring in it, foul-smelling, and it does not bleed when cut"
+     }
+    },
+    "provenance": "published-case",
+    "dead": true,
+    "looks": "fascia"
+   },
+   {
+    "id": "healthy-fascia",
+    "name": {
+     "zh-CN": "健康筋膜（切除边界）",
+     "en": "Healthy fascia, where the cutting stops"
+    },
+    "kind": "plate",
+    "role": "landmark",
+    "points": [
+     [
+      -0.042,
+      0.0,
+      0.0145
+     ],
+     [
+      -0.026,
+      0.016,
+      0.0145
+     ],
+     [
+      0.0,
+      0.019,
+      0.0145
+     ],
+     [
+      0.026,
+      0.016,
+      0.0145
+     ],
+     [
+      0.042,
+      0.0,
+      0.0145
+     ],
+     [
+      0.026,
+      -0.016,
+      0.0145
+     ],
+     [
+      0.0,
+      -0.019,
+      0.0145
+     ],
+     [
+      -0.026,
+      -0.016,
+      0.0145
+     ]
+    ],
+    "radius": 0.0075,
+    "in": "dead-fascia",
+    "revealAt": 0.5,
+    "appearsAs": {
+     "default": {
+      "zh-CN": "切缘发白、有张力、点状出血的筋膜",
+      "en": "pale fascia with spring in it that bleeds in points when cut"
+     }
+    },
+    "provenance": "reference",
+    "looks": "fascia"
+   },
+   {
+    "id": "peritoneum",
+    "name": {
+     "zh-CN": "腹膜",
+     "en": "The peritoneum, the last layer before the abdomen"
+    },
+    "kind": "plate",
+    "role": "critical",
+    "points": [
+     [
+      -0.02,
+      0.0,
+      0.008
+     ],
+     [
       0.0,
       0.0,
+      0.0075
+     ],
+     [
+      0.02,
+      0.0,
+      0.008
+     ]
+    ],
+    "radius": 0.011,
+    "in": "margins",
+    "revealAt": 0.85,
+    "appearsAs": {
+     "default": {
+      "zh-CN": "筋膜深面一层薄而发亮的膜",
+      "en": "a thin shining layer under the fascia"
+     }
+    },
+    "provenance": "reference",
+    "looks": "fascia"
+   },
+   {
+    "id": "epigastric-artery",
+    "name": {
+     "zh-CN": "腹壁下动脉",
+     "en": "The inferior epigastric artery"
+    },
+    "kind": "artery",
+    "role": "critical",
+    "points": [
+     [
+      0.03,
+      -0.05,
+      0.014
+     ],
+     [
+      0.024,
+      0.06,
       0.016
+     ]
     ],
-    "anatomy": [
-      {
-        "id": "necrotic-fascia",
-        "name": {
-          "zh-CN": "坏死筋膜",
-          "en": "The dead fascia"
-        },
-        "kind": "organ",
-        "role": "target",
-        "points": [
-          [
-            -0.03,
-            0.002,
-            0.0172
-          ],
-          [
-            -0.015,
-            -0.002,
-            0.0174
-          ],
-          [
-            0.0,
-            0.001,
-            0.0176
-          ],
-          [
-            0.015,
-            0.002,
-            0.0174
-          ],
-          [
-            0.03,
-            -0.002,
-            0.0172
-          ]
-        ],
-        "radius": 0.009,
-        "appearsAs": {
-          "default": {
-            "zh-CN": "发黑、没有张力的筋膜，切开时不出血，有恶臭渗液",
-            "en": "black fascia with no spring in it, foul-smelling, and it does not bleed when cut"
-          }
-        },
-        "provenance": "published-case",
-        "dead": true,
-        "looks": "fascia"
-      },
-      {
-        "id": "healthy-fascia",
-        "name": {
-          "zh-CN": "健康筋膜（切除边界）",
-          "en": "Healthy fascia, where the cutting stops"
-        },
-        "kind": "plate",
-        "role": "landmark",
-        "points": [
-          [
-            -0.042,
-            0.0,
-            0.0145
-          ],
-          [
-            -0.026,
-            0.016,
-            0.0145
-          ],
-          [
-            0.0,
-            0.019,
-            0.0145
-          ],
-          [
-            0.026,
-            0.016,
-            0.0145
-          ],
-          [
-            0.042,
-            0.0,
-            0.0145
-          ],
-          [
-            0.026,
-            -0.016,
-            0.0145
-          ],
-          [
-            0.0,
-            -0.019,
-            0.0145
-          ],
-          [
-            -0.026,
-            -0.016,
-            0.0145
-          ]
-        ],
-        "radius": 0.0075,
-        "in": "dead-fascia",
-        "revealAt": 0.5,
-        "appearsAs": {
-          "default": {
-            "zh-CN": "切缘发白、有张力、点状出血的筋膜",
-            "en": "pale fascia with spring in it that bleeds in points when cut"
-          }
-        },
-        "provenance": "reference",
-        "looks": "fascia"
-      },
-      {
-        "id": "peritoneum",
-        "name": {
-          "zh-CN": "腹膜",
-          "en": "The peritoneum, the last layer before the abdomen"
-        },
-        "kind": "plate",
-        "role": "critical",
-        "points": [
-          [
-            -0.02,
-            0.0,
-            0.008
-          ],
-          [
-            0.0,
-            0.0,
-            0.0075
-          ],
-          [
-            0.02,
-            0.0,
-            0.008
-          ]
-        ],
-        "radius": 0.011,
-        "in": "margins",
-        "revealAt": 0.85,
-        "appearsAs": {
-          "default": {
-            "zh-CN": "筋膜深面一层薄而发亮的膜",
-            "en": "a thin shining layer under the fascia"
-          }
-        },
-        "provenance": "reference",
-        "looks": "fascia"
-      },
-      {
-        "id": "epigastric-artery",
-        "name": {
-          "zh-CN": "腹壁下动脉",
-          "en": "The inferior epigastric artery"
-        },
-        "kind": "artery",
-        "role": "critical",
-        "points": [
-          [
-            0.03,
-            -0.05,
-            0.014
-          ],
-          [
-            0.024,
-            0.06,
-            0.016
-          ]
-        ],
-        "radius": 0.0015,
-        "in": "dead-fascia",
-        "revealAt": 0.8,
-        "appearsAs": {
-          "default": {
-            "zh-CN": "筋膜深面一条搏动的动脉",
-            "en": "a pulsing artery on the deep side of the fascia"
-          }
-        },
-        "provenance": "reference"
-      },
-      {
-        "id": "epigastric-vein",
-        "name": {
-          "zh-CN": "腹壁下静脉",
-          "en": "The inferior epigastric vein"
-        },
-        "kind": "vein",
-        "role": "critical",
-        "points": [
-          [
-            0.034,
-            -0.05,
-            0.015
-          ],
-          [
-            0.028,
-            0.06,
-            0.017
-          ]
-        ],
-        "radius": 0.002,
-        "in": "dead-fascia",
-        "revealAt": 0.75,
-        "appearsAs": {
-          "default": {
-            "zh-CN": "与动脉伴行的一条静脉",
-            "en": "a vein running beside the artery"
-          }
-        },
-        "provenance": "reference"
-      }
-    ],
-    "regions": [
-      {
-        "id": "open-the-wound",
-        "name": {
-          "zh-CN": "打开原切口，取出敷料",
-          "en": "Opening the wound again and taking the dressings out"
-        },
-        "units": 2,
-        "centre": [
-          0.0,
-          0.0,
-          0.03
-        ],
-        "radius": 0.032,
-        "exposure": [
-          {
-            "structure": "necrotic-fascia",
-            "direction": [
-              "anterior"
-            ],
-            "full": 0.5
-          }
-        ],
-        "hazards": []
-      },
-      {
-        "id": "dead-fascia",
-        "name": {
-          "zh-CN": "切除发黑坏死的筋膜",
-          "en": "Cutting away the dead fascia"
-        },
-        "units": 5,
-        "centre": [
-          0.0,
-          0.0,
-          0.018
-        ],
-        "radius": 0.024,
-        "after": [
-          "open-the-wound"
-        ],
-        "exposure": [
-          {
-            "structure": "necrotic-fascia",
-            "direction": [
-              "anterior"
-            ],
-            "full": 0.6
-          }
-        ],
-        "hazards": [
-          "epigastric-artery",
-          "epigastric-vein"
-        ]
-      },
-      {
-        "id": "margins",
-        "name": {
-          "zh-CN": "切至健康、出血的组织",
-          "en": "Back to tissue that bleeds"
-        },
-        "units": 3,
-        "centre": [
-          0.0,
-          0.0,
-          0.013
-        ],
-        "radius": 0.01,
-        "after": [
-          "dead-fascia"
-        ],
-        "exposure": [
-          {
-            "structure": "necrotic-fascia",
-            "direction": [
-              "anterior",
-              "cephalad"
-            ],
-            "full": 0.6
-          }
-        ],
-        "hazards": [
-          "peritoneum",
-          "epigastric-artery"
-        ]
-      }
-    ],
-    "portSites": [
-      {
-        "id": "surgeon-right",
-        "name": {
-          "zh-CN": "术者右手",
-          "en": "The surgeon's right hand"
-        },
-        "at": [
-          0.13,
-          0.0,
-          0.13
-        ],
-        "normal": [
-          0.46,
-          0,
-          0.89
-        ]
-      },
-      {
-        "id": "surgeon-left",
-        "name": {
-          "zh-CN": "术者左手",
-          "en": "The surgeon's left hand"
-        },
-        "at": [
-          -0.08,
-          0.02,
-          0.13
-        ],
-        "normal": [
-          -0.42,
-          0,
-          0.91
-        ]
-      },
-      {
-        "id": "assistant",
-        "name": {
-          "zh-CN": "助手（牵开与吸引）",
-          "en": "The assistant, holding the wound open and sucking"
-        },
-        "at": [
-          0.02,
-          0.14,
-          0.13
-        ],
-        "normal": [
-          0,
-          0.46,
-          0.89
-        ]
-      }
-    ],
-    "portPlans": [
-      {
-        "id": "two-handed",
-        "name": {
-          "zh-CN": "术者两只手，助手牵开",
-          "en": "The surgeon's two hands, the assistant holding the wound open"
-        },
-        "surgeonSide": "right",
-        "ports": [
-          {
-            "site": "surgeon-right",
-            "role": "working",
-            "sizeMm": 10,
-            "hand": "right"
-          },
-          {
-            "site": "surgeon-left",
-            "role": "working",
-            "sizeMm": 10,
-            "hand": "left"
-          },
-          {
-            "site": "assistant",
-            "role": "assist",
-            "sizeMm": 10
-          }
-        ],
-        "provenance": "authored"
-      },
-      {
-        "id": "alone",
-        "name": {
-          "zh-CN": "术者独自完成，自持牵开器",
-          "en": "The surgeon working alone, holding the retractor"
-        },
-        "surgeonSide": "right",
-        "ports": [
-          {
-            "site": "surgeon-right",
-            "role": "working",
-            "sizeMm": 10,
-            "hand": "right"
-          },
-          {
-            "site": "surgeon-left",
-            "role": "working",
-            "sizeMm": 10,
-            "hand": "left"
-          }
-        ],
-        "provenance": "authored"
-      }
-    ],
-    "instruments": [
-      {
-        "id": "scalpel"
-      },
-      {
-        "id": "forceps"
-      },
-      {
-        "id": "retractor"
-      },
-      {
-        "id": "diathermy"
-      },
-      {
-        "id": "scissors"
-      },
-      {
-        "id": "suction"
-      },
-      {
-        "id": "needle-holder"
-      }
-    ],
-    "views": [
-      {
-        "id": "clean-field",
-        "name": {
-          "zh-CN": "创面已无坏死组织",
-          "en": "Nothing dead is left in the wound"
-        },
-        "criteria": [
-          {
-            "id": "all-dead-gone",
-            "name": {
-              "zh-CN": "坏死筋膜已完全切除",
-              "en": "Every black patch is gone"
-            },
-            "test": {
-              "cleared": "dead-fascia",
-              "atLeast": 1
-            }
-          },
-          {
-            "id": "margins-bleed",
-            "name": {
-              "zh-CN": "切缘为健康出血组织",
-              "en": "The edges are tissue that bleeds"
-            },
-            "test": {
-              "cleared": "margins",
-              "atLeast": 0.8
-            }
-          },
-          {
-            "id": "field-seen",
-            "name": {
-              "zh-CN": "创面显露充分",
-              "en": "The whole wound is in sight"
-            },
-            "test": {
-              "exposure": "dead-fascia",
-              "atLeast": 0.6
-            }
-          }
-        ]
-      }
-    ],
-    "bailouts": [
-      "call-help"
-    ],
-    "minutes": {
-      "dissect": 2,
-      "retract": 1,
-      "divide": 1,
-      "clip": 1,
-      "close": 6
+    "radius": 0.0015,
+    "in": "dead-fascia",
+    "revealAt": 0.8,
+    "appearsAs": {
+     "default": {
+      "zh-CN": "筋膜深面一条搏动的动脉",
+      "en": "a pulsing artery on the deep side of the fascia"
+     }
     },
-    "note": {
-      "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。创面不缝合，仅填塞包扎；此处的“关闭”指结束本次手术。",
-      "en": "The operation is the record's; where things lie and how many steps they take is a teaching model. The wound is packed, not sewn up: closing here means ending this operation."
+    "provenance": "reference"
+   },
+   {
+    "id": "epigastric-vein",
+    "name": {
+     "zh-CN": "腹壁下静脉",
+     "en": "The inferior epigastric vein"
     },
-    "wound": "left-open"
+    "kind": "vein",
+    "role": "critical",
+    "points": [
+     [
+      0.034,
+      -0.05,
+      0.015
+     ],
+     [
+      0.028,
+      0.06,
+      0.017
+     ]
+    ],
+    "radius": 0.002,
+    "in": "dead-fascia",
+    "revealAt": 0.75,
+    "appearsAs": {
+     "default": {
+      "zh-CN": "与动脉伴行的一条静脉",
+      "en": "a vein running beside the artery"
+     }
+    },
+    "provenance": "reference"
+   }
+  ],
+  "regions": [
+   {
+    "id": "open-the-wound",
+    "name": {
+     "zh-CN": "打开原切口，取出敷料",
+     "en": "Opening the wound again and taking the dressings out"
+    },
+    "units": 2,
+    "centre": [
+     0.0,
+     0.0,
+     0.03
+    ],
+    "radius": 0.032,
+    "exposure": [
+     {
+      "structure": "necrotic-fascia",
+      "direction": [
+       "anterior"
+      ],
+      "full": 0.5
+     }
+    ],
+    "hazards": []
+   },
+   {
+    "id": "dead-fascia",
+    "name": {
+     "zh-CN": "切除发黑坏死的筋膜",
+     "en": "Cutting away the dead fascia"
+    },
+    "units": 5,
+    "centre": [
+     0.0,
+     0.0,
+     0.018
+    ],
+    "radius": 0.024,
+    "after": [
+     "open-the-wound"
+    ],
+    "exposure": [
+     {
+      "structure": "necrotic-fascia",
+      "direction": [
+       "anterior"
+      ],
+      "full": 0.6
+     }
+    ],
+    "hazards": [
+     "epigastric-artery",
+     "epigastric-vein"
+    ]
+   },
+   {
+    "id": "margins",
+    "name": {
+     "zh-CN": "切至健康、出血的组织",
+     "en": "Back to tissue that bleeds"
+    },
+    "units": 3,
+    "centre": [
+     0.0,
+     0.0,
+     0.013
+    ],
+    "radius": 0.01,
+    "after": [
+     "dead-fascia"
+    ],
+    "exposure": [
+     {
+      "structure": "necrotic-fascia",
+      "direction": [
+       "anterior",
+       "cephalad"
+      ],
+      "full": 0.6
+     }
+    ],
+    "hazards": [
+     "peritoneum",
+     "epigastric-artery"
+    ],
+    "bed": true
+   }
+  ],
+  "portSites": [
+   {
+    "id": "surgeon-right",
+    "name": {
+     "zh-CN": "术者右手",
+     "en": "The surgeon's right hand"
+    },
+    "at": [
+     0.13,
+     0.0,
+     0.13
+    ],
+    "normal": [
+     0.46,
+     0,
+     0.89
+    ]
+   },
+   {
+    "id": "surgeon-left",
+    "name": {
+     "zh-CN": "术者左手",
+     "en": "The surgeon's left hand"
+    },
+    "at": [
+     -0.08,
+     0.02,
+     0.13
+    ],
+    "normal": [
+     -0.42,
+     0,
+     0.91
+    ]
+   },
+   {
+    "id": "assistant",
+    "name": {
+     "zh-CN": "助手（牵开与吸引）",
+     "en": "The assistant, holding the wound open and sucking"
+    },
+    "at": [
+     0.02,
+     0.14,
+     0.13
+    ],
+    "normal": [
+     0,
+     0.46,
+     0.89
+    ]
+   }
+  ],
+  "portPlans": [
+   {
+    "id": "two-handed",
+    "name": {
+     "zh-CN": "术者两只手，助手牵开",
+     "en": "The surgeon's two hands, the assistant holding the wound open"
+    },
+    "surgeonSide": "right",
+    "ports": [
+     {
+      "site": "surgeon-right",
+      "role": "working",
+      "sizeMm": 10,
+      "hand": "right"
+     },
+     {
+      "site": "surgeon-left",
+      "role": "working",
+      "sizeMm": 10,
+      "hand": "left"
+     },
+     {
+      "site": "assistant",
+      "role": "assist",
+      "sizeMm": 10
+     }
+    ],
+    "provenance": "authored"
+   },
+   {
+    "id": "alone",
+    "name": {
+     "zh-CN": "术者独自完成，自持牵开器",
+     "en": "The surgeon working alone, holding the retractor"
+    },
+    "surgeonSide": "right",
+    "ports": [
+     {
+      "site": "surgeon-right",
+      "role": "working",
+      "sizeMm": 10,
+      "hand": "right"
+     },
+     {
+      "site": "surgeon-left",
+      "role": "working",
+      "sizeMm": 10,
+      "hand": "left"
+     }
+    ],
+    "provenance": "authored"
+   }
+  ],
+  "instruments": [
+   {
+    "id": "scalpel"
+   },
+   {
+    "id": "forceps"
+   },
+   {
+    "id": "retractor"
+   },
+   {
+    "id": "diathermy"
+   },
+   {
+    "id": "scissors"
+   },
+   {
+    "id": "suction"
+   },
+   {
+    "id": "needle-holder"
+   },
+   {
+    "id": "retrieval-bag",
+    "diameterMm": 10
+   }
+  ],
+  "views": [
+   {
+    "id": "clean-field",
+    "name": {
+     "zh-CN": "创面已无坏死组织",
+     "en": "Nothing dead is left in the wound"
+    },
+    "criteria": [
+     {
+      "id": "all-dead-gone",
+      "name": {
+       "zh-CN": "坏死筋膜已完全切除",
+       "en": "Every black patch is gone"
+      },
+      "test": {
+       "cleared": "dead-fascia",
+       "atLeast": 1
+      }
+     },
+     {
+      "id": "margins-bleed",
+      "name": {
+       "zh-CN": "切缘为健康出血组织",
+       "en": "The edges are tissue that bleeds"
+      },
+      "test": {
+       "cleared": "margins",
+       "atLeast": 0.8
+      }
+     },
+     {
+      "id": "field-seen",
+      "name": {
+       "zh-CN": "创面显露充分",
+       "en": "The whole wound is in sight"
+      },
+      "test": {
+       "exposure": "dead-fascia",
+       "atLeast": 0.6
+      }
+     }
+    ]
+   }
+  ],
+  "bailouts": [
+   "call-help"
+  ],
+  "minutes": {
+   "dissect": 2,
+   "retract": 1,
+   "divide": 1,
+   "clip": 1,
+   "close": 6
   },
-  "path": [
-    {
-      "op": "plan-ports",
-      "plan": "two-handed"
-    },
-    {
-      "op": "insert",
-      "port": "assistant",
-      "instrument": "retractor"
-    },
-    {
-      "op": "insert",
-      "port": "surgeon-left",
-      "instrument": "forceps"
-    },
-    {
-      "op": "insert",
-      "port": "surgeon-right",
-      "instrument": "scissors"
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "open-the-wound",
-      "energy": false
-    },
-    {
-      "op": "retract",
-      "port": "assistant",
-      "structure": "necrotic-fascia",
-      "direction": [
-        "anterior"
-      ],
-      "force": "firm"
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "open-the-wound",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "open-the-wound",
-      "energy": false
-    },
-    {
-      "op": "retract",
-      "port": "surgeon-left",
-      "structure": "necrotic-fascia",
-      "direction": [
-        "anterior"
-      ],
-      "force": "gentle"
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "dead-fascia",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "dead-fascia",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "dead-fascia",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "dead-fascia",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "dead-fascia",
-      "energy": false
-    },
-    {
-      "op": "retract",
-      "port": "surgeon-left",
-      "structure": "necrotic-fascia",
-      "direction": [
-        "anterior",
-        "cephalad"
-      ],
-      "force": "gentle"
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "margins",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "margins",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "margins",
-      "energy": false
-    },
-    {
-      "op": "safety-pause",
-      "view": "clean-field",
-      "claims": {
-        "all-dead-gone": true,
-        "margins-bleed": true,
-        "field-seen": true
-      }
-    },
-    {
-      "op": "close"
-    }
-  ]
+  "note": {
+   "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。创面不缝合，仅填塞包扎；此处的“关闭”指结束本次手术。",
+   "en": "The operation is the record's; where things lie and how many steps they take is a teaching model. The wound is packed, not sewn up: closing here means ending this operation."
+  },
+  "wound": "left-open",
+  "specimen": "necrotic-fascia",
+  "words": {
+   "spill": {
+    "zh-CN": "坏死组织被切碎，碎屑落入创面",
+    "en": "the dead tissue breaks up and pieces of it are left in the wound"
+   },
+   "specimen": {
+    "zh-CN": "坏死筋膜",
+    "en": "the dead fascia"
+   }
+  }
+ },
+ "path": [
+  {
+   "op": "plan-ports",
+   "plan": "two-handed"
+  },
+  {
+   "op": "insert",
+   "port": "assistant",
+   "instrument": "retractor"
+  },
+  {
+   "op": "insert",
+   "port": "surgeon-left",
+   "instrument": "forceps"
+  },
+  {
+   "op": "insert",
+   "port": "surgeon-right",
+   "instrument": "scissors"
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "open-the-wound",
+   "energy": false
+  },
+  {
+   "op": "retract",
+   "port": "assistant",
+   "structure": "necrotic-fascia",
+   "direction": [
+    "anterior"
+   ],
+   "force": "firm"
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "open-the-wound",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "open-the-wound",
+   "energy": false
+  },
+  {
+   "op": "retract",
+   "port": "surgeon-left",
+   "structure": "necrotic-fascia",
+   "direction": [
+    "anterior"
+   ],
+   "force": "gentle"
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "dead-fascia",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "dead-fascia",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "dead-fascia",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "dead-fascia",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "dead-fascia",
+   "energy": false
+  },
+  {
+   "op": "retract",
+   "port": "surgeon-left",
+   "structure": "necrotic-fascia",
+   "direction": [
+    "anterior",
+    "cephalad"
+   ],
+   "force": "gentle"
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "margins",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "margins",
+   "energy": false
+  },
+  {
+   "op": "dissect",
+   "port": "surgeon-right",
+   "region": "margins",
+   "energy": false
+  },
+  {
+   "op": "withdraw",
+   "port": "surgeon-right"
+  },
+  {
+   "op": "insert",
+   "port": "surgeon-right",
+   "instrument": "retrieval-bag"
+  },
+  {
+   "op": "bag",
+   "port": "surgeon-right"
+  },
+  {
+   "op": "extract",
+   "port": "surgeon-right"
+  },
+  {
+   "op": "safety-pause",
+   "view": "clean-field",
+   "claims": {
+    "all-dead-gone": true,
+    "margins-bleed": true,
+    "field-seen": true
+   }
+  },
+  {
+   "op": "close"
+  }
+ ]
 }
