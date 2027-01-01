@@ -18,8 +18,14 @@
     },
     {
       "id": "nerve",
-      "title": "Bible JE et al. Blind anterior compartment fasciotomy and the superficial peroneal nerve (PubMed): the nerve most at risk in the outer compartment",
-      "url": "https://doi.org/10.1097/BOT.0b013e318254bbb4",
+      "title": "Apaydin N et al. Compartmental anatomy of the superficial fibular nerve, for fascial release of the leg. Surg Radiol Anat 2008 (PubMed, PMID 18071623): in 38 cadaver legs the nerve lay wholly in the lateral compartment in 71%, and injury to it is named among the complications",
+      "url": "https://doi.org/10.1007/s00276-007-0284-3",
+      "kind": "clinical"
+    },
+    {
+      "id": "technique-steps",
+      "title": "Singh K, Bible JE, Mir HR. Single and dual-incision fasciotomy of the lower leg. JBJS Essent Surg Tech 2015;5(4):e25 (PubMed, PMID 30405959): the dual-incision technique, anterolateral and posteromedial, releasing all four compartments",
+      "url": "https://doi.org/10.2106/JBJS.ST.O.00007",
       "kind": "clinical"
     },
     {
@@ -248,8 +254,8 @@
         "revealAt": 0.7,
         "appearsAs": {
           "default": {
-            "zh-CN": "外侧筋膜室表面走行的一条细神经，切开时最易损伤",
-            "en": "a fine nerve lying just under the fascia of the outer compartment, the one most easily cut"
+            "zh-CN": "走行于外侧筋膜室筋膜下的一条细神经，此处切开时可能伤及",
+            "en": "a fine nerve running under the fascia of the outer compartment, where this incision can catch it"
           }
         },
         "provenance": "reference"

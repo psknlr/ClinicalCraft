@@ -6,8 +6,8 @@
   "clinicianReviewed": false,
   "intervention": "open-reduction-fixation",
   "pattern": {
-    "zh-CN": "记录中的手术是：松解纤维粘连，把睾丸复位到右侧阴囊并固定，修补阴囊中隔。此处把它写成可以动手完成的手术：手术方式与伤后十三天的粘连来自病例记录，其余（各结构的位置、分离层次的步数、精索内需要避开的输精管与血管）是依据公开资料编写的教学模型。",
-    "en": "The operation is the one the record names: the fibrous bands released, the testis put back in its own side of the scrotum and fixed there, and the torn septum repaired. The operation and the thirteen-day-old adhesions come from the record; where each structure lies, how many steps a plane takes and which parts of the cord must be spared are a teaching model written from published sources."
+    "zh-CN": "记录中的手术是：松解纤维粘连，把脱位于右侧会阴的左侧睾丸和越过中线位于左侧阴囊的右侧睾丸各自复位到本侧阴囊并固定，修补阴囊中隔。此处把它写成可以动手完成的手术：手术方式、两枚睾丸的位置与伤后十三天的粘连来自病例记录，其余（各结构的具体位置、分离层次的步数、精索内需要避开的输精管与血管、先做哪一侧）是依据公开资料编写的教学模型。",
+    "en": "The operation is the one the record names: the fibrous bands released, the left testis brought back from the right perineum and the right testis back across the midline from the left hemiscrotum, each fixed in its own side, and the torn septum repaired. The operation, where the record found each testis and the thirteen-day-old adhesions come from the record; the exact positions, how many steps a plane takes, which parts of each cord must be spared and which side is opened first are a teaching model written from published sources."
   },
   "sources": [
     {
@@ -53,49 +53,53 @@
     ],
     "stones": false,
     "target": [
-      0.0,
-      -0.03,
+      -0.009,
+      -0.07,
       0.022
     ],
     "words": {
       "pause": {
-        "zh-CN": "缝合",
-        "en": "you stitch anything"
+        "zh-CN": "缝合固定两枚睾丸",
+        "en": "you stitch either testis in place"
+      },
+      "close": {
+        "zh-CN": "两枚睾丸是否各自固定于本侧、中隔是否已修补",
+        "en": "that each testis is stitched in its own side and the septum repaired"
       }
     },
     "anatomy": [
       {
-        "id": "right-testis",
+        "id": "left-testis",
         "name": {
-          "zh-CN": "右侧睾丸",
-          "en": "The right testis"
+          "zh-CN": "左侧睾丸（脱位于右侧会阴）",
+          "en": "The left testis, dislocated into the right perineum"
         },
         "kind": "organ",
         "role": "target",
         "points": [
           [
-            0.0,
-            -0.03,
+            -0.018,
+            -0.11,
             0.0255
           ],
           [
-            0.011,
-            -0.03,
+            -0.029,
+            -0.11,
             0.023
           ],
           [
-            -0.011,
-            -0.03,
+            -0.007,
+            -0.11,
             0.023
           ],
           [
-            0.0,
-            -0.019,
+            -0.018,
+            -0.099,
             0.0235
           ],
           [
-            0.0,
-            -0.041,
+            -0.018,
+            -0.121,
             0.0235
           ]
         ],
@@ -110,26 +114,107 @@
         "looks": "gland"
       },
       {
-        "id": "tunica",
+        "id": "left-tunica",
         "name": {
-          "zh-CN": "睾丸鞘膜",
-          "en": "The sheath over the testis"
+          "zh-CN": "左侧睾丸鞘膜",
+          "en": "The sheath over the left testis"
         },
         "kind": "organ",
         "role": "target",
         "points": [
           [
-            0.0,
-            -0.03,
+            -0.018,
+            -0.11,
             0.0295
           ],
           [
-            0.009,
-            -0.03,
+            -0.027,
+            -0.11,
             0.029
           ],
           [
             -0.009,
+            -0.11,
+            0.029
+          ]
+        ],
+        "radius": 0.009,
+        "parent": "left-testis",
+        "appearsAs": {
+          "default": {
+            "zh-CN": "睾丸表面一层发亮的鞘膜",
+            "en": "a shining sheath over the testis"
+          }
+        },
+        "provenance": "reference",
+        "looks": "fascia"
+      },
+      {
+        "id": "right-testis",
+        "name": {
+          "zh-CN": "右侧睾丸（越过中线位于左侧阴囊）",
+          "en": "The right testis, across the midline in the left hemiscrotum"
+        },
+        "kind": "organ",
+        "role": "target",
+        "points": [
+          [
+            0.013,
+            -0.03,
+            0.0255
+          ],
+          [
+            0.002,
+            -0.03,
+            0.023
+          ],
+          [
+            0.024,
+            -0.03,
+            0.023
+          ],
+          [
+            0.013,
+            -0.019,
+            0.0235
+          ],
+          [
+            0.013,
+            -0.041,
+            0.0235
+          ]
+        ],
+        "radius": 0.016,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "位于对侧阴囊内的一枚睾丸，表面光滑、色泽正常",
+            "en": "a smooth testis of normal colour, lying in the other side of the scrotum"
+          }
+        },
+        "provenance": "published-case",
+        "looks": "gland"
+      },
+      {
+        "id": "right-tunica",
+        "name": {
+          "zh-CN": "右侧睾丸鞘膜",
+          "en": "The sheath over the right testis"
+        },
+        "kind": "organ",
+        "role": "target",
+        "points": [
+          [
+            0.013,
+            -0.03,
+            0.0295
+          ],
+          [
+            0.004,
+            -0.03,
+            0.029
+          ],
+          [
+            0.022,
             -0.03,
             0.029
           ]
@@ -209,23 +294,23 @@
         "role": "organ",
         "points": [
           [
-            0.016,
-            -0.03,
+            -0.034,
+            -0.11,
             0.0195
           ],
           [
-            -0.016,
-            -0.03,
+            -0.002,
+            -0.11,
             0.0195
           ],
           [
-            0.0,
-            -0.045,
+            -0.018,
+            -0.125,
             0.0195
           ],
           [
-            0.0,
-            -0.015,
+            -0.018,
+            -0.095,
             0.0195
           ]
         ],
@@ -249,46 +334,51 @@
         "role": "landmark",
         "points": [
           [
-            0.006,
-            -0.02,
+            0.0,
+            -0.026,
             0.016
           ]
         ],
         "radius": 0.026,
-        "in": "free-the-testis",
+        "in": "septum",
         "revealAt": 0.5,
         "appearsAs": {
           "default": {
-            "zh-CN": "阴囊中隔上一处撕裂的缺口",
-            "en": "a torn gap in the wall between the two sides of the scrotum"
+            "zh-CN": "阴囊中隔上一处撕裂的缺口，右侧睾丸由此越过中线",
+            "en": "a torn gap in the wall between the two sides of the scrotum, the way the right testis crossed"
           }
         },
         "provenance": "published-case",
         "looks": "fascia"
       },
       {
-        "id": "vas-deferens",
+        "id": "left-vas",
         "name": {
-          "zh-CN": "输精管",
-          "en": "The vas deferens"
+          "zh-CN": "左侧输精管",
+          "en": "The vas deferens of the left testis"
         },
         "kind": "duct",
         "role": "critical",
         "points": [
           [
-            0.008,
-            -0.009,
+            0.012,
+            -0.012,
             0.019
           ],
           [
-            0.002,
-            -0.026,
+            -0.004,
+            -0.0638,
+            0.021
+          ],
+          [
+            -0.015,
+            -0.102,
             0.022
           ]
         ],
         "radius": 0.0015,
-        "enters": "right-testis",
-        "in": "free-the-testis",
+        "enters": "left-testis",
+        "in": "free-the-left-testis",
         "revealAt": 0.8,
         "appearsAs": {
           "default": {
@@ -299,28 +389,33 @@
         "provenance": "reference"
       },
       {
-        "id": "testicular-artery",
+        "id": "left-testicular-artery",
         "name": {
-          "zh-CN": "睾丸动脉",
-          "en": "The testicular artery"
+          "zh-CN": "左侧睾丸动脉",
+          "en": "The testicular artery of the left testis"
         },
         "kind": "artery",
         "role": "critical",
         "points": [
           [
-            0.011,
-            -0.008,
+            0.009,
+            -0.011,
             0.021
           ],
           [
-            0.004,
-            -0.026,
+            -0.006,
+            -0.0638,
+            0.023
+          ],
+          [
+            -0.016,
+            -0.101,
             0.024
           ]
         ],
         "radius": 0.0012,
-        "enters": "right-testis",
-        "in": "free-the-testis",
+        "enters": "left-testis",
+        "in": "free-the-left-testis",
         "revealAt": 0.8,
         "appearsAs": {
           "default": {
@@ -331,28 +426,129 @@
         "provenance": "reference"
       },
       {
-        "id": "pampiniform-plexus",
+        "id": "left-pampiniform-plexus",
         "name": {
-          "zh-CN": "蔓状静脉丛",
-          "en": "The pampiniform veins"
+          "zh-CN": "左侧蔓状静脉丛",
+          "en": "The pampiniform veins of the left testis"
         },
         "kind": "vein",
         "role": "critical",
         "points": [
           [
-            0.014,
+            0.006,
+            -0.011,
+            0.024
+          ],
+          [
+            -0.008,
+            -0.0638,
+            0.025
+          ],
+          [
+            -0.017,
+            -0.1,
+            0.026
+          ]
+        ],
+        "radius": 0.002,
+        "enters": "left-testis",
+        "in": "free-the-left-testis",
+        "revealAt": 0.75,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索内一簇迂曲的静脉",
+            "en": "a bunch of winding veins in the cord"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "right-vas",
+        "name": {
+          "zh-CN": "右侧输精管",
+          "en": "The vas deferens of the right testis"
+        },
+        "kind": "duct",
+        "role": "critical",
+        "points": [
+          [
+            -0.012,
+            -0.009,
+            0.019
+          ],
+          [
+            0.008,
+            -0.026,
+            0.022
+          ]
+        ],
+        "radius": 0.0015,
+        "enters": "right-testis",
+        "in": "free-the-right-testis",
+        "revealAt": 0.8,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索中一条质韧的细管，越过中线走向对侧",
+            "en": "a firm cord-like tube, crossing the midline to the other side"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "right-testicular-artery",
+        "name": {
+          "zh-CN": "右侧睾丸动脉",
+          "en": "The testicular artery of the right testis"
+        },
+        "kind": "artery",
+        "role": "critical",
+        "points": [
+          [
+            -0.015,
+            -0.008,
+            0.021
+          ],
+          [
+            0.006,
+            -0.026,
+            0.024
+          ]
+        ],
+        "radius": 0.0012,
+        "enters": "right-testis",
+        "in": "free-the-right-testis",
+        "revealAt": 0.8,
+        "appearsAs": {
+          "default": {
+            "zh-CN": "精索内一条搏动的细动脉",
+            "en": "a thin pulsing artery in the cord"
+          }
+        },
+        "provenance": "reference"
+      },
+      {
+        "id": "right-pampiniform-plexus",
+        "name": {
+          "zh-CN": "右侧蔓状静脉丛",
+          "en": "The pampiniform veins of the right testis"
+        },
+        "kind": "vein",
+        "role": "critical",
+        "points": [
+          [
+            -0.018,
             -0.008,
             0.024
           ],
           [
-            0.005,
+            0.004,
             -0.026,
             0.026
           ]
         ],
         "radius": 0.002,
         "enters": "right-testis",
-        "in": "free-the-testis",
+        "in": "free-the-right-testis",
         "revealAt": 0.75,
         "appearsAs": {
           "default": {
@@ -383,7 +579,7 @@
           ]
         ],
         "radius": 0.0012,
-        "in": "skin-and-dartos",
+        "in": "scrotal-skin",
         "revealAt": 0.7,
         "appearsAs": {
           "default": {
@@ -396,7 +592,62 @@
     ],
     "regions": [
       {
-        "id": "skin-and-dartos",
+        "id": "perineal-skin",
+        "name": {
+          "zh-CN": "切开会阴部肿物表面的皮肤",
+          "en": "Through the perineal skin, over the mass"
+        },
+        "units": 3,
+        "centre": [
+          -0.018,
+          -0.11,
+          0.034
+        ],
+        "radius": 0.022,
+        "exposure": [
+          {
+            "structure": "fibrous-bands",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.5
+          }
+        ],
+        "hazards": []
+      },
+      {
+        "id": "free-the-left-testis",
+        "name": {
+          "zh-CN": "松解左侧睾丸周围的纤维粘连",
+          "en": "Freeing the left testis from the fibrous bands"
+        },
+        "units": 5,
+        "centre": [
+          -0.018,
+          -0.11,
+          0.024
+        ],
+        "radius": 0.02,
+        "after": [
+          "perineal-skin"
+        ],
+        "exposure": [
+          {
+            "structure": "left-testis",
+            "direction": [
+              "anterior"
+            ],
+            "full": 0.6
+          }
+        ],
+        "hazards": [
+          "left-vas",
+          "left-testicular-artery",
+          "left-pampiniform-plexus"
+        ]
+      },
+      {
+        "id": "scrotal-skin",
         "name": {
           "zh-CN": "切开阴囊皮肤与肉膜",
           "en": "Through the scrotal skin and the dartos"
@@ -422,20 +673,20 @@
         ]
       },
       {
-        "id": "free-the-testis",
+        "id": "free-the-right-testis",
         "name": {
-          "zh-CN": "松解睾丸周围的纤维粘连",
-          "en": "Freeing the testis from the fibrous bands"
+          "zh-CN": "游离越过中线的右侧睾丸",
+          "en": "Freeing the right testis, which has crossed the midline"
         },
-        "units": 5,
+        "units": 4,
         "centre": [
-          0.0,
+          0.013,
           -0.03,
           0.024
         ],
         "radius": 0.02,
         "after": [
-          "skin-and-dartos"
+          "scrotal-skin"
         ],
         "exposure": [
           {
@@ -447,26 +698,26 @@
           }
         ],
         "hazards": [
-          "vas-deferens",
-          "testicular-artery",
-          "pampiniform-plexus"
+          "right-vas",
+          "right-testicular-artery",
+          "right-pampiniform-plexus"
         ]
       },
       {
-        "id": "cord-and-septum",
+        "id": "septum",
         "name": {
-          "zh-CN": "显露精索并修补中隔缺口",
-          "en": "Along the cord, to the tear in the septum"
+          "zh-CN": "显露阴囊中隔的撕裂缺口",
+          "en": "To the tear in the septum between the two sides"
         },
         "units": 3,
         "centre": [
-          0.006,
-          -0.022,
+          0.0,
+          -0.026,
           0.018
         ],
         "radius": 0.018,
         "after": [
-          "free-the-testis"
+          "free-the-right-testis"
         ],
         "exposure": [
           {
@@ -479,8 +730,8 @@
           }
         ],
         "hazards": [
-          "vas-deferens",
-          "testicular-artery",
+          "right-vas",
+          "right-testicular-artery",
           "scrotal-septum"
         ]
       }
@@ -616,31 +867,42 @@
     ],
     "views": [
       {
-        "id": "cord-safe",
+        "id": "both-free",
         "name": {
-          "zh-CN": "精索结构清楚且未受损",
-          "en": "The cord is seen and unharmed"
+          "zh-CN": "两枚睾丸均已游离，视野中的精索清楚且未受损",
+          "en": "Both testes are free and the cord in view is seen and unharmed"
         },
         "criteria": [
           {
-            "id": "bands-free",
+            "id": "left-bands-free",
             "name": {
-              "zh-CN": "纤维粘连已完全松解",
-              "en": "The bands are fully released"
+              "zh-CN": "左侧睾丸周围粘连已完全松解",
+              "en": "The bands round the left testis are fully released"
             },
             "test": {
-              "cleared": "free-the-testis",
+              "cleared": "free-the-left-testis",
               "atLeast": 1
             }
           },
           {
-            "id": "cord-seen",
+            "id": "right-free",
             "name": {
-              "zh-CN": "输精管与血管清晰可见",
-              "en": "The vas and the vessels are in sight"
+              "zh-CN": "右侧睾丸已自对侧阴囊游离",
+              "en": "The right testis is free of the side it crossed into"
             },
             "test": {
-              "exposure": "free-the-testis",
+              "cleared": "free-the-right-testis",
+              "atLeast": 1
+            }
+          },
+          {
+            "id": "right-cord-seen",
+            "name": {
+              "zh-CN": "右侧输精管与血管清晰可见",
+              "en": "The right vas and vessels are in sight"
+            },
+            "test": {
+              "exposure": "free-the-right-testis",
               "atLeast": 0.6
             }
           },
@@ -651,7 +913,7 @@
               "en": "The tear in the septum is exposed"
             },
             "test": {
-              "cleared": "cord-and-septum",
+              "cleared": "septum",
               "atLeast": 0.6
             }
           }
@@ -669,8 +931,8 @@
       "close": 8
     },
     "note": {
-      "zh-CN": "手术方式来自病例记录；解剖位置与步数为教学模型。",
-      "en": "The operation is the record's; where things lie and how many steps they take is a teaching model."
+      "zh-CN": "手术方式来自病例记录：松解粘连、两枚睾丸各自复位并固定、修补中隔。画面自前方、略偏足侧看向患者，患者的左侧在画面右侧。记录未写明先做哪一侧，此处先做会阴、后做阴囊，是教学上的取舍；解剖位置与步数同为教学模型。",
+      "en": "The operation is the record's: the bands released, each testis put back on its own side and fixed there, and the septum repaired. The view looks at the patient from the front and a little from the feet, so the patient's left is on the right of the picture. The record does not say which side was opened first, so this page takes the perineum first and the scrotum second, which is a teaching choice; where things lie and how many steps they take is a teaching model."
     },
     "wound": "closed"
   },
@@ -697,6 +959,90 @@
     {
       "op": "retract",
       "port": "assistant",
+      "structure": "fibrous-bands",
+      "direction": [
+        "anterior"
+      ],
+      "force": "firm"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "perineal-skin",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "perineal-skin",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "perineal-skin",
+      "energy": false
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "scissors"
+    },
+    {
+      "op": "retract",
+      "port": "surgeon-left",
+      "structure": "left-testis",
+      "direction": [
+        "anterior"
+      ],
+      "force": "gentle"
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-left-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-left-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-left-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-left-testis",
+      "energy": false
+    },
+    {
+      "op": "dissect",
+      "port": "surgeon-right",
+      "region": "free-the-left-testis",
+      "energy": false
+    },
+    {
+      "op": "withdraw",
+      "port": "surgeon-right"
+    },
+    {
+      "op": "insert",
+      "port": "surgeon-right",
+      "instrument": "scalpel"
+    },
+    {
+      "op": "retract",
+      "port": "assistant",
       "structure": "dartos",
       "direction": [
         "anterior"
@@ -706,19 +1052,19 @@
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "skin-and-dartos",
+      "region": "scrotal-skin",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "skin-and-dartos",
+      "region": "scrotal-skin",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "skin-and-dartos",
+      "region": "scrotal-skin",
       "energy": false
     },
     {
@@ -742,31 +1088,25 @@
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "free-the-testis",
+      "region": "free-the-right-testis",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "free-the-testis",
+      "region": "free-the-right-testis",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "free-the-testis",
+      "region": "free-the-right-testis",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "free-the-testis",
-      "energy": false
-    },
-    {
-      "op": "dissect",
-      "port": "surgeon-right",
-      "region": "free-the-testis",
+      "region": "free-the-right-testis",
       "energy": false
     },
     {
@@ -782,27 +1122,28 @@
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "cord-and-septum",
+      "region": "septum",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "cord-and-septum",
+      "region": "septum",
       "energy": false
     },
     {
       "op": "dissect",
       "port": "surgeon-right",
-      "region": "cord-and-septum",
+      "region": "septum",
       "energy": false
     },
     {
       "op": "safety-pause",
-      "view": "cord-safe",
+      "view": "both-free",
       "claims": {
-        "bands-free": true,
-        "cord-seen": true,
+        "left-bands-free": true,
+        "right-free": true,
+        "right-cord-seen": true,
         "septum-open": true
       }
     },
@@ -818,5 +1159,9 @@
     {
       "op": "close"
     }
-  ]
+  ],
+  "reviewNote": {
+    "zh-CN": "临床医生的审核是在本手术改为复位并固定两枚睾丸之前完成的，因此不涵盖改正后的手术。",
+    "en": "The clinician's review was made before this operation was corrected to reduce and fix both testes, so it does not cover the corrected operation."
+  }
 }

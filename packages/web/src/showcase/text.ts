@@ -51,7 +51,7 @@ export const TEXT = {
   only: w("This page judges the operation only. The full case, from history to recovery, runs in ClinicalCraft.", "此页只评判手术部分。从问诊到恢复的完整病例在 ClinicalCraft 中进行。"),
 } as const;
 
-export const STAGE_TEXT: Record<Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" | "pauseBefore", { title: LocalizedText; how: LocalizedText }> = {
+export const STAGE_TEXT: Record<Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" | "pauseBefore" | "closeOwn", { title: LocalizedText; how: LocalizedText }> = {
   expose: { title: w("Open the triangle", "展开胆囊三角"), how: w("With the grasper, take the neck of the gallbladder and draw it to the patient's left, a little down. That is the right of the screen.", "用抓钳夹住胆囊颈部，向患者左侧并略向下牵拉，也就是画面的右侧。") },
   triangle: { title: w("Clear the triangle", "清除三角内组织"), how: w("Take the dissector in your right hand and stroke the fat away. Ducts and vessels appear as you go.", "右手用分离钳来回划动，清除脂肪。管道会随分离逐渐显露。") },
   plate: { title: w("Lift the neck off the liver", "将胆囊颈部与肝床分开"), how: w("Go on until the lower third of the gallbladder is off its bed.", "继续分离，直到胆囊下三分之一离开胆囊床。") },
@@ -70,6 +70,8 @@ export const STAGE_TEXT: Record<Stage | "leaveOpen" | "bagOpen" | "outOpen" | "c
   outOpen: { title: w("Bring it out", "取出标本"), how: w("Lift the bag out through the wound.", "经切口取出标本袋。") },
   close: { title: w("Look once more, then finish", "再检查一遍，然后结束"), how: w("Check the bed and the stumps, then take out the instruments.", "检查胆囊床和残端，然后撤出器械。") },
   closeOpen: { title: w("Look once more, then finish", "再检查一遍，然后结束"), how: w("Check the wound and the stumps, then take out the instruments.", "检查伤口和残端，然后撤出器械。") },
+  /** The close of an operation that divides nothing, so it has no stumps: it says what to check instead. */
+  closeOwn: { title: w("Look once more, then finish", "再检查一遍，然后结束"), how: w("Check {what}, then take out the instruments.", "检查{what}，然后撤出器械。") },
   /** The close stage of an operation whose wound is left open on purpose. */
   leaveOpen: {
     title: w("Dress the wound and leave it open", "敷料覆盖，切口开放"),

@@ -320,6 +320,8 @@ export const ProcedureDefinitionSchema = z
         specimen: LocalizedTextSchema.optional(),
         /** What the safety pause comes before in this operation, where nothing is clipped: "you take the lump out". */
         pause: LocalizedTextSchema.optional(),
+        /** What the closing step checks in this operation, where there are no stumps: "that each testis is stitched in its own side". */
+        close: LocalizedTextSchema.optional(),
       })
       .strict()
       .optional(),

@@ -4,7 +4,8 @@
  * handle only — no structure id or name of a tube anywhere in the description; retraction, clips,
  * division, blood and bile as the field shows them.
  */
-import { createSession, observeField, reduce, t, type ClinicalAction, type ProcedureOp, type SessionState } from "@clinicalcraft/core";
+import { createProcedureState, createSession, observeField, OperationModelSchema, operate, parseCase, reduce, resolveProcedure, t, withOperation, type ClinicalAction, type ProcedureOp, type SessionState } from "@clinicalcraft/core";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lapCholeCase } from "./__fixtures__/lap-chole-sit.js";
 import { lapScene, PULL_M, sceneKey, TISSUE_OPACITY } from "./surgery-scene.js";
@@ -149,5 +150,35 @@ describe("the laparoscopic picture", () => {
   it("has a stable key", () => {
     expect(sceneKey(scene(run(ACCESS)))).toBe(sceneKey(scene(run(ACCESS))));
     expect(sceneKey(scene(run(ACCESS)))).not.toBe(sceneKey(scene(run([...ACCESS, LATERAL]))));
+  });
+});
+
+describe("which way the patient faces in an open view", () => {
+  // the engine's frame is +x the patient's left; the picture must agree with what the page says of it
+  it("shows the patient's left on the right of the picture, so the sides read as the page says", () => {
+    const content = new URL("../../../../content/", import.meta.url);
+    const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, content), "utf8"));
+    const parsed = parseCase(read("cases/cmcr-1322371/case.json"));
+    if (!parsed.ok) throw new Error("the case does not parse");
+    const model = OperationModelSchema.parse(read("operations/cmcr-1322371.json"));
+    const open = resolveProcedure(withOperation(parsed.value, model).procedure!, null);
+    let st = createProcedureState(), min = 0;
+    for (const op of model.path as ProcedureOp[]) {
+      const r = operate(open, st, op, min);
+      st = r.state;
+      min += r.minutes;
+    }
+    const cam = lapScene(open, st, observeField(open, st)).camera;
+    if (!cam) throw new Error("the open field has no camera");
+    const sub = (a: readonly number[], b: readonly number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]] as const;
+    const unit = (v: readonly number[]) => {
+      const l = Math.hypot(...v) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l] as const;
+    };
+    const f = unit(sub(cam.target, cam.at));
+    const u = unit(cam.up);
+    // the camera's own right: forward crossed with up, as three.js builds it
+    const right = unit([f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]]);
+    expect(right[0], "the patient's left (+x) lies to the right of the picture").toBeGreaterThan(0.5);
   });
 });

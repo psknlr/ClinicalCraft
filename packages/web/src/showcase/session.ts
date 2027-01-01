@@ -114,9 +114,10 @@ export function stageOf(def: ProcedureDefinition, v: FieldView): Stage {
 }
 
 /** Which words the guide has for a stage: an open operation has no port and no gallbladder, and may end with its wound open. */
-export function stageWords(def: ProcedureDefinition, stage: Stage): Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" | "pauseBefore" {
+export function stageWords(def: ProcedureDefinition, stage: Stage): Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" | "pauseBefore" | "closeOwn" {
   if (stage === "pause" && def.words?.pause) return "pauseBefore";
   if (stage === "close" && def.wound === "left-open") return "leaveOpen";
+  if (stage === "close" && def.words?.close) return "closeOwn";
   if (def.approach === "open" && stage === "bag") return "bagOpen";
   if (def.approach === "open" && stage === "out") return "outOpen";
   if (def.approach === "open" && stage === "close") return "closeOpen";
@@ -132,6 +133,7 @@ export function specimenName(def: ProcedureDefinition, locale: string): string {
 /** What fills {what} in a stage's words: the pause names what it comes before, the rest name the specimen. */
 export function stageWhat(def: ProcedureDefinition, words: ReturnType<typeof stageWords>, locale: string): string {
   if (words === "pauseBefore") return def.words?.pause ? t(def.words.pause, locale) : "";
+  if (words === "closeOwn") return def.words?.close ? t(def.words.close, locale) : "";
   return specimenName(def, locale);
 }
 

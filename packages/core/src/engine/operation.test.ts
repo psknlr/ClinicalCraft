@@ -12,7 +12,7 @@ import { createSession, reduce } from "./reducer.js";
 import { parseCase } from "./parse.js";
 import { operationIssues, pathIssues, withOperation, woundStitched } from "./operation.js";
 import { procedureStateOf } from "./procedure/state.js";
-import { createProcedureState, operate, resolveProcedure } from "./procedure/index.js";
+import { createProcedureState, observeField, operate, resolveProcedure } from "./procedure/index.js";
 import { checkCaseIntegrity } from "./integrity.js";
 
 const content = new URL("../../../content/", import.meta.url);
@@ -34,6 +34,8 @@ describe.each(files)("the operation written for %s", (id) => {
     expect(c.interventions.some((v) => v.id === m.intervention && !v.contraindicatedWhen)).toBe(true);
     expect(m.sources.length).toBeGreaterThan(0);
     expect(m.sources.some((s) => s.kind === "clinical")).toBe(true);
+    // a source that is not the simulation's own convention has to be one a reader can look up
+    for (const src of m.sources) if (src.kind !== "teaching-model") expect(src.url, src.id).toMatch(/^https:\/\//);
     for (const x of [m.pattern, m.procedure.name]) expect(Object.keys(x as object).sort()).toEqual(["en", "zh-CN"]);
   });
 
@@ -261,5 +263,110 @@ describe("a mistake costs something in every operation built", () => {
       return st.injuries.length > 0;
     });
     expect(burns, `${id}: no plane where careless energy hurts anything`).toBe(true);
+  });
+});
+
+describe("the crossed testes go back where the record says they belong", () => {
+  const c = caseOf("cmcr-1322371");
+  const m = OperationModelSchema.parse(json("operations/cmcr-1322371.json"));
+  const def = resolveProcedure(withOperation(c, m).procedure!, null);
+  const said = (x: unknown): string => JSON.stringify(x);
+  /** What the case's own record says was found at the operation. */
+  const record = said(c.investigations.map((i) => i.results));
+
+  it("the record itself has the right testis in the left hemiscrotum and the left in the right perineum", () => {
+    expect(record).toMatch(/the right testis lies in the left hemiscrotum/i);
+    expect(record).toMatch(/the left testis in the right perineum/i);
+    expect(record).toMatch(/both testes and epididymides are normal/i);
+  });
+
+  it("names each testis for the side it belongs to, not for where it was found", () => {
+    const left = def.anatomy.find((x) => x.id === "left-testis");
+    const right = def.anatomy.find((x) => x.id === "right-testis");
+    expect(left?.role).toBe("target");
+    expect(right?.role).toBe("target");
+    // the one in the perineum is the left one: calling it the right testis was the mistake
+    expect(said(left?.name)).toMatch(/perineum|会阴/i);
+    expect(said(right?.name)).toMatch(/midline|hemiscrotum|中线|阴囊/i);
+    expect(said(left?.name)).not.toMatch(/right testis|右侧睾丸/i);
+    for (const id of ["left-vas", "right-vas"]) expect(def.anatomy.find((x) => x.id === id)?.enters).toBe(id.startsWith("left") ? "left-testis" : "right-testis");
+  });
+
+  it("frees both testes, fixes both and repairs the septum", () => {
+    let s = createProcedureState(), min = 0;
+    for (const op of m.path as ProcedureOp[]) {
+      const r = operate(def, s, op, min);
+      s = r.state;
+      min += r.minutes;
+    }
+    const v = observeField(def, s);
+    // each testis has a plane of its own, and the path clears both
+    for (const testis of ["left-testis", "right-testis"]) {
+      const own = def.regions.filter((r) => r.exposure.some((e) => e.structure === testis));
+      expect(own.length, testis).toBeGreaterThan(0);
+      for (const r of own) expect(v.regions.find((x) => x.id === r.id)?.dissection, `${r.id} for ${testis}`).toBe("cleared");
+    }
+    expect(def.anatomy.some((x) => x.id === "scrotal-septum")).toBe(true);
+    // both are stitched in place: the needle-holder comes in before the wound is closed
+    const last = m.path.map((op) => op.op);
+    expect(last[last.length - 1]).toBe("close");
+    expect(m.path.some((op) => op.op === "insert" && op.instrument === "needle-holder")).toBe(true);
+    expect(said(m.pattern)).toMatch(/each fixed in its own side/i);
+    expect(def.wound).toBe("closed");
+  });
+
+  it("puts every structure on the patient's own side, in a frame where +x is the patient's left", () => {
+    const mid = (id: string): number => {
+      const st = def.anatomy.find((x) => x.id === id);
+      if (!st) throw new Error(id);
+      return st.points.reduce((a, q) => a + q[0], 0) / st.points.length;
+    };
+    // the record: the left testis lies in the right perineum, the right testis across in the left hemiscrotum
+    expect(mid("left-testis")).toBeLessThan(0);
+    expect(mid("right-testis")).toBeGreaterThan(0);
+    expect(mid("fibrous-bands")).toBeLessThan(0);
+    // each cord starts at the ring of its own side and crosses to wherever its testis was found
+    for (const cord of ["left-vas", "left-testicular-artery", "left-pampiniform-plexus", "right-vas", "right-testicular-artery", "right-pampiniform-plexus"]) {
+      const st = def.anatomy.find((x) => x.id === cord);
+      if (!st) throw new Error(cord);
+      const own = cord.startsWith("left") ? 1 : -1;
+      expect(Math.sign(st.points[0][0]), `${cord} starts at its own ring`).toBe(own);
+      expect(Math.sign(st.points[st.points.length - 1][0]), `${cord} reaches its testis`).toBe(Math.sign(mid(`${cord.split("-")[0]}-testis`)));
+    }
+    // the septum is the midline itself, and each wound lies over the side it opens
+    expect(Math.abs(mid("scrotal-septum"))).toBeLessThan(0.002);
+    const where = (id: string): number => {
+      const r = def.regions.find((x) => x.id === id);
+      if (!r) throw new Error(id);
+      return r.centre[0];
+    };
+    expect(where("perineal-skin")).toBeLessThan(0);
+    expect(where("free-the-left-testis")).toBeLessThan(0);
+    expect(where("free-the-right-testis")).toBeGreaterThan(0);
+    // and the page says which way the patient faces, since the sides cannot be read off the picture alone
+    expect(said(m.procedure.note)).toMatch(/patient's left is on the right of the picture/);
+  });
+
+  it("says on the page that the clinician's review came before this correction", () => {
+    expect(said(m.reviewNote)).toMatch(/does not cover the corrected operation/i);
+    expect(Object.keys(m.reviewNote as object).sort()).toEqual(["en", "zh-CN"]);
+  });
+});
+
+describe("the leg operation's sources can be looked up", () => {
+  const m = OperationModelSchema.parse(json("operations/cmcr-33736.json"));
+
+  it("cites the superficial peroneal nerve to a paper that shows it, named by PMID", () => {
+    const nerve = m.sources.find((s) => s.id === "nerve");
+    expect(nerve?.url).toBe("https://doi.org/10.1007/s00276-007-0284-3");
+    expect(nerve?.title).toMatch(/PMID 18071623/);
+    expect(nerve?.title).toMatch(/lateral compartment/i);
+  });
+
+  it("says of the nerve only what that paper shows", () => {
+    const said = JSON.stringify(m.procedure.anatomy.find((x) => x.id === "superficial-peroneal-nerve"));
+    // an anatomical study shows where the nerve runs and that release can injure it, not that it is the one most easily cut
+    expect(said).not.toMatch(/most easily cut|最易损伤/);
+    expect(said).toMatch(/outer compartment|外侧筋膜室/);
   });
 });
