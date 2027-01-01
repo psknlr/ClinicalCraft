@@ -1,7 +1,7 @@
 /** What a finished step becomes, and when the window is offered at all. */
 import { describe, expect, it } from "vitest";
 import { ClinicalActionSchema } from "@clinicalcraft/core";
-import { foundAction, handsOnFor, stepAction, type HandsOnModule } from "./hands-on.js";
+import { askAction, foundAction, handsOnFor, stepAction, type HandsOnModule } from "./hands-on.js";
 
 const field = (has: string[]): HandsOnModule => ({
   operationOf: (id) => (has.includes(id) ? has.indexOf(id) + 1 : null),
@@ -19,6 +19,12 @@ describe("the hands-on operative field", () => {
   it("submits an examination made by hand as the case's own finding", () => {
     const action = foundAction("e-tongue");
     expect(action).toEqual({ type: "examine", findingId: "e-tongue" });
+    expect(ClinicalActionSchema.parse(action)).toEqual(action);
+  });
+
+  it("submits a question put to the patient in the field as the case's own question", () => {
+    const action = askAction("h-onset");
+    expect(action).toEqual({ type: "ask", itemId: "h-onset", via: "button" });
     expect(ClinicalActionSchema.parse(action)).toEqual(action);
   });
 

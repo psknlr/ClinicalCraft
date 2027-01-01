@@ -36,7 +36,7 @@ export function operationOf(caseId: string): number | null;
 export function mount(
   root: HTMLElement,
   caseId: string,
-  o: { onStep: (stepId: string) => void; onFound?: (findingId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
+  o: { onStep: (stepId: string) => void; onFound?: (findingId: string) => void; onAsked?: (historyId: string) => void; onEnd?: () => void; lang?: "en" | "zh" },
 ): Promise<{ dispose(): void; resize(): void; pause(on: boolean): void }>;
 ```
 
@@ -48,6 +48,9 @@ export function mount(
   eyes (a tongue looked at, a pulse felt), with **the id of the case's own finding**. The engine
   submits `{ type: "examine", findingId }` through the same path. A field without examinations never
   calls it.
+- `onAsked` fires when the learner puts one of the case's own questions to the patient in the field,
+  with **the id of the case's own history item**. The engine submits `{ type: "ask", itemId }` once
+  through the same path, so the answer is the case's and stands in the transcript.
 - A field that needs pictures or models of its own reads them from `/local-assets/` (passive files
   only: `docs/ASSETS.md`), put there by whoever installs the pack.
 - `mount` owns everything inside `root`, including its look; it must scope its styles to that

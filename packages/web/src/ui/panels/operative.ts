@@ -5,13 +5,15 @@
  * a build without one never offers the window.
  *
  * Every step the hands finish is submitted as `{ type: "intervene", interventionId }` through `app.act` — the
- * learner's usual action path — and every examination made there as `{ type: "examine", findingId }`, so approvals, the transcript and the in-world rules apply as in the Treat tab.
+ * learner's usual action path — every examination made there as `{ type: "examine", findingId }` and every
+ * question put to the patient there as `{ type: "ask", itemId }`, so approvals, the transcript and the in-world rules
+ * apply as in the Treat tab.
  * Nothing changes in the session until the session says so.
  */
 import type { ClinicalAction } from "@clinicalcraft/core";
 import type { App } from "../../app/context.js";
 import { getLocale, tr } from "../../i18n/index.js";
-import { foundAction, handsOn, stepAction, type HandsOnField } from "../../operative/hands-on.js";
+import { askAction, foundAction, handsOn, stepAction, type HandsOnField } from "../../operative/hands-on.js";
 import { h, mount } from "../dom.js";
 import type { PanelView } from "../panel.js";
 
@@ -41,6 +43,7 @@ export function operativePanel(app: App): () => PanelView {
           lang: getLocale() === "zh-CN" ? "zh" : "en",
           onStep: (stepId) => send(`step:${stepId}`, stepAction(stepId)),
           onFound: (findingId) => send(`found:${findingId}`, foundAction(findingId)),
+          onAsked: (historyId) => send(`asked:${historyId}`, askAction(historyId)),
           onEnd: () => {
             if (!closed) mount(note, tr("operative.done"));
           },
