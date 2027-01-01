@@ -255,7 +255,8 @@ function fenestrated(length: number, width: number, thick: number): BufferGeomet
 
 /** The insulated shaft: unit length along +z from the origin, to be scaled in z. */
 export function shaftGeometry(radius: number): BufferGeometry {
-  return new CylinderGeometry(radius, radius, 1, 32, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);
+  // narrower at the far end: a shaft pointing at the surgeon then recedes, instead of showing its mouth
+  return new CylinderGeometry(radius, radius * 0.55, 1, 32, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 }
 
 /** Point an object's +z along `direction`, rolled so its +y leans towards `up`. */

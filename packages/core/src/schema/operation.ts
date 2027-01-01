@@ -24,6 +24,11 @@ export const OperationModelSchema = z
     clinicianReviewed: z.literal(false),
     /** The case's own treatment this operation performs: it must be one the case records. */
     intervention: IdSchema,
+    /**
+     * What a clinician's review of this operation leaves out, in a sentence: a step added after the review was
+     * made is not covered by it, and the page has to say so rather than let the review stand for the whole.
+     */
+    reviewNote: LocalizedTextSchema.optional(),
     /** What this model is, in a sentence or two: whose operation, and what of it the record gives. */
     pattern: LocalizedTextSchema,
     sources: z.array(PatternSourceSchema).min(1).max(12),

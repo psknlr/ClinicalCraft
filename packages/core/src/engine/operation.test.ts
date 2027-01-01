@@ -187,6 +187,26 @@ describe("the wound is left as the record leaves it", () => {
     if (def.wound === "left-open") expect(woundStitched(def, s)).toBe(false);
   });
 
+  it.each(files)("%s: whatever the operation takes out is out of the wound before it is dressed", (id) => {
+    const m = OperationModelSchema.parse(json(`operations/${id}.json`));
+    if (!m.procedure.specimen) return;
+    const def = resolveProcedure(m.procedure, null);
+    let s = createProcedureState(), min = 0;
+    for (const op of m.path) {
+      if (op.op === "close") expect(s.specimen, `${id} dresses the wound with the ${def.specimen} still in it`).toBe("extracted");
+      const r = operate(def, s, op, min);
+      s = r.state;
+      min += r.minutes;
+    }
+    expect(s.specimen, `${id} never takes the ${def.specimen} out`).toBe("extracted");
+  });
+
+  it("the dead fascia leaves the wound: the record has it excised, not left under the dressing", () => {
+    const m = OperationModelSchema.parse(json("operations/cmcr-1067457.json"));
+    expect(m.procedure.specimen).toBe("necrotic-fascia");
+    expect(m.path.map((op) => op.op)).toContain("extract");
+  });
+
   it("the leg the record closed a week later is left open today, and so is the infected caesarean wound", () => {
     for (const id of ["cmcr-33736", "cmcr-1067457"]) {
       const m = OperationModelSchema.parse(json(`operations/${id}.json`));

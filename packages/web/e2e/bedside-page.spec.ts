@@ -146,7 +146,11 @@ test("a typical examination is done by hand and says that it is synthetic, with 
     await expect(page.locator(".bd-words"), step).toContainText(step, { timeout: 240_000 });
     await expect(page.locator(".bd-words"), step).toContainText(`Step ${i + 1} of 3`);
     // one press of Show me may carry on into the next step by itself: ask for it only while this one is up
-    if (await page.locator(".bd-words", { hasText: step }).count()) await page.locator(".bd-words button", { hasText: /^Show me/ }).click();
+    // the step can move on while the button is being pressed, and a frame of this view takes seconds on a runner
+    if (await page.locator(".bd-words", { hasText: step }).count())
+      await page.locator(".bd-words button", { hasText: /^Show me/ }).click({ timeout: 120_000 }).catch(async (e: unknown) => {
+        if (await page.locator(".bd-words", { hasText: step }).count()) throw e;
+      });
     const next = steps[i + 1];
     await expect(page.locator(".bd-words"), next ?? "given").toContainText(next ?? "Peripheral IV cannula", { timeout: 240_000 });
   }
