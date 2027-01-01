@@ -35,6 +35,8 @@ export class Doors {
     const world = this.world;
     const { player, levels, ctx } = world;
     if ((!levels.multi || d.level === world.currentLevel()) && inDoorway(d, player.x, player.z)) return true;
+    const g = world.guest?.player;
+    if (g && (!levels.multi || d.level === levels.at(g.y)) && inDoorway(d, g.x, g.z)) return true;
     for (const n of ctx.npcs.values()) if (n !== except && n.level === d.level && inDoorway(d, n.x, n.z, 0.35)) return true;
     return false;
   }
@@ -50,6 +52,27 @@ export class Doors {
       opened.delete(d);
     }
   }
+
+  /** Doors that open for whoever walks up to them and close once everybody is clear (`WorldOptions.autoDoors`). */
+  byThemselves(): void {
+    const world = this.world;
+    const { levels, ctx } = world;
+    const who = world.eyes().map((e) => ({ ...e, level: levels.at(e.y) }));
+    for (const d of ctx.doors) {
+      // a lift's door is the lift's
+      if (world.liftDoors.has(d.id)) continue;
+      const near = (r: number): boolean => who.some((p) => p.level === d.level && Math.hypot(d.centre.x - p.x, d.centre.z - p.z) < r);
+      if (!d.open && !d.locked && near(1.9)) {
+        this.toggle(d, true);
+        this.held.add(d);
+      } else if (d.open && this.held.has(d) && !near(2.9) && !this.doorwayOccupied(d, null)) {
+        this.toggle(d, false, near(8));
+        this.held.delete(d);
+      }
+    }
+  }
+
+  private readonly held = new Set<DoorRecord>();
 
   /** A door record by renderer id (`door:` prefix accepted). */
   byId(id: string): DoorRecord | null {

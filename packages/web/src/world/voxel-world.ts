@@ -24,6 +24,7 @@ import { Doors } from "./doors.js";
 import type { Elevator } from "./elevator.js";
 import { buildFacility, EquipmentModels } from "./facility-build.js";
 import { FrameLoop } from "./frame-loop.js";
+import { Guest, LAYER, type Steer } from "./guest.js";
 import { InputControls } from "./input.js";
 import { Interaction } from "./interaction.js";
 import type { WorldLevels } from "./levels.js";
@@ -31,7 +32,7 @@ import { MapLayers } from "./map-data.js";
 import type { MaterialLibrary, MergedCatalogs } from "./materials.js";
 import { Overlay } from "./overlay.js";
 import { People } from "./people.js";
-import { clampPitch, PHYSICS, type Aabb, type PlayerState } from "./physics.js";
+import { clampPitch, collides, PHYSICS, type Aabb, type PlayerState } from "./physics.js";
 import { ElevatorRides } from "./rides.js";
 import type { SignFactory } from "./signs.js";
 import { LightPool, Stage } from "./stage.js";
@@ -103,6 +104,12 @@ export class VoxelWorld {
   disposed = false;
   /** Keys held down (`KeyboardEvent.code`). */
   keys: Record<string, boolean> = {};
+  /** What a stick asks of the avatar (beside the keys), or null. */
+  stick: Steer | null = null;
+  /** The second player, or null. */
+  guest: Guest | null = null;
+  /** Another picture covers the canvas: nothing is drawn. */
+  resting = false;
   /** Hotbar slot (V4: 0 talk, 1 journal, 2 map, 3–6 blocks, 7 inventory, 8 help). */
   slot = 0;
   /** The hand's swing after mining or placing a block (1 → 0). */
@@ -168,6 +175,9 @@ export class VoxelWorld {
 
     /* ---------------- hand, highlight, beacon ---------------- */
     this.overlay = new Overlay(this);
+    // the hand is the first player's alone
+    this.overlay.hand.traverse((o) => o.layers.set(LAYER.hand));
+    this.stage.camera.layers.enable(LAYER.hand);
 
     /* ---------------- player state ---------------- */
     const spawn = this.spawn;
@@ -235,6 +245,57 @@ export class VoxelWorld {
     this.map = new MapLayers(this);
   }
 
+  /** Doors of lift cars, by id. */
+  get liftDoors(): ReadonlySet<string> {
+    return (this.lifts ??= new Set(this.elevators.flatMap((e) => e.stops.map((s) => s.door?.id ?? ""))));
+  }
+  private lifts: Set<string> | null = null;
+
+  /** Can a body stand here? */
+  free(at: { x: number; y: number; z: number }): boolean {
+    return !collides(at, this.ctx.colliders.query(at.x, at.z, 1));
+  }
+
+  /** Share of the voxel world's speed people walk at: rooms of a real size ask for a real walk. */
+  gait(sprint: boolean): number {
+    return this.stage.lifelike && !sprint ? 0.72 : 1;
+  }
+
+  /** The field of view for a picture (a real room seen as wide as a voxel one bends at the edges; half a canvas is wide already). */
+  fov(v4: number): number {
+    const base = this.stage.lifelike ? v4 - 13 : v4;
+    return this.guest && this.stage.views[0]!.rect[3] < 1 ? base - 12 : base;
+  }
+
+  /** A second player joins on half of the picture, or leaves. */
+  split(on: boolean): void {
+    if (on === !!this.guest) return;
+    const { stage } = this;
+    if (on) {
+      this.guest = new Guest(this);
+      const [w, h] = stage.viewSize();
+      // side by side on a wide canvas, one above the other on a tall one
+      const wide = w > h * 1.1;
+      stage.views = [
+        { camera: stage.camera, rect: wide ? [0, 0, 0.5, 1] : [0, 0.5, 1, 0.5] },
+        { camera: this.guest.camera, rect: wide ? [0.5, 0, 0.5, 1] : [0, 0, 1, 0.5] },
+      ];
+    } else {
+      this.guest?.dispose();
+      this.guest = null;
+      stage.views = [{ camera: stage.camera, rect: [0, 0, 1, 1] }];
+    }
+    stage.resize();
+    this.culling.invalidate();
+    this.lights.assign(this.player.x, this.player.z, true, this.player.y);
+  }
+
+  /** Where the players' eyes are (one or two): what is near either is drawn. */
+  eyes(): { x: number; z: number; y: number }[] {
+    const c = this.stage.camera.position, g = this.guest;
+    return [{ x: c.x, z: c.z, y: this.player.y }, ...(g ? [{ x: g.player.x, z: g.player.z, y: g.player.y }] : [])];
+  }
+
   /** Is the player playing (started, not paused)? Input and the frame's physics only run then. */
   playing(): boolean {
     return this.started && !this.paused;
@@ -273,6 +334,8 @@ export class VoxelWorld {
     this.walk.cancel(new Error("disposed"));
     this.rides.cancel(new Error("disposed"));
     this.walkers.stopAll();
+    this.guest?.dispose();
+    this.guest = null;
     this.input.dispose();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     scene.traverse((o) => {

@@ -68,6 +68,8 @@ export interface MoveInput {
   yaw: number;
   sprint: boolean;
   jump: boolean;
+  /** Share of the full speed (0–1, default 1): how far a stick is pushed, a slower gait. */
+  pace?: number;
 }
 
 export interface Bounds {
@@ -135,8 +137,8 @@ function stepTarget(p: PlayerState, next: { x: number; y: number; z: number }, c
 }
 
 /** Movement vector (dx, dz) per second for an input (V4 basis: yaw 0 looks towards −Z). */
-export function moveVector(input: Pick<MoveInput, "forward" | "side" | "yaw" | "sprint">): { dx: number; dz: number } {
-  const speed = input.sprint ? PHYSICS.sprint : PHYSICS.speed;
+export function moveVector(input: Pick<MoveInput, "forward" | "side" | "yaw" | "sprint" | "pace">): { dx: number; dz: number } {
+  const speed = (input.sprint ? PHYSICS.sprint : PHYSICS.speed) * (input.pace ?? 1);
   const cos = Math.cos(input.yaw);
   const sin = Math.sin(input.yaw);
   let f = input.forward || 0;

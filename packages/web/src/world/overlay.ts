@@ -10,6 +10,21 @@ import { buildHeld } from "./figure/held.js";
 import { UNIT_BOX } from "./voxels.js";
 import type { VoxelWorld } from "./voxel-world.js";
 
+/** The outline round what a player aims at. */
+export class Highlight extends LineSegments {
+  constructor(scene: Object3D) {
+    super(new EdgesGeometry(new BoxGeometry(1.01, 1.01, 1.01)), new LineBasicMaterial({ color: "#faf6cf", transparent: true, opacity: 0.85 }));
+    this.visible = false;
+    scene.add(this);
+  }
+
+  dispose(): void {
+    this.removeFromParent();
+    this.geometry.dispose();
+    (this.material as LineBasicMaterial).dispose();
+  }
+}
+
 /** Hand, highlight and waypoint beacon of one world. */
 export class Overlay {
   /** The first-person hand (a child of the camera). */
@@ -34,10 +49,7 @@ export class Overlay {
     hand.rotation.set(-0.12, -0.17, -0.2);
     hand.add(buildHeld());
 
-    const highlight = new LineSegments(new EdgesGeometry(new BoxGeometry(1.01, 1.01, 1.01)), new LineBasicMaterial({ color: "#faf6cf", transparent: true, opacity: 0.85 }));
-    this.highlight = highlight;
-    highlight.visible = false;
-    scene.add(highlight);
+    this.highlight = new Highlight(scene);
 
     const beacon = new Group();
     this.beacon = beacon;

@@ -56,6 +56,24 @@ export const createWorld: CreateWorld = (opts: WorldOptions): WorldApi => {
       if (down && world.walk.current && ["KeyW", "KeyA", "KeyS", "KeyD"].includes(code)) world.walk.cancel(new Error("interrupted by player"));
     },
     look: (dx, dy) => world.input.look(dx, dy),
+    steer(who, s) {
+      if (who) world.guest?.drive(s);
+      else {
+        world.stick = s;
+        if (s && world.walk.current && Math.hypot(s.forward, s.side) > 0.3) world.walk.cancel(new Error("interrupted by player"));
+      }
+    },
+    press: (who) => (who ? world.guest?.interaction : world.interaction)?.interact(),
+    second: (on) => world.split(on),
+    get guest() {
+      const g = world.guest?.at();
+      return g ? { x: g.x, z: g.z, level: g.level ?? level } : null;
+    },
+    rest(on) {
+      world.resting = on;
+    },
+    seat: (p) => world.people.place(p),
+    unseat: (slotId) => world.people.clear(slotId),
     reset() {
       world.walk.cancel(new Error("reset"));
       world.rides.cancel(new Error("reset"));

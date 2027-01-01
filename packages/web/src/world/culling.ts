@@ -26,6 +26,8 @@ export class DetailCulling {
   /** Camera position of the last interior-culling pass (null = re-evaluate). */
   private detailAt: { x: number; z: number; level: string } | null = null;
 
+  private guestAt: { x: number; z: number; level: string } | null = null;
+
   constructor(private readonly world: VoxelWorld) {
     this.buildingRects = world.facility.buildings.map((bb) => bb.rect);
   }
@@ -60,11 +62,14 @@ export class DetailCulling {
     if (!details.length && !ctx.npcs.size && !levels.multi) return;
     const cx = camera.position.x, cz = camera.position.z;
     const camLevel = levels.at(player.y);
+    const eyes = this.world.eyes().map((e) => ({ x: e.x, z: e.z, level: levels.at(e.y), inside: this.buildingAt(e.x, e.z) }));
+    if (eyes[1]) force ||= !this.guestAt || Math.hypot(eyes[1].x - this.guestAt.x, eyes[1].z - this.guestAt.z) > 0.75 || this.guestAt.level !== eyes[1].level;
     if (!force && this.detailAt && this.detailAt.level === camLevel && Math.hypot(cx - this.detailAt.x, cz - this.detailAt.z) < 0.75) return;
     this.detailAt = { x: cx, z: cz, level: camLevel };
-    const inside = this.buildingAt(cx, cz);
-    const levelShown = (lv: string) => levels.visibleFrom(lv, camLevel, cx, cz, inside >= 0);
-    const show = (bi: number, x: number, z: number, lv: string) => levelShown(lv) && (bi < 0 || bi === inside || Math.hypot(x - cx, z - cz) < DETAIL_RANGE);
+    this.guestAt = eyes[1] ? { ...eyes[1] } : null;
+    // what either player could see
+    const levelShown = (lv: string) => eyes.some((e) => levels.visibleFrom(lv, e.level, e.x, e.z, e.inside >= 0));
+    const show = (bi: number, x: number, z: number, lv: string) => eyes.some((e) => levels.visibleFrom(lv, e.level, e.x, e.z, e.inside >= 0) && (bi < 0 || bi === e.inside || Math.hypot(x - e.x, z - e.z) < DETAIL_RANGE));
     let changed = false;
     const set = (o: Object3D, v: boolean) => {
       if (o.visible === v) return;

@@ -7,7 +7,6 @@
 import type { DoorRecord } from "./context.js";
 import { inCar, type Elevator, type ElevatorStop, type ElevatorTarget } from "./elevator.js";
 import { overlapsXZ, PHYSICS } from "./physics.js";
-import { EXPOSURE } from "./stage.js";
 import type { VoxelWorld } from "./voxel-world.js";
 
 /** Elevator ride in progress: doors close, the car moves (view dimmed, the avatar moved half-way), doors open. */
@@ -110,16 +109,18 @@ export class ElevatorRides {
     }
     if (r.phase === "moving") {
       const k = Math.min(1, r.t / r.duration);
-      renderer.toneMappingExposure = EXPOSURE * (1 - 0.6 * Math.sin(Math.PI * k));
+      renderer.toneMappingExposure = stage.exposure * (1 - 0.6 * Math.sin(Math.PI * k));
       if (!r.moved && k >= 0.5) {
         r.moved = true;
         // the same spot of the car on the destination level
+        const g = world.guest?.player;
+        if (g && inCar(r.from, g.x, g.z)) Object.assign(g, { x: g.x + (r.to.x - r.from.x), z: g.z + (r.to.z - r.from.z), y: g.y + (r.to.elevation - r.from.elevation), vy: 0, grounded: true });
         world.teleportTo(player.x + (r.to.x - r.from.x), player.z + (r.to.z - r.from.z), player.y + (r.to.elevation - r.from.elevation));
         world.culling.cull(true);
         world.lights.assign(player.x, player.z, true, player.y);
       }
       if (k < 1) return;
-      renderer.toneMappingExposure = EXPOSURE;
+      renderer.toneMappingExposure = stage.exposure;
       r.phase = "opening";
       r.t = 0;
       if (r.to.door && !r.to.door.open) world.doors.toggle(r.to.door, true);
@@ -137,7 +138,7 @@ export class ElevatorRides {
     const r = this.current;
     if (!r) return;
     this.current = null;
-    this.world.stage.renderer.toneMappingExposure = EXPOSURE;
+    this.world.stage.renderer.toneMappingExposure = this.world.stage.exposure;
     r.reject(err);
   }
 }

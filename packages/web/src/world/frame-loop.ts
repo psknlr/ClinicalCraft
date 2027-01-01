@@ -13,6 +13,7 @@ import { placeAt } from "./region.js";
 import { animateDoors } from "./structures.js";
 import { normAngle, rigRotationOf, yawTowards } from "./embodiment.js";
 import type { NpcRecord } from "./context.js";
+import { stickLook } from "./guest.js";
 import { animateLive } from "./live.js";
 import { setBlink, setBreath, setMouth } from "./npc.js";
 import { screenSource } from "./screen-source.js";
@@ -111,7 +112,8 @@ export class FrameLoop {
     for (const sc of ctx.screens) {
       if (sc.kind !== "vitals" && sc.kind !== "ecg") continue;
       if (now - sc.lastDraw < 100) continue;
-      const d = Math.hypot(sc.x - player.x, sc.z - player.z);
+      const g = this.world.guest?.player;
+      const d = Math.min(Math.hypot(sc.x - player.x, sc.z - player.z), g ? Math.hypot(sc.x - g.x, sc.z - g.z) : Infinity);
       if (d > 14 && sc.lastDraw > 0) continue;
       sc.lastDraw = now;
       let snap = null;
@@ -136,6 +138,10 @@ export class FrameLoop {
     const { tmpV, tmpCam } = this;
     if (world.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
+    if (world.resting && !world.walk.current) {
+      this.lastFrame = now;
+      return;
+    }
     if (typeof document !== "undefined" && document.hidden) {
       this.lastFrame = now;
       return;
@@ -161,10 +167,15 @@ export class FrameLoop {
     if (world.playing() || walking) {
       const keys = world.keys;
       const px = player.x, pz = player.z;
-      const sprint = walking ? walking.sprint : !!keys.ShiftLeft || !!keys.ShiftRight;
+      const stick = walking ? null : world.stick;
+      const push = stick ? Math.min(1, Math.hypot(stick.forward, stick.side)) : 0;
+      const keyed = !!(keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD);
+      const sprint = walking ? walking.sprint : !!keys.ShiftLeft || !!keys.ShiftRight || (!!stick?.sprint && push > 0.5);
+      if (stick) ({ yaw: world.yaw, pitch: world.pitch } = stickLook(world.yaw, world.pitch, stick, dt));
       const input = walking
         ? { forward: walking.forward, side: 0, yaw: world.yaw, sprint, jump: false }
-        : { forward: (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), side: (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), yaw: world.yaw, sprint, jump: !!keys.Space };
+        : { forward: (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), side: (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), yaw: world.yaw, sprint, jump: !!keys.Space, pace: world.gait(sprint) };
+      if (stick && !keyed && push > 0) Object.assign(input, { forward: stick.forward, side: stick.side, pace: push * world.gait(sprint) });
       if (!world.frozen && !world.rides.current) {
         stepPlayer(player, input, walking ? stepDt : dt, this.nearbyColliders(), walkBounds);
         for (let i = 1; i < subSteps && walking && world.walk.current && !world.rides.current; i++) {
@@ -188,7 +199,7 @@ export class FrameLoop {
       const bob = s.bob !== false;
       camera.position.set(player.x, player.y + PHYSICS.eye + (bob ? Math.sin(this.walkPhase * 2) * 0.026 : 0), player.z);
       camera.rotation.set(world.pitch, world.yaw, 0);
-      camera.fov = MathUtils.lerp(camera.fov, targetFov(sprint, moved > 0.001), dt * 5);
+      camera.fov = MathUtils.lerp(camera.fov, world.fov(targetFov(sprint, moved > 0.001)), dt * 5);
       camera.updateProjectionMatrix();
       world.swing = Math.max(0, world.swing - dt * 4);
       overlay.hand.rotation.x = -0.12 - world.swing * 0.7;
@@ -207,6 +218,8 @@ export class FrameLoop {
       if (movedSince(this.reported, player) && now - this.lastMove > 95) this.reportMove(now, false);
     }
     // staff walking world-model routes (delegated tasks): an animation, real time
+    world.guest?.update(dt, now);
+    if (world.opts.autoDoors && world.playing()) world.doors.byThemselves();
     if (walkers.update(Math.min(realDt, 0.25))) world.culling.cullWalkers();
     world.carts.drag();
     people.drag();
@@ -254,11 +267,16 @@ export class FrameLoop {
     }
     // the manikins that breathe (a ventilator's rhythm; one lung down: all but still on the side that is up)
     animateLive(ctx.live.values(), now);
-    for (const tag of people.tagSigns) {
-      tag.getWorldPosition(tmpV);
-      const parentYaw = tag.parent ? tag.parent.rotation.y : 0;
-      tag.rotation.y = Math.atan2(tmpCam.x - tmpV.x, tmpCam.z - tmpV.z) - parentYaw;
-    }
+    const face = (eye: { x: number; z: number }): void => {
+      for (const tag of people.tagSigns) {
+        tag.getWorldPosition(tmpV);
+        const parentYaw = tag.parent ? tag.parent.rotation.y : 0;
+        tag.rotation.y = Math.atan2(eye.x - tmpV.x, eye.z - tmpV.z) - parentYaw;
+      }
+    };
+    face(tmpCam);
+    // two players: every tag turns to whoever's picture is being drawn
+    if (stage.views.length > 1) for (const v of stage.views) v.before ??= () => face(v.camera.position);
     // particles
     world.blocks.updateParticles(dt);
     clouds.position.x = Math.sin(now * 12e-6) * 3;

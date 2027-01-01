@@ -167,9 +167,9 @@ export type SoundKind = "tap" | "step" | "mine" | "place" | "success" | "door" |
 
 export interface WorldCallbacks {
   /** `E`/click on an interactive target (doors are handled internally). */
-  onInteract(target: InteractionTarget): void;
+  onInteract(target: InteractionTarget, who?: 0 | 1): void;
   /** Aim changed (for the target tooltip / crosshair). */
-  onTarget(target: InteractionTarget | null, block: BlockInfo | null): void;
+  onTarget(target: InteractionTarget | null, block: BlockInfo | null, who?: 0 | 1): void;
   /** Throttled (~10 Hz) movement updates. */
   onMove(info: MoveInfo): void;
   /** Build-zone inventory hook (V4 onBlock): "check" must return whether the player has the block. */
@@ -217,6 +217,8 @@ export interface WorldOptions {
    * stand for, light that falls from the ceiling panels, and a camera's finish.
    */
   look?: "voxel" | "lifelike";
+  /** Doors open by themselves for whoever walks up to them, and close behind (default: with E). */
+  autoDoors?: boolean;
   /** Lifelike: draw it in full however slow the computer (pictures to judge by eye). */
   full?: boolean;
 }
@@ -232,6 +234,22 @@ export interface WorldApi {
   serialize(): WorldSave;
   setKey(code: string, down: boolean): void;
   look(dx: number, dy: number): void;
+  /**
+   * Walk and look by stick (−1…1; null: let go): `who` 0 is the avatar, beside the keys and the mouse, 1 the second
+   * player (docs/HOSPITAL.md).
+   */
+  steer(who: 0 | 1, s: { forward: number; side: number; lookX: number; lookY: number; sprint: boolean } | null): void;
+  /** `E` for a player. */
+  press(who: 0 | 1): void;
+  /** A second player in the same hospital, on half of the picture — or one player again. */
+  second(on: boolean): void;
+  /** Where the second player is (null: there is none). */
+  readonly guest: { x: number; z: number; level: string } | null;
+  /** Nothing is drawn and nobody moves while another picture covers the canvas. */
+  rest(on: boolean): void;
+  /** Put a patient in their slot (in place of whoever is there), or empty it. */
+  seat(patient: WorldPatient): void;
+  unseat(slotId: string): void;
   /** Back to spawn (doors closed); progress kept. */
   reset(): void;
   /** Teleport onto the floor of `level` (default: the facility's default level). */

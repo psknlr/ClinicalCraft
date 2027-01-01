@@ -6,7 +6,7 @@
  * world model's to unlock), calls or works an elevator, or hands the target to the app; with nothing aimed at,
  * the hotbar's first slots are shortcuts.
  */
-import { Box3, Group, Raycaster, Vector2, Vector3, type InstancedMesh, type Intersection, type Object3D } from "three";
+import { Box3, Group, Raycaster, Vector2, Vector3, type InstancedMesh, type Intersection, type LineSegments, type Object3D, type PerspectiveCamera } from "three";
 import type { BlockInfo, InteractionTarget } from "../contracts.js";
 import type { Cell } from "./buildzone.js";
 import type { VoxelWorld } from "./voxel-world.js";
@@ -34,7 +34,15 @@ function targetId(t: InteractionTarget): string {
   }
 }
 
-/** The aim of one world and what `E` does with it. */
+/** Whose aim it is: the avatar's (default), or the second player's. */
+export interface Eye {
+  camera: PerspectiveCamera;
+  highlight: LineSegments;
+  player: { x: number; y: number; z: number };
+  who: 0 | 1;
+}
+
+/** The aim of one player and what `E` does with it. */
 export class Interaction {
   /** The interactive target aimed at (within reach), or null. */
   aimTarget: InteractionTarget | null = null;
@@ -47,7 +55,10 @@ export class Interaction {
   private readonly centre = new Vector2(0, 0);
   private readonly groundProxy = new Group();
 
-  constructor(private readonly world: VoxelWorld) {
+  constructor(
+    private readonly world: VoxelWorld,
+    private readonly eye: Eye = { camera: world.stage.camera, highlight: world.overlay.highlight, player: world.player, who: 0 },
+  ) {
     this.groundProxy.name = "ground";
   }
 
@@ -61,7 +72,7 @@ export class Interaction {
       if (t.kind === "door") {
         const door = ctx.doors.find((d) => d.id === t.id);
         if (!door) return;
-        if (door.open && world.doors.playerInDoorway(door)) {
+        if (door.open && (world.doors.playerInDoorway(door) || (world.guest && world.doors.doorwayOccupied(door, null)))) {
           world.toast(S.leaveDoor);
           return;
         }
@@ -78,9 +89,10 @@ export class Interaction {
         world.rides.panel(t);
         return;
       }
-      callbacks.onInteract(t);
+      callbacks.onInteract(t, this.eye.who);
       return;
     }
+    if (this.eye.who) return;
     if (world.slot === 0) world.toast(S.approach);
     else if (world.slot === 1) callbacks.onShortcut("journal");
     else if (world.slot === 2) callbacks.onShortcut("map");
@@ -128,10 +140,9 @@ export class Interaction {
   /** Cast the aim ray from the camera: target, block, highlight; tells the app when the target changes. */
   update(): void {
     const world = this.world;
-    const { stage, callbacks, overlay } = world;
-    const { camera } = stage;
+    const { callbacks } = world;
+    const { camera, highlight, who } = this.eye;
     const { raycaster, centre, groundProxy } = this;
-    const highlight = overlay.highlight;
     camera.updateMatrixWorld();
     raycaster.setFromCamera(centre, camera);
     raycaster.far = AIM_FAR;
@@ -175,7 +186,7 @@ export class Interaction {
     const key = aimTarget ? `${aimTarget.kind}:${targetId(aimTarget)}:${aimTarget.hint}` : aimBlock ? `b:${aimBlock.cell.join(",")}` : "";
     if (key !== this.lastTargetKey) {
       this.lastTargetKey = key;
-      callbacks.onTarget(aimTarget, aimBlock);
+      callbacks.onTarget(aimTarget, aimBlock, who);
     }
   }
 }

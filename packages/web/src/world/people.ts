@@ -182,6 +182,17 @@ export class People {
     if (n) n.speaking = speaking;
   }
 
+  /** Nobody in this slot any more. */
+  clear(slotId: string): void {
+    for (const kind of ["patient", "companion"]) {
+      const n = this.world.ctx.npcs.get(`${kind}:${slotId}`);
+      if (n) this.remove(n);
+    }
+    this.patients.delete(slotId);
+    for (const m of [this.patientSpots, this.patientPushes, this.patientEscorts, this.trails]) m.delete(slotId);
+    this.world.map?.invalidate();
+  }
+
   /** Take an NPC's rig, tag, aim target and collider out of the world. */
   private remove(n: NpcRecord): void {
     const { ctx, stage } = this.world;

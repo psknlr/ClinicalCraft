@@ -59,6 +59,8 @@ const OTHER_LEVEL_LIGHT = 60;
 export interface View {
   camera: PerspectiveCamera;
   rect: readonly [x: number, y: number, w: number, h: number];
+  /** Called just before it is drawn (what faces whoever looks turns to them). */
+  before?(): void;
 }
 
 /** How a lifelike hospital is lit indoors and out: the sky's share of the light, and the room's own. */
@@ -86,6 +88,8 @@ export class Stage {
   readonly sun: DirectionalLight;
   /** The facility's group (the default level's content; other levels are its child groups). */
   readonly root: Group;
+  /** The picture's exposure when nothing dims it. */
+  readonly exposure: number;
   /** The quality the renderer is set up for (`applyQuality` follows the settings). */
   quality: WorldSettings["quality"];
   private readonly followShadow: boolean;
@@ -120,7 +124,8 @@ export class Stage {
     }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = EXPOSURE;
+    this.exposure = lifelike ? 1 : EXPOSURE;
+    renderer.toneMappingExposure = this.exposure;
     renderer.shadowMap.enabled = q0.shadow > 0;
     renderer.shadowMap.type = PCFSoftShadowMap;
 
@@ -180,7 +185,6 @@ export class Stage {
       scene.add(buildSky(sun.position.clone().sub(sun.target.position)));
       scene.fog = new Fog("#b9cad6", fogDef.near * 1.2, fogDef.far * 1.5);
       camera.far = Math.max(camera.far, half * 2 + 60);
-      renderer.toneMappingExposure = 1;
       sun.color.set("#fff1dc");
       sun.intensity = 3.1;
       renderer.setPixelRatio(density);
@@ -259,6 +263,7 @@ export class Stage {
     renderer.toneMapping = full ? NoToneMapping : ACESFilmicToneMapping;
     renderer.setScissorTest(this.views.length > 1);
     for (const v of this.views) {
+      v.before?.();
       const rect = [Math.round(v.rect[0] * size.x), Math.round(v.rect[1] * size.y), Math.round(v.rect[2] * size.x), Math.round(v.rect[3] * size.y)] as const;
       renderer.setScissor(rect[0] * k, rect[1] * k, rect[2] * k, rect[3] * k);
       if (full) life.finish.render(scene, v.camera, rect, renderer.toneMappingExposure, now / 1000);
@@ -349,16 +354,19 @@ function shine(pl: PointLight | SpotLight, l: LightCandidate): void {
  * "nearest to spawn" choice left every room far from the entrance without its ceiling light.
  */
 export class LightPool {
-  private lightsAt: { x: number; z: number; level: string } | null = null;
+  private lightsAt: { x: number; z: number; level: string; gx: number; gz: number } | null = null;
 
   constructor(private readonly world: VoxelWorld) {}
 
   /** Move the pool to the fixtures nearest (px, pz) on the level at height py (`force`: even when it barely moved). */
   assign(px: number, pz: number, force = false, py = 0): void {
-    const { ctx, levels, level, stage } = this.world;
+    const { ctx, levels, level, stage, guest } = this.world;
+    const other = guest?.player;
     const here = levels.at(py);
-    if (!force && this.lightsAt && this.lightsAt.level === here && Math.hypot(px - this.lightsAt.x, pz - this.lightsAt.z) < 1.5) return;
-    this.lightsAt = { x: px, z: pz, level: here };
+    if (!force && this.lightsAt && this.lightsAt.level === here && Math.hypot(px - this.lightsAt.x, pz - this.lightsAt.z) < 1.5 && (!other || Math.hypot(other.x - this.lightsAt.gx, other.z - this.lightsAt.gz) < 1.5)) return;
+    this.lightsAt = { x: px, z: pz, level: here, gx: other?.x ?? 0, gz: other?.z ?? 0 };
+    const far = (l: LightCandidate, x: number, z: number, at: string): number => Math.hypot(l.x - x, l.z - z) + (levels.multi && (l.level ?? level) !== at ? OTHER_LEVEL_LIGHT : 0);
+    const there = other ? levels.at(other.y) : here;
     const budget = Math.min(ctx.lights.length, (QUALITY[stage.quality] ?? QUALITY.high).lights);
     // pool size only changes with the quality setting (a different light count recompiles shaders)
     const casters = Math.min(budget, stage.casters);
@@ -370,7 +378,7 @@ export class LightPool {
     }
     while (ctx.realLights.length > budget) ctx.realLights.pop()!.removeFromParent();
     const nearest = ctx.lights
-      .map((l) => ({ l, d: Math.hypot(l.x - px, l.z - pz) + (levels.multi && (l.level ?? level) !== here ? OTHER_LEVEL_LIGHT : 0) }))
+      .map((l) => ({ l, d: Math.min(far(l, px, pz, here), other ? far(l, other.x, other.z, there) : Infinity) }))
       .sort((p, q) => p.d - q.d)
       .slice(0, budget)
       .map((e) => e.l);
