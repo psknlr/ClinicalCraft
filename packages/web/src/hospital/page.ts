@@ -186,7 +186,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     const box = h("section", { class: `ho-box ${kind}`, role: "dialog", "aria-modal": "true", "aria-label": title }, h("header", null, h("h2", null, title), closable ? button(say(TEXT.close), shut, { class: "quiet" }) : null), content);
     mount(panel, box);
     ring = padRing({ root: panel, back: () => closable && shut(), hand: () => {} });
-    box.querySelector<HTMLElement>("[data-first], .main, button")?.focus({ preventScroll: true });
+    (box.querySelector<HTMLElement>("[data-first]") ?? box.querySelector<HTMLElement>(".main") ?? box.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
   };
   panel.addEventListener("pointerdown", (e) => {
     if (e.target === panel && inside && panel.querySelector(".ho-box > header .quiet")) shut();
