@@ -53,7 +53,7 @@
     ],
     "stones": false,
     "target": [
-      0.009,
+      -0.009,
       -0.07,
       0.022
     ],
@@ -78,27 +78,27 @@
         "role": "target",
         "points": [
           [
-            0.018,
+            -0.018,
             -0.11,
             0.0255
           ],
           [
-            0.029,
+            -0.029,
             -0.11,
             0.023
           ],
           [
-            0.007,
+            -0.007,
             -0.11,
             0.023
           ],
           [
-            0.018,
+            -0.018,
             -0.099,
             0.0235
           ],
           [
-            0.018,
+            -0.018,
             -0.121,
             0.0235
           ]
@@ -123,17 +123,17 @@
         "role": "target",
         "points": [
           [
-            0.018,
+            -0.018,
             -0.11,
             0.0295
           ],
           [
-            0.027,
+            -0.027,
             -0.11,
             0.029
           ],
           [
-            0.009,
+            -0.009,
             -0.11,
             0.029
           ]
@@ -159,27 +159,27 @@
         "role": "target",
         "points": [
           [
-            -0.013,
+            0.013,
             -0.03,
             0.0255
           ],
           [
-            -0.002,
+            0.002,
             -0.03,
             0.023
           ],
           [
-            -0.024,
+            0.024,
             -0.03,
             0.023
           ],
           [
-            -0.013,
+            0.013,
             -0.019,
             0.0235
           ],
           [
-            -0.013,
+            0.013,
             -0.041,
             0.0235
           ]
@@ -204,17 +204,17 @@
         "role": "target",
         "points": [
           [
-            -0.013,
+            0.013,
             -0.03,
             0.0295
           ],
           [
-            -0.004,
+            0.004,
             -0.03,
             0.029
           ],
           [
-            -0.022,
+            0.022,
             -0.03,
             0.029
           ]
@@ -294,22 +294,22 @@
         "role": "organ",
         "points": [
           [
-            0.034,
+            -0.034,
             -0.11,
             0.0195
           ],
           [
-            0.002,
+            -0.002,
             -0.11,
             0.0195
           ],
           [
-            0.018,
+            -0.018,
             -0.125,
             0.0195
           ],
           [
-            0.018,
+            -0.018,
             -0.095,
             0.0195
           ]
@@ -361,17 +361,17 @@
         "role": "critical",
         "points": [
           [
-            -0.012,
+            0.012,
             -0.012,
             0.019
           ],
           [
-            0.004,
+            -0.004,
             -0.0638,
             0.021
           ],
           [
-            0.015,
+            -0.015,
             -0.102,
             0.022
           ]
@@ -398,17 +398,17 @@
         "role": "critical",
         "points": [
           [
-            -0.009,
+            0.009,
             -0.011,
             0.021
           ],
           [
-            0.006,
+            -0.006,
             -0.0638,
             0.023
           ],
           [
-            0.016,
+            -0.016,
             -0.101,
             0.024
           ]
@@ -435,17 +435,17 @@
         "role": "critical",
         "points": [
           [
-            -0.006,
+            0.006,
             -0.011,
             0.024
           ],
           [
-            0.008,
+            -0.008,
             -0.0638,
             0.025
           ],
           [
-            0.017,
+            -0.017,
             -0.1,
             0.026
           ]
@@ -472,12 +472,12 @@
         "role": "critical",
         "points": [
           [
-            0.012,
+            -0.012,
             -0.009,
             0.019
           ],
           [
-            -0.008,
+            0.008,
             -0.026,
             0.022
           ]
@@ -504,12 +504,12 @@
         "role": "critical",
         "points": [
           [
-            0.015,
+            -0.015,
             -0.008,
             0.021
           ],
           [
-            -0.006,
+            0.006,
             -0.026,
             0.024
           ]
@@ -536,12 +536,12 @@
         "role": "critical",
         "points": [
           [
-            0.018,
+            -0.018,
             -0.008,
             0.024
           ],
           [
-            -0.004,
+            0.004,
             -0.026,
             0.026
           ]
@@ -599,7 +599,7 @@
         },
         "units": 3,
         "centre": [
-          0.018,
+          -0.018,
           -0.11,
           0.034
         ],
@@ -623,7 +623,7 @@
         },
         "units": 5,
         "centre": [
-          0.018,
+          -0.018,
           -0.11,
           0.024
         ],
@@ -680,7 +680,7 @@
         },
         "units": 4,
         "centre": [
-          -0.013,
+          0.013,
           -0.03,
           0.024
         ],
@@ -931,8 +931,8 @@
       "close": 8
     },
     "note": {
-      "zh-CN": "手术方式来自病例记录：松解粘连、两枚睾丸各自复位并固定、修补中隔。记录未写明先做哪一侧，此处先做会阴、后做阴囊，是教学上的取舍；解剖位置与步数同为教学模型。",
-      "en": "The operation is the record's: the bands released, each testis put back on its own side and fixed there, and the septum repaired. The record does not say which side was opened first, so this page takes the perineum first and the scrotum second, which is a teaching choice; where things lie and how many steps they take is a teaching model."
+      "zh-CN": "手术方式来自病例记录：松解粘连、两枚睾丸各自复位并固定、修补中隔。画面自前方、略偏足侧看向患者，患者的左侧在画面右侧。记录未写明先做哪一侧，此处先做会阴、后做阴囊，是教学上的取舍；解剖位置与步数同为教学模型。",
+      "en": "The operation is the record's: the bands released, each testis put back on its own side and fixed there, and the septum repaired. The view looks at the patient from the front and a little from the feet, so the patient's left is on the right of the picture. The record does not say which side was opened first, so this page takes the perineum first and the scrotum second, which is a teaching choice; where things lie and how many steps they take is a teaching model."
     },
     "wound": "closed"
   },

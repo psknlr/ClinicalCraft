@@ -315,6 +315,38 @@ describe("the crossed testes go back where the record says they belong", () => {
     expect(def.wound).toBe("closed");
   });
 
+  it("puts every structure on the patient's own side, in a frame where +x is the patient's left", () => {
+    const mid = (id: string): number => {
+      const st = def.anatomy.find((x) => x.id === id);
+      if (!st) throw new Error(id);
+      return st.points.reduce((a, q) => a + q[0], 0) / st.points.length;
+    };
+    // the record: the left testis lies in the right perineum, the right testis across in the left hemiscrotum
+    expect(mid("left-testis")).toBeLessThan(0);
+    expect(mid("right-testis")).toBeGreaterThan(0);
+    expect(mid("fibrous-bands")).toBeLessThan(0);
+    // each cord starts at the ring of its own side and crosses to wherever its testis was found
+    for (const cord of ["left-vas", "left-testicular-artery", "left-pampiniform-plexus", "right-vas", "right-testicular-artery", "right-pampiniform-plexus"]) {
+      const st = def.anatomy.find((x) => x.id === cord);
+      if (!st) throw new Error(cord);
+      const own = cord.startsWith("left") ? 1 : -1;
+      expect(Math.sign(st.points[0][0]), `${cord} starts at its own ring`).toBe(own);
+      expect(Math.sign(st.points[st.points.length - 1][0]), `${cord} reaches its testis`).toBe(Math.sign(mid(`${cord.split("-")[0]}-testis`)));
+    }
+    // the septum is the midline itself, and each wound lies over the side it opens
+    expect(Math.abs(mid("scrotal-septum"))).toBeLessThan(0.002);
+    const where = (id: string): number => {
+      const r = def.regions.find((x) => x.id === id);
+      if (!r) throw new Error(id);
+      return r.centre[0];
+    };
+    expect(where("perineal-skin")).toBeLessThan(0);
+    expect(where("free-the-left-testis")).toBeLessThan(0);
+    expect(where("free-the-right-testis")).toBeGreaterThan(0);
+    // and the page says which way the patient faces, since the sides cannot be read off the picture alone
+    expect(said(m.procedure.note)).toMatch(/patient's left is on the right of the picture/);
+  });
+
   it("says on the page that the clinician's review came before this correction", () => {
     expect(said(m.reviewNote)).toMatch(/does not cover the corrected operation/i);
     expect(Object.keys(m.reviewNote as object).sort()).toEqual(["en", "zh-CN"]);
