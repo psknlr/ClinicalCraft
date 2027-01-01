@@ -585,7 +585,11 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     };
     joystick.addEventListener("pointerdown", (e) => {
       id = e.pointerId;
-      joystick.setPointerCapture(id);
+      try {
+        joystick.setPointerCapture(id);
+      } catch {
+        /* the finger has already gone */
+      }
       move(e);
     });
     joystick.addEventListener("pointermove", move);
