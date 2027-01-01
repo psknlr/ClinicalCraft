@@ -47,6 +47,8 @@ export interface WalkHost {
   two(): boolean;
   steer(who: Who, s: Steer | null): void;
   press(button: WalkButton, who: Who): void;
+  /** The menu button at a bedside or in theatre: back to the walk. */
+  away(): void;
   /** A second controller asks to join. */
   join(): void;
   changed(count: number): void;
@@ -81,9 +83,12 @@ export function walkPads(host: WalkHost, opts: { read?: () => RawPad[]; frame?: 
       was.set(p.index, down);
       // two people: two controllers are one each, a single one belongs to whoever has no keyboard
       const who: Who = two && (pads.length === 1 || seat > 0) ? 1 : 0;
-      if (!walking) continue;
       // a button already down when the walk resumes was pressed for something else
       const fresh = (list: readonly number[]): boolean => !!before && list.some((i) => down.has(i) && !before.has(i));
+      if (!walking) {
+        if (fresh(BUTTONS.menu)) host.away();
+        continue;
+      }
       if (!two && seat > 0) {
         if (fresh([0, 9])) host.join();
         continue;

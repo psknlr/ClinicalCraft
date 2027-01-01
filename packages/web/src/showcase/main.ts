@@ -343,7 +343,9 @@ if (typeof document !== "undefined" && window.CC_CASE) {
   const c = window.CC_CASE;
   const model = window.CC_MODEL ? bytes(window.CC_MODEL) : null;
   delete window.CC_MODEL;
-  const go = (data: unknown): void => start(root, c, model, (data ?? {}) as Saved);
+  // a page that holds this one says its language in the address (src/hospital)
+  const locale = location.hash === "#zh-CN" ? "zh-CN" : "en";
+  const go = (data: unknown): void => start(root, c, model, { locale, ...((data ?? {}) as Saved) });
   if (window.claude?.hot?.ready) window.claude.hot.ready(go);
   else go(window.claude?.hot?.data);
 }

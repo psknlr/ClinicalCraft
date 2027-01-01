@@ -69,7 +69,7 @@ export const KEYS: readonly { how: LocalizedText; what: LocalizedText }[] = [
   { how: w("E 或点击", "E or click"), what: w("和面前的人说话，使用面前的设备", "Talk to whoever is in front of you, or use what is") },
   { how: w("P / M / Esc", "P / M / Esc"), what: w("患者名单 / 地图 / 菜单", "Patients / map / menu") },
   { how: w("触屏", "Touch"), what: w("左下角的圆盘走动，拖动画面环顾", "The round pad bottom left walks. Drag the picture to look") },
-  { how: w("手柄", "Controller"), what: w("左摇杆走，右摇杆看，A 使用，B 返回，Y 患者名单，Start 菜单", "Left stick walks, right stick looks. A uses, B goes back, Y lists the patients, Start is the menu") },
+  { how: w("手柄", "Controller"), what: w("左摇杆走，右摇杆看，A 使用，B 返回，Y 患者名单，Start 菜单；在床旁或手术室，Start 回到病区", "Left stick walks, right stick looks. A uses, B goes back, Y lists the patients, Start is the menu. At a bedside or in theatre, Start goes back to the ward") },
   { how: w("第二个手柄", "Second controller"), what: w("按 A 加入，画面一分为二", "Press A to join. The picture splits in two") },
 ];
 

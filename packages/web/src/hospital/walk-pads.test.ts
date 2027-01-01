@@ -12,6 +12,7 @@ function harness() {
       two: () => now.two,
       steer: (who, s) => got.push(s ? `steer ${who} ${s.forward.toFixed(1)}` : `free ${who}`),
       press: (b, who) => got.push(`${b} ${who}`),
+      away: () => got.push("away"),
       join: () => ((now.two = true), got.push("join")),
       changed: (n) => got.push(`pads ${n}`),
     },
@@ -54,6 +55,13 @@ describe("who a controller is", () => {
     const h = harness();
     h.now.two = true;
     expect(h.step(pad(0, [0, -1, 0, 0]))).toContain("steer 1 1.0");
+  });
+  it("goes back to the walk by the menu button, once", () => {
+    const h = harness();
+    h.now.walking = false;
+    h.step(pad(0));
+    expect(h.step(pad(0, undefined, [9]))).toEqual(["away"]);
+    expect(h.step(pad(0, undefined, [9]))).toEqual([]);
   });
   it("lets go while a window is open, and carries no button back out of it", () => {
     const h = harness();

@@ -159,23 +159,19 @@ test("a controller walks, finds a patient and works an operation @hospital-opera
   await expect(page.locator(".ho-box.person")).toBeVisible();
   await choose(page, ".ho-box", /^Operate/);
   const frame = page.frameLocator(".ho-operation");
-  for (let i = 0; i < 6; i++) {
-    await page.waitForTimeout(5000);
-    console.log(i, page.frames().map((f) => f.url()), wrong, await page.evaluate(() => [document.querySelector(".ho-veil")?.className, document.querySelector(".ho-over")?.innerHTML.slice(0, 300), document.querySelector(".ho-panel")?.textContent?.slice(0, 100), document.querySelector(".ho-toast")?.textContent]));
-    for (const f of page.frames().slice(1)) console.log((await Promise.race([f.evaluate(() => document.body?.innerHTML.slice(0, 400)), new Promise((r) => setTimeout(() => r("busy"), 4000))])) as string);
-  }
-  await expect(frame.locator("button").first()).toBeVisible({ timeout: 100_000 });
+  await expect(frame.locator("#start")).toBeVisible({ timeout: 180_000 });
   await expect(page.locator(".ho-veil")).not.toHaveClass(/on/, { timeout: 60_000 });
   await page.waitForTimeout(3000);
   await picture(page, "operation");
   // the same controller drives the operation: its ring lands on a control of the page inside, and presses it
   const inside = page.frames().find((f) => /operations\//.test(f.url()))!;
-  const before = await inside.evaluate(() => document.body.textContent?.length ?? 0);
-  await press(page, 0, 13);
-  await expect.poll(() => inside.evaluate(() => document.activeElement?.tagName)).toBe("BUTTON");
+  for (let i = 0; i < 12 && (await inside.evaluate(() => document.activeElement?.id)) !== "start"; i++) await press(page, 0, 13);
   await press(page, 0, 0);
-  await expect.poll(() => inside.evaluate(() => document.body.textContent?.length ?? 0), { timeout: 60_000 }).not.toBe(before);
-  await page.locator(".ho-leave").click();
+  await expect(frame.locator(".veil")).toBeHidden({ timeout: 60_000 });
+  await expect(frame.locator(".hud-tray button").first()).toBeVisible({ timeout: 60_000 });
+  await picture(page, "operating");
+  // the menu button goes back to the ward
+  await press(page, 0, 9);
   await expect(page.locator(".ho-over")).toBeHidden({ timeout: 60_000 });
   const c = await at(page);
   expect(Math.hypot(c.x - b.x, c.z - b.z), "back at the bed, not where they walked before").toBeGreaterThan(1);

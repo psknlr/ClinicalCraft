@@ -401,6 +401,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
   }
 
   /** The patient goes to the table, the operation opens over the theatre, and they come back to their bed. */
+  let leaving: (() => void) | null = null;
   async function openOperation(id: string): Promise<void> {
     if (busy || visit) return;
     busy = true;
@@ -420,11 +421,12 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     world.teleport(spot.x, spot.z, spot.yaw, level, spot.pitch);
     await wait(150);
     await fade(false);
-    const frame = h("iframe", { class: "ho-operation", title: tx(e.operation), src: new URL(`operations/${id}.html`, document.baseURI).href, allow: "gamepad; autoplay" });
+    const frame = h("iframe", { class: "ho-operation", title: tx(e.operation), src: new URL(`operations/${id}.html#${loc()}`, document.baseURI).href, allow: "gamepad; autoplay" });
     await wait(prefersReducedMotion() ? 100 : 900);
     await fade(true, say(TEXT.goingIn));
     world.rest(true);
     over.hidden = false;
+    leaving = () => void back();
     const leave = button(say(TEXT.backFromTheatre), () => void back(), { class: "ho-leave" });
     mount(over, frame, leave);
     await new Promise<void>((done) => {
@@ -437,6 +439,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     async function back(): Promise<void> {
       if (busy) return;
       busy = true;
+      leaving = null;
       await fade(true);
       over.hidden = true;
       mount(over);
@@ -568,6 +571,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
       else if (b === "map") showMap();
       else if (b === "menu") who === 1 && pads.count() > 1 ? setTwo(false, true) : showMenu();
     },
+    away: () => (leaving ? leaving() : visit ? void leavePatient() : undefined),
     join: () => setTwo(true),
     changed: (n) => {
       if (two && n === 0) setTwo(false, true);
