@@ -6,7 +6,8 @@
  *
  *   index.html  app.js  page.css
  *   data/hospitals.json  data/<hospital>.json  data/patients.json  data/human.json
- *   cases/<id>.json      a case with its scene, typical findings, body and operation, as the bedside page packs them
+ *   cases/<n>.json       the cases, a few dozen to a file: each with its scene, typical findings, body and operation, as
+ *                        the bedside page packs them, compressed
  *   operations/<id>.html the operation worked by hand (scripts/operation-page.ts)
  *   models/<type>.glb    equipment whose look has layers, if the hospitals hold any (the rest is made in the page)
  *
@@ -18,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import zlib from "node:zlib";
 import { build } from "esbuild";
 import { BodyModelSchema, createSession, ExamPatternsSchema, OperationModelSchema, parseCase, patientAgeText, reduce, vitalsAt, withBody, withPatterns, type CaseDefinition } from "@clinicalcraft/core";
 import type { Entry } from "../src/hospital/rounds.js";
@@ -70,6 +72,9 @@ const both = <T>(fn: (l: "en" | "zh-CN") => T): { en: T; "zh-CN": T } => {
 const text = (x: unknown, l: "en" | "zh-CN"): string => (typeof x === "string" ? x : ((x as Record<string, string>)[l] ?? (x as Record<string, string>).en ?? ""));
 const VISITOR = { shirt: "#8c6d9e", pants: "#3d3a4a", hairStyle: "short", stature: "adult", gown: false, accessory: "none" } as const;
 const entries: Entry[] = [];
+/** Patients to a file: one file each would be a hundred, and one for all is more than the first patient needs. */
+const SHELF = 22;
+const shelves: Record<string, string>[] = [];
 let size = 0;
 for (const id of ids) {
   const raw = json(`cases/${id}/case.json`) as Record<string, unknown>;
@@ -80,8 +85,10 @@ for (const id of ids) {
   if (!parsed.ok) throw new Error(`${id}: ${parsed.issues.map((i) => i.message).join("; ")}`);
   const c: CaseDefinition = withBody(withPatterns(parsed.value, patterns ? ExamPatternsSchema.parse(patterns) : null), body ? BodyModelSchema.parse(body) : null);
   const p = c.patient, buddy = p.persona.companion;
+  const shelf = Math.floor(entries.length / SHELF);
   entries.push({
     id,
+    file: `cases/${shelf}.json`,
     setting: c.setting,
     name: both((l) => text(p.displayName, l)),
     about: both((l) => (l === "en" ? `${patientAgeText(p, l)} ${tr(`sex.${p.sex}` as "sex.male")}` : `${patientAgeText(p, l)}${tr(`sex.${p.sex}` as "sex.male")}`)),
@@ -97,8 +104,9 @@ for (const id of ids) {
     minutes: c.estimatedMinutes,
   } as Entry);
   // the recorded answer path stays out of the page
-  size += put(`cases/${id}.json`, { c: { ...raw, solution: [] }, scene: json(`bedside/${id}.json`), ...(patterns ? { patterns } : {}), ...(body ? { body } : {}), ...(operation ? { operation } : {}) });
+  (shelves[shelf] ??= {})[id] = zlib.gzipSync(JSON.stringify({ c: { ...raw, solution: [] }, scene: json(`bedside/${id}.json`), ...(patterns ? { patterns } : {}), ...(body ? { body } : {}), ...(operation ? { operation } : {}) }), { level: 9 }).toString("base64");
 }
+shelves.forEach((s, i) => (size += put(`cases/${i}.json`, s)));
 put("data/patients.json", entries);
 put("data/human.json", { human: fs.readFileSync(path.join(web, "src/bedside/human.bin")).toString("base64") });
 

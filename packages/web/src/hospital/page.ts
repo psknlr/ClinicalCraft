@@ -72,6 +72,12 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     if (!places.has(id)) places.set(id, read<Place>(`data/${id}.json`));
     return places.get(id)!;
   };
+  const files = new Map<string, Promise<Record<string, string>>>();
+  const caseOf = async (id: string): Promise<PackedCase> => {
+    const { file } = byId.get(id)!;
+    if (!files.has(file)) files.set(file, read<Record<string, string>>(file));
+    return JSON.parse(new TextDecoder().decode(await unpack((await files.get(file)!)[id]!))) as PackedCase;
+  };
   let human: Promise<HumanData> | null = null;
   const body = (): Promise<HumanData> => (human ??= read<{ human: string }>("data/human.json").then(async (x) => readHuman(await unpack(x.human))));
 
@@ -353,7 +359,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     world.pause(true);
     await fade(true, bedsideSay(BEDSIDE.loading));
     try {
-      const [packed, h3] = await Promise.all([read<PackedCase>(`cases/${id}.json`), body()]);
+      const [packed, h3] = await Promise.all([caseOf(id), body()]);
       await wait(20);
       world.rest(true);
       over.hidden = false;

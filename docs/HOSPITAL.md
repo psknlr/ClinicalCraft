@@ -8,8 +8,8 @@ else. Nothing clinical is decided here: the world draws and moves, the engine do
 npx tsx --conditions=source packages/web/scripts/hospital-page.ts --out /tmp/hospital
 ```
 
-builds a folder: `index.html`, the program, both hospitals with their catalogs, the list of patients, one file per
-patient fetched when someone opens them, and one page per operation. It reads `packages/content` only, leaves the
+builds a folder: `index.html`, the program, both hospitals with their catalogs, the list of patients, their
+cases in a few files fetched when someone opens one, and one page per operation. It reads `packages/content` only, leaves the
 recorded answer path out, and never reads `local-assets/`.
 
 ## Who is where

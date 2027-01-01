@@ -12,6 +12,8 @@ type Setting = CaseDefinition["setting"];
 /** What the hospital knows of a case before anyone opens it (data/patients.json). */
 export interface Entry {
   id: string;
+  /** The file its case is in. */
+  file: string;
   setting: Setting;
   name: Words;
   /** "29-year-old man", as clinicians write it. */

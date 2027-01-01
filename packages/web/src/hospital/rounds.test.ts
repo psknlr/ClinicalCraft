@@ -11,7 +11,7 @@ const has = (f: string): boolean => fs.existsSync(path.join(root, f));
 const both = (x: string) => ({ en: x, "zh-CN": x });
 const entries = fs.readdirSync(path.join(root, "cases")).filter((id) => has(`cases/${id}/case.json`)).sort().map((id) => {
   const c = JSON.parse(fs.readFileSync(path.join(root, `cases/${id}/case.json`), "utf8")) as { setting: Entry["setting"]; patient: { appearance: Entry["appearance"]; posture?: Entry["posture"] } };
-  return { id, setting: c.setting, name: both(id), about: both("x"), complaint: both("y"), tag: both("z"), appearance: c.patient.appearance, posture: c.patient.posture, vitals: {} as Entry["vitals"], minutes: 20, ...(has(`operations/${id}.json`) ? { operation: both("op") } : {}) } satisfies Entry as Entry;
+  return { id, file: "", setting: c.setting, name: both(id), about: both("x"), complaint: both("y"), tag: both("z"), appearance: c.patient.appearance, posture: c.patient.posture, vitals: {} as Entry["vitals"], minutes: 20, ...(has(`operations/${id}.json`) ? { operation: both("op") } : {}) } satisfies Entry as Entry;
 });
 const { facilities } = readHospitals();
 const operations = new Set(entries.filter((e) => e.operation).map((e) => e.id));
