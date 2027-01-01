@@ -72,6 +72,7 @@ export const createWorld: CreateWorld = (opts: WorldOptions): WorldApi => {
     rest(on) {
       world.resting = on;
     },
+    free: (x, z, lv) => world.free({ x, z, y: levels.elevation(lv ?? level) }),
     seat: (p) => world.people.place(p),
     unseat: (slotId) => world.people.clear(slotId),
     reset() {

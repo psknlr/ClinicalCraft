@@ -31,6 +31,8 @@ const COMPANION_BEHIND = 1.95;
 
 /** Width (m) of the name tag over someone's head: wide enough to read across a room, not wider than the person is tall. */
 const TAG_WIDTH = 1.5;
+/** In a lifelike room a name is read from nearby; it does not hang over the bed like a shop sign. */
+const small = (tag: Object3D, lifelike: boolean): void => void (lifelike && tag.scale.setScalar(0.5));
 
 /** Name tags / labels never take the aim ray. */
 function noRaycast(o: Object3D): void {
@@ -98,6 +100,7 @@ export class People {
     tag.position.set(0, rig.tagY, 0);
     noRaycast(tag);
     rig.root.add(tag);
+    small(tag, stage.lifelike);
     tagSigns.push(tag);
     const target: InteractionTarget = { kind: "patient", slotId: p.slotId, caseId: p.caseId, name: p.name, hint: S.talk };
     rig.root.userData.action = target;
@@ -166,6 +169,7 @@ export class People {
     tag.position.set(0, rig.tagY, 0);
     noRaycast(tag);
     rig.root.add(tag);
+    small(tag, this.world.stage.lifelike);
     this.tagSigns.push(tag);
     const target = ctx.npcs.get(`patient:${p.slotId}`)?.target;
     if (target) {
@@ -229,7 +233,8 @@ export class People {
       tag.position.set(0, rig.tagY, 0);
       noRaycast(tag);
       rig.root.add(tag);
-      this.tagSigns.push(tag);
+      small(tag, this.world.stage.lifelike);
+    this.tagSigns.push(tag);
       const greeting = st.greeting ? tx(st.greeting, locale) : "";
       const target: InteractionTarget = { kind: "staff", staffId: st.id, role: st.role, name, hint: greeting ? `${S.talk} · ${greeting}` : S.talk };
       rig.root.userData.action = target;

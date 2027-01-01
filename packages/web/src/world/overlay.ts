@@ -48,6 +48,8 @@ export class Overlay {
     hand.position.set(0.4, -0.39, -0.58);
     hand.rotation.set(-0.12, -0.17, -0.2);
     hand.add(buildHeld());
+    // real rooms are walked with empty hands: the instruments wait at the bedside
+    hand.visible = !world.stage.lifelike;
 
     this.highlight = new Highlight(scene);
 

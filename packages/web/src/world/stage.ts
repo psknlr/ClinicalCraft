@@ -64,7 +64,7 @@ export interface View {
 }
 
 /** How a lifelike hospital is lit indoors and out: the sky's share of the light, and the room's own. */
-const DAY = { inside: { sky: 0.55, room: 0.62 }, outside: { sky: 1.9, room: 0.5 } } as const;
+const DAY = { inside: { sky: 0.62, room: 0.78 }, outside: { sky: 1.9, room: 0.5 } } as const;
 /** Ceiling panels that throw shadows (the nearest ones). */
 const CASTERS = 3;
 
@@ -107,7 +107,7 @@ export class Stage {
     quality: WorldSettings["quality"],
     readonly lifelike = false,
     /** Draw it in full whatever the computer (pictures to judge by eye). */
-    full = false,
+    private readonly full = false,
   ) {
     this.quality = quality;
     const q0 = QUALITY[quality] ?? QUALITY.high;
@@ -124,7 +124,7 @@ export class Stage {
     }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    this.exposure = lifelike ? 1 : EXPOSURE;
+    this.exposure = lifelike ? 1.06 : EXPOSURE;
     renderer.toneMappingExposure = this.exposure;
     renderer.shadowMap.enabled = q0.shadow > 0;
     renderer.shadowMap.type = PCFSoftShadowMap;
@@ -275,7 +275,7 @@ export class Stage {
     renderer.setScissorTest(false);
     const s = this.lastDraw ? (now - this.lastDraw) / 1000 : 0;
     this.lastDraw = now;
-    const next = s > 0 && s < 3 ? life.pacer.frame(s) : null;
+    const next = !this.full && s > 0 && s < 3 ? life.pacer.frame(s) : null;
     if (!next) return;
     life.density = next.density;
     renderer.setPixelRatio(next.density);
@@ -325,8 +325,10 @@ function panelLight(cast: boolean): SpotLight {
   l.castShadow = cast;
   if (cast) {
     l.shadow.mapSize.set(1024, 1024);
-    l.shadow.bias = -0.0006;
-    l.shadow.normalBias = 0.03;
+    // the light reaches nearly sideways; its shadows are drawn over the part that matters, in finer detail
+    l.shadow.focus = 0.8;
+    l.shadow.bias = -0.0008;
+    l.shadow.normalBias = 0.05;
     l.shadow.radius = 5;
     l.shadow.camera.near = 0.15;
     l.shadow.camera.far = 9;

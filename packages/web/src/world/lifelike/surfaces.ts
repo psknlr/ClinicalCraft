@@ -62,7 +62,8 @@ const SURFACES: Readonly<Record<string, Surface>> = {
 
 /** Materials only the lifelike hospital has: what a voxel world leaves out of a room. */
 export const EXTRA: readonly Partial<MaterialDef>[] = [
-  { id: "ll-ceiling", color: "#eceeec", roughness: 0.95 },
+  // (its own faint light: what a pale floor and pale walls throw back up at it)
+  { id: "ll-ceiling", color: "#eceeec", roughness: 0.95, emissive: "#f3efe6", emissiveIntensity: 0.3 },
   { id: "ll-skirting", color: "#7f8f90", roughness: 0.5 },
   { id: "ll-rail", color: "#a9805a", roughness: 0.42 },
   { id: "ll-frame", color: "#8d979a", roughness: 0.45 },
@@ -236,7 +237,7 @@ export function lifelikeMaterial(def: MaterialDef): MeshStandardMaterial {
   const m = glassy
     ? new MeshPhysicalMaterial({ color, roughness: s?.rough ?? def.roughness, metalness: 0, transparent: true, opacity, depthWrite: opacity >= 0.5, specularIntensity: 1 })
     : new MeshStandardMaterial({
-        color: def.emissive ? new Color("#111414") : color,
+        color: def.emissive && def.id !== "ll-ceiling" ? new Color("#111414") : color,
         // the catalogs' default roughness is chalk: a painted or moulded thing is a little smoother
         roughness: s?.rough ?? (def.roughness === 0.93 ? 0.62 : def.roughness),
         metalness: s?.metal ?? def.metalness,

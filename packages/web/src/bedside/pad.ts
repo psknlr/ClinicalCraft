@@ -93,8 +93,12 @@ export function watchPads(host: PadHost, opts: { read?: () => PadRead[]; frame?:
   let pads: PadRead[] = [];
   const held = new Map<number, { next: number; press: boolean; back: boolean; nextHand: boolean; prevHand: boolean }>();
 
+  // a button already down when a window opens was pressed for the one before it: it has to come up first
+  let first = true;
   const tick = (at: number): void => {
     const now = read();
+    if (first) for (const p of now) held.set(p.index, { next: 0, press: p.press, back: p.back, nextHand: p.nextHand, prevHand: p.prevHand });
+    first = false;
     if (now.length !== pads.length || now.some((p, i) => p.index !== pads[i]?.index)) {
       pads = now;
       for (const k of [...held.keys()]) if (!now.some((p) => p.index === k)) held.delete(k);

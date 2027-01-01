@@ -1,6 +1,6 @@
-name: Hospital pictures
+name: Hospital in a browser
 
-# A quick look at the walkable hospitals while they are being worked on: the full checks are ci.yml's.
+# The hospital page's own browser checks while it is being worked on; ci.yml runs them too.
 on:
   push:
     branches: ["wip/hospital-walk"]
@@ -9,13 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  pictures:
+  hospital:
+    name: hospital (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        only: ["lobby,street", "ward,ward-bed", "icu,theatre", "resus,consult", "laboratory,ct", "outside,spawn"]
+        part: [walk, operate, two, lift, phone]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -24,18 +25,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Draw
-        run: |
-          cd packages/web
-          (npx vite --port 5199 --strictPort --host 127.0.0.1 > /tmp/vite.log 2>&1 &)
-          for i in $(seq 60); do curl -sf http://127.0.0.1:5199/world-harness.html > /dev/null && break; sleep 1; done
-          node scripts/hospital-shots.mjs --out /tmp/shots --look lifelike --size 1100x650 --only "${{ matrix.only }}"
+      - run: npm run test:e2e -w @clinicalcraft/web -- --grep @hospital-${{ matrix.part }}
         env:
-          CLINICALCRAFT_QA: "1"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots-${{ strategy.job-index }}
-          path: |
-            /tmp/shots
-          retention-days: 5
+          CLINICALCRAFT_E2E_CHROMIUM: playwright

@@ -1,0 +1,82 @@
+/* The hospital page (src/hospital/page.ts): the picture edge to edge, a few words over it, windows when asked. */
+:root { --ho-ink: #10201f; --ho-pane: #fbfaf5; --ho-line: #1f3a3626; --ho-dim: #50635f; --ho-green: #17685c; --ho-tint: #e3ece6; }
+#hospital { position: fixed; inset: 0; overflow: hidden; background: #cfd6d2; }
+#hospital [hidden] { display: none !important; }
+#hospital *, #hospital *::before { box-sizing: border-box; }
+.ho-stage, .ho-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ho-canvas { touch-action: none; outline: none; cursor: grab; }
+.ho-canvas:active { cursor: grabbing; }
+.ho-hud { position: absolute; inset: 0; pointer-events: none; color: #fff; }
+.ho-hud button { pointer-events: auto; font: inherit; cursor: pointer; }
+.ho-place { position: absolute; left: 18px; top: 14px; margin: 0; font-size: 18px; font-weight: 700; text-shadow: 0 1px 2px #0009, 0 0 14px #0007; }
+.ho-top { position: absolute; right: 14px; top: 12px; display: flex; gap: 6px; }
+.ho-top button { min-height: 40px; padding: 4px 14px; border: 0; border-radius: 8px; background: #10201fc2; color: #fff; }
+.ho-top button:hover { background: #10201f; }
+.ho-dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffffffd9; box-shadow: 0 0 0 1px #0006; }
+.ho-prompt { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); max-width: min(92%, 440px); }
+.ho-prompt button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; text-align: start; padding: 10px 18px 10px 12px; border: 0; border-radius: 10px; background: var(--ho-pane); color: var(--ho-ink); box-shadow: 0 6px 22px #0005; }
+.ho-prompt small { grid-row: span 2; padding: 7px 10px; border-radius: 6px; background: var(--ho-green); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ho-prompt strong { font-size: 17px; line-height: 1.25; }
+.ho-prompt span { font-size: 14.5px; color: var(--ho-dim); }
+.ho-hud.two::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #10201f; }
+.ho-hud.two .ho-dot:nth-of-type(1), .ho-hud.two .ho-prompt:nth-of-type(1) { left: 25%; }
+.ho-hud.two .ho-dot + .ho-dot, .ho-hud.two .ho-prompt + .ho-prompt { left: 75%; }
+.ho-hud.two .ho-prompt { max-width: 44%; }
+.ho-stick { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: 26px; width: 132px; height: 132px; border-radius: 50%; pointer-events: auto; touch-action: none; background: #10201f52; border: 2px solid #ffffff80; display: grid; place-items: center; }
+.ho-stick i { width: 54px; height: 54px; border-radius: 50%; background: #ffffffd9; }
+.ho-toast { position: absolute; z-index: 30; left: 50%; top: 64px; transform: translateX(-50%); width: max-content; max-width: min(92%, 560px); margin: 0; padding: 10px 16px; border-radius: 8px; background: #10201fe0; color: #fff; text-align: center; }
+.ho-panel { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: clamp(10px, 3vw, 34px); background: #10201f6b; }
+.ho-box { width: min(760px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--ho-pane); color: var(--ho-ink); box-shadow: 0 18px 60px #0006; padding: 20px clamp(16px, 3vw, 28px) 22px; gap: 12px; }
+.ho-box > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ho-box h2 { margin: 0; font-size: 26px; line-height: 1.15; text-wrap: balance; }
+.ho-box h3 { margin: 10px 0 0; font-size: 17px; }
+.ho-box p { margin: 0; }
+.ho-box .lead { font-size: 18px; max-width: 54ch; }
+.ho-box .said { font-size: 19px; line-height: 1.5; }
+.ho-box .note { color: var(--ho-dim); font-size: 15px; }
+.ho-box button { font: inherit; color: inherit; min-height: 42px; padding: 6px 16px; border: 1px solid var(--ho-line); border-radius: 8px; background: #fff; cursor: pointer; text-align: start; }
+.ho-box button:hover:not(:disabled) { background: var(--ho-tint); }
+.ho-box button:disabled { opacity: 0.55; cursor: default; }
+.ho-box button.main { background: var(--ho-green); border-color: var(--ho-green); color: #fff; font-weight: 700; }
+.ho-box button.main:hover { background: #0f5045; }
+.ho-box button.big { font-size: 19px; min-height: 52px; padding-inline: 28px; }
+.ho-box button.quiet { border-color: transparent; background: none; }
+.ho-box button[aria-pressed="true"] { border-color: var(--ho-green); background: var(--ho-tint); font-weight: 700; }
+#hospital :focus-visible { outline: 3px solid #e0a03a; outline-offset: 2px; }
+.ho-canvas:focus-visible { outline: none !important; }
+.ho-box .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ho-box.welcome, .ho-box.menu, .ho-box.person { overflow: auto; }
+.ho-box input { font: inherit; width: 100%; min-height: 46px; padding: 6px 14px; border: 1px solid #1f3a3659; border-radius: 8px; background: #fff; color: inherit; }
+.ho-box .lists { overflow: auto; margin-inline: -6px; padding-inline: 6px; }
+.ho-box ul { list-style: none; margin: 8px 0 14px; padding: 0; }
+.ho-box li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--ho-line); }
+.ho-box li strong { font-size: 17px; margin-inline-end: 10px; }
+.ho-box li span { color: var(--ho-dim); font-size: 14.5px; }
+.ho-box li .tags { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 14.5px; }
+.ho-box li em { font-style: normal; font-weight: 700; color: #8a4b12; }
+.ho-box li em.state { color: var(--ho-green); }
+.ho-box li .acts { display: flex; flex: none; flex-direction: column; gap: 6px; }
+.ho-box .acts button { min-height: 38px; padding: 3px 12px; font-size: 15px; text-align: center; }
+.ho-box .map { width: 100%; height: auto; min-height: 0; flex: 0 1 auto; object-fit: contain; border-radius: 8px; }
+.ho-box.map { width: min(1100px, 100%); }
+.ho-box .keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-size: 15px; }
+.ho-box .keys dt { font-weight: 700; }
+.ho-box .keys dd { margin: 0; color: var(--ho-dim); }
+.ho-box .keys .wide { grid-column: 1 / -1; margin-top: 6px; }
+.ho-over { position: absolute; z-index: 10; inset: 0; background: #10181a; }
+.ho-over .desk { position: absolute; }
+.ho-operation { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.ho-leave { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: inherit; min-height: 40px; padding: 4px 16px; border-radius: 8px; border: 1px solid #ffffff4d; background: #10201fe0; color: #fff; cursor: pointer; }
+.ho-veil { position: absolute; z-index: 40; inset: 0; display: grid; place-items: center; background: #dfe5e0; color: var(--ho-ink); font-size: 19px; opacity: 0; pointer-events: none; transition: opacity 0.28s; }
+.ho-veil.on { opacity: 1; pointer-events: auto; }
+.ho-fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; margin: 0; color: var(--ho-ink); text-align: center; }
+@media (max-width: 620px) {
+  .ho-box li { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .ho-box li .acts { flex-direction: row; }
+  .ho-box .keys { grid-template-columns: 1fr; gap: 2px; }
+  .ho-box .keys dd { margin-bottom: 6px; }
+  .ho-place { top: 60px; }
+  .ho-stick { width: 112px; height: 112px; }
+  .ho-prompt { bottom: 158px; }
+}
+@media (prefers-reduced-motion: reduce) { .ho-veil { transition: none; } }

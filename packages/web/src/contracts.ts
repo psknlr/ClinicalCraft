@@ -247,6 +247,8 @@ export interface WorldApi {
   readonly guest: { x: number; z: number; level: string } | null;
   /** Nothing is drawn and nobody moves while another picture covers the canvas. */
   rest(on: boolean): void;
+  /** Can someone stand here (nothing in the way; default level: the facility's)? */
+  free(x: number, z: number, level?: string): boolean;
   /** Put a patient in their slot (in place of whoever is there), or empty it. */
   seat(patient: WorldPatient): void;
   unseat(slotId: string): void;

@@ -38,14 +38,17 @@ uniform sampler2D tDepth;
 uniform mat4 uProj;
 uniform mat4 uInv;
 uniform vec2 uSize;
+uniform vec2 uFull;
+/* where the depth was really measured: read between two pixels, a long wall would come out in steps */
 vec3 at(vec2 uv) {
+  uv = (floor(uv * uFull) + 0.5) / uFull;
   vec4 p = uInv * vec4(vec3(uv, texture2D(tDepth, uv).r) * 2.0 - 1.0, 1.0);
   return p.xyz / p.w;
 }
 void main() {
   vec3 p = at(vUv);
   if (p.z < -45.0) { gl_FragColor = vec4(1.0); return; }
-  vec2 px = 1.0 / uSize;
+  vec2 px = 1.0 / uFull;
   vec3 dx = at(vUv + vec2(px.x, 0.0)) - p, dx2 = p - at(vUv - vec2(px.x, 0.0));
   vec3 dy = at(vUv + vec2(0.0, px.y)) - p, dy2 = p - at(vUv - vec2(0.0, px.y));
   vec3 n = normalize(cross(abs(dx.z) < abs(dx2.z) ? dx : dx2, abs(dy.z) < abs(dy2.z) ? dy : dy2));
@@ -137,7 +140,7 @@ export function createFinish(renderer: WebGLRenderer): Finish {
   const ao = target({ format: RedFormat, type: UnsignedByteType }), b0 = target({}), b1 = target({});
   const u = <T>(value: T): IUniform<T> => ({ value });
   const mat = (fragmentShader: string, uniforms: Record<string, IUniform>): ShaderMaterial => new ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false });
-  const mAo = mat(AO_FRAG, { tDepth: u(null), uProj: u(new Matrix4()), uInv: u(new Matrix4()), uSize: u(new Vector2()) });
+  const mAo = mat(AO_FRAG, { tDepth: u(null), uProj: u(new Matrix4()), uInv: u(new Matrix4()), uSize: u(new Vector2()), uFull: u(new Vector2()) });
   const mBright = mat(BRIGHT_FRAG, { tMap: u(null), uPx: u(new Vector2()) });
   const mBlur = mat(BLUR_FRAG, { tMap: u(null), uDir: u(new Vector2()) });
   const mFinal = mat(FINAL_FRAG, { tMap: u(null), tAo: u(ao.texture), tBloom: u(b0.texture), uAoPx: u(new Vector2()), uTime: u(0), uExposure: u(1) });
@@ -178,6 +181,7 @@ export function createFinish(renderer: WebGLRenderer): Finish {
       (a.uProj!.value as Matrix4).copy((camera as PerspectiveCamera).projectionMatrix);
       (a.uInv!.value as Matrix4).copy((camera as PerspectiveCamera).projectionMatrixInverse);
       (a.uSize!.value as Vector2).set(ao.width, ao.height);
+      (a.uFull!.value as Vector2).set(w, h);
       pass(mAo, ao);
       mBright.uniforms.tMap!.value = t.texture;
       (mBright.uniforms.uPx!.value as Vector2).set(1.5 / w, 1.5 / h);

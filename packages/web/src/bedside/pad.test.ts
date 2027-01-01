@@ -46,9 +46,19 @@ describe("a controller at the bedside", () => {
   });
 
   it("presses once for a press, not once a frame", () => {
-    const h = harness([[pad(0, { press: true })], [pad(0, { press: true })], [pad(0)], [pad(0, { press: true })]]);
-    for (const at of [0, 16, 32, 48]) h.step(at);
+    const h = harness([[pad(0)], [pad(0, { press: true })], [pad(0, { press: true })], [pad(0)], [pad(0, { press: true })]]);
+    for (const at of [0, 16, 32, 48, 64]) h.step(at);
     expect(h.got.filter((x) => x === "press p0").length).toBe(2);
+  });
+
+  it("leaves a button already down when it starts to whoever it was pressed for", () => {
+    const h = harness([[pad(0, { press: true, back: true })], [pad(0, { press: true })], [pad(0)], [pad(0, { press: true })]]);
+    h.step(0);
+    h.step(16);
+    expect(h.got.filter((x) => /press|back/.test(x))).toEqual([]);
+    h.step(32);
+    h.step(48);
+    expect(h.got).toContain("press p0");
   });
 
   it("gives the second controller its own player, and says so when one comes or goes", () => {
