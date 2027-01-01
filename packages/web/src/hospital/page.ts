@@ -301,7 +301,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     await wait(prefersReducedMotion() ? 30 : 320);
   };
   /** The spot beside a patient's bed, clear of every other thing. */
-  const spotFor = (slotId: string): { x: number; z: number; yaw: number; level?: string } => {
+  const spotFor = (slotId: string): { x: number; z: number; yaw: number; pitch: number; level?: string } => {
     const f = place.facility, slot = f.patientSlots.find((s) => s.id === slotId)!;
     const bed = slot.bed ? f.placements.find((p) => p.id === slot.bed) : undefined;
     const type = bed ? place.catalogs.flatMap((c) => c.equipment).find((e) => e.id === bed.type) : undefined;
@@ -321,7 +321,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     const spot = spotFor(r.slot);
     const jump = async (): Promise<void> => {
       await fade(true);
-      world.teleport(spot.x, spot.z, spot.yaw, spot.level);
+      world.teleport(spot.x, spot.z, spot.yaw, spot.level, spot.pitch);
       await wait(60);
       await fade(false);
     };
@@ -332,7 +332,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     try {
       await world.walkTo(spot, stop.signal);
       const p = world.position;
-      if (Math.hypot(p.x - spot.x, p.z - spot.z) < 1.2) world.teleport(p.x, p.z, spot.yaw, p.level);
+      if (Math.hypot(p.x - spot.x, p.z - spot.z) < 1.2) world.teleport(p.x, p.z, spot.yaw, p.level, spot.pitch);
     } catch (err) {
       // the player took over, or there was no way
       if (!/interrupt|abort|teleport|reset|dispos/i.test(String(err))) {
@@ -417,7 +417,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
     world.seat(alone);
     world.placePatient(slot, { x: table.x, z: table.z, level, rot: table.rot ?? 0, posture: "lying", support: table.id });
     const spot = bedside({ x: table.x, z: table.z, rot: table.rot ?? 0, posture: "lying" }, { w: 1.4, d: 2 }, (x, z) => world.free(x, z, level));
-    world.teleport(spot.x, spot.z, spot.yaw, level);
+    world.teleport(spot.x, spot.z, spot.yaw, level, spot.pitch);
     await wait(150);
     await fade(false);
     const frame = h("iframe", { class: "ho-operation", title: tx(e.operation), src: new URL(`operations/${id}.html`, document.baseURI).href, allow: "gamepad; autoplay" });
@@ -443,7 +443,7 @@ export async function run(root: HTMLElement, saved: Saved): Promise<void> {
       world.placePatient(slot, null);
       world.seat(patientAt(e, bed, loc()));
       if (there && seats()[there.id] && there.id !== slot) world.seat(patientAt(byId.get(seats()[there.id]!)!, there, loc()));
-      world.teleport(home.x, home.z, home.yaw, home.level);
+      world.teleport(home.x, home.z, home.yaw, home.level, home.pitch);
       world.rest(false);
       busy = false;
       world.pause(false);

@@ -8,7 +8,7 @@
  *   data/hospitals.json  data/<hospital>.json  data/patients.json  data/human.json
  *   cases/<id>.json      a case with its scene, typical findings, body and operation, as the bedside page packs them
  *   operations/<id>.html the operation worked by hand (scripts/operation-page.ts)
- *   models/<type>.glb    the equipment the two hospitals hold (cleared for publication: docs/ASSETS.md)
+ *   models/<type>.glb    equipment whose look has layers, if the hospitals hold any (the rest is made in the page)
  *
  * Everything is read from packages/content. `local-assets/` is never read, and the build refuses a model whose
  * record does not clear it for publication.
@@ -51,7 +51,8 @@ const models = new Set<string>();
 for (const f of facilities) put(`data/${f.id}.json`, { facility: f, catalogs });
 for (const e of catalogs.flatMap((c) => c.equipment)) {
   const m = e.model as { uri?: string; use?: string } | undefined;
-  if (!placed.has(e.id) || !m?.uri) continue;
+  // the page makes its equipment from the catalog's parts (world/lifelike/equipment.ts); only a model with layers comes from its file
+  if (!placed.has(e.id) || !m?.uri || !Object.values(e.behavior?.states ?? {}).some((s) => s.look?.layers)) continue;
   if (m.use !== "cleared") throw new Error(`${m.uri}: not cleared for publication`);
   models.add(m.uri);
 }

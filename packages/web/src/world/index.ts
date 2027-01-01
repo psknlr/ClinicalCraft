@@ -82,10 +82,10 @@ export const createWorld: CreateWorld = (opts: WorldOptions): WorldApi => {
       world.doors.shutAll();
       stage.markShadows();
     },
-    teleport(x: number, z: number, newYaw?: number, lv?: string) {
+    teleport(x: number, z: number, newYaw?: number, lv?: string, newPitch?: number) {
       world.walk.cancel(new Error("teleported"));
       world.rides.cancel(new Error("teleported"));
-      world.teleportTo(x, z, levels.elevation(lv ?? level), newYaw);
+      world.teleportTo(x, z, levels.elevation(lv ?? level), newYaw, newPitch);
     },
     setPatientState: (slotId, state) => world.people.setState(slotId, state),
     setStaffSpeaking(staffId, speaking) {

@@ -41,7 +41,7 @@ uniform vec2 uSize;
 uniform vec2 uFull;
 /* where the depth was really measured: read between two pixels, a long wall would come out in steps */
 vec3 at(vec2 uv) {
-  uv = (floor(uv * uFull) + 0.5) / uFull;
+  uv = (floor(uv * uFull + 0.25) + 0.5) / uFull;
   vec4 p = uInv * vec4(vec3(uv, texture2D(tDepth, uv).r) * 2.0 - 1.0, 1.0);
   return p.xyz / p.w;
 }

@@ -255,7 +255,7 @@ export interface WorldApi {
   /** Back to spawn (doors closed); progress kept. */
   reset(): void;
   /** Teleport onto the floor of `level` (default: the facility's default level). */
-  teleport(x: number, z: number, yaw?: number, level?: string): void;
+  teleport(x: number, z: number, yaw?: number, level?: string, pitch?: number): void;
   /** Animate an NPC: speaking (head bob), posture, accessory (oxygen mask…), affect tint. */
   setPatientState(slotId: string, state: { speaking?: boolean; posture?: WorldPatient["posture"]; accessory?: Appearance["accessory"]; distressed?: boolean }): void;
   setStaffSpeaking(staffId: string, speaking: boolean): void;

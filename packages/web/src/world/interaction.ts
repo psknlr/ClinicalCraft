@@ -165,7 +165,7 @@ export class Interaction {
       const act = hit.object === groundProxy ? null : this.resolveAction(hit);
       if (act && hit.distance < TARGET_RANGE) {
         this.aimTarget = act.target;
-        highlight.visible = true;
+        highlight.visible = !world.stage.lifelike;
         const size = new Vector3();
         act.box.getCenter(highlight.position);
         act.box.getSize(size);
@@ -173,7 +173,7 @@ export class Interaction {
       } else if (hit.object.userData.block && hit.distance < BUILD_RANGE && world.slot >= 3) {
         const blk = hit.object.userData.block as { cell: Cell; type: string };
         this.aimBlock = { cell: [...blk.cell] as [number, number, number], type: blk.type };
-        highlight.visible = true;
+        highlight.visible = !world.stage.lifelike;
         highlight.position.copy(hit.object.position);
         highlight.scale.setScalar(1);
       } else if (hit.object.userData.block) {

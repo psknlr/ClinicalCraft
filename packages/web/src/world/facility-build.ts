@@ -16,6 +16,7 @@ import { buildPlacements } from "./equipment.js";
 import { WorldLevels } from "./levels.js";
 import { EXTRA } from "./lifelike/surfaces.js";
 import { MaterialLibrary, mergeCatalogs, normalizeMaterial, type MergedCatalogs } from "./materials.js";
+import { Things } from "./lifelike/equipment.js";
 import { setLiveModel } from "./live.js";
 import { instanceModel, MODEL_SHADOW_MIN, ModelCache, modelUrl, placeModel, shortUrl } from "./models.js";
 import { ColliderGrid, type Aabb } from "./physics.js";
@@ -167,6 +168,8 @@ export const MODEL_CELL = 16;
  */
 export class EquipmentModels {
   readonly cache: ModelCache | null;
+  /** A lifelike hospital's own models, made from the catalog parts (lifelike/equipment.ts). */
+  readonly things: Things | null;
   /** Placements requested, loaded and failed (QA). */
   readonly state: { requested: number; loaded: string[]; failed: string[] };
 
@@ -176,6 +179,13 @@ export class EquipmentModels {
     const modelOpts = opts.models === false ? null : (opts.models ?? {});
     const modelCache = modelOpts && ctx.models?.length ? new ModelCache({ ...(modelOpts.baseUrl ? { baseUrl: modelOpts.baseUrl } : {}), ...(modelOpts.dracoPath ? { dracoPath: modelOpts.dracoPath } : {}) }) : null;
     this.cache = modelCache;
+    const things = (this.things = stage.lifelike ? new Things((id) => ctx.lib.def(id)) : null);
+    /** What a placement is drawn with: made here, or its file — a model with layers, which only its file has. */
+    const modelOf = (req: ModelRequest): Promise<Object3D> => {
+      const type = ctx.placements.get(req.placementId)?.type;
+      const layered = !!type && Object.values(type.behavior?.states ?? {}).some((st) => st.look?.layers !== undefined);
+      return things && type && !layered ? Promise.resolve(things.of(type)) : modelCache!.load(req.model.uri, req.model.sha256);
+    };
     const modelState = { requested: ctx.models?.length ?? 0, loaded: [] as string[], failed: [] as string[] };
     this.state = modelState;
     /** The model is in: hide the voxel parts and hand the aim to the footprint proxy. */
@@ -197,8 +207,7 @@ export class EquipmentModels {
     const groups = new Map<string, ModelRequest[]>();
     for (const req of ctx.models ?? []) {
       if (req.parent || req.live) {
-        modelCache!
-          .load(req.model.uri, req.model.sha256)
+        modelOf(req)
           .then((scene) => {
             if (world.disposed) return;
             const placed = placeModel(scene, req.model, req.footprint, { ...req.at, id: req.placementId }, ctx.shadows);
@@ -222,8 +231,7 @@ export class EquipmentModels {
       else groups.set(key, [req]);
     }
     for (const reqs of groups.values()) {
-      modelCache!
-        .load(reqs[0].model.uri, reqs[0].model.sha256)
+      modelOf(reqs[0])
         .then((scene) => {
           if (world.disposed) return;
           const inst = instanceModel(scene, reqs.map((req) => ({ ref: req.model, footprint: req.footprint, at: { ...req.at, id: req.placementId } })), ctx.shadows);

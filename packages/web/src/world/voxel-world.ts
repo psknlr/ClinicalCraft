@@ -350,6 +350,7 @@ export class VoxelWorld {
     for (const rec of ctx.live.values()) for (const sc of rec.screens) sc.texture?.dispose();
     for (const t of ctx.ownedTextures) t.dispose();
     this.models.cache?.dispose();
+    this.models.things?.dispose();
     // animated parts use per-part clones that keep the library name (skipped above)
     for (const a of ctx.animated) a.material.dispose();
     const particles = this.blocks.particles;
