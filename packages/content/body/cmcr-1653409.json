@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。门诊与手术当天各项生命体征均在常用范围内；术后 6 年随访时原记录没有测量值，故采用 21 岁健康女性的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range on the day of the clinic visit and the excision; the report records nothing at the follow-up six years later, so the usual resting values of a well woman of 21 are set for that phase. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。本模型中没有任何变化：各项数值均在常用范围内，原文未记录病情恶化，其所记录的治疗也没有一项会改变生命体征——肿物已完整切除，术后 6 年状况良好。术后 6 年随访时原文同样没有测量值，且这组静息值对健康年轻女性同样是常用值，故沿用同一组数值。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing in this model moves: every value is in the usual range, the report records no deterioration and no treatment it records would move a vital sign — the lump was taken out and she was well six years later. The same usual resting values stand at the six-year follow-up, where the report again records no measurement and these values are usual for a well young woman too."
   },
   "sources": [
     {
@@ -39,26 +39,10 @@
     "temp": 36.6
   },
   "trends": [],
-  "events": [
-    {
-      "id": "typical-followup",
-      "when": {
-        "phase": "followup"
-      },
-      "setVitals": {
-        "hr": 72,
-        "sbp": 114,
-        "dbp": 70,
-        "rr": 14,
-        "spo2": 99,
-        "temp": 36.6
-      },
-      "absolute": true,
-      "severity": "info"
-    }
-  ],
+  "events": [],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "minutesPerAction": 2
+  "minutesPerAction": 2,
+  "stable": true
 }

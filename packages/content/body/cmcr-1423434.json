@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。各项记录的生命体征均在常用范围内，原文未记录本次住院中可改变这些数值的情况，故不设漂移，也不设治疗后的变化。各后续阶段按该时段的数值设定：术后第8天房颤复发时原文记录心率 81 次/分，其余为该年龄女性瓣膜手术后病房及出院当日的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Every recorded vital sign is in the usual range, and the report records nothing in this admission that moves them, so nothing drifts and no treatment changes the numbers. Each later phase is set to the values of that day: the heart rate of 81/min the report gives when atrial fibrillation recurred on postoperative day 8, and otherwise the usual ward values for a woman of this age after valve surgery and on the day she went home. The rates and sizes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。各项记录的生命体征均在常用范围内，原文也未记录这几天病情恶化，故不设自行漂移。本病例自身的治疗中有一项会改变数值：原文记录术后第8天房颤复发、心室率 81 次/分，随后加用口服胺碘酮 0.2 g 每日1次并维持至出院；胺碘酮减慢房室结传导，心室率因此下降。真实情况下，不负荷的首剂口服 0.2 g 需数小时至数天才出现这一作用，本模型在1小时内呈现，这是变化速率与幅度的教学约定，非实测过程。各后续阶段按该时段的数值设定：术后第8天房颤复发时原文记录心率 81 次/分，其余为该年龄女性瓣膜手术后病房及出院当日的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Every recorded vital sign is in the usual range and the report records no deterioration over these days, so nothing drifts on its own. One of the case's own treatments answers: the report states that atrial fibrillation recurred on postoperative day 8 at a ventricular rate of 81/min and that oral amiodarone 0.2 g once daily was then added and kept to discharge; amiodarone slows conduction through the atrioventricular node, so the ventricular rate falls. A first oral 0.2 g dose with no loading really takes hours to days to do that; the model shows it within the hour, which is the teaching convention of the rates and sizes, not a measured course. Each later phase is set to the values of that day: the heart rate of 81/min the report gives when atrial fibrillation recurred on postoperative day 8, and otherwise the usual ward values for a woman of this age after valve surgery and on the day she went home. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -20,6 +20,18 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "escaf",
+      "title": "Van Gelder IC et al. 2024 ESC Guidelines for the management of atrial fibrillation developed in collaboration with the EACTS. Eur Heart J 2024;45:3314-3414 (PubMed 39210723)",
+      "url": "https://doi.org/10.1093/eurheartj/ehae176",
+      "kind": "clinical"
+    },
+    {
+      "id": "amiodarone",
+      "title": "Vassallo P, Trohman RG. Prescribing amiodarone: an evidence-based review of clinical indications. JAMA 2007;298:1312-22 (PubMed 17878423)",
+      "url": "https://doi.org/10.1001/jama.298.11.1312",
+      "kind": "clinical"
     }
   ],
   "fits": [
@@ -96,7 +108,28 @@
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "amiodarone",
+      "sources": [
+        "escaf",
+        "amiodarone",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -8,
+          "onsetMinutes": 20,
+          "rampMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "加用胺碘酮后心室率逐步减慢，约1小时内下降 8 次/分左右。",
+        "en": "After amiodarone is added the ventricular rate slows, by about 8 beats a minute over the hour that follows."
+      }
+    }
+  ],
   "revealedBy": {},
   "minutesPerAction": 2
 }

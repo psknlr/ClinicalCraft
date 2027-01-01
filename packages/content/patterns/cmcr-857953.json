@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；其中 5 项在检查阶段和复发阶段（仍为同一次住院）可以复查。异常之处以原记录为准。",
-    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase; five of them can be repeated through the workup and the relapse, when she is the same inpatient. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，只涉及原记录未提及的系统；其中 5 项在检查阶段和复发阶段（仍为同一次住院）可以复查。治疗期和随访期另补两项：记录中“出现了色素沉着”才停用米诺环素，故按四环素类色素沉着的常见分布写为双小腿、双前臂的青灰至褐色色素沉着并在体表绘出；右中叶已于八年前切除，故右肺中野呼吸音略低。其余均为正常所见，异常之处以原记录为准。",
+    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase; five of them can be repeated through the workup and the relapse, when she is the same inpatient. Two more belong to the treatment and the follow-up: the record stops the minocycline because it 'had caused some pigmentation', so the usual distribution of tetracycline pigmentation is written for the shins and forearms and drawn on the body, and the right middle zone is a little quiet because that lobe was removed eight years ago. The rest are normal findings, and whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -31,6 +31,18 @@
       "id": "pivc",
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "kind": "clinical"
+    },
+    {
+      "id": "minopig",
+      "title": "Dominic MR. Adverse Reactions Induced by Minocycline: A Review of Literature. Curr Drug Saf 2021;16(3):309-321 (hyperpigmentation among the principal adverse reactions)",
+      "url": "https://doi.org/10.2174/1574886316666210120090446",
+      "kind": "clinical"
+    },
+    {
+      "id": "tcnstain",
+      "title": "Sanchez AR, Rogers RS, Sheridan PJ. Tetracycline and other tetracycline-derivative staining of the teeth and oral cavity. Int J Dermatol 2004;43:709-15 (minocycline pigments skin, nails, sclera and conjunctiva)",
+      "url": "https://doi.org/10.1111/j.1365-4632.2004.02108.x",
       "kind": "clinical"
     }
   ],
@@ -290,9 +302,129 @@
         ],
         "sound": "heart"
       }
+    },
+    {
+      "id": "typical-skin-pigment",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "查看双前臂与双小腿皮肤的颜色",
+        "en": "Look at the colour of the skin over both forearms and both shins"
+      },
+      "finding": {
+        "zh-CN": "双小腿前面皮肤呈斑片状褐色色素沉着，双前臂仅见淡淡的色素改变；无皮疹、瘀点或破溃。",
+        "en": "A patchy brown discolouration spreads over the front of both shins, and the forearms are only faintly marked; there is no rash, no bleeding into the skin and no break in the skin."
+      },
+      "abnormal": true,
+      "phases": [
+        "treatment",
+        "followup"
+      ],
+      "fits": [
+        "minocycline-effects"
+      ],
+      "sources": [
+        "minopig",
+        "tcnstain"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "forearm-left",
+          "forearm-right",
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-chest-later",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺，比较两侧",
+        "en": "Listen to both lungs, comparing the two sides"
+      },
+      "finding": {
+        "zh-CN": "右肺中野呼吸音较对侧略低（该侧中叶已切除），未闻及干湿啰音。",
+        "en": "Breath sounds are a little quieter over the right middle zone, where the middle lobe was removed, and no crackles or wheeze are heard."
+      },
+      "abnormal": true,
+      "phases": [
+        "treatment",
+        "followup"
+      ],
+      "fits": [
+        "lobectomy",
+        "followup-status"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-mid-right",
+          "lung-base-right",
+          "lung-mid-left",
+          "lung-base-left"
+        ],
+        "sound": "breath-quiet"
+      }
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "kind": "pigment",
+      "place": "shin-left",
+      "size": [
+        0.8,
+        1.5,
+        0.7
+      ],
+      "strength": 0.7,
+      "from": [
+        "typical-skin-pigment"
+      ]
+    },
+    {
+      "kind": "pigment",
+      "place": "shin-right",
+      "size": [
+        0.8,
+        1.5,
+        0.7
+      ],
+      "strength": 0.7,
+      "from": [
+        "typical-skin-pigment"
+      ]
+    },
+    {
+      "kind": "pigment",
+      "place": "forearm-left",
+      "size": [
+        0.6,
+        0.95,
+        0.6
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-skin-pigment"
+      ]
+    },
+    {
+      "kind": "pigment",
+      "place": "forearm-right",
+      "size": [
+        0.6,
+        0.95,
+        0.6
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-skin-pigment"
+      ]
+    }
+  ],
   "states": [],
   "inWords": [],
   "treat": [

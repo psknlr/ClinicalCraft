@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。发作间期各项生命体征均在常用范围内。收入监护病床后，调阅其心律记录时，监护仪上出现原文所述的一次发作且不能自行终止，只有电除颤能终止它。其后及随访时取该年龄女性重新服用 β 受体阻滞剂后的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Between the attacks every vital sign is in the usual range. On the monitored bed, once her recorded rhythm strip is read, one of the runs the report describes plays out on the monitor and does not stop by itself: only the shock ends it. Afterwards, and at the follow-up, the values are the usual resting ones for a woman of this age on a restarted beta-blocker. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。发作间期各项生命体征均在常用范围内。收入监护病床后，调阅其心律记录时，监护仪上出现原文所述的一次发作且不能自行终止，只有电除颤能终止它。原报告记录：住院期间给予补钾、补镁，部分发作需紧急电复律，并恢复普萘洛尔，病情稳定后 QTc 0.61 s，住院 11 天出院，随访 1 年余无晕厥；本病例文本写明不模拟各项用药的效果，故模型只对其中一项作答——口服非选择性 β 受体阻滞剂本身会减慢心率、略降血压，每次给药前正需核对心率和血压（ESC 2022 室性心律失常指南：β 受体阻滞剂是长 QT 综合征的基础治疗）。其后及随访时取该年龄女性重新服用 β 受体阻滞剂后的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Between the attacks every vital sign is in the usual range. On the monitored bed, once her recorded rhythm strip is read, one of the runs the report describes plays out on the monitor and does not stop by itself: only the shock ends it. The report records that during the admission she had potassium and magnesium replacement, that some runs needed emergency electrical cardioversion, that propranolol was restarted, that her QTc was 0.61 s once she was stable, and that she went home after 11 days with no syncope over more than a year. The case's own text says it simulates the effect of none of these drugs, so the model answers only one of them: an oral non-selective beta-blocker slows the pulse and lowers the blood pressure a little, which is exactly what is checked before each dose (ESC 2022 guideline on ventricular arrhythmias: beta-blockade is the mainstay in long-QT syndrome). Afterwards, and at the follow-up, the values are the usual resting ones for a woman of this age on a restarted beta-blocker. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -15,6 +15,12 @@
       "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
       "kind": "synthetic-data",
       "licence": "Apache-2.0"
+    },
+    {
+      "id": "esc2022",
+      "title": "Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43(40):3997-4126 (PMID 36017572)",
+      "url": "https://doi.org/10.1093/eurheartj/ehac262",
+      "kind": "clinical"
     },
     {
       "id": "model",
@@ -127,7 +133,33 @@
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "propranolol",
+      "sources": [
+        "esc2022",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -14.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 40
+        },
+        {
+          "vital": "sbp",
+          "delta": -8.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "恢复普萘洛尔后心率逐渐减慢、血压略降，正是每次给药前应核对的两项；原报告记录住院期间恢复了普萘洛尔，但没有记录剂量、途径和开始时间。",
+        "en": "Once propranolol is restarted the pulse slows and the blood pressure comes down a little - the two readings checked before each dose; the report records that propranolol was resumed, but not its dose, route or day."
+      }
+    }
+  ],
   "revealedBy": {},
   "monitor": {
     "attachedWhen": {

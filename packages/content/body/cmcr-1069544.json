@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。第一次发作期间各项生命体征在常用范围内，本病例中无治疗使其改变；再次发作、术后与随访三个阶段的数值为该年龄、该状态的常用值（原病例未记录这三个阶段的生命体征）。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). During the first attack every vital sign is in the usual range and nothing the learner gives moves it; the numbers for the second attack, after the operation and at follow-up are the usual ones for this age in that state, because the report records no observations for those three phases. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。第一次发作期间各项生命体征在常用范围内，本病例中无治疗使其改变：本病例针对发作提供的各项处置（留置针、补液、镇痛、进食、禁食、抗菌药物）都在其自身文本中声明不模拟其效果，而原报告在任何时间点都没有记录生命体征，因此无法在不臆造的前提下写出对治疗的反应；再次发作、术后与随访三个阶段的数值为该年龄、该状态的常用值（原病例未记录这三个阶段的生命体征）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). During the first attack every vital sign is in the usual range and nothing the learner gives moves it: every treatment the case offers for an attack — the cannula, the fluid, the analgesia, the feeding, the fasting and the antibiotics — says in its own words that this case does not simulate its effect, and the report records no vital sign at any point, so no answer to treatment can be written from the record without inventing one; the numbers for the second attack, after the operation and at follow-up are the usual ones for this age in that state, because the report records no observations for those three phases. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {

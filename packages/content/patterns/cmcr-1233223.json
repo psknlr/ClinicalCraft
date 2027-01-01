@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作原记录仅有 EDSS 2 分，按典型表现写为轻度、双侧对称的体征（膝反射活跃、足趾振动觉减退）。原记录未说明受累眼别、耳别和侧别，故不作设定。另补充若干项常规查体。",
-    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are mild and the same on both sides (brisk knee reflexes, weaker vibration at the toes). Which eye, ear or side was affected is not recorded, so none is made up. Ordinary items of the bedside survey are added as well."
+    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作原记录仅有 EDSS 2 分，按典型表现写为轻度、双侧对称的体征（膝反射活跃、足趾振动觉减退）。第三次发作原记录只写症状加重并有抑郁表现，没有查体和 EDSS，故把第二次的同一组轻度体征写为持续存在，不另加更重的体征。原记录未说明受累眼别、耳别和侧别，故不作设定。另补充若干项常规查体。",
+    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are mild and the same on both sides (brisk knee reflexes, weaker vibration at the toes). At the third episode the record gives only worse symptoms and depressive features, with no examination and no score, so the same mild signs are written as still there and nothing worse is added to them. Which eye, ear or side was affected is not recorded, so none is made up. Ordinary items of the bedside survey are added as well."
   },
   "sources": [
     {
@@ -539,6 +539,122 @@
           "apex"
         ],
         "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-reflex-3",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用叩诊锤检查膝反射",
+        "en": "Test the knee reflexes"
+      },
+      "finding": {
+        "zh-CN": "双侧膝反射活跃，较上肢明显，左右对称。",
+        "en": "Both knee reflexes are brisk, more than those of the arms, and equal."
+      },
+      "abnormal": true,
+      "phases": [
+        "third-episode"
+      ],
+      "fits": [
+        "presenting-3"
+      ],
+      "sources": [
+        "ms"
+      ],
+      "hand": {
+        "tool": "hammer",
+        "places": [
+          "knee-left",
+          "knee-right"
+        ],
+        "response": "jerk-brisk"
+      }
+    },
+    {
+      "id": "typical-plantar-3",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "划足底，查跖反射",
+        "en": "Stroke the soles: plantar responses"
+      },
+      "finding": {
+        "zh-CN": "双侧足趾向下屈曲。",
+        "en": "The toes turn down on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "third-episode"
+      ],
+      "fits": [],
+      "sources": [
+        "ms"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "sole-left",
+          "sole-right"
+        ],
+        "response": "plantar-down"
+      }
+    },
+    {
+      "id": "typical-fork-3",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用音叉查足趾振动觉",
+        "en": "Test vibration at the big toes with a tuning fork"
+      },
+      "finding": {
+        "zh-CN": "双侧足趾振动觉减退，内踝正常。",
+        "en": "Vibration is weak at both big toes and normal at the ankles."
+      },
+      "abnormal": true,
+      "phases": [
+        "third-episode"
+      ],
+      "fits": [
+        "presenting-3"
+      ],
+      "sources": [
+        "ms"
+      ],
+      "hand": {
+        "tool": "fork",
+        "places": [
+          "toe-left",
+          "toe-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-tone-3",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "活动四肢，检查肌张力",
+        "en": "Move the arms and legs to feel their tone"
+      },
+      "finding": {
+        "zh-CN": "四肢肌张力正常。",
+        "en": "Tone is normal in all four limbs."
+      },
+      "abnormal": false,
+      "phases": [
+        "third-episode"
+      ],
+      "fits": [],
+      "sources": [
+        "ms"
+      ],
+      "hand": {
+        "tool": "move",
+        "places": [
+          "wrist-left",
+          "wrist-right",
+          "ankle-left",
+          "ankle-right"
+        ]
       }
     }
   ],

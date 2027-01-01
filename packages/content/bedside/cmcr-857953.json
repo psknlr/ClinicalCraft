@@ -4,7 +4,15 @@
   "caseVersion": "1.1.0",
   "raise": 45,
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "flushed",
+      "amount": 0.4,
+      "from": [
+        "temperature"
+      ]
+    }
+  ],
   "exam": {
     "temperature": {
       "tool": "thermometer",
@@ -105,6 +113,10 @@
     {
       "id": "chest-auscultation",
       "why": "One sound is played for a finding: the rhonchi on the right are heard as a wheeze, and the clear left lung is told."
+    },
+    {
+      "id": "lobectomy",
+      "why": "The thoracotomy scar of the right middle lobectomy lies on the chest wall under the gown, so it is told and not drawn."
     }
   ]
 }

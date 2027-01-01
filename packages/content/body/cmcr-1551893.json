@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。门诊与术后复诊时各项生命体征均在常用范围内；手术阶段原记录没有测量值，故采用 40 岁健康男性全身麻醉下的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range at the clinic and at the post-operative visit; the report records nothing from theatre, so the usual values of a healthy man of 40 under general anaesthesia are set for the operation phase. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。门诊与术后复诊时各项生命体征均在常用范围内。原报告记录了手术（左侧高位睾丸切除），但没有记录麻醉方式和术中任何测量值；模型把手术阶段的数值挂在手术这项处置本身上：经腹股沟探查或根治性睾丸切除一经实施，脉搏和血压下降、呼吸由呼吸机设定、吸氧后血氧升高，体温因麻醉状态下的热量再分布而缓慢下降（未保温的全麻患者通常下降 1–2 ℃，Sessler 2016；全麻诱导后低血压很常见，Südfeld 等 2017）。数值大小为 40 岁健康男性全身麻醉下的常用值，变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range at the clinic and at the post-operative visit. The report records the operation — a left high orchidectomy — but neither the anaesthetic nor any measurement from theatre; the model therefore hangs the theatre numbers on the operation itself: once the inguinal exploration or the radical orchidectomy is done, the pulse and the pressure fall, the ventilator sets the breathing, the saturation rises on added oxygen, and the temperature drifts down as heat redistributes under anaesthesia (unwarmed anaesthetised patients typically lose 1-2 °C, Sessler 2016; hypotension after induction is common, Südfeld et al. 2017). The values are the usual ones for a healthy man of 40 under general anaesthesia, and the rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -20,6 +20,18 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "hypotension",
+      "title": "Südfeld S et al. Post-induction hypotension and early intraoperative hypotension associated with general anaesthesia. Br J Anaesth 2017;119:57-64 (PubMed)",
+      "url": "https://doi.org/10.1093/bja/aex127",
+      "kind": "clinical"
+    },
+    {
+      "id": "thermo",
+      "title": "Sessler DI. Perioperative thermoregulation and heat balance. Lancet 2016;387:2655-64 (PubMed): unwarmed anaesthetised patients become hypothermic, typically by 1-2 °C",
+      "url": "https://doi.org/10.1016/S0140-6736(15)00981-2",
+      "kind": "clinical"
     }
   ],
   "fits": [],
@@ -42,22 +54,6 @@
   "trends": [],
   "events": [
     {
-      "id": "typical-theatre",
-      "when": {
-        "phase": "operation"
-      },
-      "setVitals": {
-        "hr": 62,
-        "sbp": 104,
-        "dbp": 60,
-        "rr": 12,
-        "spo2": 99,
-        "temp": 36.2
-      },
-      "absolute": true,
-      "severity": "info"
-    },
-    {
       "id": "typical-after-operation",
       "when": {
         "phase": "followup"
@@ -75,7 +71,108 @@
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "inguinal-exploration-fs",
+      "sources": [
+        "hypotension",
+        "thermo",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "target": 62,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "sbp",
+          "target": 104,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "dbp",
+          "target": 60,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "rr",
+          "target": 12,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "spo2",
+          "target": 99,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "temp",
+          "target": 36.2,
+          "onsetMinutes": 0,
+          "rampMinutes": 10
+        }
+      ],
+      "says": {
+        "zh-CN": "全身麻醉下：脉搏和血压下降，呼吸由呼吸机控制，吸氧后血氧升至 99%，体温因热量再分布缓慢下降。",
+        "en": "Under general anaesthesia: the pulse and the pressure fall, the ventilator sets the breathing, the saturation rises on added oxygen, and the temperature drifts down as heat redistributes."
+      }
+    },
+    {
+      "intervention": "radical-orchidectomy",
+      "sources": [
+        "hypotension",
+        "thermo",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "target": 62,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "sbp",
+          "target": 104,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "dbp",
+          "target": 60,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "rr",
+          "target": 12,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "spo2",
+          "target": 99,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "temp",
+          "target": 36.2,
+          "onsetMinutes": 0,
+          "rampMinutes": 10
+        }
+      ],
+      "says": {
+        "zh-CN": "全身麻醉下：脉搏和血压下降，呼吸由呼吸机控制，吸氧后血氧升至 99%，体温因热量再分布缓慢下降。",
+        "en": "Under general anaesthesia: the pulse and the pressure fall, the ventilator sets the breathing, the saturation rises on added oxygen, and the temperature drifts down as heat redistributes."
+      }
+    }
+  ],
   "revealedBy": {},
   "minutesPerAction": 2
 }

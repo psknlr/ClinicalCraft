@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "30 岁男性，多发伤后第 13 天，睾丸脱位：腹股沟是脱位睾丸最常见的位置，此处为空；其余为截肢残端、前臂切口与骨盆骨折恢复期表现。会阴与阴囊检查只以文字说明，其中包括超声提示右侧睾丸所在的左侧阴囊。术后复诊阶段补充常规生命体征测量——原病例各阶段均未记录。",
-    "en": "A 30-year-old man 13 days after multiple injuries, with displaced testes. The groin, the commonest place for one to lie, is empty; the rest is the stump, the forearm wound and the healing pelvis. The scrotum and perineum are told in words only, the left side among them, where the ultrasound puts the right testis. The review after the operation adds the ordinary observations, which the report states at no stage."
+    "zh-CN": "30 岁男性，多发伤后第 13 天，睾丸脱位：腹股沟是脱位睾丸最常见的位置，此处为空；其余为截肢残端、前臂切口与骨盆骨折恢复期表现。会阴与阴囊检查只以文字说明，其中包括超声提示右侧睾丸所在的左侧阴囊。手术阶段补充麻醉监护仪上的读数，并据其自身写明的“全身麻醉下入睡、机械通气”把他画成闭眼、带呼吸机的样子；术后复诊阶段补充常规生命体征测量——这些数值原病例各阶段均未记录，均为同龄男性在该状态下的常用值。",
+    "en": "A 30-year-old man 13 days after multiple injuries, with displaced testes. The groin, the commonest place for one to lie, is empty; the rest is the stump, the forearm wound and the healing pelvis. The scrotum and perineum are told in words only, the left side among them, where the ultrasound puts the right testis. In theatre the anaesthetic monitor is added, and this layer's own words — asleep under general anaesthesia and ventilated — are what the patient is drawn as; the review after the operation adds the ordinary observations. The report states none of these numbers at any stage, and they are the usual ones for a man of this age in that state."
   },
   "sources": [
     {
@@ -433,6 +433,34 @@
           "forehead"
         ]
       }
+    },
+    {
+      "id": "typical-vitals-theatre",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "查看麻醉监护仪上的生命体征",
+        "en": "Read the vital signs from the anaesthetic monitor"
+      },
+      "finding": {
+        "zh-CN": "他在全身麻醉下入睡，已行机械通气：体温 36.2 ℃，脉搏 70 次/分，呼吸 12 次/分（机械通气），血压 105/60 mmHg，血氧饱和度 99%（吸氧）。",
+        "en": "He is asleep under general anaesthesia and ventilated: temperature 36.2 °C, pulse 70/min, respiratory rate 12/min (ventilated), blood pressure 105/60 mmHg, SpO₂ 99 % on added oxygen."
+      },
+      "abnormal": false,
+      "phases": [
+        "theatre"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
     }
   ],
   "signs": [
@@ -465,6 +493,20 @@
       "amount": 0.3,
       "from": [
         "typical-conj"
+      ]
+    },
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-vitals-theatre"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "typical-vitals-theatre"
       ]
     }
   ],

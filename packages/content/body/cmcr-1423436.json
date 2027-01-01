@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内；转归期取恢复后的常用静息值——原报告记录其腹痛和腹胀在 13 天内消退、胰酶降至正常后出院。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range; at the outcome phase they are the usual resting values of a recovered 43-year-old woman, because the report records that her abdominal pain and distension resolved over 13 days, her pancreatic enzymes fell to normal and she went home. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。疼痛评分一项由原记录本身给出其存在与经过：她“上腹一直钝钝地疼”，进食加重，吐后不缓解；评分数值本身原记录没有写，故取持续疼痛需住院者的常用值。原报告记录：停用塞来昔布并接受多项支持治疗后，腹痛、腹胀在 13 天内消失，胰酶降至正常，CT 改善并出院——因此停药后疼痛评分下降（把这 13 天压缩到本次练习的分钟数内，为教学约定），转归期取 0，并取恢复后的常用静息值。其余各项生命体征在常用范围内。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The pain score is the one reading whose existence and course the record itself gives: her upper abdominal pain is constant, worse with eating and not eased by vomiting; the record states no score, so the number is the usual one for constant pain that brings a patient into hospital. The report records that \"after celecoxib was stopped and several supportive treatments were given\" her abdominal pain and distension resolved over 13 days, her pancreatic enzymes fell to normal, her CT improved and she went home - so stopping the drug brings the pain score down (those 13 days compressed into the minutes of one session, a teaching convention), and at the outcome phase it is 0 and the rest are the usual resting values of a recovered 43-year-old woman. Every other vital sign is in the usual range. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -17,19 +17,30 @@
       "licence": "Apache-2.0"
     },
     {
+      "id": "badalov",
+      "title": "Badalov N, Baradarian R, Iswara K, Li J, Steinberg W, Tenner S. Drug-induced acute pancreatitis: an evidence-based review. Clin Gastroenterol Hepatol 2007;5(6):648-61 (PMID 17395548): the suspected drug is withdrawn, and recovery after withdrawal is what grades the evidence",
+      "url": "https://doi.org/10.1016/j.cgh.2006.11.023",
+      "kind": "clinical"
+    },
+    {
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
     }
   ],
-  "fits": [],
+  "fits": [
+    "presenting",
+    "pain-pattern",
+    "outcome-feel"
+  ],
   "from": {
     "hr": "reference",
     "sbp": "reference",
     "dbp": "reference",
     "rr": "reference",
     "spo2": "reference",
-    "temp": "reference"
+    "temp": "reference",
+    "pain": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -37,7 +48,8 @@
     "dbp": 68.0,
     "rr": 17.0,
     "spo2": 98.0,
-    "temp": 36.8
+    "temp": 36.8,
+    "pain": 7
   },
   "trends": [],
   "events": [
@@ -52,14 +64,35 @@
         "dbp": 72,
         "rr": 15,
         "spo2": 98,
-        "temp": 36.7
+        "temp": 36.7,
+        "pain": 0
       },
       "absolute": true,
       "severity": "info"
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "stop-celecoxib",
+      "sources": [
+        "badalov",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "pain",
+          "delta": -4.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 60
+        }
+      ],
+      "says": {
+        "zh-CN": "停用可疑致病药后，上腹痛逐渐减轻：原报告记录停药并给予支持治疗后腹痛、腹胀在 13 天内消失；此处把这一过程压缩到本次练习的分钟数内。",
+        "en": "Once the suspected drug is stopped the upper abdominal pain eases: the report records that the pain and distension resolved over 13 days after withdrawal and supportive treatment, compressed here into the minutes of one session."
+      }
+    }
+  ],
   "revealedBy": {},
   "monitor": {
     "attachedWhen": {

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉减退，足和小腿痛觉减退，踝阵挛；原病例未记录有无感觉平面，也未记录上肢情况，故均不补充。脾大为乙肝肝硬化所致，原病史已提及。并补充了一项常规查体；5 个月后复诊阶段可再请他行走观察。",
-    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep feeling in the legs and duller sharp feeling in the feet and lower legs, and beats of clonus at the ankles. The record does not say whether he had a sensory level or whether his arms were normal, so neither is drawn in. The large spleen, from hepatitis B cirrhosis, is in his history. One or two of the ordinary bedside survey are added as well, and at the review five months later he is asked to walk again."
+    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉减退，足和小腿痛觉减退，踝阵挛；原病例未记录有无感觉平面，也未记录上肢情况，故均不补充。因肋骨与腰椎按压疼痛，在这两项所见存在的阶段把他画成轻度疼痛貌；5 个月后复诊阶段不再如此。脾大为乙肝肝硬化所致，原病史已提及。并补充了一项常规查体；5 个月后复诊阶段可再请他行走观察。",
+    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep feeling in the legs and duller sharp feeling in the feet and lower legs, and beats of clonus at the ankles. The record does not say whether he had a sensory level or whether his arms were normal, so neither is drawn in. Because his ribs and his lower spine hurt to press on, he is drawn lying uncomfortably, mildly in pain, for as long as those findings hold; by the review five months later they are gone. The large spleen, from hepatitis B cirrhosis, is in his history. One or two of the ordinary bedside survey are added as well, and at the review five months later he is asked to walk again."
   },
   "sources": [
     {
@@ -437,7 +437,16 @@
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.3,
+      "from": [
+        "typical-spine",
+        "typical-chestwall"
+      ]
+    }
+  ],
   "inWords": [
     {
       "id": "typical-gait-followup",

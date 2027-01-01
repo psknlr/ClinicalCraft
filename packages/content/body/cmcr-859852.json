@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。本病例中没有一项治疗会改变这些数值：原报告没有把她生命体征的任何变化归因于某项治疗。其余各阶段（抗感染一周后病情反复、肺活检时、数年后复发、出院随访）的数值为同龄女性在该状态下的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing the learner gives moves these numbers: the report credits no treatment with a change in her observations. The numbers in the later phases — a week after the antibiotics, at the biopsy, at the recurrence years later and at discharge — are the usual ones for a woman of this age in that state. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。原报告只把一项变化归因于治疗：首轮抗感染治疗后“曾短暂好转，一周后又加重”——模型据此让呼吸、脉搏、血氧和体温短暂向正常方向移动，随后自行消退，回到治疗前的水平；影像学的好转不是生命体征，不在此模拟。其余各阶段（抗感染一周后病情反复、肺活检时、数年后复发、出院随访）的数值为同龄女性在该状态下的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The report credits one change to treatment: after the first anti-infective course she \"improved briefly and worsened again a week later\" — so the model eases the breathing, the pulse, the saturation and the temperature a little and then lets that ease fade back to where it started. The improvement the report credits to the glucocorticoid is an imaging one, not an observation, and is not modelled. The numbers in the later phases — a week after the antibiotics, at the biopsy, at the recurrence years later and at discharge — are the usual ones for a woman of this age in that state. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -107,7 +107,48 @@
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "empirical-antibacterial",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -3,
+          "onsetMinutes": 4,
+          "rampMinutes": 8,
+          "durationMinutes": 20
+        },
+        {
+          "vital": "hr",
+          "delta": -8,
+          "onsetMinutes": 4,
+          "rampMinutes": 8,
+          "durationMinutes": 20
+        },
+        {
+          "vital": "spo2",
+          "delta": 2,
+          "onsetMinutes": 4,
+          "rampMinutes": 8,
+          "durationMinutes": 20
+        },
+        {
+          "vital": "temp",
+          "delta": -0.4,
+          "onsetMinutes": 4,
+          "rampMinutes": 8,
+          "durationMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "抗感染后短暂好转：呼吸和脉搏稍缓、血氧略升，随后又退回原处——正如记录所写，一周后病情再度加重。",
+        "en": "A brief improvement on the anti-infective: the breathing and pulse ease and the saturation rises a little, and then it all slips back — as the record has it, she worsened again a week later."
+      }
+    }
+  ],
   "revealedBy": {},
   "minutesPerAction": 2
 }

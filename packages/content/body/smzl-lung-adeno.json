@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。复评期采用原文记录的那一组生命体征：体温 36.5 ℃、脉搏 78 次/分、呼吸 20 次/分、血压 111/70 mmHg（原文未记录血氧饱和度，取 74 岁男性未吸氧时的常用值）。其余时间无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The re-evaluation phase takes the one set of vital signs the report states — 36.5 °C, pulse 78/min, respiration 20/min, 111/70 mmHg — with the oxygen saturation the usual value for a 74-year-old man breathing air, because the report records none. Nothing else changes these numbers. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。复评期采用原文记录的那一组生命体征：体温 36.5 ℃、脉搏 78 次/分、呼吸 20 次/分、血压 111/70 mmHg（原文未记录血氧饱和度，取 74 岁男性未吸氧时的常用值）。其余时间无变化。本病例自身没有任何可由学习者给予的治疗项目：原文记载的VP方案、利妥昔单抗、抗感染与支持治疗以及阿美替尼，都是历史记录，不是本病例中的干预措施，因此模型中没有任何treatment反应可设。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The re-evaluation phase takes the one set of vital signs the report states — 36.5 °C, pulse 78/min, respiration 20/min, 111/70 mmHg — with the oxygen saturation the usual value for a 74-year-old man breathing air, because the report records none. Nothing else changes these numbers. The case holds no treatment of its own for the learner to give: the VP regimen, rituximab, the anti-infective and supportive treatment and the aumolertinib the history describes are historical record, not interventions in this case, so there is no treatment here for the body to answer. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {

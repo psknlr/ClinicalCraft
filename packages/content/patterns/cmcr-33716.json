@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "29 岁男性，二尖瓣感染性心内膜炎伴重度反流，发热 4 个月：结膜略苍白（血红蛋白 95–98 g/L），心尖搏动左移（左心室增大），颈静脉不充盈。原病例写明指甲、手掌、结膜出血点、眼底和本次住院的神经系统查体均未记录，此处不作补充。",
-    "en": "A 29-year-old man with infection of the mitral valve and severe leak after four months of fever: slightly pale conjunctivae (haemoglobin 95–98 g/L), an apex beat pushed to the left (enlarged left ventricle) and neck veins that are not raised. His record says that nails, palms, conjunctival bleeds, fundi and this admission's neurological examination were not recorded, so none is made up here."
+    "zh-CN": "29 岁男性，二尖瓣感染性心内膜炎伴重度反流，发热 4 个月：结膜略苍白（血红蛋白 95–98 g/L），心尖搏动左移（左心室增大），颈静脉不充盈，桡动脉搏动对称而偏快（与记录的脉搏 120 次/分一致），嘱其一口气数数时数到十左右即需换气（与记录的咳嗽、喘息、不能平卧一致）。其余为此阶段本应做的常规床旁查体：胸廓动度、双肺叩诊、颈部与锁骨上淋巴结、脊柱压痛，均为阴性所见。原病例写明指甲、手掌、结膜出血点、眼底、外固定架钉道和本次住院的神经系统查体均未记录，此处不作补充。",
+    "en": "A 29-year-old man with infection of the mitral valve and severe leak after four months of fever: slightly pale conjunctivae (haemoglobin 95–98 g/L), an apex beat pushed to the left (enlarged left ventricle), neck veins that are not raised, radial pulses equal and fast (the recorded pulse of 120 a minute), and a man who gets to about ten counting on one breath (the recorded cough, wheeze and inability to lie flat). The rest is the ordinary bedside examination of this stage — chest expansion, percussion of both lungs, the neck and supraclavicular nodes, the spine — all of it normal. His record says that nails, palms, conjunctival bleeds, fundi, the fixator pin sites and this admission's neurological examination were not recorded, so none is made up here."
   },
   "sources": [
     {
@@ -141,6 +141,148 @@
           "flank-left",
           "flank-right"
         ]
+      }
+    },
+    {
+      "id": "typical-pulse",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触诊双侧桡动脉，计数脉率",
+        "en": "Feel both radial pulses and count the rate"
+      },
+      "finding": {
+        "zh-CN": "双侧桡动脉搏动均可触及、强弱对称，节律齐，脉率偏快，约 120 次/分。",
+        "en": "Both radial pulses are there and equal in strength, the rhythm is regular, and the rate is fast — about 120 a minute."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "vitals",
+        "cardiac"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-expansion",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "双手置于下胸部两侧，观察吸气时胸廓动度",
+        "en": "Put a hand on each side of the lower chest and feel it move as he breathes in"
+      },
+      "finding": {
+        "zh-CN": "吸气时两侧下胸廓动度对称。",
+        "en": "Both sides of the lower chest move out equally as he breathes in."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "chest"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-percuss",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "叩诊双肺（前胸与侧胸，上下对比）",
+        "en": "Percuss both lungs, comparing top with bottom on each side"
+      },
+      "finding": {
+        "zh-CN": "双肺叩诊呈清音，两侧肺底未叩及浊音或实音。",
+        "en": "The note is resonant over both lungs, and neither base is dull or stony dull."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "chest",
+        "ed-record"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel for lymph nodes in the neck and above the collar bones"
+      },
+      "finding": {
+        "zh-CN": "颈部及双侧锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes are felt in the neck or above either collar bone."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-breath-count",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "嘱其深吸气后大声数数，数到需要再次吸气为止",
+        "en": "Ask him to take a breath in and count out loud until he has to breathe again"
+      },
+      "finding": {
+        "zh-CN": "数到十左右就得停下来喘口气。",
+        "en": "He gets to about ten and has to stop for breath."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "presentation",
+        "breathing"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "ask",
+        "ask": "count"
       }
     }
   ],

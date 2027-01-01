@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "15 岁女孩，浅表性血管黏液瘤。此处仅补充一两项常规查体；本例是否有色素斑或其他病灶，原记录未写明，本文件也不作判断。",
-    "en": "A 15-year-old girl with a superficial angiomyxoma. One or two of the ordinary bedside survey are added; nothing in this file says whether she has pigmentation or other lesions, which the record does not state."
+    "zh-CN": "15 岁女孩，浅表性血管黏液瘤。原文只记录了肿物，以及“其余检查未见异常”一句，故此处补充门诊对青少年的常规床旁体格检查：共 16 项，全部为正常所见；并补充原文所记手术会随之而来的心电监护与切口敷料。本文件不说明她有无色素斑或其他部位病灶——原文未记录；文件中也没有任何体征绘制在她身上：肿物与瘢痕位于耻骨上方，且她只有 15 岁，故以文字陈述。",
+    "en": "A 15-year-old girl with a superficial angiomyxoma. The report records only the lump and one line saying the rest of the examination was unremarkable, so the ordinary bedside survey of a young person in clinic is added here: 16 findings, every one of them normal, and the monitor and the wound dressing that the operation the record states would bring with it. Nothing in this file says whether she has pigmentation or other lesions, which the record does not state, and nothing here is drawn on her: the lump and the scar are above the pubic bone and she is 15, so they are told."
   },
   "sources": [
     {
@@ -291,6 +291,153 @@
       }
     },
     {
+      "id": "typical-pulse",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸双侧腕部脉搏，数脉率、辨节律并比较两侧",
+        "en": "Feel the pulse at both wrists for rate, rhythm and symmetry"
+      },
+      "finding": {
+        "zh-CN": "脉搏规整，约 78 次/分，两侧强弱相同。",
+        "en": "The pulse is regular at about 78/min and equal in strength on both sides."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "fleming",
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-eyes",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "翻看下眼睑，观察结膜与巩膜",
+        "en": "Draw down the lower lids and look at the conjunctivae and sclerae"
+      },
+      "finding": {
+        "zh-CN": "结膜红润，无苍白；巩膜无黄染。",
+        "en": "The conjunctivae are pink and not pale, and the sclerae are not yellow."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-mouth",
+      "system": "heent",
+      "maneuver": {
+        "zh-CN": "用手电看口腔与咽部",
+        "en": "Look into the mouth and throat with a torch"
+      },
+      "finding": {
+        "zh-CN": "口腔黏膜湿润、完整，牙龈无出血，咽部不红。",
+        "en": "The mouth is moist and unbroken, the gums are not bleeding and the throat is not red."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
+    {
+      "id": "typical-bowel",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部",
+        "en": "Listen to the abdomen"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音正常，未闻及血管杂音。",
+        "en": "Normal bowel sounds; no bruit."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    },
+    {
+      "id": "typical-groin",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "隔着衣物触诊双侧腹股沟淋巴结",
+        "en": "Feel both groins for lymph nodes, over her clothing"
+      },
+      "finding": {
+        "zh-CN": "双侧腹股沟未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes in either groin."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "other-exam",
+        "mass"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "groin-left",
+          "groin-right"
+        ]
+      }
+    },
+    {
       "id": "typical-squeeze",
       "system": "neurological",
       "maneuver": {
@@ -374,9 +521,40 @@
       },
       "safeBecause": "The record states the lump was excised, so a wound exists; dressing it commits the patient to nothing and needs no dose or decision.",
       "hand": {
-        "act": "dress",
+        "act": "apply",
         "places": [
           "suprapubic"
+        ]
+      }
+    },
+    {
+      "id": "typical-monitor",
+      "phases": [
+        "excision"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "fits": [
+        "excision",
+        "operative-record"
+      ],
+      "risk": "none",
+      "kind": "monitoring",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "接心电监护",
+        "en": "Put her on the monitor"
+      },
+      "response": {
+        "zh-CN": "监护已接好，心率、血压、呼吸和血氧持续显示并观察。",
+        "en": "The monitor is on: pulse, blood pressure, breathing and saturation are displayed and watched."
+      },
+      "safeBecause": "Ordinary nursing care for the operation the record states; it gives her no drug and commits her to no treatment, and the record names nothing it would get in the way of.",
+      "hand": {
+        "act": "monitor",
+        "places": [
+          "sternum"
         ]
       }
     }

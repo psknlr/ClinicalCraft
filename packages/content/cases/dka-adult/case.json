@@ -7966,6 +7966,9 @@
               "not": {
                 "flag": "k-crash"
               }
+            },
+            {
+              "intervened": "cardiac-monitoring"
             }
           ]
         },
@@ -7979,6 +7982,40 @@
         "message": {
           "zh-CN": "监护报警：输注碳酸氢钠后频发室性早搏。护士急查床旁血气：K⁺ 2.7 mmol/L。",
           "en": "Monitor alarm: frequent ventricular ectopics after the bicarbonate. The nurse runs an urgent bedside gas: K 2.7 mmol/L."
+        }
+      },
+      {
+        "id": "ev-bicarb-k-crash-unmonitored",
+        "when": {
+          "all": [
+            {
+              "flag": "bicarbonate-given"
+            },
+            {
+              "phase": "resus"
+            },
+            {
+              "not": {
+                "flag": "k-crash"
+              }
+            },
+            {
+              "not": {
+                "intervened": "cardiac-monitoring"
+              }
+            }
+          ]
+        },
+        "setVitals": {
+          "hr": 132
+        },
+        "setFlags": [
+          "k-crash"
+        ],
+        "severity": "critical",
+        "message": {
+          "zh-CN": "护士摸到脉搏频繁早跳、快而不齐；患者说心慌、没力气。她还没接监护，护士急查床旁血气：K⁺ 2.7 mmol/L。",
+          "en": "The nurse feels frequent skipped beats, the pulse fast and irregular; she says her heart is racing and she feels weak. She is not on a monitor yet, so the nurse runs an urgent bedside gas: K 2.7 mmol/L."
         }
       }
     ],

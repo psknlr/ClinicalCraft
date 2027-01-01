@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内，本病例中无变化；但若在评估气道与循环之前给予镇静或施行手术，模型会按本病例自身的风险说明出现气道梗阻与循环衰竭。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range and nothing in this case moves it, except that sedation or an operation before the airway and the circulation have been assessed brings on the airway obstruction and circulatory collapse the case's own harm text describes. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄（8 岁 4 个月）常用值，为合成数据（0 项来自记录，6 项来自常用值）。发作间期各项生命体征均在常用范围内。原报告记录的治疗只有肿物切除，没有任何会改变生命体征的用药记录，也没有记录他做检查时是否用过镇静或麻醉；因此模型中唯一对处置的应答，是前纵隔肿物患儿接受镇静或麻醉后所固有的生理变化：血压一过性下降、轻度气道梗阻致血氧下降（Pearson 与 Tan 2015 综述：此类麻醉中 9%~20% 出现围术期并发症，轻至血压一过性下降或轻度气道梗阻，重至心肺完全塌陷）。若在评估气道与循环之前给予镇静或施行手术，模型会按本病例自身的风险说明出现气道梗阻与循环衰竭，镇静本身的上述变化叠加其上。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age (8 years 4 months), and is synthetic (0 of 6 from the report). Every vital sign is in the usual range. The only treatment the report records is the removal of the mass; it records no drug that would move a vital sign, and does not record whether he was sedated or anaesthetised for any scan. So the model's one answer to a treatment is the physiology that sedation or an anaesthetic carries in a child with an anterior mediastinal mass: a transient fall in blood pressure and a fall in saturation from mild airway obstruction (Pearson and Tan 2015: perioperative complications, from a transient drop in blood pressure or mild airway obstruction to complete cardiopulmonary collapse, occur in 9-20 % of such anaesthetics). Sedation or an operation before the airway and the circulation have been assessed still brings on the airway obstruction and circulatory collapse the case's own harm text describes, with those same changes on top of it. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -14,6 +14,12 @@
       "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years: a systematic review of observational studies. Lancet 2011;377:1011-18",
       "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
       "kind": "reference-range"
+    },
+    {
+      "id": "amm",
+      "title": "Pearson JK, Tan GM. Pediatric anterior mediastinal mass: a review article. Semin Cardiothorac Vasc Anesth 2015;19(3):248-54 (PMID 25814524): perioperative complications, from a transient fall in blood pressure or mild airway obstruction to cardiopulmonary collapse, in 9-20 %",
+      "url": "https://doi.org/10.1177/1089253215578931",
+      "kind": "clinical"
     },
     {
       "id": "model",
@@ -80,7 +86,35 @@
     }
   ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "sedation",
+      "sources": [
+        "amm",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -10.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "delta": -3.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        }
+      ],
+      "says": {
+        "zh-CN": "镇静或麻醉后血压一过性下降、血氧轻度下降，随药效消退恢复；在气道与循环尚未评估时，这些变化叠加在气道梗阻与循环衰竭之上。",
+        "en": "After sedation or an anaesthetic the blood pressure dips and the saturation falls a little, recovering as the drug wears off; before the airway and the circulation have been assessed these changes come on top of the obstruction and collapse."
+      }
+    }
+  ],
   "revealedBy": {},
   "alarms": {
     "hr": {

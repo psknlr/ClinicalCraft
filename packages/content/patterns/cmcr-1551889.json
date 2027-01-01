@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。产后阶段补充一次常规产后查体（生命体征与宫底）。本病例为门诊及产后病房的健康产妇，故不提供静脉输液、留置针或吸氧。异常之处以原记录为准。",
-    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby's condition is found by scan and cannot be felt or heard. An ordinary postnatal check — the observations and the top of the womb — is added for the phase after the birth. She is a well woman in clinic and then on the postnatal ward, so no intravenous fluid, cannula or oxygen is offered. Whatever is abnormal is the record's to say."
+    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。产后阶段补充一次常规产后查体（生命体征与宫底），结膜与双下肢两项也在产后复查——她的贫血和 β 地中海贫血并未因分娩消失，剖宫产后也要查下肢有无肿胀压痛。本病例为门诊及产后病房的健康产妇，故不提供静脉输液、留置针或吸氧。异常之处以原记录为准。",
+    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby's condition is found by scan and cannot be felt or heard. An ordinary postnatal check — the observations and the top of the womb — is added for the phase after the birth, and the conjunctivae and the legs are looked at again there: the anaemia and the beta thalassaemia she reports do not end with the birth, and the legs are checked for swelling and tenderness after a caesarean. She is a well woman in clinic and then on the postnatal ward, so no intravenous fluid, cannula or oxygen is offered. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -85,7 +85,8 @@
       "abnormal": true,
       "phases": [
         "scan",
-        "counselling"
+        "counselling",
+        "newborn"
       ],
       "fits": [
         "anaemia",
@@ -338,9 +339,12 @@
       "abnormal": false,
       "phases": [
         "scan",
-        "counselling"
+        "counselling",
+        "newborn"
       ],
-      "fits": [],
+      "fits": [
+        "birth-record"
+      ],
       "sources": [],
       "hand": {
         "tool": "feel",

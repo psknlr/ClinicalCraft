@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "en": "The report records few examinations, and none of the breathlessness that brought her in. 7 of the ordinary bedside survey are added here, and only for systems the report says nothing about in that phase. Six are normal findings; the seventh follows what the record itself holds — the slow, drawn-out, laboured breath in of the fixed upper-airway obstruction its lung function shows, which is why she is drawn mildly breathless for as long as it holds and no longer at the review, where she says she is not short of breath. No stridor or wheeze is added: the record's own auscultation finds no wheezes or crackles. Whatever is abnormal is the record's to say.",
+    "zh-CN": "原病例记录的查体较少，且没有记录使她就诊的憋气。此处按常规床旁体格检查补充 7 项，只涉及原记录未提及的系统。其中 6 项为正常所见；第 7 项依据原记录本身——肺功能所示固定性上气道阻塞相应的吸气相延长、吸气费力，故在该所见存在的阶段把她画成轻度憋气貌；随访阶段她自述不憋气，故不再如此。不补充喘鸣或干啰音：原记录的听诊未闻及干、湿啰音。异常之处以原记录为准。"
   },
   "sources": [
     {
@@ -32,6 +32,12 @@
       "id": "pivc",
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "kind": "clinical"
+    },
+    {
+      "id": "tba",
+      "title": "Crain MA, Lakhani DA, Balar AB, et al. Tracheobronchial amyloidosis: a case report and review of literature. Radiol Case Rep 2021;16:2399-2403 (PMID 34257768): patients present with the symptoms of a fixed upper-airway obstruction from tracheal stenosis, dyspnoea among them",
+      "url": "https://doi.org/10.1016/j.radcr.2021.05.082",
       "kind": "clinical"
     }
   ],
@@ -61,6 +67,41 @@
         "places": [
           "upper-arm-right",
           "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-breathing",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "观察安静平卧时的呼吸与颈部",
+        "en": "Watch her breathing and her neck while she lies still"
+      },
+      "finding": {
+        "zh-CN": "呼吸频率不快，但吸气相延长、吸气费力可见；能平卧，安静时未见辅助呼吸肌动用。",
+        "en": "Her breathing is not fast, but each breath in is slow, drawn out and visibly laboured; she can lie flat, and the neck muscles are not being used at rest."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "procedure",
+        "treatment"
+      ],
+      "fits": [
+        "presenting",
+        "breathlessness-course",
+        "orthopnoea",
+        "lung-function"
+      ],
+      "sources": [
+        "clinicalmethods",
+        "tba"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "sternum",
+          "neck"
         ]
       }
     },
@@ -211,7 +252,15 @@
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 0.35,
+      "from": [
+        "typical-breathing"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

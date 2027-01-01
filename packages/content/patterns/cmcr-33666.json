@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统：入院时的常规床旁查体与肠鸣音听诊，以及抽搐后复测生命体征（可见体温正常）。异常之处以原记录为准。",
-    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase: the bedside survey and the bowel sounds on admission, and the vital signs again after the fit, which show that she has no temperature. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统：入院时的常规床旁查体与肠鸣音听诊（其中 5 项在住院检查阶段可以复查，仍为同一次住院），以及抽搐后复测生命体征（可见体温正常）。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase: the bedside survey and the bowel sounds on admission, five of which can be repeated through the work-up, when she is the same inpatient, and the vital signs again after the fit, which show that she has no temperature. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -96,7 +96,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -123,7 +124,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -150,7 +152,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -205,7 +208,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -235,7 +239,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
