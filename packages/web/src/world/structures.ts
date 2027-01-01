@@ -33,6 +33,7 @@ import {
   type Side,
   type WallLine,
 } from "./geometry.js";
+import { buildCeiling, buildPanel, ceilingOf, doorLeaf, laminateOf, trimWall } from "./lifelike/rooms.js";
 import { mergeGroup } from "./merge.js";
 import type { Aabb } from "./physics.js";
 import { strings, tx } from "./strings.js";
@@ -71,8 +72,9 @@ export function buildWall(ctx: BuildContext, spec: WallSpec): WallRecord {
   const e = spec.elevation;
   const pieces = segmentWall(wall, height, resolved);
   // visual pieces: V4 1×1 blocks merged per course into tiled boxes (same pixels, far fewer instances)
-  const matOf = (p: { course: string }) => (p.course === "base" ? mats.base : p.course === "top" ? mats.top : mats.body);
+  const matOf = (p: { course: string }) => (p.course === "base" ? mats.base : p.course === "top" && !ctx.lifelike ? mats.top : mats.body);
   for (const p of mergeWallPieces(pieces, matOf)) addBox(ctx, p.key, wall, p.a, p.b, p.y0 + e, p.y1 + e, thickness, 0, true);
+  if (ctx.lifelike) trimWall(ctx, spec);
   // openings
   const ownerName = tx(spec.ownerName, ctx.locale);
   resolved.forEach((o, i) => {
@@ -87,7 +89,7 @@ function buildWindow(ctx: BuildContext, wall: WallLine, o0: ResolvedOpening, thi
   const o = elevation ? { ...o0, y0: o0.y0 + elevation, y1: o0.y1 + elevation } : o0;
   const glass = ctx.lib.has("glass") ? "glass" : mats.body;
   addBox(ctx, glass, wall, o.a, o.b, o.y0, o.y1, Math.min(0.1, thickness));
-  const frame = mats.frame ?? mats.base;
+  const frame = ctx.lifelike ? "ll-frame" : (mats.frame ?? mats.base);
   const ft = 0.1;
   const fd = Math.min(thickness + 0.04, 0.4);
   // The frame sits 2 mm inside the hole and the jambs stop at sill / head: faces that coincided with
@@ -101,7 +103,7 @@ function buildWindow(ctx: BuildContext, wall: WallLine, o0: ResolvedOpening, thi
   if (width >= 2.5) {
     const n = Math.floor(width / 1.5);
     const mid = (o.a + o.b) / 2;
-    const mullion = mats.mullion ?? (ctx.lib.has("wood") ? "wood" : frame);
+    const mullion = ctx.lifelike ? "ll-frame" : mats.mullion ?? (ctx.lib.has("wood") ? "wood" : frame);
     for (let i = 0; i < n; i++) {
       const u = mid + (i - (n - 1) / 2) * 1.5;
       addBox(ctx, mullion, wall, u - 0.04, u + 0.04, o.y0 + ft, o.y1 - ft, Math.min(thickness, 0.3) + 0.02);
@@ -155,7 +157,7 @@ function buildDoor(ctx: BuildContext, wall: WallLine, o: ResolvedOpening, thickn
       const leaf = new Group();
       leaf.position.x = -side * (lw / 2);
       pivot.add(leaf);
-      const parts = [
+      const parts = ctx.lifelike ? doorLeaf(ctx, leaf, lw, h, side, laminateOf(ctx)) : [
         leafMesh(leafMat, 0, h / 2, 0, lw + 0.02, h, 0.15, leaf),
         leafMesh(glassMat, 0, h * 0.617, 0.09, Math.max(0.2, lw - 0.38), h / 2, 0.04, leaf),
         leafMesh(handleMat, -side * Math.max(0.1, lw / 2 - 0.26), h * 0.433, 0.13, 0.1, 0.34, 0.1, leaf),
@@ -294,6 +296,7 @@ export function buildStructures(ctx: BuildContext): WallRecord[] {
       for (const spec of specs) if (!spec.partition && spec.owner === b.id && spec.level === level) walls.push(buildWall(ctx, spec));
       // roof on the building's top level only (rect + 1.5 overhang, 1-unit tiles, skylight holes) at H + .15
       if (level === top) buildRoof(ctx, b, e + H);
+      if (ctx.lifelike) buildCeiling(ctx, b, level, level === top);
       // building sign (V4: front wall, y H − .95, .11 proud of the wall face, width 7) — on the lowest storey
       if (b.sign && level === spans[0]) {
         const text = tx(b.sign.text, ctx.locale);
@@ -327,6 +330,14 @@ export function buildStructures(ctx: BuildContext): WallRecord[] {
     for (const spec of specs) if (spec.partition && spec.owner === r.id) walls.push(buildWall(ctx, spec));
     const rodMat = ctx.lib.has("steel") ? "steel" : "coal";
     for (const l of r.lights ?? []) {
+      if (ctx.lifelike && building && r.kind !== "elevator" && r.kind !== "stairwell") {
+        // under a skylight the panels hang beside the shaft
+        const sky = (building.roof?.skylights ?? []).find((s) => Math.abs(l.x - s.x) < s.w / 2 + 1.3 && Math.abs(l.z - s.z) < s.d / 2 + 0.35);
+        const narrow = sky && Math.min(sky.w, sky.d) <= 3;
+        const spots = !sky ? [[l.x, l.z]] : !narrow ? [[l.x, sky.z - sky.d / 2 - 0.9], [l.x, sky.z + sky.d / 2 + 0.9]] : sky.w > sky.d ? [[l.x, sky.z - sky.d / 2 - 0.45]] : [[sky.x - sky.w / 2 - 0.45, l.z]];
+        for (const [x, z] of spots) buildPanel(ctx, x!, z!, e, bH, level);
+        continue;
+      }
       ctx.batch.add("lamp", l.x, e + bH - 0.27, l.z, 2.4, 0.08, 1.2);
       ctx.lights.push({ x: l.x, y: e + bH - 1.3, z: l.z, color: "#fff2d3", intensity: 13, distance: 11, decay: 2, level });
       if (building) {
@@ -352,7 +363,7 @@ export function buildStructures(ctx: BuildContext): WallRecord[] {
           wallH = building.walls?.height ?? 5;
         }
       }
-      const y = e + Math.min(wallH - 0.65, 3.7);
+      const y = e + (ctx.lifelike ? Math.min(ceilingOf(bH) - 0.3, wallH - 0.65) : Math.min(wallH - 0.65, 3.7));
       const sign = ctx.signs.make(text, Math.min(signWidth(text, 2.4, 3.8), (wlRoom.to - wlRoom.from) * 0.8), r.sign.color ?? undefined);
       const p = wallPoint(wlRoom, wlRoom.centre);
       const inset = -wlRoom.outward * (thick / 2 + 0.07);

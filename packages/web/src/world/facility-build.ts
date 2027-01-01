@@ -14,7 +14,8 @@ import type { BuildContext, ModelRequest } from "./context.js";
 import { buildElevators, type Elevator } from "./elevator.js";
 import { buildPlacements } from "./equipment.js";
 import { WorldLevels } from "./levels.js";
-import { MaterialLibrary, mergeCatalogs, type MergedCatalogs } from "./materials.js";
+import { EXTRA } from "./lifelike/surfaces.js";
+import { MaterialLibrary, mergeCatalogs, normalizeMaterial, type MergedCatalogs } from "./materials.js";
 import { setLiveModel } from "./live.js";
 import { instanceModel, MODEL_SHADOW_MIN, ModelCache, modelUrl, placeModel, shortUrl } from "./models.js";
 import { ColliderGrid, type Aabb } from "./physics.js";
@@ -54,8 +55,9 @@ export interface BuiltFacility {
 export function buildFacility(opts: WorldOptions, stage: Stage, locale: string): BuiltFacility {
   const { facility } = opts;
   const { scene, root } = stage;
-  const merged = mergeCatalogs(opts.catalogs ?? [], facility.materials ?? []);
-  const lib = new MaterialLibrary(merged);
+  const lifelike = opts.look === "lifelike";
+  const merged = mergeCatalogs(opts.catalogs ?? [], [...(facility.materials ?? []), ...(lifelike ? EXTRA.map((m) => normalizeMaterial(m as Parameters<typeof normalizeMaterial>[0])) : [])]);
+  const lib = new MaterialLibrary(merged, lifelike);
   const signs = new SignFactory();
   // Every collider comes from the facility's collision model (@clinicalcraft/world, EMBODIED R2): the
   // static ones are registered here; patients (posture changes) and build-zone blocks (mined/placed)
@@ -130,6 +132,7 @@ export function buildFacility(opts: WorldOptions, stage: Stage, locale: string):
     ownedTextures: [],
     models: opts.models === false ? null : [],
     warnings: [],
+    lifelike,
   };
   // ground uses its own batch (not ray-picked: an analytic plane is used instead)
   const groundBatch = new BoxBatch();

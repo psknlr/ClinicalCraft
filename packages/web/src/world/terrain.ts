@@ -7,6 +7,7 @@ import { Group, InstancedMesh, Matrix4 } from "three";
 import type { BuildContext } from "./context.js";
 import { checkerMaterial, zoneCells } from "./buildzone.js";
 import { greedyRects, rectContains, type Rect } from "./geometry.js";
+import { buildHills, buildTrees } from "./lifelike/scenery.js";
 import { createLcg } from "./textures.js";
 import { UNIT_BOX } from "./voxels.js";
 
@@ -81,7 +82,8 @@ export function buildTerrain(ctx: BuildContext): { clouds: Group } {
   // horizon ring (V4: 50 boulders, r 43 + rnd·9, h 3 + ⌊rnd·7⌋, 7×7)
   const cxw = (f.bounds.minX + f.bounds.maxX) / 2;
   const czw = (f.bounds.minZ + f.bounds.maxZ) / 2;
-  if (terrain.horizon && terrain.horizon.count > 0) {
+  if (ctx.lifelike) buildHills(ctx);
+  else if (terrain.horizon && terrain.horizon.count > 0) {
     const rnd = v4Stream(7103, V4_STREAM_OFFSETS.horizon);
     const n = terrain.horizon.count;
     for (let i = 0; i < n; i++) {
@@ -103,7 +105,8 @@ export function buildTerrain(ctx: BuildContext): { clouds: Group } {
   }
 
   // trees (V4 tt(): trunk blocks + 3 leaf layers 5×5, 5×5, 3×3)
-  for (const t of terrain.trees ?? []) {
+  if (ctx.lifelike) buildTrees(ctx);
+  else for (const t of terrain.trees ?? []) {
     for (let y = 0; y < t.h; y++) ctx.batch.add("wood", t.x, y + 0.5, t.z);
     for (let layer = 0; layer < 3; layer++) {
       const g = layer === 2 ? 1 : 2;
@@ -144,7 +147,7 @@ export function buildTerrain(ctx: BuildContext): { clouds: Group } {
   clouds.name = "clouds";
   const span = Math.max(60, Math.max(f.bounds.maxX - f.bounds.minX, f.bounds.maxZ - f.bounds.minZ) * 0.845);
   const rnd = v4Stream(7103, V4_STREAM_OFFSETS.clouds);
-  const n = terrain.clouds ?? 14;
+  const n = ctx.lifelike ? 0 : (terrain.clouds ?? 14); // (a lifelike sky has its own)
   if (n > 0) {
     // one instanced draw call for all slabs (V4 drew one mesh each)
     const mesh = new InstancedMesh(UNIT_BOX, ctx.lib.get("white"), n);

@@ -211,6 +211,14 @@ export interface WorldOptions {
    * (default "/local-assets/"), `dracoPath` to load DRACO-compressed models; `false` draws voxel parts only.
    */
   models?: { baseUrl?: string; dracoPath?: string } | false;
+  /**
+   * How the hospital is drawn: the V4 voxel world (default), or as real rooms (docs/HOSPITAL.md) — the same walls,
+   * doors, equipment and colliders, with ceilings, skirting, handrails and door frames, surfaces that are what they
+   * stand for, light that falls from the ceiling panels, and a camera's finish.
+   */
+  look?: "voxel" | "lifelike";
+  /** Lifelike: draw it in full however slow the computer (pictures to judge by eye). */
+  full?: boolean;
 }
 
 export interface WorldApi {

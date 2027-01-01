@@ -14,6 +14,7 @@ import {
   type Texture,
 } from "three";
 import type { EquipmentCatalog, EquipmentType, MaterialDef } from "@clinicalcraft/core";
+import { lifelikeMaterial } from "./lifelike/surfaces.js";
 import { createLcg, pixelsToCanvas, texturePixels, V4_SEED, type TexturePattern } from "./textures.js";
 
 /** Atlas grid (tiles per side, 16 px each): 32 → 1024 materials in a 512² texture. */
@@ -71,7 +72,8 @@ export class MaterialLibrary {
   private readonly tints = new Map<string, MeshStandardMaterial>();
   private readonly tiledMats = new Map<string, MeshStandardMaterial>();
 
-  constructor(merged: MergedCatalogs) {
+  /** `lifelike`: every id as the surface it stands for (lifelike/surfaces.ts), with no texture. */
+  constructor(merged: MergedCatalogs, readonly lifelike = false) {
     // One V4 LCG stream across all catalog materials in first-seen order.
     const rnd = createLcg(V4_SEED);
     for (const id of merged.materialOrder) {
@@ -82,6 +84,13 @@ export class MaterialLibrary {
   }
 
   private create(def: MaterialDef, rnd: () => number): MeshStandardMaterial {
+    if (this.lifelike) {
+      const m = lifelikeMaterial(def);
+      m.name = def.id;
+      this.mats.set(def.id, m);
+      this.defs.set(def.id, def);
+      return m;
+    }
     const pixels = texturePixels(def.color, def.pattern as TexturePattern, def.variance, rnd);
     const tex = new CanvasTexture(pixelsToCanvas(pixels));
     tex.magFilter = NearestFilter;
@@ -134,6 +143,8 @@ export class MaterialLibrary {
    * box looks exactly like a row of V4 1×1 blocks.
    */
   tiled(id: string): MeshStandardMaterial {
+    // a lifelike surface is laid out in metres already
+    if (this.lifelike) return this.get(id);
     let m = this.tiledMats.get(id);
     if (m) return m;
     const base = this.get(id);
@@ -170,7 +181,11 @@ export class MaterialLibrary {
     const k = `${id}::${key}`;
     let m = this.tints.get(k);
     if (!m) {
-      m = this.get(id).clone();
+      const base = this.get(id);
+      m = base.clone();
+      // `clone` leaves the surface's shader behind
+      m.onBeforeCompile = base.onBeforeCompile;
+      m.customProgramCacheKey = base.customProgramCacheKey;
       apply(m);
       this.tints.set(k, m);
     }
@@ -194,7 +209,7 @@ export class MaterialLibrary {
    * from an atlas tile, so boxes of many such materials merge into one mesh.
    */
   canAtlas(m: Material | null | undefined): boolean {
-    if (!m || !(m as MeshStandardMaterial).isMeshStandardMaterial || !this.mats.has(m.name) || this.mats.get(m.name) !== m) return false;
+    if (this.lifelike || !m || !(m as MeshStandardMaterial).isMeshStandardMaterial || !this.mats.has(m.name) || this.mats.get(m.name) !== m) return false;
     const d = this.defs.get(m.name);
     return !!d && d.opacity >= 1 && !d.emissive && d.metalness === 0 && Math.abs(d.roughness - 0.93) < 0.05;
   }

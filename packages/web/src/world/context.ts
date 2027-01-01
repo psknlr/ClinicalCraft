@@ -1,7 +1,7 @@
 /**
  * Shared state while building and running a world.
  */
-import type { Box3, Group, Mesh, MeshStandardMaterial, Object3D, PointLight, Scene, Texture } from "three";
+import type { Box3, Group, Mesh, MeshStandardMaterial, Object3D, PointLight, Scene, SpotLight, Texture } from "three";
 import type { EquipmentModel, EquipmentType, FacilityDefinition, VitalsSnapshot } from "@clinicalcraft/core";
 import type { CollisionModel, DoorSpec } from "@clinicalcraft/world";
 import type { InteractionTarget } from "../contracts.js";
@@ -231,7 +231,7 @@ export interface BuildContext {
   targets: Map<string, TargetRecord>;
   doors: DoorRecord[];
   lights: LightCandidate[];
-  realLights: PointLight[];
+  realLights: (PointLight | SpotLight)[];
   screens: ScreenRecord[];
   animated: AnimatedPart[];
   placements: Map<string, PlacementInfo>;
@@ -247,4 +247,6 @@ export interface BuildContext {
   /** Placements to draw with their GLB model (null: models disabled) — their voxel parts go to `fallback` groups. */
   models: ModelRequest[] | null;
   warnings: string[];
+  /** Built as a lifelike hospital (`WorldOptions.look`): the same facility, drawn as real rooms (lifelike/). */
+  lifelike: boolean;
 }

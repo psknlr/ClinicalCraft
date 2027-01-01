@@ -42,7 +42,7 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 const report = {};
 for (const [facility, eyes] of Object.entries(EYES)) {
   if (args.facility && args.facility !== facility) continue;
-  await page.goto(`${base}/world-harness.html?facility=${facility}&patients=all&quality=high&pointer=0&locale=en&look=${look}`, { timeout: 180_000 });
+  await page.goto(`${base}/world-harness.html?facility=${facility}&patients=all&quality=high&pointer=0&locale=en&look=${look}&full=1`, { timeout: 180_000 });
   await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 240_000 });
   await page.evaluate(() => {
     for (const el of document.querySelectorAll("#hud,#bar,#mini,#toast,#issues,#target,#crosshair")) el.style.visibility = "hidden";
@@ -60,14 +60,14 @@ for (const [facility, eyes] of Object.entries(EYES)) {
     const ms = await page.evaluate(async ([x, z, y, yaw, pitch]) => {
       window.__WORLD__.debug.teleport(x, z, y, yaw, pitch);
       const next = () => new Promise((r) => requestAnimationFrame(r));
-      for (let i = 0; i < 4; i++) await next();
+      for (let i = 0; i < 3; i++) await next();
       const t = performance.now();
-      for (let i = 0; i < 2; i++) await next();
-      return Math.round((performance.now() - t) / 2);
+      await next();
+      return Math.round(performance.now() - t);
     }, [x, z, y, yaw, pitch]);
     const file = `${facility.split("-")[0]}-${name}.png`;
     await page.screenshot({ path: path.join(out, file), timeout: 120_000 });
-    report[file] = { ms, draws: await page.evaluate(() => window.__WORLD__.debug.drawCalls?.() ?? null) };
+    report[file] = { ms };
     console.log(file, JSON.stringify(report[file]));
   }
 }

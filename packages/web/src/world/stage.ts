@@ -15,18 +15,27 @@ import {
   HemisphereLight,
   PCFSoftShadowMap,
   PerspectiveCamera,
+  NoToneMapping,
   PointLight,
   SRGBColorSpace,
   Scene,
+  SpotLight,
+  Vector2,
   WebGLRenderer,
   type Material,
   type Mesh,
+  type Texture,
 } from "three";
 import type { FacilityDefinition } from "@clinicalcraft/core";
 import type { WorldSettings } from "../contracts.js";
+import { LEAST_DENSITY, Pacer } from "../laparoscopy/pace.js";
 import type { LightCandidate } from "./context.js";
+import { createFinish, type Finish } from "./lifelike/finish.js";
+import { buildSky, roomReflections } from "./lifelike/scenery.js";
 import { PHYSICS } from "./physics.js";
 import type { VoxelWorld } from "./voxel-world.js";
+
+const SIZE = new Vector2();
 
 /** Render quality: pixel-ratio cap, shadow map size (0 = off) and real PointLight budget (rest stay emissive-only). */
 export const QUALITY = {
@@ -46,6 +55,27 @@ const SHADOW_STEP = 8;
 /** Lights of another level only fill the pool when nothing on the avatar's level is left (multi-level). */
 const OTHER_LEVEL_LIGHT = 60;
 
+/** One picture on the canvas: whose eyes, and which part of it (0–1, from the bottom left). */
+export interface View {
+  camera: PerspectiveCamera;
+  rect: readonly [x: number, y: number, w: number, h: number];
+}
+
+/** How a lifelike hospital is lit indoors and out: the sky's share of the light, and the room's own. */
+const DAY = { inside: { sky: 0.55, room: 0.62 }, outside: { sky: 1.9, room: 0.5 } } as const;
+/** Ceiling panels that throw shadows (the nearest ones). */
+const CASTERS = 3;
+
+/** A computer with no graphics card draws in software: it gets the plain picture at once. */
+function drawsInSoftware(renderer: WebGLRenderer): boolean {
+  try {
+    const gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return /llvmpipe|softpipe|swiftshader|software|mesa offscreen|microsoft basic/i.test(ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "");
+  } catch {
+    return false;
+  }
+}
+
 /** Renderer, scene, camera and sun of one world. */
 export class Stage {
   readonly renderer: WebGLRenderer;
@@ -61,11 +91,19 @@ export class Stage {
   private readonly followShadow: boolean;
   private readonly aimSun: (x: number, z: number) => void;
   private shadowCentre = "";
+  /** What is drawn each frame (one picture, or one for each of two players). */
+  views: View[];
+  /** The lifelike hospital's own (absent in the voxel world). */
+  private readonly life: { finish: Finish; hemi: HemisphereLight; reflections: Texture; pacer: Pacer; density: number; plain: boolean; software: boolean } | null = null;
+  private lastDraw = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     facility: FacilityDefinition,
     quality: WorldSettings["quality"],
+    readonly lifelike = false,
+    /** Draw it in full whatever the computer (pictures to judge by eye). */
+    full = false,
   ) {
     this.quality = quality;
     const q0 = QUALITY[quality] ?? QUALITY.high;
@@ -98,7 +136,9 @@ export class Stage {
     camera.rotation.order = "YXZ";
     scene.add(camera);
     const hemi = env.hemisphere ?? { sky: "#d5f4ff", ground: "#83936c", intensity: 2.6 };
-    scene.add(new HemisphereLight(hemi.sky, hemi.ground, hemi.intensity));
+    const sky = new HemisphereLight(lifelike ? "#eaf1f6" : hemi.sky, lifelike ? "#a7a597" : hemi.ground, lifelike ? DAY.outside.sky : hemi.intensity);
+    scene.add(sky);
+    this.views = [{ camera, rect: [0, 0, 1, 1] }];
 
     const b = facility.bounds;
     const cX = (b.minX + b.maxX) / 2;
@@ -128,6 +168,25 @@ export class Stage {
     // (halves the per-frame draw calls; NPC breathing / head turns do not need new shadows).
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
+
+    if (lifelike) {
+      const software = !full && drawsInSoftware(renderer);
+      const plain = software || quality === "low";
+      const density = software ? Math.max(LEAST_DENSITY, 0.5) : Math.min(dpr, q0.ratio);
+      const reflections = roomReflections(renderer);
+      scene.environment = reflections;
+      scene.environmentIntensity = DAY.outside.room;
+      scene.background = null;
+      scene.add(buildSky(sun.position.clone().sub(sun.target.position)));
+      scene.fog = new Fog("#b9cad6", fogDef.near * 1.2, fogDef.far * 1.5);
+      camera.far = Math.max(camera.far, half * 2 + 60);
+      renderer.toneMappingExposure = 1;
+      sun.color.set("#fff1dc");
+      sun.intensity = 3.1;
+      renderer.setPixelRatio(density);
+      this.life = { finish: createFinish(renderer), hemi: sky, reflections, pacer: new Pacer({ density, plain }), density, plain, software };
+      if (software) sun.shadow.mapSize.set(1024, 1024);
+    }
 
     const root = new Group();
     this.root = root;
@@ -159,13 +218,74 @@ export class Stage {
     this.markShadows();
   }
 
-  /** Fit the renderer and the camera to the canvas. */
+  /** Fit the renderer and the cameras to the canvas. */
   readonly resize = (): void => {
     const [w, h] = this.viewSize();
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    for (const v of this.views) {
+      v.camera.aspect = (w * v.rect[2]) / (h * v.rect[3]);
+      v.camera.updateProjectionMatrix();
+    }
   };
+
+  /** How many ceiling panels throw shadows now. */
+  get casters(): number {
+    return this.life && !this.life.plain && this.quality !== "low" ? CASTERS : 0;
+  }
+
+  /** How it is drawn on this computer now (QA; the page's own settings). */
+  get pace(): { density: number; plain: boolean; software: boolean } | null {
+    return this.life ? { density: this.life.density, plain: this.life.plain, software: this.life.software } : null;
+  }
+
+  /** Indoors the sky gives little light and the walls give theirs back; outdoors it is the other way round. */
+  daylight(inside: boolean, dt: number): void {
+    const life = this.life;
+    if (!life) return;
+    const want = inside ? DAY.inside : DAY.outside, k = Math.min(1, dt * 3);
+    life.hemi.intensity += (want.sky - life.hemi.intensity) * k;
+    this.scene.environmentIntensity += (want.room - this.scene.environmentIntensity) * k;
+  }
+
+  /** Draw every view. `onPlain`: the picture has just been made plainer, for a slow computer. */
+  draw(now: number, onPlain?: () => void): void {
+    const { renderer, scene, life } = this;
+    if (!life) {
+      renderer.render(scene, this.camera);
+      return;
+    }
+    const size = renderer.getDrawingBufferSize(SIZE), k = 1 / renderer.getPixelRatio();
+    const full = !life.plain;
+    renderer.toneMapping = full ? NoToneMapping : ACESFilmicToneMapping;
+    renderer.setScissorTest(this.views.length > 1);
+    for (const v of this.views) {
+      const rect = [Math.round(v.rect[0] * size.x), Math.round(v.rect[1] * size.y), Math.round(v.rect[2] * size.x), Math.round(v.rect[3] * size.y)] as const;
+      renderer.setScissor(rect[0] * k, rect[1] * k, rect[2] * k, rect[3] * k);
+      if (full) life.finish.render(scene, v.camera, rect, renderer.toneMappingExposure, now / 1000);
+      else {
+        renderer.setViewport(rect[0] * k, rect[1] * k, rect[2] * k, rect[3] * k);
+        renderer.render(scene, v.camera);
+      }
+    }
+    renderer.setScissorTest(false);
+    const s = this.lastDraw ? (now - this.lastDraw) / 1000 : 0;
+    this.lastDraw = now;
+    const next = s > 0 && s < 3 ? life.pacer.frame(s) : null;
+    if (!next) return;
+    life.density = next.density;
+    renderer.setPixelRatio(next.density);
+    this.resize();
+    if (next.plain !== life.plain) {
+      life.plain = next.plain;
+      onPlain?.();
+    }
+  }
+
+  /** Free what the lifelike picture holds. */
+  disposeLife(): void {
+    this.life?.finish.dispose();
+    this.life?.reflections.dispose();
+  }
 
   /** Follow a changed quality setting: pixel ratio, shadow map, light pool (`relight`). */
   applyQuality(s: WorldSettings, relight: () => void): void {
@@ -194,6 +314,35 @@ export class Stage {
   }
 }
 
+/** A ceiling panel's light: wide and soft-edged, straight down. */
+function panelLight(cast: boolean): SpotLight {
+  const l = new SpotLight("#ffffff", 0, 15, 1.38, 0.75, 2);
+  l.castShadow = cast;
+  if (cast) {
+    l.shadow.mapSize.set(1024, 1024);
+    l.shadow.bias = -0.0006;
+    l.shadow.normalBias = 0.03;
+    l.shadow.radius = 5;
+    l.shadow.camera.near = 0.15;
+    l.shadow.camera.far = 9;
+  }
+  return l;
+}
+
+function shine(pl: PointLight | SpotLight, l: LightCandidate): void {
+  pl.userData.candidate = l;
+  pl.color.set(l.color);
+  pl.intensity = l.intensity;
+  pl.distance = l.distance;
+  pl.decay = l.decay;
+  pl.position.set(l.x, l.y, l.z);
+  if ((pl as SpotLight).isSpotLight) {
+    const t = (pl as SpotLight).target;
+    t.position.set(l.x, l.y - 1, l.z);
+    t.updateMatrixWorld();
+  }
+}
+
 /**
  * Point lights: a fixed pool (quality budget) of real PointLights is moved to the candidates nearest
  * the player (re-assigned as the player walks); the other fixtures stay emissive-only. A static
@@ -212,8 +361,10 @@ export class LightPool {
     this.lightsAt = { x: px, z: pz, level: here };
     const budget = Math.min(ctx.lights.length, (QUALITY[stage.quality] ?? QUALITY.high).lights);
     // pool size only changes with the quality setting (a different light count recompiles shaders)
+    const casters = Math.min(budget, stage.casters);
+    if (stage.lifelike && ctx.realLights.length && ctx.realLights.filter((l) => l.castShadow).length !== casters) for (const l of ctx.realLights.splice(0)) l.removeFromParent(), l.dispose();
     while (ctx.realLights.length < budget) {
-      const pl = new PointLight();
+      const pl = stage.lifelike ? panelLight(ctx.realLights.length < casters) : new PointLight();
       stage.root.add(pl);
       ctx.realLights.push(pl);
     }
@@ -223,10 +374,27 @@ export class LightPool {
       .sort((p, q) => p.d - q.d)
       .slice(0, budget)
       .map((e) => e.l);
+    if (stage.lifelike) {
+      // the nearest panels throw the shadows; the others keep their place while they stay lit
+      const shading = nearest.slice(0, casters), rest = nearest.slice(casters);
+      let moved = false;
+      for (const [pool, want] of [[ctx.realLights.slice(0, casters), shading], [ctx.realLights.slice(casters), rest]] as const) {
+        const idle = pool.filter((l) => !want.includes(l.userData.candidate as LightCandidate));
+        for (const l of want) {
+          if (pool.some((p) => p.userData.candidate === l)) continue;
+          const pl = idle.pop();
+          if (!pl) break;
+          shine(pl, l);
+          moved ||= pl.castShadow;
+        }
+      }
+      if (moved) stage.markShadows();
+      return;
+    }
     // keep lights that stay selected where they are (no flicker), move the freed ones to the new candidates
     const free: PointLight[] = [];
     const taken = new Set<LightCandidate>();
-    for (const pl of ctx.realLights) {
+    for (const pl of ctx.realLights as PointLight[]) {
       const cur = pl.userData.candidate as LightCandidate | undefined;
       if (cur && nearest.includes(cur) && !taken.has(cur)) taken.add(cur);
       else free.push(pl);

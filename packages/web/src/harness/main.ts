@@ -214,6 +214,7 @@ const world = createWorld({
   catalogs: content.catalogs,
   patients,
   settings: () => settings,
+  ...(q.get("look") === "lifelike" ? { look: "lifelike" as const, full: q.get("full") === "1" } : {}),
   saved: null,
   vitals,
   callbacks: {

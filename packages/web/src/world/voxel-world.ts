@@ -131,7 +131,7 @@ export class VoxelWorld {
     this.S = strings(this.locale);
 
     /* ---------------- renderer / scene (V4 Ld) ---------------- */
-    this.stage = new Stage(canvas, facility, initial.quality ?? "high");
+    this.stage = new Stage(canvas, facility, initial.quality ?? "high", opts.look === "lifelike", opts.full);
 
     /* ---------------- build ---------------- */
     const built = buildFacility(opts, this.stage, this.locale);
@@ -293,6 +293,7 @@ export class VoxelWorld {
     for (const p of particles) p.m.removeFromParent();
     particles.length = 0;
     sun.shadow.dispose(); // shadow-map render target (not released by renderer.dispose)
+    stage.disposeLife();
     lib.dispose();
     signs.dispose();
     // UNIT_BOX / UNIT_PLANE are module-shared: dispatching "dispose" frees this renderer's buffers and

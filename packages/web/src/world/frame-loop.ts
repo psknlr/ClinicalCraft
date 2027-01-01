@@ -132,7 +132,7 @@ export class FrameLoop {
   private readonly frame = (now: number): void => {
     const world = this.world;
     const { stage, ctx, player, levels, locale, callbacks, walkBounds, walkers, overlay, people, clouds } = world;
-    const { camera, renderer, scene } = stage;
+    const { camera } = stage;
     const { tmpV, tmpCam } = this;
     if (world.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
@@ -270,6 +270,7 @@ export class FrameLoop {
       else if (a.anim === "spin") a.mesh.rotation.y = a.base.ry + t * 2.4;
     }
     this.updateScreens(now);
-    renderer.render(scene, camera);
+    stage.daylight(world.culling.buildingAt(camera.position.x, camera.position.z) >= 0, realDt);
+    stage.draw(now, () => world.lights.assign(player.x, player.z, true, player.y));
   };
 }

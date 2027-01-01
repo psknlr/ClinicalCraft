@@ -5,10 +5,6 @@ on:
   push:
     branches: ["wip/hospital-walk"]
 
-concurrency:
-  group: hospital-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -16,6 +12,10 @@ jobs:
   pictures:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        only: ["lobby,street", "ward,ward-bed", "icu,theatre", "resus,consult", "laboratory,ct", "outside,spawn"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -29,14 +29,13 @@ jobs:
           cd packages/web
           (npx vite --port 5199 --strictPort --host 127.0.0.1 > /tmp/vite.log 2>&1 &)
           for i in $(seq 60); do curl -sf http://127.0.0.1:5199/world-harness.html > /dev/null && break; sleep 1; done
-          node scripts/hospital-shots.mjs --out /tmp/shots $(cat scripts/hospital-shots.args 2>/dev/null || true)
+          node scripts/hospital-shots.mjs --out /tmp/shots --look lifelike --size 1100x650 --only "${{ matrix.only }}"
         env:
           CLINICALCRAFT_QA: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots
+          name: shots-${{ strategy.job-index }}
           path: |
             /tmp/shots
-            /tmp/vite.log
           retention-days: 5
