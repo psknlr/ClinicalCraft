@@ -159,7 +159,12 @@ test("a controller walks, finds a patient and works an operation @hospital-opera
   await expect(page.locator(".ho-box.person")).toBeVisible();
   await choose(page, ".ho-box", /^Operate/);
   const frame = page.frameLocator(".ho-operation");
-  await expect(frame.locator("button").first()).toBeVisible({ timeout: 180_000 });
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(5000);
+    console.log(i, page.frames().map((f) => f.url()), wrong, await page.evaluate(() => [document.querySelector(".ho-veil")?.className, document.querySelector(".ho-over")?.innerHTML.slice(0, 300), document.querySelector(".ho-panel")?.textContent?.slice(0, 100), document.querySelector(".ho-toast")?.textContent]));
+    for (const f of page.frames().slice(1)) console.log((await Promise.race([f.evaluate(() => document.body?.innerHTML.slice(0, 400)), new Promise((r) => setTimeout(() => r("busy"), 4000))])) as string);
+  }
+  await expect(frame.locator("button").first()).toBeVisible({ timeout: 100_000 });
   await expect(page.locator(".ho-veil")).not.toHaveClass(/on/, { timeout: 60_000 });
   await page.waitForTimeout(3000);
   await picture(page, "operation");

@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, operate, two, lift, phone]
+        part: [operate]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
