@@ -51,26 +51,29 @@ export function buildPanel(ctx: BuildContext, x: number, z: number, e: number, H
   ctx.lights.push({ x: at.x, y: y - 0.12, z: at.z, color: "#fff3df", intensity: 30, distance: 15, decay: 2, level });
 }
 
-function along(ctx: BuildContext, mat: string, wall: WallLine, a: number, b: number, y0: number, y1: number, thickness: number): void {
-  const p = wallPoint(wall, (a + b) / 2), len = b - a;
-  if (wall.axis === "x") ctx.batch.add(mat, p.x, (y0 + y1) / 2, p.z, len, y1 - y0, thickness);
-  else ctx.batch.add(mat, p.x, (y0 + y1) / 2, p.z, thickness, y1 - y0, len);
+/** A strip along a wall, standing out of both its faces — or, `inside` (−1 or 1: which way in is), only of the one indoors. */
+function along(ctx: BuildContext, mat: string, wall: WallLine, a: number, b: number, y0: number, y1: number, thickness: number, inside = 0): void {
+  const p = wallPoint(wall, (a + b) / 2), len = b - a, t = inside ? thickness / 2 : thickness, off = (inside * thickness) / 4;
+  if (wall.axis === "x") ctx.batch.add(mat, p.x, (y0 + y1) / 2, p.z + off, len, y1 - y0, t);
+  else ctx.batch.add(mat, p.x + off, (y0 + y1) / 2, p.z, t, y1 - y0, len);
 }
 
 /** Skirting and handrail along a wall, a frame round each of its doors and openings. */
 export function trimWall(ctx: BuildContext, spec: WallSpec): void {
   const { wall, thickness, elevation: e, openings } = spec;
+  // nobody holds a rail along the outside of the building
+  const inside = spec.partition ? 0 : -wall.outward;
   for (const p of segmentWall(wall, spec.height, openings)) {
     if (p.y0 > 0.01) continue;
-    along(ctx, "ll-skirting", wall, p.a, p.b, e + 0.01, e + 0.11, thickness + 0.03);
+    along(ctx, "ll-skirting", wall, p.a, p.b, e + 0.01, e + 0.11, thickness + 0.03, inside);
   }
   // the rail stops clear of every doorway and window
   const taken = openings.filter((o) => o.y0 < 1.0).map((o) => [o.a - 0.12, o.b + 0.12] as const).sort((p, q) => p[0] - q[0]);
   let from = wall.from + 0.06;
   const rail = (a: number, b: number): void => {
     if (b - a < 0.5) return;
-    along(ctx, "ll-rail", wall, a, b, e + 0.845, e + 0.965, thickness + 0.1);
-    along(ctx, "ll-trim", wall, a + 0.02, b - 0.02, e + 0.87, e + 0.94, thickness + 0.055);
+    along(ctx, "ll-rail", wall, a, b, e + 0.845, e + 0.965, thickness + 0.1, inside);
+    along(ctx, "ll-trim", wall, a + 0.02, b - 0.02, e + 0.87, e + 0.94, thickness + 0.055, inside);
   };
   for (const [a, b] of taken) {
     rail(from, a);

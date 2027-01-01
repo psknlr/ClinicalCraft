@@ -17,6 +17,8 @@ import { SHOTS } from "./helpers.js";
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary" };
 let server: http.Server, base = "";
+// the page opens in the language of the browser
+test.use({ locale: "en-US" });
 
 test.beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cc-hospital-"));

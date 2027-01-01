@@ -34,6 +34,7 @@ import {
   type WallLine,
 } from "./geometry.js";
 import { buildCeiling, buildPanel, ceilingOf, doorLeaf, laminateOf, trimWall } from "./lifelike/rooms.js";
+import { dressWall } from "./lifelike/walls.js";
 import { mergeGroup } from "./merge.js";
 import type { Aabb } from "./physics.js";
 import { strings, tx } from "./strings.js";
@@ -74,7 +75,10 @@ export function buildWall(ctx: BuildContext, spec: WallSpec): WallRecord {
   // visual pieces: V4 1×1 blocks merged per course into tiled boxes (same pixels, far fewer instances)
   const matOf = (p: { course: string }) => (p.course === "base" ? mats.base : p.course === "top" && !ctx.lifelike ? mats.top : mats.body);
   for (const p of mergeWallPieces(pieces, matOf)) addBox(ctx, p.key, wall, p.a, p.b, p.y0 + e, p.y1 + e, thickness, 0, true);
-  if (ctx.lifelike) trimWall(ctx, spec);
+  if (ctx.lifelike) {
+    trimWall(ctx, spec);
+    dressWall(ctx, spec);
+  }
   // openings
   const ownerName = tx(spec.ownerName, ctx.locale);
   resolved.forEach((o, i) => {
