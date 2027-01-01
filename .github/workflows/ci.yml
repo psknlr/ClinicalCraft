@@ -127,18 +127,26 @@ jobs:
     # so it runs in a job of its own.
     name: operations in a browser
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+      # Case 126's own page is built from the case file, which lives in the SurgeryCraft content pack.
+      # The ref is the branch that holds the mended case; move it to main once that branch is merged.
+      - uses: actions/checkout@v5
+        with:
+          repository: psknlr/surgerycraft
+          ref: claude/case126-review
+          path: surgerycraft
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -w @clinicalcraft/web -- --grep @operations --workers=2
         env:
           CLINICALCRAFT_E2E_CHROMIUM: playwright
+          SURGERYCRAFT_CONTENT: ${{ github.workspace }}/surgerycraft/content
       - uses: actions/upload-artifact@v4
         if: always()
         with:
