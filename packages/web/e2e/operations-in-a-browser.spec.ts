@@ -85,9 +85,17 @@ test("@operations tissue can be taken hold of by hand, and the page shows how ha
   await page.locator("#watch").click();
   // let the demonstration open the wound, then take over with the lump in view
   await expect(page.locator("#stop")).toBeVisible({ timeout: 120_000 });
-  await expect.poll(() => page.locator(".guide .steps i.done").count(), { timeout: 4 * 60_000, intervals: [500] }).toBeGreaterThan(1);
-  await expect(page.locator("#stop")).toBeVisible();
-  await page.locator("#stop").click();
+  // (the page itself presses Stop: a word from out here arrives some steps later, when the lump may be out already)
+  await page.evaluate(() => new Promise<void>((done, fail) => {
+    const until = performance.now() + 4 * 60_000;
+    const look = (): void => {
+      const stop = document.querySelector<HTMLButtonElement>("#stop");
+      if (stop && document.querySelectorAll(".guide .steps i.done").length > 1) return stop.click(), done();
+      if (performance.now() > until) return fail(new Error("the demonstration never opened the wound"));
+      setTimeout(look, 10);
+    };
+    look();
+  }));
   await expect(page.locator("#stop")).toHaveCount(0);
   await frames(page, 6);
 
@@ -103,7 +111,8 @@ test("@operations tissue can be taken hold of by hand, and the page shows how ha
   const box = (await page.locator(".stage-canvas").boundingBox())!;
   let grip: [number, number] | null = null;
   let held = "";
-  for (let y = 0.28; y < 0.8; y += 0.065)
+  // once the lump is found there is nothing more to look for, and each step costs a frame: the sweep is coarse
+  for (let y = 0.28; y < 0.8 && !/lump/i.test(held); y += 0.065)
     for (let x = 0.22; x < 0.82; x += 0.055) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
       await frames(page);
