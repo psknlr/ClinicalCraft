@@ -53,6 +53,7 @@ import { Cover, type CoverRegion } from "./cover.js";
 import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { grasps, Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
+import { entryOver, inSight, onFloor, planOpenField, skinLid, type OpenField } from "./open-field.js";
 import { fbm3, noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
@@ -212,8 +213,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const tubeMeshes = new Map<string, { mesh: Mesh; clips: Mesh[]; curve: ReturnType<typeof centreline>; spec: TubeSpec; divided: boolean; clipCount: number; kind: string; radius: number }>();
   const labelEls = new Map<string, { el: HTMLButtonElement; at: number }>();
   const toolset = new Map<string, Tool>();
-  /** An open field's wounds and the plane of its skin, for keeping the instruments where they can be seen. */
-  let openField: { skin: Vector3; out: Vector3; wounds: { at: Vector3; cut: number; stretch: number; along: Vector3 }[] } | null = null;
+  /** How the open field is laid out, for keeping the instruments where the surgeon can see them. */
+  let openField: OpenField | null = null;
   const grabs = new Map<string, Grab>();
   let preview: { organ: string; port: string; until: number } | null = null;
 
@@ -314,6 +315,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   }
 
   function buildField(sp: LapSceneSpec): void {
+    openField = null;
     clearStatics();
     const sight: Sight = { from: home.port, to: home.target, down: field.uDown.value };
     const node = (id: string): Object3D | undefined => {
@@ -378,14 +380,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
      * In an open operation the skin lies at a known height over the target: nothing of the body may be drawn
      * above it, or tissue appears to spill out of the wound and over the skin beside it.
      */
-    const skinOutAt = ((): number => {
-      const dir = home.port.clone().sub(target).normalize();
-      const spots = (sp.regions ?? []).map((r) => ({ at: v3(r.centre), radius: r.radius }));
-      const widest = Math.max(0.02, ...spots.map((x) => x.radius));
-      const over = Math.max(0, ...sp.organs.flatMap((o) => o.points.map((p) => o.radius - target.clone().sub(v3(p)).dot(dir))));
-      // the skin is always the lid: it lies over the deepest and the highest of what the wound holds
-      return Math.max(0.008, widest * 0.45, over + 0.004);
-    })();
+    const skinOutAt = skinLid(sp, target, home.port.clone().sub(target).normalize());
 
     const livers: BufferGeometry[] = [];
     for (const o of sp.organs) {
@@ -431,61 +426,15 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
        * floor and the drapes. An operation can have more than one (a fasciotomy has two), so the regions are
        * gathered into clusters that lie together, and each cluster gets a wound of its own.
        */
-      const out = home.port.clone().sub(target).normalize();
-      const spots = (sp.regions ?? []).map((r) => ({ at: v3(r.centre), radius: r.radius }));
-      if (!spots.length) spots.push({ at: target.clone(), radius: 0.025 });
-      const clusters: { at: Vector3; radius: number }[] = [];
-      for (const spot of spots) {
-        const near = clusters.find((c) => c.at.distanceTo(spot.at) < Math.max(c.radius, spot.radius) * 2.2);
-        if (near) {
-          near.at.lerp(spot.at, 0.5);
-          near.radius = Math.max(near.radius, spot.radius);
-        } else clusters.push({ at: spot.at.clone(), radius: spot.radius });
-      }
-      const axisPre = new Vector3(0, 1, 0).cross(out).normalize();
-      const boundPre = Math.max(...clusters.map((c) => c.at.distanceTo(target) + c.radius));
-      const biggestPre = Math.max(0.02, ...clusters.map((c) => c.radius));
-      const skinOut = Math.max(boundPre * 1.45, biggestPre * 3.2);
-      // how round the part of the body is, across the line of the cuts: the wounds must stay on top of it
-      const curve = Math.max(boundPre * 1.9, skinOut * 1.1);
-      const below = sp.organs.flatMap((o) => o.points.map((p) => ({ at: v3(p), depth: target.clone().sub(v3(p)).dot(out), r: o.radius })));
-      // the skin lies this far above the target: the same height the organs were clipped to
-      const high = skinOutAt;
-      const wounds: { at: Vector3; cut: number; stretch: number; along: Vector3 }[] = [];
-      for (const c of clusters) {
-        const wide = Math.max(0.02, c.radius);
-        const mine = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.depth);
-        const up = Math.max(0.008, wide * 0.45);
-        const down = Math.min(wide, Math.max(0.005, ...mine.map((d) => d + 0.006)));
-        // how long the cut is: the spread of what this wound holds, across the line of sight
-        const axis = new Vector3(0, 1, 0).cross(out).normalize();
-        const along = out.clone().cross(axis).normalize();
-        const mineAt = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.at);
-        const reach = (dir: Vector3): number => Math.max(wide * 0.5, ...mineAt.map((p) => Math.abs(p.clone().sub(c.at).dot(dir))));
-        /*
-         * A cut is long and narrow, and it has to lay bare everything the surgeon works on: anything that
-         * stays under skin is worked on blind, and an instrument reaching it is drawn in two halves, its
-         * shaft above the skin and its working end hidden. So the cut is as wide as what the wound holds.
-         */
-        // the incision runs the long way of what the wound holds, and gapes the short way
-        const lengthwise = reach(along) >= reach(axis) ? along : axis;
-        const crosswise = reach(along) >= reach(axis) ? axis : along;
-        const cut = Math.min(wide * 0.95, Math.max(wide * 0.45, reach(crosswise) * 0.95 + 0.0015));
-        const stretch = Math.min(4.5, Math.max(1.4, (reach(lengthwise) * 0.95 + wide * 0.25) / cut));
-        /*
-         * The body is round, so a wound away from the middle sits lower. The cut edge has to start exactly
-         * where the skin is, or the picture opens onto nothing at the rim: the wound is built from the skin
-         * plane down to the deepest tissue under it.
-         */
-        const sink = roll(curve, c.at.clone().sub(target).dot(axisPre));
-        const rim = c.at.clone().addScaledVector(out, high - c.at.clone().sub(target).dot(out) - sink);
+      const plan = planOpenField(sp)!;
+      const { out, axis: axisPre, skinOut, curve, high, wounds } = plan;
+      openField = plan;
+      for (const w of wounds)
         if (!sp.stitched) {
-          const wound = openWound(rim, out, cut, 0.0004, high - sink + down, stretch, lengthwise);
+          const wound = openWound(w.at, out, w.cut, 0.0004, high - w.sink + w.down, w.stretch, w.along);
           solid(wound.edge, tissue("fat"), statics);
           solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
         }
-        wounds.push({ at: rim, cut, stretch, along: lengthwise.clone() });
-      }
       /*
        * One sheet of skin for the whole field, with an opening for each wound. The sheet is cut flat and then
        * turned to face the surgeon, so each opening is placed and turned in the sheet's own two directions,
@@ -500,7 +449,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         return { u: d.dot(EX), v: -d.dot(EZ), ru: w.cut, rv: w.cut * w.stretch, turn: Math.atan2(-w.along.dot(EX), -w.along.dot(EZ)) };
       });
       // skin well past the wounds, so the drapes lie at the edge of the picture and not round the wound itself
-      const biggest = biggestPre;
       const skin = solid(
         skinSheet(target.clone().addScaledVector(out, high), out, skinOut, holes, curve),
         // prepped skin is matte: a wet sheen on it reads as a speck of something lying there
@@ -565,7 +513,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           mesh.castShadow = false;
         }
       }
-      openField = { skin: target.clone().addScaledVector(out, high), out: out.clone(), wounds: wounds.map((w) => ({ at: w.at.clone(), cut: w.cut, stretch: w.stretch, along: w.along.clone() })) };
       const drape = solid(drapeRing(target.clone().addScaledVector(out, high * 0.9), out, skinOut * 0.99, curve), drapeMat, statics);
       drape.castShadow = false;
     } else {
@@ -769,36 +716,6 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
    * working in, so that it passes through the cut. A hand standing out to the side would have its shaft buried
    * under the skin, and the learner would see a handle and a tip with nothing between them.
    */
-  /** Is this point in the mouth of a wound, or above the skin, where the surgeon can see it? */
-  function inSight(p: Vector3): boolean {
-    if (!openField) return true;
-    const { skin, out, wounds } = openField;
-    if (p.clone().sub(skin).dot(out) > -0.001) return true;
-    return wounds.some((w) => {
-      const d = p.clone().sub(w.at);
-      d.addScaledVector(out, -d.dot(out));
-      const along = w.along.clone().normalize();
-      const across = along.clone().cross(out).normalize();
-      const u = d.dot(across) / (w.cut * 1.25), v = d.dot(along) / (w.cut * w.stretch * 1.25);
-      return u * u + v * v <= 1;
-    });
-  }
-
-  function overWound(tip: Vector3, station: Vector3): Vector3 {
-    const out = openField ? openField.out.clone() : home.port.clone().sub(home.target).normalize();
-    const side = station.clone().sub(tip);
-    side.addScaledVector(out, -side.dot(out));
-    if (side.lengthSq() < 1e-8) side.set(1, 0, 0).addScaledVector(out, -out.x);
-    side.normalize();
-    /*
-     * How far round to the side the hand is: a wide wound takes an instrument at a working angle, a narrow
-     * one has to be entered steeply or the shaft would cross the skin beside the opening and be buried.
-     */
-    const near = openField?.wounds.reduce((a, b) => (b.at.distanceTo(tip) < a.at.distanceTo(tip) ? b : a));
-    const lean = Math.min(0.075, Math.max(0.018, (near?.cut ?? 0.01) * 2));
-    return tip.clone().addScaledVector(out, 0.1).addScaledVector(side, lean);
-  }
-
   function syncTools(sp: LapSceneSpec): void {
     const seen = new Set(sp.shafts.map((s) => s.port));
     for (const [port, t] of toolset)
@@ -819,7 +736,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         root.add(m.group, shaft);
         tools.add(root);
         const station = v3(s.from);
-        const port = sp.open ? overWound(to, station) : station.clone();
+        const port = openField ? entryOver(openField, to, station) : station.clone();
         const from = clearLine(port, to, s.instrument === "grasper");
         // it comes in along its own axis
         const rest = to.clone().lerp(from, 0.2);
@@ -839,10 +756,23 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         t.goal.addScaledVector(view.dir, 0.0015);
         t.open += (0 - t.open) * ease(14, dt);
       }
+      if (openField) {
+        t.goal.copy(onFloor(openField, t.goal));
+        /*
+         * A working end buried in the tissue it is holding cannot be seen: only a corner of it shows, and
+         * the instrument reads as a loose piece. It is drawn resting on the surface instead, where the
+         * hand that holds it would be working.
+         */
+        const back = tmpB.copy(t.port).sub(t.goal);
+        if (back.lengthSq() > 1e-9) {
+          back.normalize();
+          for (let k = 0; k < 16 && insideSolid(t.goal); k++) t.goal.addScaledVector(back, 0.0022);
+        }
+      }
       if (t.checked.distanceTo(t.goal) > 0.006) {
         t.checked.copy(t.goal);
         // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
-        if (spec?.open) t.port.copy(overWound(t.goal, t.station));
+        if (openField) t.port.copy(entryOver(openField, t.goal, t.station));
         t.fromGoal.copy(clearLine(t.port, t.goal, t.id === "grasper"));
       }
       t.from.lerp(t.fromGoal, ease(6, dt));
@@ -851,13 +781,13 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       const back = tmpA.copy(t.from).sub(t.tip);
       aim(t.root, tmpB.copy(back).negate(), view.up);
       // a hand instrument is held near its tip, but far enough back that the hand is clear of the skin
-      const drawn = spec?.open ? Math.min(back.length(), 0.085) : back.length();
+      const drawn = spec?.open ? Math.max(0.16, back.length()) : back.length();
       t.shaft.position.z = -t.model.neck - Math.max(0.01, drawn);
       t.shaft.scale.z = Math.max(0.01, drawn);
       t.model.setOpen(t.open);
       t.model.setHeat(t.heat);
       // an instrument whose tip is under the skin and not in a wound would be drawn in two halves: it is put away
-      t.root.visible = !spec?.open || inSight(t.tip);
+      t.root.visible = !openField || inSight(openField, t.tip);
     }
   }
 
