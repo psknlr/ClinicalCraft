@@ -54,6 +54,7 @@ import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { grasps, Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
 import { entryOver, inSight, onFloor, planOpenField, skinLid, type OpenField } from "./open-field.js";
+import { TISSUE, paintFor, specimenTissue } from "./looks.js";
 import { fbm3, noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
@@ -90,13 +91,6 @@ const smooth = (a: number, b: number, x: number): number => {
 };
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 
-const TISSUE: Record<LapSceneSpec["organs"][number]["tint"], TissueKind> = { liver: "liver", gallbladder: "gallbladder", bowel: "bowel", stomach: "bowel", plate: "plate", ligament: "fat", tissue: "fat", muscle: "wall", fascia: "plate", gland: "gallbladder" };
-/** A colour over the tissue's own, where the case names what the tissue is. */
-const LOOK_TINT: Partial<Record<LapSceneSpec["organs"][number]["tint"], readonly [number, number, number]>> = {
-  muscle: [1.05, 0.52, 0.46],
-  fascia: [1.02, 0.98, 0.92],
-  gland: [1.0, 0.92, 0.86],
-};
 
 interface Tool {
   id: string;
@@ -347,6 +341,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     if (gb && body) {
       const axis = body.points.map((p) => v3(p).sub(v3(body.offset)));
       if (axis.length > 1 && node(body.mesh ?? body.id)) gb = healed(gb, axis, 0.0036);
+      // a sheet that is being taken out is still a sheet: flattened, as the layers round it are
+      if (sp.open && (body.tint === "plate" || body.tint === "fascia")) flatten(gb, sight.to.clone().sub(sight.from).normalize(), 0.34);
       relief(gb, 60, 0.0007, 2);
     }
     const nearSpecimen = gb ? nearestTo(gb, 0.012) : null;
@@ -402,19 +398,20 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         if (sp.open) flatten(g, sight.to.clone().sub(sight.from).normalize(), 0.34);
         relief(g, 50, 0.0008, 2);
         fieldAttribute(g, () => [0.02, -1, 0]);
-        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...(o.dead ? { tint: [0.1, 0.11, 0.1] as const, dull: true } : LOOK_TINT[o.tint] ? { tint: LOOK_TINT[o.tint]! } : {}) }), statics));
+        organMeshes.set(o.id, solid(g, tissue("plate", { attributes: true, ...paintFor(o) }), statics));
       }
       else {
         const hollow = o.tint === "stomach" || o.tint === "bowel";
         if (hollow) settle(g, sight, o.tint === "stomach" ? 0.033 : 0.027, o.tint === "stomach" ? 0.5 : 0.2);
         relief(g, 55, hollow ? 0.0016 : 0.001, 3);
         fieldAttribute(g, () => [0.04, -1, 0]);
-        const paint = o.dead ? ([0.1, 0.11, 0.1] as const) : LOOK_TINT[o.tint];
-        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...(paint ? { tint: paint, dull: true } : {}) }), statics));
+        organMeshes.set(o.id, solid(g, tissue(TISSUE[o.tint], { attributes: true, ...paintFor(o, true) }), statics));
       }
     }
     if (gb && body) {
-      const m = tissue("gallbladder", { attributes: true });
+      // what is taken out is painted like anything else: dead tissue stays dead until it leaves the wound
+      const look = specimenTissue(body);
+      const m = tissue(look.kind, { attributes: true, ...(look.tint ? { tint: look.tint } : {}), ...(look.dull ? { dull: true } : {}) });
       fieldAttribute(gb, (p) => [1, along(p), 0]);
       const mesh = solid(gb, m, statics);
       organMeshes.set(body.id, mesh);
@@ -758,23 +755,24 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         t.goal.addScaledVector(view.dir, 0.0015);
         t.open += (0 - t.open) * ease(14, dt);
       }
-      if (openField) {
-        t.goal.copy(onFloor(openField, t.goal));
-        /*
-         * A working end buried in the tissue it is holding cannot be seen: only a corner of it shows, and
-         * the instrument reads as a loose piece. It is drawn resting on the surface instead, where the
-         * hand that holds it would be working.
-         */
-        const back = tmpB.copy(t.port).sub(t.goal);
-        if (back.lengthSq() > 1e-9) {
-          back.normalize();
-          for (let k = 0; k < 16 && insideSolid(t.goal); k++) t.goal.addScaledVector(back, 0.0022);
-        }
-      }
+      if (openField) t.goal.copy(onFloor(openField, t.goal));
       if (t.checked.distanceTo(t.goal) > 0.006) {
         t.checked.copy(t.goal);
-        // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
-        if (openField) t.port.copy(entryOver(openField, t.goal, t.station));
+        if (openField) {
+          /*
+           * A working end buried in the tissue it is holding cannot be seen: only a corner of it shows, and
+           * the instrument reads as a loose piece. It is drawn resting on the surface instead, where the
+           * hand that holds it would be working. Worked out when the tip moves, not every frame: finding
+           * the way in walks the shaft, and that is too much to do sixty times a second.
+           */
+          const back = tmpB.copy(t.port).sub(t.goal);
+          if (back.lengthSq() > 1e-9) {
+            back.normalize();
+            for (let k = 0; k < 16 && insideSolid(t.goal); k++) t.goal.addScaledVector(back, 0.0022);
+          }
+          // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
+          t.port.copy(entryOver(openField, t.goal, t.station));
+        }
         t.fromGoal.copy(clearLine(t.port, t.goal, t.id === "grasper"));
       }
       t.from.lerp(t.fromGoal, ease(6, dt));

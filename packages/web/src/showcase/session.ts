@@ -113,6 +113,21 @@ export function stageOf(def: ProcedureDefinition, v: FieldView): Stage {
   return "divide";
 }
 
+/** Which words the guide has for a stage: an open operation has no port and no gallbladder, and may end with its wound open. */
+export function stageWords(def: ProcedureDefinition, stage: Stage): Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" {
+  if (stage === "close" && def.wound === "left-open") return "leaveOpen";
+  if (def.approach === "open" && stage === "bag") return "bagOpen";
+  if (def.approach === "open" && stage === "out") return "outOpen";
+  if (def.approach === "open" && stage === "close") return "closeOpen";
+  return stage;
+}
+
+/** What the operation takes out, by its own name, as it stands inside a sentence. */
+export function specimenName(def: ProcedureDefinition, locale: string): string {
+  const st = def.anatomy.find((x) => x.id === def.specimen);
+  return st ? t(st.name, locale).replace(/^The /, "the ") : "";
+}
+
 export interface Review {
   /** The last safety pause: each criterion as claimed and as the field truly was; null: none recorded. */
   view: { name: LocalizedText; achieved: boolean; criteria: { name: LocalizedText; held: boolean }[] } | null;
