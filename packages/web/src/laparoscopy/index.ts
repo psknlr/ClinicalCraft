@@ -756,23 +756,24 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         t.goal.addScaledVector(view.dir, 0.0015);
         t.open += (0 - t.open) * ease(14, dt);
       }
-      if (openField) {
-        t.goal.copy(onFloor(openField, t.goal));
-        /*
-         * A working end buried in the tissue it is holding cannot be seen: only a corner of it shows, and
-         * the instrument reads as a loose piece. It is drawn resting on the surface instead, where the
-         * hand that holds it would be working.
-         */
-        const back = tmpB.copy(t.port).sub(t.goal);
-        if (back.lengthSq() > 1e-9) {
-          back.normalize();
-          for (let k = 0; k < 16 && insideSolid(t.goal); k++) t.goal.addScaledVector(back, 0.0022);
-        }
-      }
+      if (openField) t.goal.copy(onFloor(openField, t.goal));
       if (t.checked.distanceTo(t.goal) > 0.006) {
         t.checked.copy(t.goal);
-        // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
-        if (openField) t.port.copy(entryOver(openField, t.goal, t.station));
+        if (openField) {
+          /*
+           * A working end buried in the tissue it is holding cannot be seen: only a corner of it shows, and
+           * the instrument reads as a loose piece. It is drawn resting on the surface instead, where the
+           * hand that holds it would be working. Worked out when the tip moves, not every frame: finding
+           * the way in walks the shaft, and that is too much to do sixty times a second.
+           */
+          const back = tmpB.copy(t.port).sub(t.goal);
+          if (back.lengthSq() > 1e-9) {
+            back.normalize();
+            for (let k = 0; k < 16 && insideSolid(t.goal); k++) t.goal.addScaledVector(back, 0.0022);
+          }
+          // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
+          t.port.copy(entryOver(openField, t.goal, t.station));
+        }
         t.fromGoal.copy(clearLine(t.port, t.goal, t.id === "grasper"));
       }
       t.from.lerp(t.fromGoal, ease(6, dt));
