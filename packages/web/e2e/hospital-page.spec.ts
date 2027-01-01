@@ -51,6 +51,24 @@ const picture = async (page: Page, name: string): Promise<number> => {
   return (await page.screenshot({ path: path.join(SHOTS, `hospital-${name}.png`), timeout: 120_000 })).length;
 };
 
+/** The window on screen lies inside the picture, its main button can be seen without scrolling, and no control sits on another. */
+const misplaced = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const out: string[] = [], box = document.querySelector<HTMLElement>(".ho-box"), rect = (e: Element) => e.getBoundingClientRect();
+    if (box) {
+      const r = rect(box);
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`window ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
+      const m = box.querySelector(".big") ?? box.querySelector(".main");
+      if (m && (rect(m).bottom > Math.min(innerHeight, r.bottom) || rect(m).top < r.top)) out.push(`main button ${Math.round(rect(m).top)}–${Math.round(rect(m).bottom)}`);
+      if (box.scrollWidth > box.clientWidth + 1) out.push("too wide");
+    }
+    const all = [...document.querySelectorAll<HTMLElement>(box ? ".ho-box button, .ho-box input" : ".ho-hud button, .ho-stick")].map((e) => ({ e, r: rect(e) })).filter((x) => x.r.width && x.r.height);
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+      if (a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1) out.push(`${a.e.textContent} on ${b.e.textContent}`);
+    }));
+    return out;
+  });
+
 async function open(page: Page, pads = 0): Promise<string[]> {
   const wrong: string[] = [];
   page.on("pageerror", (e) => wrong.push(String(e)));
@@ -99,6 +117,7 @@ test("someone walks to a patient, examines them and walks on @hospital-walk", as
   const wrong = await open(page);
   console.log(`hospital page: ready ${await page.evaluate(() => (window as unknown as Win).CC_HOSPITAL!.readyAfter)} ms after its program started`);
   await picture(page, "welcome");
+  expect(await misplaced(page)).toEqual([]);
   await walkIn(page);
   const a = await at(page);
   await page.keyboard.down("KeyW");
@@ -116,6 +135,7 @@ test("someone walks to a patient, examines them and walks on @hospital-walk", as
 
   await page.keyboard.press("KeyP");
   await expect(page.locator(".ho-box.patients li")).toHaveCount(87);
+  expect(await misplaced(page)).toEqual([]);
   await page.locator(".ho-box.patients input").fill("lump");
   expect(await page.locator(".ho-box.patients li").count()).toBeLessThan(87);
   await page.keyboard.press("Escape");
@@ -220,6 +240,7 @@ test.describe("on a phone", () => {
   test("everything fits, and a thumb walks @hospital-phone", async ({ page }) => {
     const wrong = await open(page);
     await picture(page, "phone-welcome");
+    expect(await misplaced(page)).toEqual([]);
     await page.locator(".ho-box .big").scrollIntoViewIfNeeded();
     await walkIn(page);
     await expect(page.locator(".ho-stick")).toBeVisible();
@@ -232,6 +253,7 @@ test.describe("on a phone", () => {
     await goTo(page, await bed(page, "plain"));
     await expect(page.locator(".ho-prompt button").first()).toBeVisible({ timeout: 60_000 });
     await picture(page, "phone-bed");
+    expect(await misplaced(page)).toEqual([]);
     const out = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".ho-hud button, .ho-stick")].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1); }).map((e) => e.textContent));
     expect(out).toEqual([]);
     await page.locator(".ho-prompt button").first().tap();

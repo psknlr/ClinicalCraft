@@ -51,15 +51,12 @@ export const TEXT = {
   youAreHere: w("您在这里", "You are here"),
   equipment: w("怎么用", "How it is used"),
   staffAsk: w("看患者名单", "Show the patients"),
-  choose: w("选择医院", "Choose a hospital"),
   player2: w("玩家 2 已加入。按菜单键可以离开。", "Player 2 has joined. The menu button leaves."),
   player2Pad: w("手柄归玩家 2，键盘和鼠标归玩家 1。", "The controller is player 2. The keyboard and mouse are player 1."),
   player2None: w("再接一个手柄，第二位玩家才能走动。", "Plug in a controller for the second player."),
   padOn: w("手柄已连接：左摇杆走，右摇杆看，A 使用，Y 患者名单。", "Controller on: left stick walks, right stick looks, A uses, Y lists the patients."),
   padJoin: w("第二个手柄已连接：在它上面按 A 加入。", "Second controller on: press A on it to join."),
-  padsBlocked: w("这个浏览器不让网页读取手柄。", "This browser doesn't let the page read game controllers."),
   restart: w("从头开始这位患者", "Start this patient again"),
-  slow: w("画面已调简单，走得更顺。", "The picture is now simpler, so walking stays smooth."),
   minutes: w("约 {n} 分钟", "about {n} min"),
 } as const;
 

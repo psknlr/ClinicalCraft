@@ -36,7 +36,7 @@ const SURFACES: Readonly<Record<string, Surface>> = {
   "tile-blue": { kind: "vinyl", color: "#9db9c4", rough: 0.26 },
   "tile-white": { kind: "tile", color: "#d9d9d3", rough: 0.24 },
   roof: { kind: "roof", color: "#7f8785", rough: 0.9 },
-  grass: { kind: "grass", color: "#5d7a40", rough: 0.98 },
+  grass: { kind: "grass", color: "#5f7549", rough: 0.98 },
   dirt: { kind: "asphalt", color: "#7b6047", rough: 1 },
   sand: { kind: "asphalt", color: "#cbb68a", rough: 1 },
   path: { kind: "paving", color: "#c2bcae", rough: 0.86 },
@@ -57,7 +57,7 @@ const SURFACES: Readonly<Record<string, Surface>> = {
   black: { kind: "plain", color: "#1d2123", rough: 0.35 },
   glass: { kind: "plain", color: "#cfe3e2", rough: 0.04, opacity: 0.16 },
   "lead-glass": { kind: "plain", color: "#b7cfc6", rough: 0.05, opacity: 0.24 },
-  water: { kind: "plain", color: "#4f7c86", rough: 0.06, opacity: 0.86 },
+  water: { kind: "plain", color: "#35545a", rough: 0.05, opacity: 0.93 },
 };
 
 /** Materials only the lifelike hospital has: what a voxel world leaves out of a room. */
@@ -76,10 +76,17 @@ const EXTRA_KIND: Readonly<Record<string, SurfaceKind>> = { "ll-ceiling": "ceili
 const VERTEX_HEAD = /* glsl */ `
 varying vec3 vLifePos;
 varying vec3 vLifeNormal;
+#ifdef LIFE_MANY
+attribute vec4 lifeMade;
+varying vec4 vLifeMade;
+#endif
 #include <common>`;
 const VERTEX_BODY = /* glsl */ `
 #include <begin_vertex>
 {
+#ifdef LIFE_MANY
+  vLifeMade = lifeMade;
+#endif
   vec4 lifeP = vec4( transformed, 1.0 );
   vec3 lifeN = objectNormal;
 #ifdef USE_INSTANCING
@@ -99,7 +106,12 @@ const VERTEX_BODY = /* glsl */ `
 const FRAGMENT_HEAD = /* glsl */ `
 varying vec3 vLifePos;
 varying vec3 vLifeNormal;
+#ifdef LIFE_MANY
+varying vec4 vLifeMade;
+#define uKind int( vLifeMade.z + 0.5 )
+#else
 uniform int uKind;
+#endif
 float lifeHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 float lifeNoise( vec2 p ) {
   vec2 i = floor( p ), f = fract( p );
@@ -201,16 +213,24 @@ void lifeSurface() {
   }
 }`;
 
-/** Give a material the lifelike surface `kind` (`local`: it belongs to something that moves, so its grain moves with it). */
-export function dress(m: MeshStandardMaterial, kind: SurfaceKind, local = false): void {
-  const uKind = { value: KIND[kind] };
+/**
+ * Give a material the lifelike surface `kind` (`local`: it belongs to something that moves, so its grain moves with
+ * it). `"many"`: each vertex says what it is made of — attribute `lifeMade`: roughness, metalness, kind, and how much
+ * of its colour it gives off as light — so a whole piece of equipment is one draw.
+ */
+export function dress(m: MeshStandardMaterial, kind: SurfaceKind | "many", local = false): void {
+  const many = kind === "many", uKind = { value: many ? 0 : KIND[kind] }, head = `${local ? "#define LIFE_LOCAL\n" : ""}${many ? "#define LIFE_MANY\n" : ""}`;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uKind = uKind;
-    shader.vertexShader = (local ? "#define LIFE_LOCAL\n" : "") + shader.vertexShader.replace("#include <common>", VERTEX_HEAD).replace("#include <begin_vertex>", VERTEX_BODY);
-    shader.fragmentShader = shader.fragmentShader
+    shader.vertexShader = head + shader.vertexShader.replace("#include <common>", VERTEX_HEAD).replace("#include <begin_vertex>", VERTEX_BODY);
+    shader.fragmentShader = head + shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${FRAGMENT_HEAD}`)
       .replace("#include <map_fragment>", "#include <map_fragment>\nlifeSurface();\ndiffuseColor.rgb *= lifeColour;")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + lifeRough, 0.04, 1.0 );")
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+${many ? "roughnessFactor = vLifeMade.x;" : ""}
+roughnessFactor = clamp( roughnessFactor + lifeRough, 0.04, 1.0 );`)
+      .replace("#include <metalnessmap_fragment>", many ? "#include <metalnessmap_fragment>\nmetalnessFactor = vLifeMade.y;" : "#include <metalnessmap_fragment>")
+      .replace("#include <emissivemap_fragment>", many ? "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLifeMade.w;" : "#include <emissivemap_fragment>")
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
@@ -224,7 +244,15 @@ if ( uKind != 0 ) {
 }`,
       );
   };
-  m.customProgramCacheKey = () => `cc-life${local ? "-local" : ""}`;
+  m.customProgramCacheKey = () => `cc-life${local ? "-local" : ""}${many ? "-many" : ""}`;
+}
+
+/** What a catalog material is made of, when many are drawn together (null: it needs a material of its own). */
+export function madeOf(def: MaterialDef): { color: Color; rough: number; metal: number; kind: number; glow: number } | null {
+  const m = lifelikeMaterial(def), s = SURFACES[def.id];
+  const out = m.transparent ? null : { color: def.emissive ? m.emissive : m.color, rough: m.roughness, metal: m.metalness, kind: KIND[s?.kind ?? EXTRA_KIND[def.id] ?? "plain"], glow: def.emissive ? m.emissiveIntensity : 0 };
+  m.dispose();
+  return out;
 }
 
 /** The lifelike material for a catalog definition (no texture: `dress` draws it). */

@@ -7,7 +7,7 @@
  */
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, Shape, TorusGeometry, Vector2, Vector3 } from "three";
 import type { EquipmentType, MaterialDef } from "@clinicalcraft/core";
-import { dress, lifelikeMaterial, type SurfaceKind } from "./surfaces.js";
+import { dress, KIND, lifelikeMaterial, madeOf, type SurfaceKind } from "./surfaces.js";
 
 type Part = EquipmentType["parts"][number];
 type V3 = [number, number, number];
@@ -378,10 +378,14 @@ function stuff(def: MaterialDef): MeshStandardMaterial {
 
 /** The lifelike models of a hospital's equipment: each type made once, shared by every placement. */
 export class Things {
+  /** What most of a piece of equipment is drawn with: every vertex says what it is made of. */
+  private readonly many = new MeshStandardMaterial({ vertexColors: true });
   private readonly made = new Map<string, Group>();
   private readonly materials = new Map<string, MeshStandardMaterial>();
 
-  constructor(private readonly def: (id: string) => MaterialDef | undefined) {}
+  constructor(private readonly def: (id: string) => MaterialDef | undefined) {
+    dress(this.many, "many", true);
+  }
 
   /** The type's model, in the frame of its catalog parts. */
   of(type: Pick<EquipmentType, "id" | "parts">): Group {
@@ -389,9 +393,22 @@ export class Things {
     if (g) return g;
     g = new Group();
     g.name = type.id;
+    const pos: number[] = [], nor: number[] = [], col: number[] = [], made: number[] = [], idx: number[] = [];
     for (const [id, geometry] of buildThing(type)) {
+      const def = this.def(id), what = def && id !== "curtain" && id !== "leaf" ? this.what(def) : null;
+      if (what) {
+        const p = geometry.getAttribute("position"), n = geometry.getAttribute("normal"), ix = geometry.getIndex()!, base = pos.length / 3;
+        for (let i = 0; i < p.count; i++) {
+          pos.push(p.getX(i), p.getY(i), p.getZ(i));
+          nor.push(n.getX(i), n.getY(i), n.getZ(i));
+          col.push(what.color.r, what.color.g, what.color.b);
+          made.push(what.rough, what.metal, what.kind, what.glow);
+        }
+        for (let i = 0; i < ix.count; i++) idx.push(base + ix.getX(i));
+        geometry.dispose();
+        continue;
+      }
       let m = this.materials.get(id);
-      const def = this.def(id);
       if (!m) {
         m = def ? stuff(def) : new MeshStandardMaterial({ color: "#cccccc" });
         if (id === "curtain") m.side = DoubleSide;
@@ -401,11 +418,29 @@ export class Things {
       mesh.name = id;
       g.add(mesh);
     }
+    if (idx.length) {
+      const whole = new BufferGeometry();
+      for (const [name, data, size] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["lifeMade", made, 4]] as const) whole.setAttribute(name, new BufferAttribute(new Float32Array(data), size));
+      whole.setIndex(idx);
+      whole.computeBoundingBox();
+      whole.computeBoundingSphere();
+      const mesh = new Mesh(whole, this.many);
+      mesh.name = "whole";
+      g.add(mesh);
+    }
     this.made.set(type.id, g);
     return g;
   }
 
+  /** What a catalog material is on a piece of equipment (null: see-through, drawn by itself). */
+  private what(def: MaterialDef): ReturnType<typeof madeOf> {
+    const s = def.emissive ? undefined : MADE[def.id];
+    if (!s) return madeOf(def);
+    return { color: new Color(s.color ?? def.color), rough: s.rough ?? def.roughness, metal: s.metal ?? 0, kind: KIND[s.kind ?? "plain"], glow: 0 };
+  }
+
   dispose(): void {
+    this.many.dispose();
     for (const g of this.made.values()) for (const c of g.children) (c as Mesh).geometry.dispose();
     for (const m of this.materials.values()) m.dispose();
     this.made.clear();
