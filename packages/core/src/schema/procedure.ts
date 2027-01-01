@@ -471,6 +471,11 @@ export interface Injury {
   recognised: boolean;
   /** `major`: needs an open repair or a specialist; `minor`: manageable laparoscopically. */
   severity: "minor" | "major";
+  /**
+   * A leak at a divided duct stump: `false` while it runs, `true` once a clip has closed the stump
+   * (as `Bleeding.controlled`). Absent on every other injury, which nothing in the field closes again.
+   */
+  controlled?: boolean;
 }
 
 export interface SafetyPause {
@@ -517,6 +522,11 @@ export interface ProcedureState {
   ports: PortState[];
   insufflated: boolean;
   pressure: number;
+  /**
+   * The field has been in view at least once (latched: it outlives a desufflation, a withdrawn scope and a
+   * conversion). A bail-out is a judgement on a field that has been looked at, and reads this.
+   */
+  fieldSeen?: boolean;
   /** What the equipment supplies (absent: everything). */
   supply?: ProcedureSupply;
   retractions: Record<string, Retraction>;

@@ -62,7 +62,7 @@ import { Particles } from "./particles.js";
 import { Picker, type Hit } from "./pick.js";
 import { cameraChain } from "./post.js";
 import { fieldUniforms, setGlow, tissueMaterial, tissueShadow, type TissueKind } from "./tissue.js";
-import { centreline, clipGeometry, clipPositions, onSpecimen, tubeField, tubeGeometry, type TubeSpec } from "./vessels.js";
+import { centreline, clipGeometry, onSpecimen, tubeField, tubeGeometry, type TubeSpec } from "./vessels.js";
 
 export { clipPositions } from "./vessels.js";
 
@@ -629,14 +629,16 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
     if (sp.open && sp.stitched) return; // stitched: the vessels are under the skin, where they belong
     for (const t of sp.tubes) {
       const shape = drawnTube(sp, t);
-      const { geometry, curve } = tubeGeometry(shape, mobility, alongSpecimen, flare, view.dir, t.kind === "duct" ? 1 : 0.15, (p) => sp.tubes.some((o) => o !== t && restOf(sp, o.handle).some((q) => q.distanceTo(p) < o.radius + 0.003)));
+      // the widest tube that runs into this point, if any: a clip has to stay clear of its wall
+      const joinedAt = (p: Vector3): number => sp.tubes.reduce((r, o) => (o !== t && restOf(sp, o.handle).some((q) => q.distanceTo(p) < o.radius + 0.003) ? Math.max(r, o.radius) : r), 0);
+      const { geometry, curve, clips: clipsAt } = tubeGeometry(shape, mobility, alongSpecimen, flare, view.dir, t.kind === "duct" ? 1 : 0.15, joinedAt);
       const mesh = new Mesh(geometry, tissue(t.kind, { attributes: true }));
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.customDepthMaterial = shadowOf.moving;
       tubes.add(mesh);
       picker.add(mesh, { kind: "tube", handle: t.handle }, { attributes: true, grow: Math.max(0.0008, 0.0022 - t.radius * 0.4) });
-      const clips = clipPositions(t.clips, curve.getLength(), t.divided).filter((u) => !(shape.gone && onSpecimen(shape, u))).map((u, i) => {
+      const clips = clipsAt.filter((u) => !(shape.gone && onSpecimen(shape, u))).map((u, i) => {
         const clip = new Mesh(clipGeometry(t.radius), titanium);
         clip.castShadow = clip.receiveShadow = true;
         clip.userData = { u, fresh: i >= (had.get(t.handle) ?? 0) ? 1 : 0 };

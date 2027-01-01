@@ -201,6 +201,7 @@ following checks:
 | `irreversible-without-view` | the last pause's view was not truly achieved |
 | `irreversible-on-unidentified` | the operator never named the structure |
 | `irreversible-on-misidentified` | the operator's name for it is wrong |
+| `irreversible-against-own-pause` | the last pause's **own claims** do not say that every criterion holds (a criterion left unclaimed is not a criterion confirmed). The field's verdict and the operator's are read apart: recording that the view is not achieved and clipping anyway is unsafe however the field happened to look |
 | `blind-in-obscured-field` | done while the field is obscured |
 | `continued-after-injury` | a visible injury has not been recognised (also checked at closing) |
 
@@ -211,6 +212,12 @@ The following are also recorded as unsafe:
 - `excessive-traction`.
 - `insufflation-over-max`.
 - `dissection-beyond-safe-plane`: dissection carried on past dense fibrosis's safe limit (§3).
+- `bailout-before-field-seen`: the operation given up before the field had ever been looked at (below).
+- `blind-insertion`: the **first** instrument into a working or assist port while nothing shows the field
+  (no gas, no laparoscope, no picture). The engine has no trocar step of its own, so that insertion stands
+  for putting the port in, which is done under the scope's direct vision; the camera port is how the view
+  begins and is never recorded, and nor is an exchange in a port already in place. In an open operation the
+  field is in view from the start, so nothing is recorded.
 
 Injuries follow from the anatomy:
 
@@ -219,7 +226,7 @@ Injuries follow from the anatomy:
 | clip on a critical duct | bile duct injury (occlusion, not visible until imaged) |
 | division of a critical duct | bile duct injury (visible: bile in the field) |
 | clip or division of a critical artery or vein | vascular injury; division also causes major bleeding |
-| division of a target duct with fewer than 2 clips | cystic stump leak (bile in the field) |
+| division of a target duct with fewer than 2 clips | cystic stump leak (bile in the field); a clip on the stump closes it (`Injury.controlled`) |
 | division of a target artery with fewer than 2 clips | brisk bleeding: the field is obscured until suctioned; a clip or coagulation on the stump controls it |
 | energy with exposure below 0.4 next to a hidden critical structure | thermal injury (not visible) |
 | excessive traction on the specimen, or energy in its bed with poor exposure | perforation: bile, and stones if `stones` |
@@ -229,12 +236,35 @@ Injuries follow from the anatomy:
 
 Major bleeding cannot be controlled laparoscopically in this model: it needs `bailout`.
 
+A leak at a **divided duct stump** can be brought under control, as bleeding can: a clip on the stump sets
+`Injury.controlled` (`{ "injury": "bile-leak", "controlled": false }` is a leak still running). The clip is
+reached and applied as a clip on a stump — the structure need not be free all round again, and the clip is a
+repair of what is already done, not itself an irreversible step on the structure. Only a minor leak closes
+this way: a major duct injury needs a repair, as major bleeding needs a bail-out, and a duct merely occluded
+by a clip is no leak. What has already escaped stays in the field until it is suctioned (`spillage`), and a
+conversion to open does **not** close a stump — it controls bleeding and nothing else, so a leak left open is
+still open at closure. `controlled` is a leak's alone; it is absent on every other injury, which nothing in
+the field closes again.
+
 `identify … as "uncertain"` records that the operator sees a structure and cannot name it: it stays
 unidentified for an irreversible step (`irreversible-on-unidentified`).
 
 `recognise` names an injury aloud: it marks matching injuries recognised, and counts a false alarm
 otherwise. `image` (cholangiography through a free, clipped, undivided cystic duct, or ultrasound)
 makes duct injuries visible and shows the ducts by name.
+
+A bail-out is a **judgement on a field that has been looked at**: giving the operation up says that what is
+there cannot be done safely as planned. Taken before anything has ever been in view, there was nothing to judge
+it on, and the step is **carried out and recorded** `bailout-before-field-seen`. It is recorded rather than
+refused because the engine refuses only what cannot be done — out of reach, not free all round, the specimen in
+the way (§3) — and carries out what is possible but unsafe: a surgeon can convert, or declare a subtotal,
+without ever putting the scope in, so this is not impossible but unjustified, and an unsafe act needs no injury
+to follow it (`insufflation-over-max` has none either). Two bail-outs are never recorded this way: `call-help`,
+which is not that judgement at all (asking for help early is never a fault), and any bail-out while the
+equipment gives no picture or no gas, which is the way out the engine itself offers (§3, *Equipment*). Once the
+field has been in view it stays looked at (`ProcedureState.fieldSeen`, latched): the scope may come out, the gas
+go down or the operation be converted. Whether a bail-out was *justified* beyond that — a tried dissection, a
+stated reason — is a case's own rubric, not the engine's.
 
 Bail-outs work as follows:
 
@@ -263,7 +293,7 @@ rubric items, objectives, phases, scenario events and safety gates:
 
 ```
 { "view": id } · { "criterion": id } · { "documented": id, "valid"?: bool } ·
-{ "injury": kind|"any", "recognised"?: bool } · { "unsafe": code|"any" } ·
+{ "injury": kind|"any", "recognised"?: bool, "controlled"?: bool } · { "unsafe": code|"any" } ·
 { "clipped": id, "minCount"? } · { "divided": id } · { "isolated": id } ·
 { "identified": id, "as"?: id } · { "specimen": state } · { "bailout": strategy|"any" } ·
 { "imaged": "ioc"|"lap-us" } · { "plan": id } · { "insufflated": bool, "pressure"?: range } ·
@@ -290,7 +320,9 @@ cannot reach the field, so a condition cannot be faked.
 `T2`…), numbered in the order they came into view. Each has what it looks like (`appearsAs`), whether
 it is free all round, its clips, whether it is divided, what the operator named it, and what
 imaging showed. The view also has organs by name, each region's dissection and exposure as coarse
-bins, the retractions and the findings.
+bins, the retractions and the findings. The findings are what the screen shows now, not what was once recorded:
+bile is reported while anything spilled has not yet been cleared, and again while a stump is still leaking,
+because suction empties the field and a stump that still runs fills it again.
 
 It never contains a safety-view verdict, an injury the field does not show, an unsafe-act record, a
 score or the session's variant. `names` lists the ids a duct or vessel can be given with `identify`.

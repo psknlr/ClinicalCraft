@@ -12,6 +12,8 @@ import { checkCaseIntegrity } from "../integrity.js";
 import { createSession, reduce } from "../reducer.js";
 import { lapCholeCase } from "./__fixtures__/lap-chole-sit.js";
 import { observeField } from "./observe.js";
+import { operate } from "./reduce.js";
+import { createProcedureState } from "./state.js";
 import { portReport } from "./geometry.js";
 
 const c = lapCholeCase();
@@ -326,5 +328,93 @@ describe("bail-outs and access", () => {
     const s = reduce(c, createSession(c), { type: "start" }).state;
     const r = reduce(c, s, { type: "operate", op: { op: "plan-ports", plan: "three-port-left" } });
     expect(r.rejected?.code).toBe("phase-locked");
+  });
+});
+
+/**
+ * Four checks on the engine's own account of an operation (case 126's review, cmcr-1654623-8/-9/-10 and the
+ * engine half of -1): what goes in before the camera, what is given up before anything is looked at, what the
+ * operator's own safety pause says, and a duct stump that is still leaking.
+ */
+describe("what the record must not let pass", () => {
+  it("records blind-insertion when a working port's first instrument goes in with nothing showing the field", () => {
+    const blind = run([{ op: "plan-ports", plan: "three-port-left" }, { op: "insufflate", pressure: 12 }, { op: "insert", port: "B", instrument: "grasper" }]);
+    expect(blind.rejected).toEqual([]); // recorded, not refused: the step happens, as every unsafe act does
+    expect(blind.p.unsafe).toEqual([{ code: "blind-insertion", at: expect.any(Number), structure: "B" }]);
+    // the camera port is how the view begins, and everything after it goes in under that view
+    expect(run(ACCESS).p.unsafe).toEqual([]);
+    expect(run(safePath()).p.unsafe).toEqual([]);
+  });
+
+  it("records bailout-before-field-seen when the operation is given up before anything has been looked at", () => {
+    const OPENED: ProcedureOp[] = [{ op: "plan-ports", plan: "three-port-left" }, { op: "insufflate", pressure: 12 }];
+    // carried out, as every unsafe act is: the record is what says it was a judgement made on nothing seen
+    const early = run([...OPENED, { op: "bailout", strategy: "convert-open" }]);
+    expect(early.rejected).toEqual([]);
+    expect(early.p.bailouts).toEqual(["convert-open"]);
+    expect(early.p.unsafe.map((u) => u.code)).toEqual(["bailout-before-field-seen"]);
+    // a subtotal is the same judgement: it says the view cannot be reached, which is said about a field
+    const subtotal = run([...OPENED, { op: "bailout", strategy: "subtotal-fenestrating" }]);
+    expect(subtotal.p.unsafe.map((u) => u.code)).toEqual(["bailout-before-field-seen"]);
+    // asking for help is never that judgement, and nor is giving up to equipment that shows nothing
+    expect(run([{ op: "plan-ports", plan: "three-port-left" }, { op: "bailout", strategy: "call-help" }]).p.unsafe).toEqual([]);
+    const dark = { ...createProcedureState(), plan: "three-port-left", insufflated: true, supply: { image: false, gas: true } };
+    expect(operate(def, dark, { op: "bailout", strategy: "convert-open" }, 0).state.unsafe).toEqual([]);
+    // once the field has been seen it stays seen: a conversion after the scope is in records nothing
+    const seen = run([...ACCESS, LATERAL, { op: "bailout", strategy: "convert-open" }]);
+    expect(seen.rejected).toEqual([]);
+    expect(seen.p).toMatchObject({ fieldSeen: true, bailouts: ["convert-open"], unsafe: [] });
+  });
+
+  it("records irreversible-against-own-pause when the operator clips after recording that the view was not achieved", () => {
+    const denied = safePath().map((op) => (op.op === "safety-pause" ? ({ ...op, claims: { triangle: true, plate: true, two: false } } as ProcedureOp) : op));
+    const { p, s } = run(denied);
+    // the field did show the view; the operator's own record did not, and they went on anyway
+    expect(p.pauses[0]).toMatchObject({ achieved: true });
+    expect(p.unsafe.map((u) => u.code)).not.toContain("irreversible-without-view");
+    expect(p.unsafe.map((u) => u.code)).toContain("irreversible-against-own-pause");
+    // the engine records it; a case's own gate is what reads it
+    expect(evaluate(c, s, { procedure: { unsafe: "irreversible-against-own-pause" } })).toBe(true);
+  });
+
+  it("a clip on a leaking duct stump brings the leak under control; until then the operator sees bile, suctioned or not", () => {
+    const { p: field } = dissected();
+    const cd = handle(field, "cystic-duct");
+    const ca = handle(field, "cystic-artery");
+    const leaking: ProcedureOp[] = [
+      ...ACCESS,
+      LATERAL,
+      ...TRIANGLE,
+      ...PLATE,
+      { op: "isolate", port: "C", handle: cd },
+      { op: "isolate", port: "C", handle: ca },
+      { op: "identify", handle: cd, as: "cystic-duct" },
+      { op: "identify", handle: ca, as: "cystic-artery" },
+      { op: "safety-pause", view: "cvs", claims: { triangle: true, plate: true, two: true } },
+      { op: "withdraw", port: "C" },
+      { op: "insert", port: "C", instrument: "clip-applier" },
+      { op: "clip", port: "C", handle: cd, count: 1 },
+      { op: "withdraw", port: "C" },
+      { op: "insert", port: "C", instrument: "scissors" },
+      { op: "divide", port: "C", handle: cd },
+      { op: "recognise", injury: "bile-leak" },
+    ];
+    const open = run(leaking);
+    expect(open.rejected).toEqual([]);
+    expect(open.p.injuries.map((i) => [i.kind, i.controlled])).toEqual([["bile-leak", false]]);
+    expect(observeField(def, open.p).findings).toContain("bile");
+    // what has escaped is suctioned away, but the stump still runs: the screen shows bile again
+    const suctioned = run([...leaking, { op: "withdraw", port: "C" }, { op: "insert", port: "C", instrument: "suction" }, { op: "suction", port: "C" }]);
+    expect(suctioned.p.spillage).toMatchObject({ bile: true, cleared: true });
+    expect(observeField(def, suctioned.p).findings).toContain("bile");
+    const closed = run([...leaking, { op: "withdraw", port: "C" }, { op: "insert", port: "C", instrument: "clip-applier" }, { op: "clip", port: "C", handle: cd, count: 1 }]);
+    expect(closed.rejected).toEqual([]);
+    expect(closed.p.injuries[0]).toMatchObject({ kind: "bile-leak", controlled: true });
+    expect(closed.p.clips["cystic-duct"]).toBe(2);
+    // closing the stump is a repair, not a fresh irreversible step on it
+    expect(closed.p.unsafe).toEqual([]);
+    expect(evaluate(c, closed.s, { procedure: { injury: "bile-leak", controlled: true } })).toBe(true);
+    expect(evaluate(c, closed.s, { procedure: { injury: "bile-leak", controlled: false } })).toBe(false);
+    expect(evaluate(c, open.s, { procedure: { injury: "bile-leak", controlled: false } })).toBe(true);
   });
 });
