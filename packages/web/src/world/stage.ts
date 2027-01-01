@@ -190,6 +190,8 @@ export class Stage {
       renderer.setPixelRatio(density);
       this.life = { finish: createFinish(renderer), hemi: sky, reflections, pacer: new Pacer({ density, plain }), density, plain, software };
       if (software) sun.shadow.mapSize.set(1024, 1024);
+      // daylight through a skylight is looked at from close by: its edge is drawn finely (drawn only when something moves)
+      else if (quality === "high" && renderer.capabilities.maxTextureSize >= 8192) sun.shadow.mapSize.set(4096, 4096);
     }
 
     const root = new Group();
