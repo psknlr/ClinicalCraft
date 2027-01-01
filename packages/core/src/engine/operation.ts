@@ -75,6 +75,10 @@ export function withOperation(c: CaseDefinition, m: OperationModel | null): Case
   return {
     ...c,
     procedure: OperationModelSchema.shape.procedure.parse(m.procedure),
-    operationPattern: { intervention: m.intervention, sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })) },
+    operationPattern: {
+      intervention: m.intervention,
+      sources: m.sources.map(({ title, url }) => ({ title, ...(url ? { url } : {}) })),
+      ...(m.reviewNote ? { reviewNote: m.reviewNote } : {}),
+    },
   };
 }

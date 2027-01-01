@@ -270,6 +270,8 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
         h("p", { class: "small" }, say(c.procedure.approach === "open" ? TEXT.handsOpen : TEXT.hands)),
         h("p", { class: "small" }, t(c.disclaimer, getLocale())),
         c.operationPattern ? h("p", { class: "small synthetic" }, t(OPERATION_NOTE, getLocale())) : null,
+        // a step added after that review is not covered by it, and the page says so rather than let it stand
+        c.operationPattern?.reviewNote ? h("p", { class: "small synthetic" }, t(c.operationPattern.reviewNote, getLocale())) : null,
         c.operationPattern?.sources.length ? h("p", { class: "small" }, `${say(TEXT.builtFrom)} ${c.operationPattern.sources.map((x: { title: string }) => x.title).join(" · ")}`) : null,
         h("p", { class: "small" }, `${say(TEXT.source)} ${c.citation}`),
         model ? h("p", { class: "small" }, say(TEXT.credit)) : null,
