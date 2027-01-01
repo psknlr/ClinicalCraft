@@ -28,6 +28,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   CircleGeometry,
+  RingGeometry,
   CylinderGeometry,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -52,7 +53,7 @@ import { Cover, type CoverRegion } from "./cover.js";
 import { displacement, MAX_GRABS, motionUniforms } from "./deform.js";
 import { grasps, Hand } from "./hands.js";
 import { aim, buildInstrument, shaftGeometry, type InstrumentModel } from "./instruments.js";
-import { noise3, noiseVolume, vesselSheet } from "./noise.js";
+import { fbm3, noise3, noiseVolume, vesselSheet } from "./noise.js";
 import { abdominalWall, backdrop, drawnOrgan, fieldAttribute, healed, nearestTo, omentum, relief, settle, drapeRing, flatten, openWound, roll, skinSheet, surfaceOf, undersurface, type Sight } from "./organs.js";
 import { Pacer } from "./pace.js";
 import { Particles } from "./particles.js";
@@ -104,6 +105,8 @@ interface Tool {
   root: Group;
   /** The port the shaft comes through, where it is drawn to come from (clear of the organs) and where that goes. */
   port: Vector3;
+  /** Where the hand stands (an open operation): the port itself is put over the wound, so the cut is the way in. */
+  station: Vector3;
   from: Vector3;
   fromGoal: Vector3;
   checked: Vector3;
@@ -209,6 +212,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   const tubeMeshes = new Map<string, { mesh: Mesh; clips: Mesh[]; curve: ReturnType<typeof centreline>; spec: TubeSpec; divided: boolean; clipCount: number; kind: string; radius: number }>();
   const labelEls = new Map<string, { el: HTMLButtonElement; at: number }>();
   const toolset = new Map<string, Tool>();
+  /** An open field's wounds and the plane of its skin, for keeping the instruments where they can be seen. */
+  let openField: { skin: Vector3; out: Vector3; wounds: { at: Vector3; cut: number; stretch: number; along: Vector3 }[] } | null = null;
   const grabs = new Map<string, Grab>();
   let preview: { organ: string; port: string; until: number } | null = null;
 
@@ -255,6 +260,13 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         lamp.shadow.camera.near = 0.05;
         lamp.shadow.camera.far = 1.4;
         lamp.shadow.camera.updateProjectionMatrix();
+        // the theatre lamp stands half a metre back: at the ward's settings one shadow texel is a millimetre of
+        // skin, which shows as a speck of light beside the wound
+        lamp.shadow.mapSize.set(2048, 2048);
+        lamp.shadow.map?.dispose();
+        lamp.shadow.map = null;
+        lamp.shadow.bias = -0.0006;
+        lamp.shadow.normalBias = 0.006;
       }
       field.uLamp.value.copy(lamp.position);
       lamp.intensity = 0.42;
@@ -450,9 +462,16 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const along = out.clone().cross(axis).normalize();
         const mineAt = below.filter((b) => b.at.distanceTo(c.at) < wide * 2.5).map((b) => b.at);
         const reach = (dir: Vector3): number => Math.max(wide * 0.5, ...mineAt.map((p) => Math.abs(p.clone().sub(c.at).dot(dir))));
-        // a cut is long and narrow: it gapes across, and runs the length of what it has to reach
-        const cut = wide * 0.62;
-        const stretch = Math.min(4.5, Math.max(1.4, (reach(along) + wide * 0.4) / cut));
+        /*
+         * A cut is long and narrow, and it has to lay bare everything the surgeon works on: anything that
+         * stays under skin is worked on blind, and an instrument reaching it is drawn in two halves, its
+         * shaft above the skin and its working end hidden. So the cut is as wide as what the wound holds.
+         */
+        // the incision runs the long way of what the wound holds, and gapes the short way
+        const lengthwise = reach(along) >= reach(axis) ? along : axis;
+        const crosswise = reach(along) >= reach(axis) ? axis : along;
+        const cut = Math.min(wide * 0.95, Math.max(wide * 0.45, reach(crosswise) * 0.95 + 0.0015));
+        const stretch = Math.min(4.5, Math.max(1.4, (reach(lengthwise) * 0.95 + wide * 0.25) / cut));
         /*
          * The body is round, so a wound away from the middle sits lower. The cut edge has to start exactly
          * where the skin is, or the picture opens onto nothing at the rim: the wound is built from the skin
@@ -461,11 +480,11 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         const sink = roll(curve, c.at.clone().sub(target).dot(axisPre));
         const rim = c.at.clone().addScaledVector(out, high - c.at.clone().sub(target).dot(out) - sink);
         if (!sp.stitched) {
-          const wound = openWound(rim, out, cut, 0.0004, high - sink + down, stretch, along);
+          const wound = openWound(rim, out, cut, 0.0004, high - sink + down, stretch, lengthwise);
           solid(wound.edge, tissue("fat"), statics);
           solid(wound.floor, tissue("fat", { tint: [0.92, 0.72, 0.62] }), statics);
         }
-        wounds.push({ at: rim, cut, stretch, along: along.clone() });
+        wounds.push({ at: rim, cut, stretch, along: lengthwise.clone() });
       }
       /*
        * One sheet of skin for the whole field, with an opening for each wound. The sheet is cut flat and then
@@ -484,7 +503,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       const biggest = biggestPre;
       const skin = solid(
         skinSheet(target.clone().addScaledVector(out, high), out, skinOut, holes, curve),
-        tissue("plate", { tint: [1.08, 0.86, 0.78] }),
+        // prepped skin is matte: a wet sheen on it reads as a speck of something lying there
+        tissue("plate", { tint: [1.08, 0.86, 0.78], dull: true }),
         statics,
       );
       skin.castShadow = false;
@@ -524,8 +544,19 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           const long = w.along.clone().normalize();
           const at = w.at.clone().addScaledVector(out, 0.0018);
           const spin = Math.atan2(EZ.clone().cross(long).dot(out), EZ.dot(long));
-          const pad = new CircleGeometry(w.cut * 1.18, 40).rotateX(-Math.PI / 2) as BufferGeometry;
+          // gauze, not a film: it lies a little proud of the skin and its weave catches the light
+          const pad = new RingGeometry(0, w.cut * 1.18, 56, 16) as BufferGeometry;
+          pad.rotateX(-Math.PI / 2);
           pad.scale(1, 1, Math.max(1, w.stretch * 0.9));
+          const pp = pad.getAttribute("position");
+          const q = new Vector3();
+          for (let i = 0; i < pp.count; i++) {
+            q.fromBufferAttribute(pp, i);
+            const r = Math.min(1, Math.hypot(q.x / (w.cut * 1.18), q.z / (w.cut * 1.18 * Math.max(1, w.stretch * 0.9))));
+            // a woven pad, not a sheet of plastic: the weave and the folds have to catch the lamp
+            pp.setY(i, (1 - r * r) * 0.0016 + 0.0012 * fbm3(q.x * 520, q.z * 520, 3, 2) + 0.0006 * Math.sin(q.x * 300) * Math.sin(q.z * 260));
+          }
+          relief(pad, 540, 0.0009, 3);
           pad.rotateY(spin);
           pad.applyQuaternion(turnTo);
           pad.translate(at.x, at.y, at.z);
@@ -534,6 +565,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
           mesh.castShadow = false;
         }
       }
+      openField = { skin: target.clone().addScaledVector(out, high), out: out.clone(), wounds: wounds.map((w) => ({ at: w.at.clone(), cut: w.cut, stretch: w.stretch, along: w.along.clone() })) };
       const drape = solid(drapeRing(target.clone().addScaledVector(out, high * 0.9), out, skinOut * 0.99, curve), drapeMat, statics);
       drape.castShadow = false;
     } else {
@@ -585,7 +617,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         neck,
         view: target.clone().sub(home.port).normalize(),
         mobility,
-        ...(sp.open ? { separate: true, cell: Math.max(0.00105, span / 90) } : {}),
+        ...(sp.open ? { separate: true, cell: Math.max(0.00105, span / 90), lid: { at: target.clone().addScaledVector(home.port.clone().sub(target).normalize(), skinOutAt - 0.003), normal: home.port.clone().sub(target).normalize() } } : {}),
       });
       cover.update(regions, bareTubes(sp));
       cover.tick(10);
@@ -714,7 +746,7 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
   /** The thread the wound is closed with. */
   const stitchMat = new MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6, metalness: 0 });
   /** The gauze over a wound that is left open. */
-  const gauzeMat = new MeshStandardMaterial({ color: 0xe9dcc2, roughness: 0.97, metalness: 0, transparent: true, opacity: 0.62 });
+  const gauzeMat = new MeshStandardMaterial({ color: 0xe3d6ba, roughness: 0.99, metalness: 0 });
   const shaftMat = new MeshPhysicalMaterial({ color: 0x15171b, roughness: 0.44, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.34 });
   /** In an open wound the instruments are held in the hand: steel to their handles, not a trocar's black shaft. */
   const handMat = new MeshPhysicalMaterial({ color: 0x7c838a, metalness: 0.65, roughness: 0.52, clearcoat: 0.15 });
@@ -730,6 +762,41 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       from.add(step);
     }
     return from;
+  }
+
+  /**
+   * Where an instrument comes into an open wound: from the surgeon's own side, but steeply over the wound it is
+   * working in, so that it passes through the cut. A hand standing out to the side would have its shaft buried
+   * under the skin, and the learner would see a handle and a tip with nothing between them.
+   */
+  /** Is this point in the mouth of a wound, or above the skin, where the surgeon can see it? */
+  function inSight(p: Vector3): boolean {
+    if (!openField) return true;
+    const { skin, out, wounds } = openField;
+    if (p.clone().sub(skin).dot(out) > -0.001) return true;
+    return wounds.some((w) => {
+      const d = p.clone().sub(w.at);
+      d.addScaledVector(out, -d.dot(out));
+      const along = w.along.clone().normalize();
+      const across = along.clone().cross(out).normalize();
+      const u = d.dot(across) / (w.cut * 1.25), v = d.dot(along) / (w.cut * w.stretch * 1.25);
+      return u * u + v * v <= 1;
+    });
+  }
+
+  function overWound(tip: Vector3, station: Vector3): Vector3 {
+    const out = openField ? openField.out.clone() : home.port.clone().sub(home.target).normalize();
+    const side = station.clone().sub(tip);
+    side.addScaledVector(out, -side.dot(out));
+    if (side.lengthSq() < 1e-8) side.set(1, 0, 0).addScaledVector(out, -out.x);
+    side.normalize();
+    /*
+     * How far round to the side the hand is: a wide wound takes an instrument at a working angle, a narrow
+     * one has to be entered steeply or the shaft would cross the skin beside the opening and be buried.
+     */
+    const near = openField?.wounds.reduce((a, b) => (b.at.distanceTo(tip) < a.at.distanceTo(tip) ? b : a));
+    const lean = Math.min(0.075, Math.max(0.018, (near?.cut ?? 0.01) * 2));
+    return tip.clone().addScaledVector(out, 0.1).addScaledVector(side, lean);
   }
 
   function syncTools(sp: LapSceneSpec): void {
@@ -751,10 +818,12 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
         shaft.castShadow = true;
         root.add(m.group, shaft);
         tools.add(root);
-        const from = clearLine(v3(s.from), to, s.instrument === "grasper");
+        const station = v3(s.from);
+        const port = sp.open ? overWound(to, station) : station.clone();
+        const from = clearLine(port, to, s.instrument === "grasper");
         // it comes in along its own axis
         const rest = to.clone().lerp(from, 0.2);
-        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port: v3(s.from), from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0 };
+        t = { id: s.instrument, radius: s.radius, model: m, shaft, root, port, station, from, fromGoal: from.clone(), checked: to.clone(), tip: to.clone().lerp(from, 0.62), goal: rest, open: 0.4, heat: 0 };
         toolset.set(s.port, t);
       }
       const worked = !(Math.abs(to.x - home.target.x) + Math.abs(to.y - home.target.y) + Math.abs(to.z - home.target.z) < 1e-9);
@@ -772,6 +841,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       }
       if (t.checked.distanceTo(t.goal) > 0.006) {
         t.checked.copy(t.goal);
+        // in the open, the way in follows the tip: an instrument always comes down through the cut it works in
+        if (spec?.open) t.port.copy(overWound(t.goal, t.station));
         t.fromGoal.copy(clearLine(t.port, t.goal, t.id === "grasper"));
       }
       t.from.lerp(t.fromGoal, ease(6, dt));
@@ -785,6 +856,8 @@ export function createLaparoscope(opts: LaparoscopeOptions): LaparoscopeApi {
       t.shaft.scale.z = Math.max(0.01, drawn);
       t.model.setOpen(t.open);
       t.model.setHeat(t.heat);
+      // an instrument whose tip is under the skin and not in a wound would be drawn in two halves: it is put away
+      t.root.visible = !spec?.open || inSight(t.tip);
     }
   }
 

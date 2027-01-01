@@ -409,6 +409,36 @@ export function fieldAttribute(g: BufferGeometry, of: (p: Vector3, i: number) =>
  * The skin of a whole field, with an opening for each wound: one sheet, so that two wounds lie in one skin and
  * nothing shows between them. `holes` are given in the plane of the skin: u across the line of sight, v along it.
  */
+/**
+ * Turn every triangle of a flat sheet to face upwards. Cutting a shape with holes can leave a triangle wound
+ * the other way round, and one of those lights as a pale flap of skin where the skin is smooth.
+ */
+function faceUp(g: BufferGeometry): void {
+  const pos = g.getAttribute("position");
+  const index = g.getIndex();
+  const a = new Vector3(), b = new Vector3(), c = new Vector3();
+  const at = (i: number): number => (index ? index.getX(i) : i);
+  const count = index ? index.count : pos.count;
+  for (let t = 0; t + 2 < count; t += 3) {
+    const i = at(t), j = at(t + 1), k = at(t + 2);
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, j).sub(a);
+    c.fromBufferAttribute(pos, k).sub(a);
+    if (b.cross(c).y >= 0) continue;
+    if (index) {
+      index.setX(t + 1, k);
+      index.setX(t + 2, j);
+    } else {
+      a.fromBufferAttribute(pos, j);
+      b.fromBufferAttribute(pos, k);
+      pos.setXYZ(j, b.x, b.y, b.z);
+      pos.setXYZ(k, a.x, a.y, a.z);
+    }
+  }
+  if (index) index.needsUpdate = true;
+  else pos.needsUpdate = true;
+}
+
 export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: readonly { u: number; v: number; ru: number; rv: number; turn: number }[], curve = 0): BufferGeometry {
   const shape = new Shape();
   shape.absellipse(0, 0, outer, outer, 0, Math.PI * 2, false, 0);
@@ -419,13 +449,15 @@ export function skinSheet(centre: Vector3, out: Vector3, outer: number, holes: r
   }
   const g = new ShapeGeometry(shape, 64) as BufferGeometry;
   g.rotateX(-Math.PI / 2);
+  faceUp(g);
   // a little relief, so the skin is not a flat card
   const pos = g.getAttribute("position");
   const v = new Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     // the body is round: the skin falls away to either side of the limb or the belly, so the field reads as a part of a person
-    pos.setY(i, 0.0014 * fbm3(v.x * 70, v.z * 70, 2, 3) - roll(curve, v.x));
+    // the sheet is cut into long thin triangles round its opening: a strong relief buckles them into flaps, so it is gentle
+    pos.setY(i, 0.0007 * fbm3(v.x * 30, v.z * 30, 2, 2) - roll(curve, v.x));
   }
   g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out.clone().normalize()));
   g.translate(centre.x, centre.y, centre.z);

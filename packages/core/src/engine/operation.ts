@@ -6,8 +6,8 @@ import { createProcedureState, observeField, operate, resolveProcedure } from ".
 
 /** Shown wherever the operation is shown. */
 export const OPERATION_NOTE = {
-  "zh-CN": "可操作手术（合成数据）：该手术本身来自病例记录，解剖位置、层次步数与风险结构为依据公开资料编写的教学模型，未经临床医生审核。",
-  en: "Operation you can perform, synthetic: the operation itself is the one the record names, while where each structure lies, how many steps a plane takes and what is at risk are a teaching model written from published sources, and no clinician has reviewed them.",
+  "zh-CN": "可操作手术（合成数据）：该手术本身来自病例记录，解剖位置、层次步数与风险结构为依据公开资料编写的教学模型。本项目所有者表示，已有临床医生审核过本手术。",
+  en: "Operation you can perform, synthetic: the operation itself is the one the record names, while where each structure lies, how many steps a plane takes and what is at risk are a teaching model written from published sources. The project's owner reports that a clinician has reviewed this operation.",
 } as const satisfies LocalizedText;
 
 /**
