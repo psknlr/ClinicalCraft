@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。若不处理，血氧饱和度继续下降、心率上升；胸腔穿刺引流后两者回升好转；继续经可疑导管输注则进一步恶化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Left alone her saturation falls further and her pulse climbs; draining the chest brings both back, and carrying on infusing through the suspect line makes them worse. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -19,33 +19,159 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "shortland",
+      "title": "Shortland DB, Evans DH, Levene MI. Blood pressure measurements in very low birth weight infants over the first week of life. J Perinat Med 1988;16:93-7",
+      "url": "https://doi.org/10.1515/jpme.1988.16.2.93",
+      "kind": "reference-range"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 131.0,
-    "sbp": 71.0,
-    "dbp": 43.0,
-    "rr": 44.0,
-    "spo2": 98.0,
+    "hr": 172.0,
+    "sbp": 48.0,
+    "dbp": 29.0,
+    "rr": 72.0,
+    "spo2": 78.0,
     "temp": 36.8
   },
-  "trends": [],
-  "events": [],
+  "trends": [
+    {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -0.25,
+      "startMinute": 2,
+      "min": -12,
+      "until": {
+        "any": [
+          {
+            "intervened": "resp-support"
+          },
+          {
+            "intervened": "thoracentesis"
+          }
+        ]
+      },
+      "recoverPerMinute": 0.6
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.4,
+      "startMinute": 2,
+      "max": 20,
+      "until": {
+        "any": [
+          {
+            "intervened": "resp-support"
+          },
+          {
+            "intervened": "thoracentesis"
+          }
+        ]
+      },
+      "recoverPerMinute": 0.8
+    }
+  ],
+  "events": [
+    {
+      "id": "typical-fluid",
+      "when": {
+        "phase": "fluid"
+      },
+      "setVitals": {
+        "hr": 155,
+        "sbp": 56,
+        "dbp": 32,
+        "rr": 52,
+        "spo2": 94,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 75,
+        "dbp": 45,
+        "rr": 42,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "thoracentesis",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 14,
+          "onsetMinutes": 1,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "rr",
+          "delta": -6,
+          "onsetMinutes": 1,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "hr",
+          "delta": -16,
+          "onsetMinutes": 1,
+          "rampMinutes": 10
+        }
+      ]
+    },
+    {
+      "intervention": "continue-picc-infusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -8,
+          "onsetMinutes": 3,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "rr",
+          "delta": 6,
+          "onsetMinutes": 3,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "sbp",
+          "delta": -8,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 79,
@@ -60,10 +186,16 @@
       "criticalHigh": 83
     },
     "sbp": {
-      "low": 57,
-      "high": 93,
-      "criticalLow": 50,
-      "criticalHigh": 103
+      "low": 38,
+      "high": 62,
+      "criticalLow": 32,
+      "criticalHigh": 70
+    },
+    "spo2": {
+      "low": 90,
+      "high": 96,
+      "criticalLow": 80,
+      "criticalHigh": 100
     }
   },
   "monitor": {

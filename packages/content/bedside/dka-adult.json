@@ -72,6 +72,13 @@
       "from": [
         "ex-breathing-pattern"
       ]
+    },
+    {
+      "what": "breathing-deep",
+      "amount": 0.5,
+      "from": [
+        "ex-reassess-midway"
+      ]
     }
   ],
   "exam": {
@@ -254,13 +261,13 @@
     "kcl-replacement": {
       "act": "infuse",
       "places": [
-        "forearm-right"
+        "forearm-left"
       ]
     },
     "fluid-kcl-maintenance": {
       "act": "infuse",
       "places": [
-        "forearm-right"
+        "forearm-left"
       ]
     },
     "friii": {
@@ -326,7 +333,7 @@
     "vte-prophylaxis": {
       "act": "inject",
       "places": [
-        "lower-belly-left"
+        "lower-belly-right"
       ]
     },
     "urinary-catheter": {
@@ -360,7 +367,7 @@
     "sc-insulin-transition": {
       "act": "inject",
       "places": [
-        "lower-belly-left"
+        "thigh-right"
       ]
     },
     "stop-friii": {

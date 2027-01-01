@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项：其中 6 项为正常所见，只涉及原记录未提及的系统；生命体征中的发热与原记录的持续发热相符。其余异常之处以原记录为准。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here. Six are normal findings, only for systems the report says nothing about in that phase; the fever in the vital signs follows from the fever the report records. Whatever else is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -43,14 +43,18 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 38.4 ℃，脉搏 98 次/分，呼吸 20 次/分，血压 118/70 mmHg，血氧饱和度 96%（未吸氧）。",
+        "en": "Temperature 38.4 °C, pulse 98/min, respiratory rate 20/min, blood pressure 118/70 mmHg, SpO₂ 96 % on air."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "presentation",
+        "fever-detail",
+        "progression"
+      ],
       "sources": [
         "clinicalmethods",
         "synthea"
@@ -277,7 +281,9 @@
       "sources": [
         "warmth"
       ],
-      "fits": [],
+      "fits": [
+        "fever-detail"
+      ],
       "risk": "none",
       "kind": "other",
       "scope": "nursing",
@@ -289,7 +295,7 @@
         "zh-CN": "已加盖毛毯保暖。",
         "en": "A blanket goes over them."
       },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "safeBecause": "He describes feeling cold without rigors; a blanket asks nothing of the body and can be taken off at once. It is not a treatment for his fever.",
       "hand": {
         "act": "warm",
         "places": [

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 10 项：入院阶段 9 项，均为正常所见，只涉及原记录未提及的系统；检查阶段 1 项为 CT 所描述的皮下气肿，可在床旁触及。异常之处以原记录为准。",
+    "en": "The report records few examinations. 10 of the ordinary bedside survey are added here: nine normal findings at the admission, for systems the report says nothing about in that phase, and the subcutaneous emphysema the CT describes, which can be felt at the workup. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -270,6 +270,38 @@
         "tool": "feel",
         "places": [
           "upper-belly-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-crepitus",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "按压颈部与上胸部皮肤",
+        "en": "Press the skin of the neck and the upper chest wall"
+      },
+      "finding": {
+        "zh-CN": "按压颈部及双侧上胸部皮肤可触及捻发感（握雪感），如按碎细小气泡——双侧皮下气肿。",
+        "en": "The skin of the neck and both upper chest walls crackles under the fingers, like crushing fine bubbles - subcutaneous emphysema, on both sides."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "fits": [
+        "ct"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "neck",
+          "supraclavicular-left",
+          "supraclavicular-right",
+          "chest-side-left",
+          "chest-side-right"
         ]
       }
     }

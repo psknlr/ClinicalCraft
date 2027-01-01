@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项：其中 6 项为正常所见，只涉及原记录未提及的系统；结膜苍白与原记录的贫血相符，输血前面色仍苍白。其余异常之处以原记录为准。",
+    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here. Six are normal findings for systems the report says nothing about in that phase; the pale conjunctivae follow from the anaemia it records, and he is still pale while the results come back, because he has not yet been transfused."
   },
   "sources": [
     {
@@ -56,14 +56,17 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "结膜苍白，巩膜无黄染。",
+        "en": "The conjunctivae are pale and the sclerae white."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "appearance",
+        "blood-count"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -72,6 +75,35 @@
         "places": [
           "eye-left",
           "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-colour",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "再次观察面色",
+        "en": "Look at his colour again"
+      },
+      "finding": {
+        "zh-CN": "面色仍苍白。",
+        "en": "He is still pale."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup",
+        "further-tests"
+      ],
+      "sources": [],
+      "fits": [
+        "appearance",
+        "blood-count"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face",
+          "hand-right"
         ]
       }
     },
@@ -216,7 +248,15 @@
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "typical-colour"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

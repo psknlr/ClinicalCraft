@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。 并补充了一项常规查体。",
-    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby’s condition is found by scan and cannot be felt or heard. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "26 岁初孕妇，孕 32 周 2 天，胎儿双主动脉弓：母体检查以正常孕晚期表现为主，仅因孕期贫血略显苍白；胎儿诊断靠超声，查体无法发现。产后阶段补充一次常规产后查体（生命体征与宫底），结膜与双下肢两项也在产后复查——她的贫血和 β 地中海贫血并未因分娩消失，剖宫产后也要查下肢有无肿胀压痛。本病例为门诊及产后病房的健康产妇，故不提供静脉输液、留置针或吸氧。异常之处以原记录为准。",
+    "en": "A 26-year-old in her first pregnancy at 32 weeks and 2 days whose baby has a double aortic arch. Her own examination is that of a normal third trimester, a little pale from the anaemia she reports: the baby's condition is found by scan and cannot be felt or heard. An ordinary postnatal check — the observations and the top of the womb — is added for the phase after the birth, and the conjunctivae and the legs are looked at again there: the anaemia and the beta thalassaemia she reports do not end with the birth, and the legs are checked for swelling and tenderness after a caesarean. She is a well woman in clinic and then on the postnatal ward, so no intravenous fluid, cannula or oxygen is offered. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -23,21 +23,9 @@
       "kind": "clinical"
     },
     {
-      "id": "arch",
-      "title": "Vigneswaran TV et al. Postnatal impact of a prenatally diagnosed double aortic arch. Arch Dis Child 2021;106:564-9",
-      "url": "https://doi.org/10.1136/archdischild-2020-318946",
-      "kind": "clinical"
-    },
-    {
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -47,15 +35,9 @@
       "kind": "clinical"
     },
     {
-      "id": "fluid",
-      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
-      "kind": "clinical"
-    },
-    {
-      "id": "pivc",
-      "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
-      "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "id": "fhr",
+      "title": "Pildner von Steinburg S, Boulesteix AL, Lederer C, et al. What is the \"normal\" fetal heart rate? PeerJ 2013;1:e82 (normal baseline 120-160/min)",
+      "url": "https://doi.org/10.7717/peerj.82",
       "kind": "clinical"
     }
   ],
@@ -103,7 +85,8 @@
       "abnormal": true,
       "phases": [
         "scan",
-        "counselling"
+        "counselling",
+        "newborn"
       ],
       "fits": [
         "anaemia",
@@ -331,7 +314,7 @@
       ],
       "fits": [],
       "sources": [
-        "arch"
+        "fhr"
       ],
       "hand": {
         "tool": "listen",
@@ -356,9 +339,12 @@
       "abnormal": false,
       "phases": [
         "scan",
-        "counselling"
+        "counselling",
+        "newborn"
       ],
-      "fits": [],
+      "fits": [
+        "birth-record"
+      ],
       "sources": [],
       "hand": {
         "tool": "feel",
@@ -394,6 +380,64 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-postnatal-obs",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 84 次/分，呼吸 16 次/分，血压 115/72 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 84/min, respiratory rate 16/min, blood pressure 115/72 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "newborn"
+      ],
+      "fits": [
+        "birth-record"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-postnatal-uterus",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊宫底",
+        "en": "Feel the top of the womb"
+      },
+      "finding": {
+        "zh-CN": "子宫质硬、收缩良好，宫底位于脐下，无压痛。",
+        "en": "The womb is firm and below the umbilicus; it is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "newborn"
+      ],
+      "fits": [
+        "birth-record"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "umbilical"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -406,38 +450,17 @@
       ]
     }
   ],
-  "inWords": [],
-  "treat": [
+  "inWords": [
     {
-      "id": "typical-iv-line",
-      "phases": [
-        "scan",
-        "counselling",
-        "newborn"
-      ],
-      "sources": [
-        "pivc"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "procedure",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "建立外周静脉通路（留置针）",
-        "en": "Put in a peripheral IV cannula"
-      },
-      "response": {
-        "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
-        "en": "The cannula goes in, blood flashes back, and it is taped down."
-      },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
-      "hand": {
-        "act": "cannula",
-        "places": [
-          "elbow-crease-right"
-        ]
-      }
+      "id": "typical-fetal-heart",
+      "why": "The baby's vascular ring cannot be felt or heard through the mother's abdomen; only the scan shows it."
     },
+    {
+      "id": "typical-postnatal-uterus",
+      "why": "The caesarean wound is under the gown and sheet and is not drawn; it is told."
+    }
+  ],
+  "treat": [
     {
       "id": "typical-bloods",
       "phases": [
@@ -464,72 +487,11 @@
         "zh-CN": "采血顺利，标本已送检验科。",
         "en": "The blood is drawn and sent to the laboratory."
       },
-      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "safeBecause": "The case orders antenatal blood tests, so the blood has to be taken from somewhere; no cannula is needed for them.",
       "hand": {
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "scan",
-        "counselling",
-        "newborn"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
-        ]
-      }
-    },
-    {
-      "id": "typical-fluids",
-      "phases": [
-        "scan",
-        "counselling",
-        "newborn"
-      ],
-      "sources": [
-        "fluid"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "fluid",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "静脉输注晶体液",
-        "en": "Run intravenous crystalloid"
-      },
-      "response": {
-        "zh-CN": "开始静脉补液。",
-        "en": "The fluid is running."
-      },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
-      "hand": {
-        "act": "infuse",
-        "places": [
-          "forearm-right"
         ]
       }
     }

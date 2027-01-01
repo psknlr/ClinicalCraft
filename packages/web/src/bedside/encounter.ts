@@ -59,7 +59,31 @@ const PHASE_ROOM: [RegExp, Setting][] = [
   [/ward|post-?op|inpatient|admission|day-?\d/i, "ward"],
 ];
 
+/** What a phase's own declared place means for the room drawn (`phase.location`, docs/CASE_AUTHORING.md §6). */
+const PLACE_ROOM: Record<string, Setting> = {
+  "operating-room": "theatre",
+  theatre: "theatre",
+  icu: "icu",
+  hdu: "icu",
+  resus: "emergency",
+  emergency: "emergency",
+  triage: "emergency",
+  outpatient: "clinic",
+  consult: "clinic",
+  clinic: "clinic",
+  ward: "ward",
+  inpatient: "ward",
+  bay: "ward",
+  // a catheter or angiography suite is an intervention room, lit and draped like a theatre, not a bay in the emergency department
+  fluoroscopy: "theatre",
+  surgery: "theatre",
+};
+
 export function settingOf(c: CaseDefinition, phase: string): Setting {
+  // what the case itself says of the phase's place comes first
+  const at = c.phases.find((p) => p.id === phase)?.location;
+  const said = at ? PLACE_ROOM[at.roomKind ?? at.setting ?? at.capability ?? ""] : undefined;
+  if (said) return said;
   const here = PHASE_ROOM.find(([re]) => re.test(phase))?.[1];
   if (c.setting === "community") return here === "clinic" || !here ? "garden" : here;
   if (here) return here;
@@ -124,9 +148,13 @@ export function shownNow({ c, scene }: Bedside, s: SessionState, extra: PatientS
   const states: PatientShown["states"] = {};
   for (const x of scene.states) if (pictured(c, s, x.from, x.through)) states[x.what] = Math.max(states[x.what] ?? 0, x.amount);
   let worn = [...extra], drip = false, raise = patientPosture(c, s) === "lying" ? scene.raise : Math.max(scene.raise, 45);
+  const here = settingOf(c, s.phase);
   for (const r of s.interventions) {
     const t = scene.treat[r.interventionId];
     if (!t) continue;
+    // a line, a tube or a mask put in during the admission is not still on the patient when they are next seen in
+    // clinic or at home; the case's own phases are the only record of that, so the room the phase happens in decides
+    if (r.phase && r.phase !== s.phase && (here === "clinic" || here === "garden") && settingOf(c, r.phase) !== here) continue;
     if (t.act === "infuse") drip = true;
     if (t.act === "raise-bed") raise = 60;
     if (t.act === "lie-flat" || t.act === "compress-chest") raise = 0;
@@ -160,7 +188,10 @@ export function bodyLook(c: CaseDefinition, s: SessionState): Partial<Record<str
   const u = usualRates(yearsOf(c)), out: Partial<Record<string, number>> = {};
   const band = (x: number, from: number, to: number): number => Math.max(0, Math.min(1, (x - from) / (to - from)));
   const spo2 = v("spo2"), rr = v("rr"), sbp = v("sbp"), temp = v("temp"), gcs = v("gcs"), pain = v("pain"), hr = v("hr");
-  if (spo2 !== undefined && spo2 < 94) out.blue = 0.25 + 0.75 * band(spo2, 94, 78);
+  // Central cyanosis needs about 5 g/dL of deoxygenated haemoglobin in the blood, so a patient with an ordinary
+  // haemoglobin begins to look blue around a saturation of 90 and is plainly blue in the low 80s. A saturation of 92
+  // is not a blue patient, and drawing one there teaches the eye wrongly.
+  if (spo2 !== undefined && spo2 < 90) out.blue = 0.2 + 0.8 * band(spo2, 90, 75);
   if (rr !== undefined && rr > u.breaths * 1.35) out.breathless = 0.3 + 0.6 * band(rr, u.breaths * 1.35, u.breaths * 2.2);
   if (sbp !== undefined && sbp < u.systolic * 0.85) out.pale = 0.3 + 0.6 * band(sbp, u.systolic * 0.85, u.systolic * 0.6);
   if (temp !== undefined && temp > 38) out.flushed = 0.3 + 0.6 * band(temp, 38, 40);
@@ -195,7 +226,10 @@ function usualRates(age: number): { heart: number; breaths: number; systolic: nu
 export function ratesNow({ c }: Bedside, s: SessionState): { heart: number; breaths: number } {
   // the body's own rates, whether or not a monitor is on it; then what a finding says; then the usual ones of that age
   const told = toldRates(c, s), usual = usualRates(yearsOf(c));
-  return { heart: (c.physiology && vitalValue(c, s, "hr")) || told.heart || usual.heart, breaths: (c.physiology && vitalValue(c, s, "rr")) || told.breaths || usual.breaths };
+  // a measured 0 is a rate, not a missing value: a heart in ventricular fibrillation is not heard beating at 76
+  const measured = (k: "hr" | "rr"): number | null => (c.physiology ? (vitalValue(c, s, k) ?? null) : null);
+  const pick = (m: number | null, said: number | null, usualRate: number): number => (m !== null ? m : (said ?? usualRate));
+  return { heart: pick(measured("hr"), told.heart, usual.heart), breaths: pick(measured("rr"), told.breaths, usual.breaths) };
 }
 
 /* ---------------- examining ---------------- */

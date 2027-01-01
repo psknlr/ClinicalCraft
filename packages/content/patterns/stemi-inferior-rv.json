@@ -44,11 +44,11 @@
         "zh-CN": "采血顺利，标本已送检验科。",
         "en": "The blood is drawn and sent to the laboratory."
       },
-      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "safeBecause": "The case orders laboratory tests, and its own IV access keeps the right arm free for radial PCI access, so the blood is taken from the left arm.",
       "hand": {
         "act": "sample",
         "places": [
-          "elbow-crease-right"
+          "elbow-crease-left"
         ]
       }
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项：多数为原记录未提及系统的正常所见；生命体征为合成数据，按原记录的发热和贫血设定，并可在住院各阶段重复测量；结膜苍白依据原记录的贫血貌和血红蛋白 55–80 g/L。异常之处以原记录为准。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here: most are normal findings for systems the report says nothing about in that phase; the vital signs are synthetic, set to fit the fever and anaemia the record describes and repeatable through the admission; and the pale conjunctivae follow the record's own anaemic appearance and a haemoglobin of 55–80 g/L. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -43,14 +43,19 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 106 次/分，呼吸 24 次/分，血压 94/54 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 106/min, respiratory rate 24/min, blood pressure 94/54 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 38.6 ℃，脉搏 128 次/分，呼吸 26 次/分，血压 94/54 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 38.6 °C, pulse 128/min, respiratory rate 26/min, blood pressure 94/54 mmHg, SpO₂ 98 % on air."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "diagnosis"
       ],
-      "fits": [],
+      "fits": [
+        "fever-course",
+        "fbc"
+      ],
       "sources": [
         "clinicalmethods",
         "fleming"
@@ -72,14 +77,17 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "结膜苍白，巩膜无黄染。",
+        "en": "The conjunctivae are pale; the sclerae are not yellow."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "pallor",
+        "fbc"
+      ],
       "sources": [
         "clinicalmethods"
       ],

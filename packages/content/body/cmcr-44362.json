@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内，病程中无自行变化；转归期取 9 岁男孩的常用静息值——随访时他是一个其他方面健康的孩子，关节畸形未改善，原报告未记录随访时的生命体征。无指征、无影像引导的心包穿刺会使血压下降、心率上升，这是教学约定，并非原病例记录的事件。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range and nothing in the illness itself moves it; at the outcome phase they are the usual resting values for a boy of 9, an otherwise well child whose joint deformities have not improved, because the report records no vital sign at follow-up. A pericardial puncture with no indication and no imaging drops the pressure and raises the pulse: that is a teaching convention, not a recorded event. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 92.0,
@@ -41,11 +39,54 @@
     "temp": 36.6
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 102,
+        "dbp": 62,
+        "rr": 19,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "pericardiocentesis",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -18.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "hr",
+          "delta": 25.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "The pressure falls and the pulse climbs after the needle: a teaching convention for a pericardial puncture with no indication and no imaging, not a recorded event.",
+        "zh-CN": "穿刺后血压下降、心率上升：这是对无指征、无影像引导的心包穿刺所设的教学约定，并非原病例记录的事件。"
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 54,

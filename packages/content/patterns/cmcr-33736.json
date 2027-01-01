@@ -282,7 +282,7 @@
         "zh-CN": "开始吸氧，监测血氧。",
         "en": "The oxygen is running, and the saturation is watched."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "The record gives no saturation and no breathing symptom; oxygen by mask is ordinary resuscitation-room care for a patient going to theatre, and nothing in the record argues against it - it is titrated to the saturation once the monitor is on.",
       "hand": {
         "act": "mask",
         "places": [

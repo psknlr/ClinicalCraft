@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 2 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 2 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 4 项，只涉及原记录未提及的系统：入院时的生命体征按原记录保持未测，只给出记录中的脉搏；休克期加毛细血管再充盈时间，PICU 期写明镇静通气下的意识状态。异常之处以原记录为准。",
+    "en": "The report records few examinations. 4 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase: the admission vital signs are left as the record leaves them — not measured, with only the pulse the record gives — capillary refill is added in the shock phase, and his conscious level on the ventilator in the PICU. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -42,14 +42,17 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 100 次/分，呼吸 20 次/分，血压 101/60 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 100/min, respiratory rate 20/min, blood pressure 101/60 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "脉搏 100 次/分，律齐；触之皮肤发烫，仍在发热。入院时的体温、呼吸频率、血压和血氧饱和度未测。",
+        "en": "Pulse 100/min and regular; he is hot to the touch and still feverish. The temperature, respiratory rate, blood pressure and oxygen saturation on admission were not measured."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "heart",
+        "status-admission"
+      ],
       "sources": [
         "clinicalmethods",
         "fleming"
@@ -87,10 +90,80 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-picu-conscious",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "评估机械通气下的意识状态",
+        "en": "Assess his conscious level on the ventilator"
+      },
+      "finding": {
+        "zh-CN": "镇静、机械通气状态：呼之不应，不睁眼，口角固定着气管导管。",
+        "en": "Sedated and ventilated: he does not open his eyes or respond to his name, and the tube is taped at his mouth."
+      },
+      "abnormal": true,
+      "phases": [
+        "picu",
+        "followup"
+      ],
+      "fits": [
+        "seizure",
+        "respiratory-support"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "speak",
+        "places": [],
+        "response": "cannot"
+      }
+    },
+    {
+      "id": "typical-crt",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压指端，计量毛细血管再充盈时间",
+        "en": "Press the fingertip and time the colour coming back"
+      },
+      "finding": {
+        "zh-CN": "毛细血管再充盈时间约 5 秒，手足冰凉、花斑。",
+        "en": "Capillary refill takes about 5 seconds; the hands and feet are cold and mottled."
+      },
+      "abnormal": true,
+      "phases": [
+        "shock",
+        "picu"
+      ],
+      "fits": [
+        "shock-signs"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-picu-conscious"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "typical-picu-conscious"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

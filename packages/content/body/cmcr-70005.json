@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。入院时按原记录仍在发热；其后各阶段各用本阶段的数值：第 3 天为记录的 40.5 ℃，第 4 天为记录的心率 220 次/分伴四肢冰凉，PICU 期呼吸频率为记录的呼吸机设定 18 次/分。血压、呼吸频率、血氧饱和度和入院体温原文未记录，故取 8 岁脓毒症患儿在各阶段的常用值。快速补液、血管活性药和吸氧按脓毒性休克的常见反应建模。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. He arrives febrile, as the record says he was, and each later phase carries that phase's own numbers: the recorded 40.5 °C on day 3, the recorded pulse of 220/min with cold limbs on day 4, and the ventilator's recorded rate of 18/min in the PICU. The pressures, breathing rates, saturations and the arrival temperature are not recorded, so the usual values for a septic eight-year-old at each stage stand in their place. A fluid bolus, a vasoactive drug and oxygen answer as they would in septic shock. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -28,15 +28,15 @@
     }
   ],
   "fits": [
-    "typical-vitals"
+    "heart"
   ],
   "from": {
     "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 100.0,
@@ -44,10 +44,75 @@
     "dbp": 60.0,
     "rr": 20.0,
     "spo2": 98.0,
-    "temp": 36.8
+    "temp": 39.5
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-day3",
+      "when": {
+        "phase": "day3"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 100,
+        "dbp": 58,
+        "rr": 28,
+        "spo2": 96,
+        "temp": 40.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-shock",
+      "when": {
+        "phase": "shock"
+      },
+      "setVitals": {
+        "hr": 220,
+        "sbp": 74,
+        "dbp": 40,
+        "rr": 40,
+        "spo2": 88,
+        "temp": 39.0
+      },
+      "absolute": true,
+      "severity": "critical"
+    },
+    {
+      "id": "typical-picu",
+      "when": {
+        "phase": "picu"
+      },
+      "setVitals": {
+        "hr": 180,
+        "sbp": 80,
+        "dbp": 45,
+        "rr": 18,
+        "spo2": 90,
+        "temp": 38.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 120,
+        "sbp": 95,
+        "dbp": 55,
+        "rr": 18,
+        "spo2": 92,
+        "temp": 37.5
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -59,9 +124,51 @@
       "effects": [
         {
           "vital": "hr",
-          "delta": -7.0,
+          "delta": -20,
           "onsetMinutes": 3,
-          "rampMinutes": 12
+          "rampMinutes": 12,
+          "durationMinutes": 40
+        },
+        {
+          "vital": "sbp",
+          "delta": 8,
+          "onsetMinutes": 3,
+          "rampMinutes": 12,
+          "durationMinutes": 40
+        }
+      ]
+    },
+    {
+      "intervention": "vasoactive",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 15,
+          "onsetMinutes": 2,
+          "rampMinutes": 8
+        },
+        {
+          "vital": "dbp",
+          "delta": 8,
+          "onsetMinutes": 2,
+          "rampMinutes": 8
+        }
+      ]
+    },
+    {
+      "intervention": "oxygen",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 6,
+          "onsetMinutes": 1,
+          "rampMinutes": 3
         }
       ]
     }

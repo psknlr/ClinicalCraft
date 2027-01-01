@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时呼吸、脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。基线取入院时的数值，血氧饱和度按入院血气设定；入院约 5 小时后的恶化以事件形式出现。未处理时呼吸、脉搏、血压缓慢向异常方向变化，血氧饱和度下降；给予本病例记录的氧疗或通气后逐步回落好转；抗感染药物以小时计缓慢起效；附子汤剂则使脉搏加快、血压下降。随访阶段的数值按报告所述病情稳定后的状态设定。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. The baseline is the admission reading, with the saturation set to the admission gas; the fall five hours later is an event of its own. Untreated, the breathing rate, the pulse and the blood pressure drift slowly further from the usual range and the saturation falls, and they come back once the oxygen or the ventilation the case records is given; the antimicrobials move them only over hours, and the aconite decoction drives the pulse up and the pressure down. At the follow-up the numbers are those of a man who has settled, as the report describes him. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -37,7 +37,7 @@
     "sbp": "recorded",
     "dbp": "recorded",
     "rr": "recorded",
-    "spo2": "recorded",
+    "spo2": "reference",
     "temp": "recorded"
   },
   "baseline": {
@@ -45,7 +45,7 @@
     "sbp": 145.0,
     "dbp": 89.0,
     "rr": 47.0,
-    "spo2": 78.0,
+    "spo2": 94.0,
     "temp": 36.5
   },
   "trends": [
@@ -64,9 +64,6 @@
               },
               {
                 "intervened": "niv-continue"
-              },
-              {
-                "intervened": "antimicrobials"
               },
               {
                 "intervened": "steroid-escalation"
@@ -97,7 +94,7 @@
       "vital": "hr",
       "perMinute": 0.25,
       "startMinute": 2,
-      "max": 10,
+      "max": 25,
       "until": {
         "all": [
           {
@@ -107,9 +104,6 @@
               },
               {
                 "intervened": "niv-continue"
-              },
-              {
-                "intervened": "antimicrobials"
               },
               {
                 "intervened": "steroid-escalation"
@@ -152,9 +146,6 @@
                 "intervened": "niv-continue"
               },
               {
-                "intervened": "antimicrobials"
-              },
-              {
                 "intervened": "steroid-escalation"
               },
               {
@@ -177,9 +168,103 @@
         ]
       },
       "recoverPerMinute": 0.556
+    },
+    {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -0.4,
+      "startMinute": 2,
+      "min": -20,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "controlled-oxygen"
+              },
+              {
+                "intervened": "niv-continue"
+              },
+              {
+                "intervened": "intubate"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "tcm-decoction-aconite"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 1.0
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-workup",
+      "when": {
+        "phase": "workup"
+      },
+      "setVitals": {
+        "hr": 120,
+        "sbp": 145,
+        "dbp": 89,
+        "rr": 57,
+        "spo2": 78,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-air-leak-worsens",
+      "when": {
+        "all": [
+          {
+            "intervened": "intubate"
+          },
+          {
+            "not": {
+              "read": "ct",
+              "phase": "workup"
+            }
+          }
+        ]
+      },
+      "setVitals": {
+        "spo2": 70,
+        "sbp": 110,
+        "hr": 135
+      },
+      "severity": "critical",
+      "message": {
+        "zh-CN": "护士：接上呼吸机后血氧在掉，血压也在下降。",
+        "en": "Nurse: his saturation is falling and the pressure is dropping since he went on the ventilator."
+      },
+      "absolute": true
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 130,
+        "dbp": 78,
+        "rr": 22,
+        "spo2": 95,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -190,7 +275,7 @@
       "effects": [
         {
           "vital": "spo2",
-          "delta": 5.0,
+          "target": 92,
           "onsetMinutes": 2,
           "rampMinutes": 5
         },
@@ -210,17 +295,21 @@
       "effects": [
         {
           "vital": "spo2",
-          "delta": 5.0,
+          "delta": 8.0,
           "onsetMinutes": 2,
           "rampMinutes": 5
         },
         {
           "vital": "rr",
-          "delta": -3.0,
+          "delta": -6.0,
           "onsetMinutes": 2,
-          "rampMinutes": 5
+          "rampMinutes": 3
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "呼吸机接管通气；注意CT图注所述的气漏。",
+        "en": "The ventilator takes over his breathing; watch the air leak the CT caption describes."
+      }
     },
     {
       "intervention": "controlled-oxygen",
@@ -230,7 +319,7 @@
       "effects": [
         {
           "vital": "spo2",
-          "delta": 4.0,
+          "target": 91,
           "onsetMinutes": 2,
           "rampMinutes": 5
         },
@@ -240,7 +329,11 @@
           "onsetMinutes": 2,
           "rampMinutes": 5
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "文丘里面罩控制性给氧，血氧饱和度维持在目标范围（约 91%），不追求更高。",
+        "en": "Controlled oxygen by Venturi mask holds the saturation in the target range (about 91 %), no higher."
+      }
     },
     {
       "intervention": "antimicrobials",
@@ -249,22 +342,16 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -5.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        },
-        {
           "vital": "hr",
-          "delta": -15.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": -5.0,
+          "onsetMinutes": 120,
+          "rampMinutes": 240
         },
         {
-          "vital": "sbp",
-          "delta": -15.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "vital": "rr",
+          "delta": -2.0,
+          "onsetMinutes": 120,
+          "rampMinutes": 240
         }
       ]
     },
@@ -288,6 +375,36 @@
           "rampMinutes": 7
         }
       ]
+    },
+    {
+      "intervention": "tcm-decoction-aconite",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 16.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "sbp",
+          "delta": -16.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "spo2",
+          "delta": -3.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "服药约20分钟后脉搏快而不齐，血压下降。",
+        "en": "Twenty minutes after the decoction the pulse is irregular and fast and the pressure falls."
+      }
     }
   ],
   "revealedBy": {},

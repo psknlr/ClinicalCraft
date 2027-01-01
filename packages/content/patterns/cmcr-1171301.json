@@ -49,7 +49,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "first-results"
+        "first-results",
+        "genetics"
       ],
       "fits": [],
       "sources": [
@@ -78,7 +79,8 @@
       "abnormal": true,
       "phases": [
         "admission",
-        "first-results"
+        "first-results",
+        "genetics"
       ],
       "fits": [
         "haemoglobin"
@@ -186,7 +188,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "first-results"
+        "first-results",
+        "genetics"
       ],
       "fits": [],
       "sources": [],
@@ -215,7 +218,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "first-results"
+        "first-results",
+        "genetics"
       ],
       "fits": [],
       "sources": [],

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（2 项来自记录，4 项来自同龄常用值）。未处理时呼吸、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (2 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。妊娠 22 周女性，体温 39.9 ℃，入院后数小时内呼吸衰竭：在气管插管之前，血氧饱和度和呼吸频率持续恶化。原记录只给出最快呼吸频率（可达 50 次/分）和氧合指数 39～42 mmHg，第二阶段的血氧饱和度由此推算（PaO₂ 最高 42 mmHg，约相当于 74%～77%）。与原记录一致：面罩吸氧和无创通气几乎无改善；有创肺保护性通气及随后俯卧位通气后改善，而肺复张手法会使血压和血氧饱和度在数分钟内下降。随访阶段采用原记录的血压 114/65 mmHg 和已恢复正常的体温。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. A woman 22 weeks pregnant with a temperature of 39.9 °C whose breathing fails within hours: the saturation and the breathing rate worsen until she is intubated. The record gives the breathing rate only at its worst (up to 50/min) and an oxygenation index of 39–42 mmHg, from which the saturation in the second phase is worked out (a PaO₂ of at most 42 mmHg is about 74–77 %). Mask oxygen and non-invasive ventilation barely help, as recorded; invasive lung-protective ventilation and then prone positioning do, while a recruitment manoeuvre drops the pressure and the saturation for some minutes. At the follow-up the recorded pressure of 114/65 mmHg and a temperature back to normal are set. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -24,87 +24,93 @@
   ],
   "fits": [
     "distress",
-    "temperature"
+    "temperature",
+    "appearance"
   ],
   "from": {
     "hr": "reference",
     "sbp": "reference",
     "dbp": "reference",
-    "rr": "recorded",
+    "rr": "reference",
     "spo2": "reference",
     "temp": "recorded"
   },
   "baseline": {
-    "hr": 80,
+    "hr": 118,
     "sbp": 112,
-    "dbp": 68,
-    "rr": 50.0,
-    "spo2": 98.0,
+    "dbp": 66,
+    "rr": 30,
+    "spo2": 91,
     "temp": 39.9
   },
   "trends": [
     {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -0.1,
+      "startMinute": 2,
+      "min": -5,
+      "until": {
+        "intervened": "intubate-lpv"
+      },
+      "recoverPerMinute": 0.5
+    },
+    {
       "id": "typical-rr-drift",
       "vital": "rr",
-      "perMinute": 0.1,
+      "perMinute": 0.05,
       "startMinute": 2,
-      "max": 4,
+      "max": 2,
       "until": {
-        "any": [
-          {
-            "intervened": "oxygen-mask"
-          },
-          {
-            "intervened": "oseltamivir"
-          },
-          {
-            "intervened": "niv"
-          },
-          {
-            "intervened": "intubate-lpv"
-          },
-          {
-            "intervened": "prone"
-          },
-          {
-            "intervened": "conservative-fluids"
-          }
-        ]
+        "intervened": "intubate-lpv"
       },
-      "recoverPerMinute": 0.25
+      "recoverPerMinute": 0.5
     },
     {
       "id": "typical-temp-drift",
       "vital": "temp",
-      "perMinute": 0.009,
+      "perMinute": 0.005,
       "startMinute": 2,
-      "max": 0.4,
+      "max": 0.3,
       "until": {
-        "any": [
-          {
-            "intervened": "oxygen-mask"
-          },
-          {
-            "intervened": "oseltamivir"
-          },
-          {
-            "intervened": "niv"
-          },
-          {
-            "intervened": "intubate-lpv"
-          },
-          {
-            "intervened": "prone"
-          },
-          {
-            "intervened": "conservative-fluids"
-          }
-        ]
+        "intervened": "oseltamivir"
       },
-      "recoverPerMinute": 0.022
+      "recoverPerMinute": 0.002
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-respiratory-failure",
+      "when": {
+        "phase": "workup"
+      },
+      "setVitals": {
+        "hr": 132,
+        "sbp": 118,
+        "dbp": 70,
+        "rr": 50,
+        "spo2": 76,
+        "temp": 39.9
+      },
+      "severity": "critical"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 84,
+        "sbp": 114,
+        "dbp": 65,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -114,10 +120,10 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
+          "vital": "spo2",
+          "delta": 2,
+          "onsetMinutes": 1,
+          "rampMinutes": 3
         }
       ]
     },
@@ -128,8 +134,8 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -3.0,
+          "vital": "spo2",
+          "delta": 1,
           "onsetMinutes": 2,
           "rampMinutes": 5
         }
@@ -143,9 +149,28 @@
       "effects": [
         {
           "vital": "rr",
-          "delta": -3.0,
+          "target": 26,
+          "onsetMinutes": 1,
+          "rampMinutes": 2
+        },
+        {
+          "vital": "spo2",
+          "delta": 10,
           "onsetMinutes": 2,
-          "rampMinutes": 5
+          "rampMinutes": 6
+        },
+        {
+          "vital": "hr",
+          "delta": -12,
+          "onsetMinutes": 5,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "sbp",
+          "delta": -14,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 15
         }
       ]
     },
@@ -156,30 +181,60 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -1.0,
-          "onsetMinutes": 1,
-          "rampMinutes": 4
+          "vital": "spo2",
+          "delta": 3,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
         }
       ]
     },
     {
-      "intervention": "oseltamivir",
+      "intervention": "conservative-fluids",
       "sources": [
         "model"
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -5.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "vital": "spo2",
+          "delta": 1,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        }
+      ]
+    },
+    {
+      "intervention": "recruitment",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -16,
+          "onsetMinutes": 0,
+          "rampMinutes": 1,
+          "durationMinutes": 6
         },
         {
-          "vital": "temp",
-          "delta": -0.9,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "vital": "dbp",
+          "delta": -10,
+          "onsetMinutes": 0,
+          "rampMinutes": 1,
+          "durationMinutes": 6
+        },
+        {
+          "vital": "hr",
+          "delta": 12,
+          "onsetMinutes": 1,
+          "rampMinutes": 2,
+          "durationMinutes": 8
+        },
+        {
+          "vital": "spo2",
+          "delta": -5,
+          "onsetMinutes": 0,
+          "rampMinutes": 1,
+          "durationMinutes": 6
         }
       ]
     }

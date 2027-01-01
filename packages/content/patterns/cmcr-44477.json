@@ -304,10 +304,10 @@
         "en": "Oxygen by face mask"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "面罩已戴上。他的深大呼吸是在代偿酸中毒，吸氧并不能改变这一点。",
+        "en": "The mask is on. His deep breathing is compensating for the acidosis, and oxygen does not change that."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "No saturation is recorded and the deep breathing is compensation for the acidosis, so oxygen is offered only as comfort; it does not treat the ketoacidosis.",
       "hand": {
         "act": "mask",
         "places": [

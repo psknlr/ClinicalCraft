@@ -5,20 +5,14 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；三个月复诊的生命体征和体重为同龄常用值，原病例未记录，已在所见中注明。异常之处以原记录为准。",
+    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase; the vital signs and the weight at the three-month review are the usual values for his age, which the finding itself says, since the record holds none. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -168,6 +162,94 @@
         ],
         "sound": "bowel"
       }
+    },
+    {
+      "id": "typical-vitals-review",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "脉搏 88 次/分，血压 95/58 mmHg，呼吸 18 次/分，体温 36.6 ℃；原病例没有记录这次复诊的生命体征。",
+        "en": "Pulse 88/min, blood pressure 95/58 mmHg, respiratory rate 18/min, temperature 36.6 °C; the record gives no vital signs for this visit."
+      },
+      "abnormal": false,
+      "phases": [
+        "review"
+      ],
+      "fits": [
+        "bp-course"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs-review",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧胫前检查水肿",
+        "en": "Press over both shins for oedema"
+      },
+      "finding": {
+        "zh-CN": "本病例没有记录这次复诊时水肿是否复发。",
+        "en": "The record does not say whether the swelling came back; nothing is recorded at this visit."
+      },
+      "abnormal": false,
+      "phases": [
+        "review"
+      ],
+      "fits": [
+        "leg-swelling"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-weight",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "称体重并询问平时体重",
+        "en": "Weigh him and ask his usual weight"
+      },
+      "finding": {
+        "zh-CN": "他说这一年瘦了约 20 公斤；本病例没有记录体重数值。",
+        "en": "He says he has lost about 20 kg over the past year; no weight is recorded in this case."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "workup",
+        "review"
+      ],
+      "fits": [
+        "weight-loss"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "walk"
+      }
     }
   ],
   "signs": [],
@@ -205,37 +287,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "workup",
-        "review"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     }

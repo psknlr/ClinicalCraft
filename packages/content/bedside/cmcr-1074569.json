@@ -40,10 +40,8 @@
       "places": []
     },
     "conversion-chemo": {
-      "act": "infuse",
-      "places": [
-        "forearm-right"
-      ]
+      "act": "team",
+      "places": []
     },
     "palliative-capecitabine": {
       "act": "sign",
@@ -62,28 +60,26 @@
       "places": []
     },
     "post-hepatectomy-chemo": {
-      "act": "infuse",
-      "places": [
-        "forearm-right"
-      ]
+      "act": "team",
+      "places": []
     },
     "abandon-surgery-chemo": {
-      "act": "infuse",
-      "places": [
-        "forearm-right"
-      ]
+      "act": "team",
+      "places": []
     },
     "post-recurrence-chemo": {
-      "act": "infuse",
-      "places": [
-        "forearm-right"
-      ]
+      "act": "team",
+      "places": []
     }
   },
   "inWords": [
     {
       "id": "lymph-nodes",
       "why": "The armpits lie under the gown; nothing was felt there either, and that is told."
+    },
+    {
+      "id": "conversion-chemo",
+      "why": "Given in the day unit through central venous access with a 46-hour ambulatory pump, which the bedside cannot show; never into a forearm cannula."
     }
   ]
 }

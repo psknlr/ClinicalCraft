@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。会诊阶段各项生命体征在常用范围内，该阶段的处理不改变这些数值。其后各阶段原病例同样未记录数值，故按该状态的常用值设定：第 25 天全身麻醉下的健康 30 岁男性，以及术后一个半月在家恢复良好时的状态——随访阶段只是回顾这一记录。术中唯一会动的是手术本身：松解与复位需要牵拉精索，经迷走反射使心率减慢、血压下降，放松牵拉后即恢复（Gao 等 2024：全麻下牵拉精索时最低心率与收缩压均低于基线）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). At the consultation every vital sign is in the usual range and nothing done there moves it. The report states no value for the later stages either, so the model sets the usual ones for each: a fit 30-year-old asleep under general anaesthesia on day 25, and a man at home and well at the review a month and a half later, which the follow-up phase only reads back. The one thing that moves in theatre is the operation itself: freeing and reducing the testis means pulling on the spermatic cord, and the vagal reflex that follows slows the pulse and lowers the pressure until the traction is eased (Gao et al. 2024: under general anaesthesia the lowest heart rate and systolic pressure during cord traction were both below baseline). The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -17,27 +17,25 @@
       "licence": "Apache-2.0"
     },
     {
-      "id": "fluid",
-      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
-      "kind": "clinical"
-    },
-    {
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "cord-reflex",
+      "title": "Gao QQ et al. The effect of spermatic cord block on reducing the risk of vagal reflex during microsurgical subinguinal varicocelectomy: a randomized trial. Heliyon 2024;10:e34414 (PubMed): under anaesthesia, cord traction lowered the heart rate and systolic pressure below baseline",
+      "url": "https://doi.org/10.1016/j.heliyon.2024.e34414",
+      "kind": "clinical"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 92.0,
@@ -48,23 +46,91 @@
     "temp": 37.1
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-theatre",
+      "when": {
+        "phase": "theatre"
+      },
+      "setVitals": {
+        "hr": 70,
+        "sbp": 105,
+        "dbp": 60,
+        "rr": 12,
+        "spo2": 99,
+        "temp": 36.2
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-postop",
+      "when": {
+        "phase": "postop"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 120,
+        "dbp": 76,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 120,
+        "dbp": 76,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "typical-fluids",
+      "intervention": "open-reduction-fixation",
       "sources": [
-        "fluid",
+        "cord-reflex",
         "model"
       ],
       "effects": [
         {
           "vital": "hr",
-          "delta": -8.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
+          "delta": -12,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 10
+        },
+        {
+          "vital": "sbp",
+          "delta": -12,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 10
+        },
+        {
+          "vital": "dbp",
+          "delta": -7,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 10
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "松解与复位时牵拉精索，经迷走反射引起心率减慢、血压下降；放松牵拉后自行恢复。原病例没有记录麻醉经过和任何并发症，幅度为教学约定。",
+        "en": "Freeing and reducing the testis means pulling on the spermatic cord, and the vagal reflex that follows slows the pulse and drops the pressure; it passes once the traction is eased. The report records nothing of the anaesthetic and no complication, and the size here is a teaching convention."
+      }
     }
   ],
   "revealedBy": {},

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "19 岁男性，右侧小脑梗死伴高同型半胱氨酸血症：右侧跟膝胫试验不稳，步态略宽；力量与颅神经正常为原记录；其余寻找动脉与心源性病因，均为阴性。",
-    "en": "A 19-year-old man with a right cerebellar infarct and raised homocysteine: the right heel wavers on the shin and he walks with his feet a little apart. Normal power and cranial nerves are recorded; the rest is a search for a cause in the arteries and heart, which finds none."
+    "zh-CN": "19 岁男性，右侧小脑梗死伴高同型半胱氨酸血症：右侧跟膝胫试验不稳，步态略宽；力量与颅神经正常为原记录；脉搏、双臂血压、颈动脉和心脏的床旁检查正常，但这不能排除血管造影所示的动脉病变。这个病例的疾病本身在体表看不到任何东西：身上唯一可见的，是本病例自己开具的化验所留下的右肘窝针眼和淡淡瘀青。",
+    "en": "A 19-year-old man with a right cerebellar infarct and raised homocysteine: the right heel wavers on the shin and he walks with his feet a little apart. Normal power and cranial nerves are recorded; the pulses, both arm pressures, the neck arteries and the heart are normal at the bedside, which does not exclude the arterial disease his angiogram shows. Nothing of the illness itself can be seen on him: the only thing on the skin is the needle mark and faint bruise left by the blood tests the case itself orders."
   },
   "sources": [
     {
@@ -361,9 +361,67 @@
         "ask": "walk",
         "response": "unsteady"
       }
+    },
+    {
+      "id": "typical-venepuncture-site",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "查看右肘窝的采血与置管部位及该侧前臂",
+        "en": "Look at the inside of the right elbow, where the blood was taken, and at that forearm"
+      },
+      "finding": {
+        "zh-CN": "右肘窝可见一处针眼，周围一小片淡淡的瘀青；皮肤不红，无肿胀，前臂无压痛。",
+        "en": "A needle mark at the inside of the right elbow with a small faint bruise around it; the skin is not red, there is no swelling, and the forearm is not tender."
+      },
+      "abnormal": false,
+      "phases": [
+        "work-up",
+        "repeat"
+      ],
+      "sources": [
+        "draw",
+        "pivc"
+      ],
+      "fits": [
+        "risk-bloods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "elbow-crease-right",
+          "forearm-right"
+        ]
+      }
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "kind": "puncture",
+      "place": "elbow-crease-right",
+      "size": [
+        0.08,
+        0.08,
+        0.25
+      ],
+      "strength": 0.7,
+      "from": [
+        "typical-venepuncture-site"
+      ]
+    },
+    {
+      "kind": "bruise",
+      "place": "elbow-crease-right",
+      "size": [
+        0.14,
+        0.18,
+        0.25
+      ],
+      "strength": 0.35,
+      "from": [
+        "typical-venepuncture-site"
+      ]
+    }
+  ],
   "states": [],
   "inWords": [
     {

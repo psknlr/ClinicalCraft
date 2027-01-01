@@ -5,20 +5,14 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充数项，只涉及原记录未提及的系统：其中结膜与口腔黏膜按原记录的重度贫血貌和血红蛋白 28 g/L 写为苍白，其余为正常所见；术后另加一次切口与腹部检查。异常之处以原记录为准。",
+    "en": "The report records few examinations. Several of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase: the conjunctivae and the lining of the mouth follow the record's own severe pallor and haemoglobin of 28 g/L, the rest are normal findings, and a wound and abdominal check is added after the operation. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -62,14 +56,17 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "结膜明显苍白，巩膜无黄染。",
+        "en": "The conjunctivae are very pale; the sclerae are white."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "appearance",
+        "cbc"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -89,14 +86,17 @@
         "en": "Look into the mouth and throat with a torch"
       },
       "finding": {
-        "zh-CN": "口腔黏膜湿润、完整，咽部不红。",
-        "en": "The mouth is moist and unbroken and the throat is not red."
+        "zh-CN": "口腔黏膜苍白，但湿润、完整，咽部不红。",
+        "en": "The lining of the mouth is pale but moist and unbroken, and the throat is not red."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "appearance",
+        "cbc"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -191,6 +191,37 @@
         ],
         "sound": "breath"
       }
+    },
+    {
+      "id": "typical-wound-check",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "查看切口并触诊腹部",
+        "en": "Look at the wound and feel the abdomen"
+      },
+      "finding": {
+        "zh-CN": "敷料干洁，腹软，无膨隆，切口以外无压痛。",
+        "en": "The dressing is clean and dry and the abdomen is soft, with no distension and no tenderness away from the wound."
+      },
+      "abnormal": false,
+      "phases": [
+        "after-surgery"
+      ],
+      "fits": [
+        "operation-note"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "epigastrium",
+          "umbilical",
+          "lower-belly-left",
+          "lower-belly-right"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -228,37 +259,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "localisation",
-        "after-surgery"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     }

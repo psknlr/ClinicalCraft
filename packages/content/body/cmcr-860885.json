@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内；病房各阶段无变化，仅静脉前列环素类药物输注时血压下降、心率增快。1 年后随访时按该阶段的常用值改设。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range; nothing moves it through the ward phases except the intravenous prostanoid, which takes the pressure down and the pulse up. At the follow-up a year later the numbers are set to the usual ones for that stage. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 77.0,
@@ -41,11 +39,61 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 76,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 15,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "iv-iloprost",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -14.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 30,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "dbp",
+          "delta": -8.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 30,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "hr",
+          "delta": 10.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 30,
+          "durationMinutes": 180
+        }
+      ],
+      "says": {
+        "zh-CN": "输注前列环素类药物期间血压下降、心率增快——需按耐受程度调整滴速并监测血压。",
+        "en": "During the prostanoid infusion the pressure falls and the pulse rises — the reason the rate is titrated to tolerance and the blood pressure watched."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "monitor": {
     "attachedWhen": {
       "intervened": "bp-renal-monitoring"

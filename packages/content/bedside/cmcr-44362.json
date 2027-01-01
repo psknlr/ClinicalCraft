@@ -13,7 +13,7 @@
         0.45
       ],
       "strength": 1,
-      "raised": 4,
+      "raised": 10,
       "from": [
         "large-joints"
       ]
@@ -27,7 +27,7 @@
         0.45
       ],
       "strength": 1,
-      "raised": 4,
+      "raised": 10,
       "from": [
         "large-joints"
       ]
@@ -41,7 +41,7 @@
         0.35
       ],
       "strength": 1,
-      "raised": 3.5,
+      "raised": 7,
       "from": [
         "large-joints"
       ]
@@ -55,7 +55,7 @@
         0.35
       ],
       "strength": 1,
-      "raised": 3.5,
+      "raised": 7,
       "from": [
         "large-joints"
       ]
@@ -69,7 +69,7 @@
         0.6
       ],
       "strength": 1,
-      "raised": 6,
+      "raised": 13,
       "from": [
         "large-joints"
       ]
@@ -83,7 +83,7 @@
         0.6
       ],
       "strength": 1,
-      "raised": 6,
+      "raised": 13,
       "from": [
         "large-joints"
       ]
@@ -97,7 +97,7 @@
         0.45
       ],
       "strength": 1,
-      "raised": 4.5,
+      "raised": 9,
       "from": [
         "large-joints"
       ]
@@ -111,7 +111,7 @@
         0.45
       ],
       "strength": 1,
-      "raised": 4.5,
+      "raised": 9,
       "from": [
         "large-joints"
       ]
@@ -158,8 +158,13 @@
   },
   "treat": {
     "tamponade-check": {
-      "act": "sign",
-      "places": []
+      "act": "monitor",
+      "places": [
+        "shoulder-right",
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
+      ]
     },
     "cardiology-review": {
       "act": "call",

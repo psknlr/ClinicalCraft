@@ -5,27 +5,14 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "31 岁女性，致死性家族性失眠：自主神经兴奋（出汗、血压偏高、低热）、锥体束征与共济失调；四肢肌张力正常与双上肢轻度震颤为原记录。",
-    "en": "A 31-year-old woman with fatal familial insomnia: signs of an overactive autonomic system (sweating, raised blood pressure, slight fever), brisk reflexes and unsteady reaching. Normal tone and a mild tremor of the arms are recorded."
+    "zh-CN": "31 岁女性，致死性家族性失眠：锥体束征与共济失调；四肢肌张力正常与双上肢轻度震颤为原记录。原报告未记录任何一次就诊的生命体征和自主神经表现（出汗、血压、心率、呼吸节律），故此处不补写。",
+    "en": "A 31-year-old woman with fatal familial insomnia: brisk reflexes and unsteady reaching. Normal tone and a mild tremor of the arms are recorded. No vital signs or autonomic features (sweating, blood pressure, pulse, breathing pattern) are recorded at any visit, so none are added here."
   },
   "sources": [
     {
       "id": "ffi",
       "title": "Fatal insomnia: the elusive prion disease. PMC8220472",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8220472/",
-      "kind": "clinical"
-    },
-    {
-      "id": "synthea",
-      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
-      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
-      "kind": "synthetic-data",
-      "licence": "Apache-2.0"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -50,8 +37,8 @@
         "en": "Look at the face and build"
       },
       "finding": {
-        "zh-CN": "面颊较消瘦；室内较凉，但额部与上唇仍有汗。",
-        "en": "Her cheeks are thin, and there is sweat on her forehead and upper lip though the room is cool."
+        "zh-CN": "面颊较消瘦；原报告未记录其他外观所见。",
+        "en": "Her cheeks are thin; nothing else is recorded of her appearance."
       },
       "abnormal": true,
       "phases": [
@@ -67,35 +54,6 @@
         "tool": "look",
         "places": [
           "face"
-        ]
-      }
-    },
-    {
-      "id": "typical-vitals",
-      "system": "vitals",
-      "maneuver": {
-        "zh-CN": "测量生命体征",
-        "en": "Measure the vital signs"
-      },
-      "finding": {
-        "zh-CN": "体温 37.5 ℃，脉搏 98 次/分，呼吸 18 次/分，血压 144/90 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 37.5 °C, pulse 98/min, respiratory rate 18/min, blood pressure 144/90 mmHg, SpO₂ 98 % on air."
-      },
-      "abnormal": true,
-      "phases": [
-        "workup"
-      ],
-      "fits": [],
-      "sources": [
-        "ffi",
-        "synthea"
-      ],
-      "hand": {
-        "tool": "vitals",
-        "places": [
-          "upper-arm-right",
-          "fingertip-left",
-          "forehead"
         ]
       }
     },
@@ -157,8 +115,8 @@
         "en": "Have her eyes follow a finger"
       },
       "finding": {
-        "zh-CN": "向两侧注视时间断出现复视，眼球活动幅度正常。",
-        "en": "Looking to either side brings on double vision that comes and goes; the eyes move fully."
+        "zh-CN": "眼球各方向活动充分；她说看东西模糊，向两侧注视时出现间断复视。",
+        "en": "The eyes move fully in every direction; she says things look blurry, and on looking to either side she describes brief double vision that comes and goes."
       },
       "abnormal": true,
       "phases": [
@@ -383,8 +341,8 @@
         "en": "Look at the hands, fingers and nails"
       },
       "finding": {
-        "zh-CN": "双手掌潮湿，平伸时可见细微颤动；指甲正常。",
-        "en": "Both palms are damp, and the hands tremble finely when held out; the nails are normal."
+        "zh-CN": "双手平伸时可见细微颤动；指甲正常。",
+        "en": "The hands tremble finely when held out; the nails are normal."
       },
       "abnormal": true,
       "phases": [
@@ -403,15 +361,45 @@
           "hand-right"
         ]
       }
+    },
+    {
+      "id": "typical-tremor-clinic",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "让她平伸双手，观察有无震颤",
+        "en": "Watch her hands held out in front of her"
+      },
+      "finding": {
+        "zh-CN": "双手平伸可见细微震颤。",
+        "en": "A fine tremor of both outstretched hands."
+      },
+      "abnormal": true,
+      "phases": [
+        "clinic"
+      ],
+      "fits": [
+        "motor",
+        "speech-movements"
+      ],
+      "sources": [
+        "ffi"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "hand-left",
+          "hand-right"
+        ]
+      }
     }
   ],
   "signs": [],
   "states": [
     {
-      "what": "sweating",
-      "amount": 0.4,
+      "what": "tremor",
+      "amount": 0.5,
       "from": [
-        "typical-face"
+        "typical-tremor-clinic"
       ]
     },
     {
@@ -422,7 +410,12 @@
       ]
     }
   ],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-vitals",
+      "why": "No vital signs or autonomic features are recorded at any visit (see unknowns), so none are made up. | 原报告没有记录任何一次就诊的生命体征和自主神经表现（见未知项），故不补写。"
+    }
+  ],
   "treat": [
     {
       "id": "typical-iv-line",
@@ -483,37 +476,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "initial",
-        "workup",
-        "clinic"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     }

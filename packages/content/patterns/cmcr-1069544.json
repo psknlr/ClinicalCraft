@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 12 项，只涉及原记录未提及的系统或阶段：第一次发作为一组正常所见；再次发作时补充上腹触诊（原记录即为上腹痛发作）；术后补充 Chvostek 征与 Trousseau 征，两者均为阴性，与原记录“没有抽搐”一致。异常之处以原记录为准。",
+    "en": "The report records few examinations. 12 of the ordinary bedside survey are added here, only for systems or phases the report says nothing about: a normal set for the first attack; palpation of the upper abdomen at the second attack, which the record describes as upper abdominal pain; and Chvostek's and Trousseau's signs after the operation, both negative, as the record's \"no spasms or fits\" says. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -43,8 +43,8 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。原病例两次发作均未记录生命体征；此处取未记录器官衰竭时的常用值。",
+        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air. The report records no observations for either attack; these are the usual values for an attack with no organ failure recorded."
       },
       "abnormal": false,
       "phases": [
@@ -283,10 +283,108 @@
         ],
         "sound": "heart"
       }
+    },
+    {
+      "id": "typical-abdomen-again",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "触诊上腹部",
+        "en": "Feel the upper abdomen"
+      },
+      "finding": {
+        "zh-CN": "上腹压痛，以左上腹明显，无肌紧张，无反跳痛。",
+        "en": "Tender in the upper abdomen, worst in the left upper quadrant, with no guarding and no rebound tenderness."
+      },
+      "abnormal": true,
+      "phases": [
+        "recurrence"
+      ],
+      "fits": [
+        "presenting-again",
+        "amylase",
+        "abdominal-ct"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "upper-belly-left",
+          "epigastrium"
+        ],
+        "response": "wince"
+      }
+    },
+    {
+      "id": "typical-chvostek",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "叩击耳前面神经处（Chvostek 征）",
+        "en": "Tap over the facial nerve in front of the ear (Chvostek's sign)"
+      },
+      "finding": {
+        "zh-CN": "叩击耳前面神经处，面部无抽动：Chvostek 征阴性。",
+        "en": "Tapping over the facial nerve in front of the ear causes no twitch of the face: Chvostek's sign is negative."
+      },
+      "abnormal": false,
+      "phases": [
+        "post-op"
+      ],
+      "fits": [
+        "spasms",
+        "calcium"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "cheek-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-trousseau",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "袖带加压试验（Trousseau 征）",
+        "en": "Cuff inflation test (Trousseau's sign)"
+      },
+      "finding": {
+        "zh-CN": "袖带加压超过收缩压持续 3 分钟，手未出现痉挛：Trousseau 征阴性。",
+        "en": "With the cuff above her systolic pressure for three minutes the hand does not go into spasm: Trousseau's sign is negative."
+      },
+      "abnormal": false,
+      "phases": [
+        "post-op"
+      ],
+      "fits": [
+        "spasms",
+        "calcium"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "cuff",
+        "places": [
+          "upper-arm-right"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.5,
+      "from": [
+        "typical-abdomen-again"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

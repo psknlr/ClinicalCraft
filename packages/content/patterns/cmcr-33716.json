@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "29 岁男性，二尖瓣感染性心内膜炎伴重度反流，发热 4 个月：指甲下线状出血、手掌 Janeway 损害、结膜瘀点与 Roth 斑（原病例写明这些体征未记录），心尖搏动左移。",
-    "en": "A 29-year-old man with infection of the mitral valve and severe leak after four months of fever: splinter bleeds, a palm lesion, conjunctival spots and a Roth spot (signs his record says were not noted), and an apex beat pushed to the left."
+    "zh-CN": "29 岁男性，二尖瓣感染性心内膜炎伴重度反流，发热 4 个月：结膜略苍白（血红蛋白 95–98 g/L），心尖搏动左移（左心室增大），颈静脉不充盈，桡动脉搏动对称而偏快（与记录的脉搏 120 次/分一致），嘱其一口气数数时数到十左右即需换气（与记录的咳嗽、喘息、不能平卧一致）。其余为此阶段本应做的常规床旁查体：胸廓动度、双肺叩诊、颈部与锁骨上淋巴结、脊柱压痛，均为阴性所见。原病例写明指甲、手掌、结膜出血点、眼底、外固定架钉道和本次住院的神经系统查体均未记录，此处不作补充。",
+    "en": "A 29-year-old man with infection of the mitral valve and severe leak after four months of fever: slightly pale conjunctivae (haemoglobin 95–98 g/L), an apex beat pushed to the left (enlarged left ventricle), neck veins that are not raised, radial pulses equal and fast (the recorded pulse of 120 a minute), and a man who gets to about ten counting on one breath (the recorded cough, wheeze and inability to lie flat). The rest is the ordinary bedside examination of this stage — chest expansion, percussion of both lungs, the neck and supraclavicular nodes, the spine — all of it normal. His record says that nails, palms, conjunctival bleeds, fundi, the fixator pin sites and this admission's neurological examination were not recorded, so none is made up here."
   },
   "sources": [
     {
@@ -26,11 +26,6 @@
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
       "kind": "clinical"
-    },
-    {
-      "id": "warmth",
-      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
-      "kind": "teaching-model"
     }
   ],
   "exam": [
@@ -42,8 +37,8 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜略苍白，右下睑结膜有两处针尖样出血点。",
-        "en": "The conjunctivae are a little pale, with two pinpoint bleeds inside the right lower lid."
+        "zh-CN": "睑结膜略苍白，巩膜无黄染。",
+        "en": "The inner eyelids are a little pale; the whites of the eyes are not yellow."
       },
       "abnormal": true,
       "phases": [
@@ -51,7 +46,8 @@
         "workup"
       ],
       "fits": [
-        "ed-record"
+        "ed-record",
+        "labs"
       ],
       "sources": [
         "endocarditis"
@@ -61,66 +57,6 @@
         "places": [
           "eye-left",
           "eye-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-fundi",
-      "system": "heent",
-      "maneuver": {
-        "zh-CN": "用检眼镜看眼底",
-        "en": "Look at the backs of the eyes with the ophthalmoscope"
-      },
-      "finding": {
-        "zh-CN": "视盘边界清楚；左眼视盘旁见一处中心苍白的小出血（Roth 斑）。",
-        "en": "The discs are sharp; beside the left one is a small haemorrhage with a pale centre (a Roth spot)."
-      },
-      "abnormal": true,
-      "phases": [
-        "initial",
-        "workup"
-      ],
-      "fits": [],
-      "sources": [
-        "endocarditis"
-      ],
-      "hand": {
-        "tool": "scope",
-        "places": [
-          "eye-left",
-          "eye-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-hands",
-      "system": "general",
-      "maneuver": {
-        "zh-CN": "看双手、手指与指甲",
-        "en": "Look at the hands, fingers and nails"
-      },
-      "finding": {
-        "zh-CN": "左手两枚指甲下有细线状出血；左手掌有两处无痛的暗红色小斑。无杵状指。",
-        "en": "Thin dark lines of bleeding under two nails of the left hand, and two small, painless dark red spots on the left palm. No clubbing."
-      },
-      "abnormal": true,
-      "phases": [
-        "initial",
-        "workup"
-      ],
-      "fits": [
-        "culture"
-      ],
-      "sources": [
-        "endocarditis"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "hand-left",
-          "hand-right",
-          "fingertip-left",
-          "fingertip-right"
         ]
       }
     },
@@ -182,96 +118,6 @@
       }
     },
     {
-      "id": "typical-pupils",
-      "system": "heent",
-      "maneuver": {
-        "zh-CN": "用手电照双眼瞳孔",
-        "en": "Shine a torch into each eye"
-      },
-      "finding": {
-        "zh-CN": "双侧瞳孔等大等圆，对光反射灵敏。",
-        "en": "Both pupils are equal, round and quick to react."
-      },
-      "abnormal": false,
-      "phases": [
-        "initial",
-        "workup"
-      ],
-      "fits": [
-        "neuro-event"
-      ],
-      "sources": [
-        "endocarditis"
-      ],
-      "hand": {
-        "tool": "torch",
-        "places": [
-          "eye-left",
-          "eye-right"
-        ],
-        "response": "pupils-react"
-      }
-    },
-    {
-      "id": "typical-neckmove",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "托起头部，轻屈颈部",
-        "en": "Lift the head and bend the neck forward gently"
-      },
-      "finding": {
-        "zh-CN": "颈软，下颌可贴近胸部，无抵抗。",
-        "en": "The neck is supple: the chin comes down to the chest without resistance."
-      },
-      "abnormal": false,
-      "phases": [
-        "initial",
-        "workup"
-      ],
-      "fits": [
-        "neuro-event"
-      ],
-      "sources": [],
-      "hand": {
-        "tool": "move",
-        "places": [
-          "neck"
-        ]
-      }
-    },
-    {
-      "id": "typical-reflex",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "用叩诊锤检查腱反射",
-        "en": "Test the tendon reflexes"
-      },
-      "finding": {
-        "zh-CN": "双上肢腱反射对称、正常，左下肢腱反射正常；右下肢有外固定架，未查。",
-        "en": "The reflexes are normal and equal in both arms and normal in the left leg; the right leg is not tested, because of its outside frame."
-      },
-      "abnormal": false,
-      "phases": [
-        "initial",
-        "workup"
-      ],
-      "fits": [
-        "legs"
-      ],
-      "sources": [
-        "endocarditis"
-      ],
-      "hand": {
-        "tool": "hammer",
-        "places": [
-          "elbow-left",
-          "elbow-right",
-          "knee-left"
-        ],
-        "response": "jerk"
-      }
-    },
-    {
       "id": "typical-spine",
       "system": "musculoskeletal",
       "maneuver": {
@@ -296,6 +142,148 @@
           "flank-right"
         ]
       }
+    },
+    {
+      "id": "typical-pulse",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触诊双侧桡动脉，计数脉率",
+        "en": "Feel both radial pulses and count the rate"
+      },
+      "finding": {
+        "zh-CN": "双侧桡动脉搏动均可触及、强弱对称，节律齐，脉率偏快，约 120 次/分。",
+        "en": "Both radial pulses are there and equal in strength, the rhythm is regular, and the rate is fast — about 120 a minute."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "vitals",
+        "cardiac"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-expansion",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "双手置于下胸部两侧，观察吸气时胸廓动度",
+        "en": "Put a hand on each side of the lower chest and feel it move as he breathes in"
+      },
+      "finding": {
+        "zh-CN": "吸气时两侧下胸廓动度对称。",
+        "en": "Both sides of the lower chest move out equally as he breathes in."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "chest"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "chest-side-left",
+          "chest-side-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-percuss",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "叩诊双肺（前胸与侧胸，上下对比）",
+        "en": "Percuss both lungs, comparing top with bottom on each side"
+      },
+      "finding": {
+        "zh-CN": "双肺叩诊呈清音，两侧肺底未叩及浊音或实音。",
+        "en": "The note is resonant over both lungs, and neither base is dull or stony dull."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "chest",
+        "ed-record"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-nodes",
+      "system": "lymphatic",
+      "maneuver": {
+        "zh-CN": "触诊颈部与锁骨上淋巴结",
+        "en": "Feel for lymph nodes in the neck and above the collar bones"
+      },
+      "finding": {
+        "zh-CN": "颈部及双侧锁骨上未触及肿大淋巴结。",
+        "en": "No enlarged lymph nodes are felt in the neck or above either collar bone."
+      },
+      "abnormal": false,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "jaw-left",
+          "jaw-right",
+          "supraclavicular-left",
+          "supraclavicular-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-breath-count",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "嘱其深吸气后大声数数，数到需要再次吸气为止",
+        "en": "Ask him to take a breath in and count out loud until he has to breathe again"
+      },
+      "finding": {
+        "zh-CN": "数到十左右就得停下来喘口气。",
+        "en": "He gets to about ten and has to stop for breath."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial",
+        "workup"
+      ],
+      "fits": [
+        "presentation",
+        "breathing"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "ask",
+        "ask": "count"
+      }
     }
   ],
   "signs": [],
@@ -308,16 +296,7 @@
       ]
     }
   ],
-  "inWords": [
-    {
-      "id": "typical-fundi",
-      "why": "The back of the eye is not drawn; the finding is told."
-    },
-    {
-      "id": "typical-hands",
-      "why": "Marks this small under the nails and on the palm are told, not drawn."
-    }
-  ],
+  "inWords": [],
   "treat": [
     {
       "id": "typical-bloods",
@@ -374,41 +353,11 @@
         "zh-CN": "开始吸氧，监测血氧。",
         "en": "The oxygen is running, and the saturation is watched."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "He is breathless and orthopnoeic; the record gives no saturation, and oxygen is titrated to 94-98 % rather than given for breathlessness (BTS 2017).",
       "hand": {
         "act": "mask",
         "places": [
           "mouth"
-        ]
-      }
-    },
-    {
-      "id": "typical-warm",
-      "phases": [
-        "initial",
-        "workup",
-        "followup"
-      ],
-      "sources": [
-        "warmth"
-      ],
-      "fits": [],
-      "risk": "none",
-      "kind": "other",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "保暖（加盖毛毯）",
-        "en": "Keep the patient warm"
-      },
-      "response": {
-        "zh-CN": "已加盖毛毯保暖。",
-        "en": "A blanket goes over them."
-      },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
-      "hand": {
-        "act": "warm",
-        "places": [
-          "sternum"
         ]
       }
     }

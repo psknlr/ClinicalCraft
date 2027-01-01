@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（4 项来自记录，2 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (4 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 4 项，基线即用这些数值；其余 2 项取该年龄、该状态的常用值，为合成数据。循环衰竭之前数值不变——原病例平卧后的复测本身即为“与入室时相比没有明显变化”。循环衰竭时模型按原报告把数值置于监护仪（血氧85%、血压41/29 mmHg），心率取自术毕记录的120～130 次/分；随纯氧通气和血管活性药逐步回升至记录的交接值。交接时的血氧 90% 为模型自行设定：原报告记为“仍测不出”，监护仪无法显示这一状态。加压快速补液与肝素为本病例判为有害的处理，会使数值进一步恶化。术后第 6 天按原记录“生命体征平稳”，采用 34 岁产妇恢复期的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (4 of 6); the other 2 are the usual values for this age and state, and are synthetic. Nothing moves them before the collapse, as the record's own re-check after she is laid supine says: no clear change from her readings on arrival. At the collapse the model puts the report's own numbers on the monitor — SpO2 85 %, 41/29 mmHg — with a pulse taken from the 120-130/min recorded at the end of the operation, and they come back towards the recorded handover values as oxygen and a vasopressor are given. The saturation of 90 % at the handover is the model's own: the report says it was still unreadable, which a monitor cannot show. Pressure-bag fluids and heparin, which the case calls harmful here, make the numbers worse. On day 6 they are the usual ones for a recovered 34-year-old, as the record's 'stable vital signs' has it. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -41,45 +41,62 @@
     "spo2": 98.0,
     "temp": 36.8
   },
-  "trends": [
+  "trends": [],
+  "events": [
     {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10,
-      "until": {
-        "any": [
-          {
-            "intervened": "supine-lud"
-          },
-          {
-            "intervened": "facemask-o2"
-          },
-          {
-            "intervened": "iv-access"
-          },
-          {
-            "intervened": "ga-rsi"
-          },
-          {
-            "intervened": "category-1-cs"
-          },
-          {
-            "intervened": "noradrenaline"
-          },
-          {
-            "intervened": "art-line"
-          },
-          {
-            "intervened": "cvc"
-          }
-        ]
+      "id": "typical-collapse",
+      "when": {
+        "phase": "collapse"
       },
-      "recoverPerMinute": 0.556
+      "setVitals": {
+        "hr": 132,
+        "sbp": 41,
+        "dbp": 29,
+        "rr": 14,
+        "spo2": 85,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "critical",
+      "speaker": "monitor",
+      "message": {
+        "zh-CN": "监护仪：血氧饱和度85%并继续下降，血压41/29，心率132次/分。",
+        "en": "Monitor: SpO2 85 % and falling, blood pressure 41/29, heart rate 132."
+      }
+    },
+    {
+      "id": "typical-handover",
+      "when": {
+        "phase": "icu"
+      },
+      "setVitals": {
+        "hr": 125,
+        "sbp": 102,
+        "dbp": 62,
+        "rr": 14,
+        "spo2": 90,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-day6",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 82,
+        "sbp": 118,
+        "dbp": 74,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
     }
   ],
-  "events": [],
   "noise": 1,
   "responses": [
     {
@@ -95,8 +112,94 @@
           "rampMinutes": 22
         }
       ]
+    },
+    {
+      "intervention": "ventilate-100",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 6.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 8
+        }
+      ]
+    },
+    {
+      "intervention": "noradrenaline",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 16.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 6
+        }
+      ]
+    },
+    {
+      "intervention": "rapid-fluids",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -8.0,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "sbp",
+          "delta": -10.0,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "zh-CN": "血氧进一步下降、气道压升高：衰竭的右心承受不了这些容量。",
+        "en": "Her saturation falls further and the ventilator pressures rise: the failing right heart will not take the volume."
+      }
+    },
+    {
+      "intervention": "heparin",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -14.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "hr",
+          "delta": 12.0,
+          "onsetMinutes": 8,
+          "rampMinutes": 20
+        }
+      ]
     }
   ],
   "revealedBy": {},
-  "minutesPerAction": 2
+  "minutesPerAction": 2,
+  "alarms": {
+    "hr": {
+      "high": 120,
+      "criticalHigh": 140
+    },
+    "sbp": {
+      "low": 90,
+      "criticalLow": 70
+    },
+    "spo2": {
+      "low": 94,
+      "criticalLow": 88
+    }
+  }
 }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 17 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 17 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 13 项：其中 12 项为正常所见，只涉及原记录未提及的系统；口唇青紫、有白沫一项为异常，与原记录相符。反应期只补充此刻真正会做的检查。其余异常之处以原记录为准。",
+    "en": "The report records few examinations. 13 of the ordinary bedside survey are added here. Twelve are normal findings, only for systems the report says nothing about in that phase; the dusky, frothy lips are abnormal and follow from what the record describes. In the reaction phase only the checks a learner would really make at that moment are offered. Whatever else is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -42,8 +42,8 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 140 次/分，呼吸 50 次/分，血压 60/30 mmHg，血氧饱和度 85%。",
-        "en": "Temperature 36.8 °C, pulse 140/min, respiratory rate 50/min, blood pressure 60/30 mmHg, SpO₂ 85 %."
+        "zh-CN": "体温 37.0 ℃，脉搏 90 次/分，呼吸 20 次/分，血压 102/62 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 37.0 °C, pulse 90/min, respiratory rate 20/min, blood pressure 102/62 mmHg, SpO₂ 98 % on air."
       },
       "abnormal": false,
       "phases": [
@@ -340,31 +340,6 @@
       }
     },
     {
-      "id": "typical-squeeze-reaction",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "请病人双手同时握住检查者的手指",
-        "en": "Ask the patient to squeeze both of your fingers"
-      },
-      "finding": {
-        "zh-CN": "双手握力正常，两侧相同。",
-        "en": "The grip is normal and the same on both sides."
-      },
-      "abnormal": false,
-      "phases": [
-        "reaction"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "ask",
-        "places": [],
-        "ask": "squeeze"
-      }
-    },
-    {
       "id": "typical-conj-reaction",
       "system": "heent",
       "maneuver": {
@@ -392,111 +367,31 @@
       }
     },
     {
-      "id": "typical-mouth-reaction",
+      "id": "typical-lips-reaction",
       "system": "heent",
       "maneuver": {
-        "zh-CN": "用手电看口腔与咽部",
-        "en": "Look into the mouth and throat with a torch"
+        "zh-CN": "观察口唇、舌和咽后壁",
+        "en": "Look at the lips, tongue and back of the throat"
       },
       "finding": {
-        "zh-CN": "口腔黏膜湿润、完整，咽部不红。",
-        "en": "The mouth is moist and unbroken and the throat is not red."
+        "zh-CN": "口唇青紫、有白沫；舌和咽部未见肿胀，气道尚通畅。",
+        "en": "The lips are dusky and frothy; the tongue and throat are not swollen and the airway is still open."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "reaction"
       ],
-      "fits": [],
       "sources": [
         "clinicalmethods"
+      ],
+      "fits": [
+        "airway",
+        "consciousness"
       ],
       "hand": {
         "tool": "torch",
         "places": [
           "mouth"
-        ]
-      }
-    },
-    {
-      "id": "typical-nodes-reaction",
-      "system": "lymphatic",
-      "maneuver": {
-        "zh-CN": "触诊颈部与锁骨上淋巴结",
-        "en": "Feel the neck and above the collarbones for lymph nodes"
-      },
-      "finding": {
-        "zh-CN": "颈部与锁骨上未触及肿大淋巴结。",
-        "en": "No enlarged lymph nodes in the neck or above the collarbones."
-      },
-      "abnormal": false,
-      "phases": [
-        "reaction"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "feel",
-        "places": [
-          "jaw-left",
-          "jaw-right",
-          "supraclavicular-left",
-          "supraclavicular-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-thyroid-reaction",
-      "system": "neck",
-      "maneuver": {
-        "zh-CN": "触诊甲状腺",
-        "en": "Feel the thyroid gland"
-      },
-      "finding": {
-        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
-        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
-      },
-      "abnormal": false,
-      "phases": [
-        "reaction"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "feel",
-        "places": [
-          "thyroid"
-        ]
-      }
-    },
-    {
-      "id": "typical-chestwall-reaction",
-      "system": "musculoskeletal",
-      "maneuver": {
-        "zh-CN": "按压胸骨与两侧肋骨",
-        "en": "Press the breastbone and the ribs on both sides"
-      },
-      "finding": {
-        "zh-CN": "胸壁无压痛。",
-        "en": "The chest wall is not tender."
-      },
-      "abnormal": false,
-      "phases": [
-        "reaction"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "feel",
-        "places": [
-          "sternum",
-          "chest-side-left",
-          "chest-side-right"
         ]
       }
     }

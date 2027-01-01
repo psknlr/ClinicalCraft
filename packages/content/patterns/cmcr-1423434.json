@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，只涉及原记录未提及的系统；除术后腕部脉搏一项（依据原文记录的术后第8天房颤复发）外均为正常所见。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase. All of them are normal findings except the post-operative wrist pulse, which follows the atrial fibrillation the record states on postoperative day 8. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -221,11 +221,76 @@
         ],
         "sound": "bowel"
       }
+    },
+    {
+      "id": "typical-wound-postop",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "查看胸部手术切口",
+        "en": "Look at the chest wound"
+      },
+      "finding": {
+        "zh-CN": "胸部切口清洁干燥，无发红、裂开或渗液。",
+        "en": "The chest wound is clean and dry, with no redness, gaping or discharge."
+      },
+      "abnormal": false,
+      "phases": [
+        "postop",
+        "haematuria",
+        "followup"
+      ],
+      "fits": [
+        "drug-timeline"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "sternum"
+        ]
+      }
+    },
+    {
+      "id": "typical-pulse-postop",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸腕部脉搏，数脉率、辨节律",
+        "en": "Feel the pulse at the wrist for rate and rhythm"
+      },
+      "finding": {
+        "zh-CN": "脉律绝对不齐，强弱不等。",
+        "en": "The pulse is irregularly irregular and varies in strength."
+      },
+      "abnormal": true,
+      "phases": [
+        "postop"
+      ],
+      "fits": [
+        "drug-timeline",
+        "ecg"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "wrist-left",
+          "wrist-right"
+        ]
+      }
     }
   ],
   "signs": [],
   "states": [],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-wound-postop",
+      "why": "The chest is under the gown, so the wound is told; the record does not state the incision used."
+    }
+  ],
   "treat": [
     {
       "id": "typical-bloods",
@@ -281,10 +346,10 @@
         "en": "Oxygen by face mask"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "开始吸氧并监测血氧；血氧已在目标范围时，吸氧本身并不能缓解气促。",
+        "en": "The oxygen is running and the saturation is watched; oxygen does not itself relieve breathlessness when the saturation is already in range."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "She describes waking at night short of breath and has signs of right heart failure; no saturation is recorded, so oxygen is offered as comfort and titrated to 94-98 % — it treats hypoxaemia, not breathlessness (BTS 2017).",
       "hand": {
         "act": "mask",
         "places": [

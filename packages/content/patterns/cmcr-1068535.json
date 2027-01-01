@@ -359,6 +359,36 @@
           "ankle-right"
         ]
       }
+    },
+    {
+      "id": "typical-vitals-after-diversion",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 84 次/分，呼吸 17 次/分，血压 115/72 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 84/min, respiratory rate 17/min, blood pressure 115/72 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "diversion"
+      ],
+      "fits": [
+        "post-colostomy-note"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
     }
   ],
   "signs": [],

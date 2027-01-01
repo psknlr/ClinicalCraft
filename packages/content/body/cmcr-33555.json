@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未处理时体温缓慢向异常方向变化，呼吸变慢，血氧逐渐下降；开始光疗和换血后三者逐步恢复。此时使用镇静药后呼吸变慢变浅、血氧下降；气道未受保护时洗胃或给活性炭后出现误吸。原报告入院后未再记录生命体征；准备出院时按恢复期足月儿（生后 2–3 周）的常用静息值设定（Fleming 2011）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, the temperature drifts slowly further from the usual range, his breathing slows and the saturation drifts down; all three come back once phototherapy and the exchange are under way. A sedative here is followed by slower, shallower breathing and a falling saturation; lavage or charcoal in an unprotected airway by aspiration. By the time discharge is being planned he is a recovering newborn and the numbers are the usual resting ones for a term baby of two to three weeks (Fleming 2011), the report giving none after admission. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -52,12 +52,6 @@
           {
             "any": [
               {
-                "intervened": "airway-support"
-              },
-              {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "antibiotics"
               },
               {
@@ -86,9 +80,116 @@
         ]
       },
       "recoverPerMinute": 0.022
+    },
+    {
+      "id": "typical-rr-drift",
+      "vital": "rr",
+      "perMinute": -0.12,
+      "startMinute": 5,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "intensive-phototherapy"
+              },
+              {
+                "intervened": "exchange-transfusion"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "sedation"
+                },
+                {
+                  "intervened": "gastric-lavage"
+                },
+                {
+                  "intervened": "activated-charcoal"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.3
+    },
+    {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -0.05,
+      "startMinute": 5,
+      "min": -5,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "intensive-phototherapy"
+              },
+              {
+                "intervened": "exchange-transfusion"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "sedation"
+                },
+                {
+                  "intervened": "gastric-lavage"
+                },
+                {
+                  "intervened": "activated-charcoal"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.12
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-before-discharge",
+      "when": {
+        "phase": "before-discharge"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 72,
+        "dbp": 45,
+        "rr": 40,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 72,
+        "dbp": 45,
+        "rr": 40,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -104,6 +205,105 @@
           "rampMinutes": 22
         }
       ]
+    },
+    {
+      "intervention": "sedation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -16,
+          "onsetMinutes": 3,
+          "rampMinutes": 10,
+          "durationMinutes": 120
+        },
+        {
+          "vital": "spo2",
+          "delta": -9,
+          "onsetMinutes": 4,
+          "rampMinutes": 12,
+          "durationMinutes": 120
+        },
+        {
+          "vital": "hr",
+          "delta": -20,
+          "onsetMinutes": 5,
+          "rampMinutes": 15,
+          "durationMinutes": 120
+        }
+      ],
+      "says": {
+        "zh-CN": "呼吸变慢变浅，血氧下降，心率减慢。",
+        "en": "His breathing slows and shallows, the saturation falls and the heart rate drops."
+      }
+    },
+    {
+      "intervention": "gastric-lavage",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -10,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "rr",
+          "delta": 12,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "hr",
+          "delta": 15,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        }
+      ],
+      "says": {
+        "zh-CN": "气道未受保护时误吸：血氧下降，呼吸和心率加快。",
+        "en": "He aspirates with an unprotected airway: the saturation falls and the breathing and pulse climb."
+      }
+    },
+    {
+      "intervention": "activated-charcoal",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -10,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "rr",
+          "delta": 12,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "hr",
+          "delta": 15,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 180
+        }
+      ],
+      "says": {
+        "zh-CN": "气道未受保护时误吸：血氧下降，呼吸和心率加快。",
+        "en": "He aspirates with an unprotected airway: the saturation falls and the breathing and pulse climb."
+      }
     }
   ],
   "revealedBy": {},

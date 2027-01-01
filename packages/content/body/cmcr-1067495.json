@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（4 项来自记录，2 项来自同龄常用值）。未处理时脉搏、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (4 of 6; the rest are the usual values for this age). Untreated, the pulse, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 4 项，基线即用这些数值；其余 2 项取该年龄、该状态的常用值，为合成数据。未处理时脉搏、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。溶栓与输注血小板这两项本病例判为危险的处理，现按其危害说明引起数值变化。剖宫产之后原病例未记录任何生命体征，故各后续阶段按该状态的常用值设定：剖宫产后血栓性微血管病未经治疗、心率代偿性增快的年轻女性，其后为需机械通气和升压药维持的状态——原病例最后记录即如此，随访阶段仅为病历回顾，状态未变。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (4 of 6); the other 2 are the usual values for this age and state, and are synthetic. Untreated, the pulse, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. Thrombolysis and a platelet transfusion, the two acts the case calls dangerous, now move the numbers as their harm texts say. The report records no vital sign after the caesarean, so each later stage is set to the usual values for that state: a young woman tachycardic after a caesarean with untreated thrombotic microangiopathy, and then the ventilated, vasopressor-dependent state the record leaves her in, which the record review does not change. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -75,12 +75,6 @@
                 "intervened": "red-cell-transfusion"
               },
               {
-                "intervened": "caesarean-section"
-              },
-              {
-                "intervened": "tpe"
-              },
-              {
                 "intervened": "rituximab"
               }
             ]
@@ -130,12 +124,6 @@
                 "intervened": "red-cell-transfusion"
               },
               {
-                "intervened": "caesarean-section"
-              },
-              {
-                "intervened": "tpe"
-              },
-              {
                 "intervened": "rituximab"
               }
             ]
@@ -160,7 +148,56 @@
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-postpartum",
+      "when": {
+        "phase": "postpartum"
+      },
+      "setVitals": {
+        "hr": 110,
+        "sbp": 110,
+        "dbp": 65,
+        "rr": 20,
+        "spo2": 96,
+        "temp": 37.2
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-icu",
+      "when": {
+        "phase": "icu"
+      },
+      "setVitals": {
+        "hr": 125,
+        "sbp": 90,
+        "dbp": 50,
+        "rr": 18,
+        "spo2": 93,
+        "temp": 37.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 125,
+        "sbp": 90,
+        "dbp": 50,
+        "rr": 18,
+        "spo2": 93,
+        "temp": 37.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -195,6 +232,40 @@
           "delta": -8.0,
           "onsetMinutes": 3,
           "rampMinutes": 12
+        }
+      ]
+    },
+    {
+      "intervention": "alteplase",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -35.0,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 30.0,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ]
+    },
+    {
+      "intervention": "platelet-transfusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 15.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
         }
       ]
     }

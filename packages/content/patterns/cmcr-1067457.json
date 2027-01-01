@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，只涉及原记录未提及的系统或阶段；其中“术中意识与通气”一项与原记录一致（原记录在恶化与手术两个阶段均写明患者意识丧失、已气管插管），其余均为正常所见。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, only for systems or phases the report says nothing about. One of them — her conscious level and ventilation in theatre — repeats what the record itself states (it says she is unconscious and intubated in both the deterioration and the theatre phase); the rest are normal findings. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -209,10 +209,80 @@
           "neck-vein-right"
         ]
       }
+    },
+    {
+      "id": "typical-theatre-conscious",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "查看术中意识状态与通气",
+        "en": "Check her conscious level and ventilation in theatre"
+      },
+      "finding": {
+        "zh-CN": "麻醉下意识丧失，经气管插管机械通气。",
+        "en": "She is unconscious under anaesthesia and ventilated through the tracheal tube."
+      },
+      "abnormal": true,
+      "phases": [
+        "theatre"
+      ],
+      "fits": [
+        "general-deterioration"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "speak",
+        "places": [],
+        "response": "cannot"
+      }
+    },
+    {
+      "id": "typical-pupils-deterioration",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用手电检查双侧瞳孔",
+        "en": "Shine a torch in both eyes"
+      },
+      "finding": {
+        "zh-CN": "双侧瞳孔等大，对光反射存在。",
+        "en": "The pupils are equal and react to light."
+      },
+      "abnormal": false,
+      "phases": [
+        "deterioration"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "eye-left",
+          "eye-right"
+        ],
+        "response": "pupils-react"
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-theatre-conscious"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "typical-theatre-conscious"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

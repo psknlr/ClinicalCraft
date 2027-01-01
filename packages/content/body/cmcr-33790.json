@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。原病例没有记录心律，监护仪按其 5 年房颤史显示心房颤动（同龄常用取值，非记录）。未处理时脉搏、血压缓慢向异常方向变化，在补液或血栓抽吸开通血管后逐步回升。本病例列为严重错误的三项处置——含服硝酸甘油、静脉美托洛尔、静脉呋塞米——均会使血压进一步下降，其幅度为教学约定。第 3 天和随访时按该阶段的常用值改设：第 3 天仍有轻度充血，随访时基本恢复。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. The record does not give the rhythm, so the monitor shows the atrial fibrillation she has had for five years (a usual value for this patient, not a recorded one). Untreated, the pulse and the blood pressure drift slowly further from the usual range, and come back once fluid is given or the artery is opened by aspiration. The three steps the case marks critical — a sublingual nitrate, intravenous metoprolol and intravenous furosemide — each take the pressure down further; their sizes are a teaching convention. On day 3 and at follow-up the numbers are set to the usual ones for that stage: still mildly congested on day 3, and recovered by the follow-up. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -45,7 +45,8 @@
     "dbp": 62.0,
     "rr": 17,
     "spo2": 98.0,
-    "temp": 36.8
+    "temp": 36.8,
+    "rhythm": "atrial-fibrillation"
   },
   "trends": [
     {
@@ -59,25 +60,10 @@
           {
             "any": [
               {
-                "intervened": "aspirin-load"
-              },
-              {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "fluid-challenge"
-              },
-              {
-                "intervened": "clopidogrel-load"
-              },
-              {
-                "intervened": "ufh-pci"
-              },
-              {
                 "intervened": "thrombus-aspiration"
               },
               {
-                "intervened": "doac-start"
+                "intervened": "fluid-challenge"
               }
             ]
           },
@@ -111,25 +97,10 @@
           {
             "any": [
               {
-                "intervened": "aspirin-load"
-              },
-              {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "fluid-challenge"
-              },
-              {
-                "intervened": "clopidogrel-load"
-              },
-              {
-                "intervened": "ufh-pci"
-              },
-              {
                 "intervened": "thrombus-aspiration"
               },
               {
-                "intervened": "doac-start"
+                "intervened": "fluid-challenge"
               }
             ]
           },
@@ -153,28 +124,122 @@
       "recoverPerMinute": 0.556
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-day3",
+      "when": {
+        "phase": "day3"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 88,
+        "sbp": 108,
+        "dbp": 66,
+        "rr": 22,
+        "spo2": 94,
+        "temp": 36.8
+      },
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 76,
+        "sbp": 124,
+        "dbp": 72,
+        "rr": 16,
+        "spo2": 96,
+        "temp": 36.6
+      },
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "aspirin-load",
+      "intervention": "gtn-sublingual",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -25.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 30
+        },
+        {
+          "vital": "dbp",
+          "delta": -12.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 30
+        },
+        {
+          "vital": "hr",
+          "delta": 10.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 30
+        }
+      ],
+      "says": {
+        "zh-CN": "含服硝酸甘油后血压迅速下降、心率代偿性增快——右心室梗死依赖前负荷，硝酸酯类扩张静脉会使血压骤降。",
+        "en": "Minutes after the nitrate the pressure falls steeply and the pulse rises to compensate: a right-ventricular infarct depends on filling, and a nitrate's venodilation takes that filling away."
+      }
+    },
+    {
+      "intervention": "metoprolol-iv",
       "sources": [
         "model"
       ],
       "effects": [
         {
           "vital": "hr",
-          "delta": 9.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": -18.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 8
         },
         {
           "vital": "sbp",
-          "delta": 12.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": -15.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 8
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "静脉注射美托洛尔后心率进一步减慢、血压进一步下降——低血压和心动过缓时使用β受体阻滞剂会加重休克。",
+        "en": "After the intravenous beta-blocker the pulse slows further and the pressure falls with it: beta-blockade deepens the hypotension."
+      }
+    },
+    {
+      "intervention": "furosemide-iv",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -12.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "hr",
+          "delta": 8.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "利尿后前负荷进一步减少，血压下降、心率增快——右心室梗死时肺部清晰，利尿只会加重低血压。",
+        "en": "The diuretic takes away more of the filling the right ventricle needs: the pressure drops and the pulse rises, with the lungs still clear."
+      }
     },
     {
       "intervention": "fluid-challenge",

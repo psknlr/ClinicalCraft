@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录产妇的生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各基线数值均在常用范围内。原病例中唯一对产妇施行并记录了结果的治疗是急诊剖宫产：术中失血（非择期剖宫产中约五分之一超过 1000 mL，Bell 2020）会使脉搏略快、收缩压略低，分娩后腔静脉受压解除、子宫收缩回输血液，数小时内回复（Ouzounian 与 Elkayam 2012）；原报告记载“产妇术后一般情况良好”“术后情况良好”，术后血红蛋白 149 g/L，故模型中的变化幅度小且为一过性。宝宝的输血和用药属于新生儿记录，不作用于产妇，故不设反应。各后续阶段按该时段的常用值设定：顺利的剖宫产术中、术后第 0–1 天、产后第 7 天恢复良好时，均取 29 岁健康女性的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the mother's vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every baseline value is in the usual range. The one treatment the case gives the mother and whose outcome the report states is the emergency caesarean: operative blood loss (over 1000 mL in about one in five non-elective caesareans, Bell 2020) runs the pulse a little faster and the systolic pressure a little lower, and delivery then relieves aortocaval compression while the contracting uterus returns blood to the circulation, so both settle within hours (Ouzounian and Elkayam 2012); the report records that she was 'in good condition after the operation' and 'recovered well', with a haemoglobin of 149 g/L afterwards, so the change modelled here is small and passes off. The baby's transfusions and drugs are the newborn's record and do nothing to the mother, so nothing answers for them. Each later phase is set to the usual values for a healthy 29-year-old at that point: during an uncomplicated caesarean, on day 0-1 after it, and a week later, recovered. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -17,9 +17,15 @@
       "licence": "Apache-2.0"
     },
     {
-      "id": "fluid",
-      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
+      "id": "delivery",
+      "title": "Ouzounian JG, Elkayam U. Physiologic changes during normal pregnancy and delivery. Cardiol Clin 2012;30:317-29 (maternal haemodynamics through pregnancy, labour and delivery)",
+      "url": "https://doi.org/10.1016/j.ccl.2012.05.004",
+      "kind": "clinical"
+    },
+    {
+      "id": "bloodloss",
+      "title": "Bell SF, Watkins A, John M, et al. Incidence of postpartum haemorrhage defined by quantitative blood loss measurement: a national cohort. BMC Pregnancy Childbirth 2020;20:271 (blood loss over 1000 mL in 19.8 % of non-elective caesareans)",
+      "url": "https://doi.org/10.1186/s12884-020-02971-3",
       "kind": "clinical"
     },
     {
@@ -28,16 +34,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 86.0,
@@ -48,23 +52,88 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-delivery",
+      "when": {
+        "phase": "delivery"
+      },
+      "setVitals": {
+        "hr": 92,
+        "sbp": 110,
+        "dbp": 66,
+        "rr": 14,
+        "spo2": 99,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-postnatal",
+      "when": {
+        "phase": "postnatal"
+      },
+      "setVitals": {
+        "hr": 84,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 76,
+        "sbp": 115,
+        "dbp": 72,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "typical-fluids",
+      "intervention": "emergency-cs",
       "sources": [
-        "fluid",
+        "delivery",
+        "bloodloss",
         "model"
       ],
       "effects": [
         {
           "vital": "hr",
-          "delta": -6.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
+          "delta": 10,
+          "onsetMinutes": 5,
+          "rampMinutes": 15,
+          "durationMinutes": 120
+        },
+        {
+          "vital": "sbp",
+          "delta": -6,
+          "onsetMinutes": 5,
+          "rampMinutes": 15,
+          "durationMinutes": 120
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "手术前后脉搏略快、收缩压略低，数小时内恢复：原报告记录产妇术后一般情况良好、恢复顺利，术后血红蛋白149 g/L。",
+        "en": "Around the operation her pulse runs a little faster and her systolic pressure a little lower, and both settle within hours: the report records that she was in good condition after the operation and recovered well, with a haemoglobin of 149 g/L afterwards."
+      }
     }
   ],
   "revealedBy": {},

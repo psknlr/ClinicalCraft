@@ -4,7 +4,15 @@
   "caseVersion": "1.1.0",
   "raise": 20,
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "in-pain",
+      "amount": 0.3,
+      "from": [
+        "abdomen-palpation"
+      ]
+    }
+  ],
   "exam": {
     "general": {
       "tool": "look",

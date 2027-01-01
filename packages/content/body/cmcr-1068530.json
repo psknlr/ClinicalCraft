@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内，本病例自身的病程不使其变化；只有经皮穿刺活检的疼痛会使脉搏和血压一过性升高。数月后门诊复诊时体温正常，脉搏略快、血压略低——这是进展期转移性疾病 29 岁女性的常用值，原报告未记录该次的生命体征。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range and the case's own course does not move it; only a painful percutaneous biopsy lifts the pulse and the pressure for a while. At the clinic visit months later she is afebrile with a slightly faster pulse and a slightly lower pressure — the usual values for a 29-year-old with progressive metastatic disease, as the report records none. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 84.0,
@@ -42,10 +40,60 @@
     "temp": 36.7
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-later",
+      "when": {
+        "phase": "later"
+      },
+      "setVitals": {
+        "hr": 92,
+        "sbp": 108,
+        "dbp": 68,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "adrenal-biopsy",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 14,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "sbp",
+          "delta": 12,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "dbp",
+          "delta": 6,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "A painful percutaneous biopsy: the pulse and the pressure rise for a while. This is the pain of the procedure, not a phaeochromocytoma crisis, which the record neither shows nor excludes.",
+        "zh-CN": "经皮穿刺活检疼痛，脉搏和血压一段时间升高。这是操作疼痛，而非嗜铬细胞瘤危象；原记录既未显示也未排除后者。"
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

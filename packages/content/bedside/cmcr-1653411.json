@@ -8,9 +8,10 @@
   "exam": {},
   "treat": {
     "cardiac-monitoring": {
-      "act": "shock",
+      "act": "monitor",
       "places": [
         "shoulder-right",
+        "shoulder-left",
         "chest-side-left"
       ]
     },

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（2 项来自记录，4 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (2 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 2 项，基线即用这些数值；其余 4 项取该年龄、该状态的常用值，为合成数据。未处理时心率、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。夹层主动脉上溶栓或盲目取栓后的出血，表现为血压下降、心率上升。术后病房与随访阶段原记录没有生命体征的测量值，故采用 29 岁男性在相应阶段的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (2 of 6); the other 4 are the usual values for this age and state, and are synthetic. Untreated, the pulse and the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. Bleeding after a lytic or a blind embolectomy in a dissected aorta is shown as a falling pressure and a rising pulse. The report records no vital sign on the ward after the operation or at the follow-up, so the usual values for a man of 29 at each of those stages are set. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -53,19 +53,10 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "analgesia"
               },
               {
                 "intervened": "beta-blocker"
-              },
-              {
-                "intervened": "fasciotomy"
-              },
-              {
-                "intervened": "limb-flow-check"
               }
             ]
           },
@@ -90,9 +81,82 @@
         ]
       },
       "recoverPerMinute": 0.556
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.3,
+      "startMinute": 2,
+      "max": 25,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "analgesia"
+              },
+              {
+                "intervened": "beta-blocker"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "thrombolysis"
+                },
+                {
+                  "intervened": "delay-48h"
+                },
+                {
+                  "intervened": "stent-graft-instead"
+                },
+                {
+                  "intervened": "icu-observation"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.7
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-ward",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 92,
+        "sbp": 118,
+        "dbp": 68,
+        "rr": 18,
+        "spo2": 96,
+        "temp": 37.3
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 72,
+        "sbp": 116,
+        "dbp": 72,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -106,6 +170,46 @@
           "delta": -8.0,
           "onsetMinutes": 8,
           "rampMinutes": 22
+        }
+      ]
+    },
+    {
+      "intervention": "thrombolysis",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -32,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "hr",
+          "delta": 28,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        }
+      ]
+    },
+    {
+      "intervention": "blind-embolectomy",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -22,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 20,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
         }
       ]
     }

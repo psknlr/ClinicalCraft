@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时呼吸、脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未处理时呼吸、脉搏加快，血压缓慢下降；给予本病例记录的治疗（等渗补液、静脉胰岛素）后逐步回落，单纯建立静脉通路不能扭转。在血钾 6.23 mmol/L、肌酐 179 μmol/L 时仍加钾，会出现心率下降、QRS 增宽。停用静脉胰岛素而无皮下胰岛素衔接，呼吸和心率再次上升。治疗 12 小时、转入病房和随访阶段的数值按该阶段设定（原报告这些阶段均未记录生命体征）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, the breathing rate and the pulse climb and the blood pressure drifts down, and they come back once the case's own treatment — isotonic fluid and intravenous insulin — is given; a cannula alone does not turn it round. Potassium added at a potassium of 6.23 mmol/L with a creatinine of 179 μmol/L is followed by a falling rate and a broad QRS. Stopping the infusion with no subcutaneous insulin working lets the breathing and the pulse climb again. The numbers at twelve hours, on the ward and at follow-up are set to that phase; the report records no vital signs for any of them. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -59,16 +59,10 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "isotonic-fluid"
               },
               {
                 "intervened": "friii"
-              },
-              {
-                "intervened": "sc-basal-insulin"
               }
             ]
           },
@@ -93,22 +87,16 @@
       "vital": "hr",
       "perMinute": 0.25,
       "startMinute": 2,
-      "max": 10,
+      "max": 20,
       "until": {
         "all": [
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "isotonic-fluid"
               },
               {
                 "intervened": "friii"
-              },
-              {
-                "intervened": "sc-basal-insulin"
               }
             ]
           },
@@ -127,9 +115,143 @@
         ]
       },
       "recoverPerMinute": 0.625
+    },
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": -0.2,
+      "startMinute": 5,
+      "min": -16,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "isotonic-fluid"
+              },
+              {
+                "intervened": "friii"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "kcl-added"
+                },
+                {
+                  "intervened": "oral-agent"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.5
+    },
+    {
+      "id": "typical-dbp-drift",
+      "vital": "dbp",
+      "perMinute": -0.12,
+      "startMinute": 5,
+      "min": -10,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "isotonic-fluid"
+              },
+              {
+                "intervened": "friii"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "kcl-added"
+                },
+                {
+                  "intervened": "oral-agent"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.3
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-hyperkalaemia",
+      "when": {
+        "intervened": "kcl-added"
+      },
+      "setVitals": {
+        "hr": 44,
+        "sbp": 84,
+        "dbp": 48,
+        "ecg": "wide-qrs"
+      },
+      "severity": "critical",
+      "message": {
+        "zh-CN": "监护仪：心率下降，QRS 增宽。",
+        "en": "Monitor: the rate has fallen and the QRS is broad."
+      }
+    },
+    {
+      "id": "typical-treatment-12h",
+      "when": {
+        "phase": "treatment-12h"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 112,
+        "dbp": 66,
+        "rr": 18,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-ward",
+      "when": {
+        "phase": "ward"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 115,
+        "dbp": 70,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 72,
+        "sbp": 118,
+        "dbp": 72,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -160,18 +282,28 @@
       ]
     },
     {
-      "intervention": "typical-oxygen",
+      "intervention": "stop-friii",
       "sources": [
         "model"
       ],
       "effects": [
         {
           "vital": "rr",
-          "delta": -2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
+          "delta": 6,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
+        },
+        {
+          "vital": "hr",
+          "delta": 10,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "静脉胰岛素停后无皮下胰岛素衔接，酮症酸中毒复燃：呼吸加快，心率上升。",
+        "en": "With nothing subcutaneous working, the ketoacidosis comes back after the infusion stops: the breathing and the pulse climb."
+      }
     }
   ],
   "revealedBy": {},

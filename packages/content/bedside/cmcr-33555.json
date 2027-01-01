@@ -18,6 +18,13 @@
       "from": [
         "consciousness"
       ]
+    },
+    {
+      "what": "eyes-closed",
+      "amount": 0.9,
+      "from": [
+        "consciousness"
+      ]
     }
   ],
   "exam": {

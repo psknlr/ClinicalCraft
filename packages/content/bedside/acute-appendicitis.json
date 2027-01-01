@@ -72,8 +72,6 @@
     "ex-abd-palp": {
       "tool": "feel",
       "places": [
-        "lower-belly-left",
-        "epigastrium",
         "umbilical",
         "lower-belly-right"
       ],
@@ -82,18 +80,14 @@
     "ex-guarding": {
       "tool": "feel",
       "places": [
-        "epigastrium",
-        "lower-belly-left",
-        "lower-belly-right",
-        "umbilical"
+        "lower-belly-right"
       ],
       "response": "guard"
     },
     "ex-rebound": {
       "tool": "percuss",
       "places": [
-        "flank-left",
-        "flank-right"
+        "lower-belly-right"
       ],
       "response": "wince"
     },

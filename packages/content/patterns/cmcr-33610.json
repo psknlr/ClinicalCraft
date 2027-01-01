@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "8 岁 4 个月男孩，克兰费尔特综合征，前上纵隔分泌 hCG 的畸胎瘤致性早熟：喉结突出；无上腔静脉或气道受压征象，视野与眼底正常，无咖啡牛奶斑。原病例未记录这些检查；喉结突出与家长所述相符。",
-    "en": "A boy of 8 years 4 months with Klinefelter syndrome and early puberty from a hormone-making teratoma in the front of the chest: a prominent voice box, but no sign that the mass presses on the great veins or airway, normal visual fields and discs, and no café-au-lait patches. His record does not include these examinations; the prominent voice box fits what his parent reports."
+    "zh-CN": "8 岁 4 个月男孩，克兰费尔特综合征，前上纵隔分泌 hCG 的畸胎瘤致性早熟：喉结突出；无上腔静脉或气道受压征象，视野与眼底正常，无咖啡牛奶斑。原病例未记录这些检查；喉结突出与家长所述相符。确认纵隔占位后（search 阶段），生命体征、颈静脉、淋巴结、心脏与肺部仍可复查，以便在麻醉前评估气道与大血管是否受压。",
+    "en": "A boy of 8 years 4 months with Klinefelter syndrome and early puberty from a hormone-making teratoma in the front of the chest: a prominent voice box, but no sign that the mass presses on the great veins or airway, normal visual fields and discs, and no café-au-lait patches. His record does not include these examinations; the prominent voice box fits what his parent reports. Once the mediastinal mass is known (the search stage) the observations, the neck veins, the nodes, the heart and the lungs can be gone over again, so that compression of the airway and the great veins can be looked for before any anaesthetic."
   },
   "sources": [
     {
@@ -16,21 +16,9 @@
       "kind": "reference-range"
     },
     {
-      "id": "klinefelter",
-      "title": "Völkl TMK et al. Klinefelter syndrome and mediastinal germ cell tumors. Am J Med Genet A 2006;140:471-81",
-      "url": "https://doi.org/10.1002/ajmg.a.31103",
-      "kind": "clinical"
-    },
-    {
       "id": "precocious",
       "title": "Precocious puberty: a comprehensive review of diagnosis and clinical presentation. PMC12189176",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12189176/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -67,7 +55,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "workup"
+        "workup",
+        "search"
       ],
       "fits": [],
       "sources": [
@@ -102,9 +91,7 @@
         "puberty-signs",
         "presenting"
       ],
-      "sources": [
-        "klinefelter"
-      ],
+      "sources": [],
       "hand": {
         "tool": "feel",
         "places": [
@@ -151,14 +138,13 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "workup"
+        "workup",
+        "search"
       ],
       "fits": [
         "chest-imaging"
       ],
-      "sources": [
-        "klinefelter"
-      ],
+      "sources": [],
       "hand": {
         "tool": "look",
         "places": [
@@ -181,7 +167,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "workup"
+        "workup",
+        "search"
       ],
       "fits": [],
       "sources": [],
@@ -209,7 +196,8 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "workup"
+        "workup",
+        "search"
       ],
       "fits": [],
       "sources": [],
@@ -238,14 +226,13 @@
       "abnormal": false,
       "phases": [
         "admission",
-        "workup"
+        "workup",
+        "search"
       ],
       "fits": [
         "chest-imaging"
       ],
-      "sources": [
-        "klinefelter"
-      ],
+      "sources": [],
       "hand": {
         "tool": "listen",
         "places": [
@@ -481,37 +468,6 @@
       }
     },
     {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "workup",
-        "search"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
-        ]
-      }
-    },
-    {
       "id": "typical-fluids",
       "phases": [
         "admission",
@@ -533,7 +489,7 @@
         "zh-CN": "开始静脉补液。",
         "en": "The fluid is running."
       },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
+      "safeBecause": "He is not vomiting and nothing records dehydration, so this is maintenance fluid only; the record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
       "hand": {
         "act": "infuse",
         "places": [

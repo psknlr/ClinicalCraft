@@ -16,9 +16,10 @@
       "kind": "clinical"
     },
     {
-      "id": "warmth",
-      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
-      "kind": "teaching-model"
+      "id": "clinicalmethods",
+      "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
+      "kind": "clinical"
     }
   ],
   "exam": [],
@@ -56,30 +57,33 @@
       }
     },
     {
-      "id": "typical-warm",
+      "id": "typical-mouth-care",
       "phases": [
         "ed"
       ],
       "sources": [
-        "warmth"
+        "clinicalmethods"
       ],
-      "fits": [],
+      "fits": [
+        "npo",
+        "ex-hydration"
+      ],
       "risk": "none",
       "kind": "other",
       "scope": "nursing",
       "name": {
-        "zh-CN": "保暖（加盖毛毯）",
-        "en": "Keep the patient warm"
+        "zh-CN": "湿润口唇与口腔护理",
+        "en": "Moisten his lips and mouth"
       },
       "response": {
-        "zh-CN": "已加盖毛毯保暖。",
-        "en": "A blanket goes over them."
+        "zh-CN": "护士用湿棉签湿润口唇和口腔，患者说舒服一些。",
+        "en": "A nurse wets his lips and mouth with a damp swab; he says it helps a little."
       },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "safeBecause": "He is nil by mouth and the case's own order asks for the lips to be moistened; nothing is swallowed, so the fast is not broken.",
       "hand": {
-        "act": "warm",
+        "act": "apply",
         "places": [
-          "sternum"
+          "mouth"
         ]
       }
     }

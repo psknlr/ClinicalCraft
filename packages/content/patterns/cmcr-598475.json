@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项：10 项为正常所见，只涉及原记录未提及的系统；另 1 项为床旁排便记录，内容即病史本身所述。生命体征不予补充，因为原记录没有测量，且本病例指出其脉搏和体温无法评分。异常之处以原记录为准。",
+    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here: ten normal findings, only for systems the report says nothing about in that phase, and the bedside stool chart, which carries what the history itself reports. No vital sign is added, because the report records none and says its pulse and temperature cannot be scored. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -14,13 +14,6 @@
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
       "kind": "clinical"
-    },
-    {
-      "id": "synthea",
-      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
-      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
-      "kind": "synthetic-data",
-      "licence": "Apache-2.0"
     },
     {
       "id": "draw",
@@ -35,35 +28,6 @@
     }
   ],
   "exam": [
-    {
-      "id": "typical-vitals",
-      "system": "vitals",
-      "maneuver": {
-        "zh-CN": "测量生命体征",
-        "en": "Measure the vital signs"
-      },
-      "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods",
-        "synthea"
-      ],
-      "hand": {
-        "tool": "vitals",
-        "places": [
-          "upper-arm-right",
-          "fingertip-left",
-          "forehead"
-        ]
-      }
-    },
     {
       "id": "typical-squeeze",
       "system": "neurological",
@@ -338,6 +302,33 @@
           "lung-base-right"
         ],
         "sound": "breath"
+      }
+    },
+    {
+      "id": "typical-stool-chart",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "查看床旁排便记录",
+        "en": "Read the stool chart at the bedside"
+      },
+      "finding": {
+        "zh-CN": "记录显示近 24 小时十余次稀血便。",
+        "en": "The chart records more than ten bloody, loose stools in the last 24 hours."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "workup"
+      ],
+      "fits": [
+        "stool-frequency"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "private",
+        "places": []
       }
     }
   ],

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时呼吸、脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。进入反应期时按原记录设定：脉搏 140 次/分、血压 60/30 mmHg、呼吸约 50 次/分、血氧 85%（体温当时未测，取常用值）；未处理时呼吸、脉搏、血压继续向异常方向变化，给予本病例记录的治疗后逐步回落。恢复期按原记录设定（心率 95 次/分、血压 116/60 mmHg、呼吸 25 次/分、血氧>95%），随访期取 10 岁男童的常用静息值（原报告记录治疗 10 天后痊愈出院）。肌注肾上腺素在五分钟内使血压、心率和血氧回到原报告所述的水平；鼻导管吸氧的作用明显小于非重复呼吸面罩；十倍剂量静脉推注和重新输注致敏药物各有其后果，这些均为教学约定，非该患者的实测过程。监护仪接上之前不显示任何数值——在此之前并未测量；本病例的监护步骤才使数值出现在屏幕上。 未接监护仪前显示病房入院时的手测数值——原报告只写“入院查体无异常”；这些数值为 10 岁健康儿童的常用值，属合成数据。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). On entering the reaction phase the model is set to what the report records there: pulse 140/min, blood pressure 60/30 mmHg, breathing about 50/min and SpO₂ 85 % (no temperature was taken then, so a usual value is used). Untreated, the breathing rate, the pulse and the blood pressure drift further from the usual range, and come back once the case's own treatment is given. The recovery phase is set to the report's own figures (heart rate 95/min, 116/60 mmHg, respiratory rate 25/min, SpO₂ above 95 %), and the follow-up phase to the usual resting values for a well boy of 10, the report recording that he was discharged cured after ten days. Intramuscular adrenaline brings the pressure, the pulse and the saturation back to the levels the report describes within five minutes; nasal cannulae do much less than the non-rebreather mask; and a tenfold intravenous dose and restarting the culprit infusion each have their own consequence. All of these are a teaching convention, not a measured course. Until the monitor is attached no numbers are shown, because none was measured before it: the case's own monitoring step is what puts them on the screen. Until the monitor is attached the learner sees the admission readings the ward staff took, which the report summarises as an unremarkable examination; they are synthetic numbers for a well 10-year-old."
   },
   "sources": [
     {
@@ -27,31 +27,29 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 140.0,
-    "sbp": 60.0,
-    "dbp": 30.0,
-    "rr": 50.0,
-    "spo2": 85.0,
-    "temp": 36.8
+    "hr": 90.0,
+    "sbp": 102.0,
+    "dbp": 62.0,
+    "rr": 20.0,
+    "spo2": 98.0,
+    "temp": 37.0
   },
   "trends": [
     {
       "id": "typical-rr-drift",
       "vital": "rr",
       "perMinute": 0.1,
-      "startMinute": 2,
+      "startMinute": 20,
       "max": 4,
       "until": {
         "all": [
@@ -97,7 +95,7 @@
       "id": "typical-hr-drift",
       "vital": "hr",
       "perMinute": 0.25,
-      "startMinute": 2,
+      "startMinute": 20,
       "max": 10,
       "until": {
         "all": [
@@ -143,7 +141,7 @@
       "id": "typical-sbp-drift",
       "vital": "sbp",
       "perMinute": -0.222,
-      "startMinute": 2,
+      "startMinute": 20,
       "min": -10,
       "until": {
         "all": [
@@ -186,9 +184,104 @@
       "recoverPerMinute": 0.556
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-reaction",
+      "when": {
+        "phase": "reaction"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 60,
+        "dbp": 30,
+        "rr": 50,
+        "spo2": 85,
+        "temp": 37.0
+      },
+      "severity": "info"
+    },
+    {
+      "id": "typical-recovery",
+      "when": {
+        "phase": "recovery"
+      },
+      "setVitals": {
+        "hr": 95,
+        "sbp": 116,
+        "dbp": 60,
+        "rr": 25,
+        "spo2": 96,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 85,
+        "sbp": 105,
+        "dbp": 65,
+        "rr": 18,
+        "spo2": 99,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
+    {
+      "intervention": "adrenaline-im",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "target": 110.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "dbp",
+          "target": 58.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "hr",
+          "target": 100.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "rr",
+          "target": 26.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 8,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "target": 96.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "Within five minutes the pressure comes up, the pulse settles and the saturation rises above 95 % — the course the report records after the intramuscular dose.",
+        "zh-CN": "肌注后五分钟内血压回升、心率下降、血氧升至95%以上——与原报告记录的过程一致。"
+      }
+    },
     {
       "intervention": "position-flat",
       "sources": [
@@ -217,7 +310,7 @@
       "effects": [
         {
           "vital": "spo2",
-          "delta": 4.0,
+          "delta": 6.0,
           "onsetMinutes": 2,
           "rampMinutes": 5
         },
@@ -237,13 +330,7 @@
       "effects": [
         {
           "vital": "spo2",
-          "delta": 4.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
-        },
-        {
-          "vital": "rr",
-          "delta": -2.0,
+          "delta": 2.0,
           "onsetMinutes": 2,
           "rampMinutes": 5
         }
@@ -275,6 +362,69 @@
           "rampMinutes": 12
         }
       ]
+    },
+    {
+      "intervention": "adrenaline-iv-1mg",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "target": 190.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 2,
+          "durationMinutes": 20
+        },
+        {
+          "vital": "sbp",
+          "target": 185.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 2,
+          "durationMinutes": 20
+        },
+        {
+          "vital": "dbp",
+          "target": 105.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 2,
+          "durationMinutes": 20
+        }
+      ],
+      "says": {
+        "en": "A tenfold overdose straight into the vein: the pulse and the pressure shoot up within a minute.",
+        "zh-CN": "十倍剂量静脉推注：一分钟内心率和血压急剧升高。"
+      }
+    },
+    {
+      "intervention": "restart-infusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -30.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 3
+        },
+        {
+          "vital": "spo2",
+          "delta": -12.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 3
+        },
+        {
+          "vital": "hr",
+          "delta": 30.0,
+          "onsetMinutes": 0.5,
+          "rampMinutes": 3
+        }
+      ],
+      "says": {
+        "en": "The culprit drug goes back in: the pressure falls again and the saturation with it.",
+        "zh-CN": "再次输入致敏药物：血压再度下降，血氧随之降低。"
+      }
     }
   ],
   "revealedBy": {},
@@ -307,7 +457,6 @@
       "sbp",
       "dbp",
       "rr",
-      "spo2",
       "temp"
     ]
   },

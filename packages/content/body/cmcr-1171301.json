@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内，原病例记录的处理均不改变这些数值；此时静脉推注碳酸氢钠后，随着血钾下降，脉搏加快、血压下降，呼吸变浅变慢。遗传门诊与结局回顾阶段状态未变：小管病仍未治疗，也无急性病况，故仍采用 11 月龄男婴的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range and nothing the record does moves it; an IV bicarbonate bolus given here is followed by a rising pulse and a falling pressure as the potassium falls, and by shallower, slower breathing. Nothing changes at the genetics visit or the outcome review: the tubulopathy is still untreated and he is not acutely ill, so the usual resting values for an 11-month-old boy stand. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 124.0,
@@ -43,9 +41,38 @@
   "trends": [],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "iv-bicarbonate-bolus",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 25.0,
+          "onsetMinutes": 5,
+          "rampMinutes": 15,
+          "durationMinutes": 90
+        },
+        {
+          "vital": "sbp",
+          "delta": -8.0,
+          "onsetMinutes": 5,
+          "rampMinutes": 15,
+          "durationMinutes": 90
+        },
+        {
+          "vital": "rr",
+          "delta": -6.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20,
+          "durationMinutes": 90
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 73,

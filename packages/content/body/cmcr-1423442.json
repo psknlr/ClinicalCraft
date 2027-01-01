@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时呼吸缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the breathing rate drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未处理时呼吸频率缓慢向异常方向变化；给予本病例记录的碱剂后逐步回落，其余药物不纠正它所代偿的酸中毒。后续阶段原记录没有生命体征，按报告所述状态取常用安静值：住院第 9–18 天呼吸仍略快，出院后 6 个月随访时恢复正常。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, the breathing rate drifts slowly further from the usual range, and settles once the alkali the case records is given; nothing else corrects the acidosis it compensates for. The later phases record no vital signs, so they are set to the usual resting values for this man as the report describes him: still breathing a little fast on hospital days 9-18, and normal at the six-month follow-up. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -45,37 +45,17 @@
     {
       "id": "typical-rr-drift",
       "vital": "rr",
-      "perMinute": 0.1,
+      "perMinute": 0.02,
       "startMinute": 2,
-      "max": 4,
+      "max": 1.5,
       "until": {
         "all": [
           {
-            "any": [
-              {
-                "intervened": "entecavir"
-              },
-              {
-                "intervened": "phosphate"
-              },
-              {
-                "intervened": "calcitriol"
-              },
-              {
-                "intervened": "calcium-d3"
-              },
-              {
-                "intervened": "potassium-citrate"
-              }
-            ]
+            "intervened": "potassium-citrate"
           },
           {
             "not": {
-              "any": [
-                {
-                  "intervened": "stop-all-antivirals"
-                }
-              ]
+              "intervened": "stop-all-antivirals"
             }
           }
         ]
@@ -83,11 +63,44 @@
       "recoverPerMinute": 0.25
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-course",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 120,
+        "dbp": 78,
+        "rr": 20,
+        "spo2": 98,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 120,
+        "dbp": 78,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "entecavir",
+      "intervention": "potassium-citrate",
       "sources": [
         "model"
       ],
@@ -95,8 +108,8 @@
         {
           "vital": "rr",
           "delta": -4.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "onsetMinutes": 20,
+          "rampMinutes": 60
         }
       ]
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。数值按原记录的心衰表现取常用值——心率和呼吸偏快、重度主动脉瓣反流致脉压增宽、血氧略低；治疗阶段原记录为血培养转阴、自觉好转，故各项有所缓解。若推迟瓣膜手术，各项会再度恶化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The numbers themselves are the usual ones for the heart failure the record describes — a fast pulse, fast breathing, a wide pulse pressure from severe aortic regurgitation and a saturation a little low — and they ease in the treatment phase, where the record has her feeling better on vancomycin with negative cultures. Leaving the valve alone makes them worse again. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,30 +22,85 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 80.0,
-    "sbp": 112.0,
-    "dbp": 68.0,
-    "rr": 17.0,
-    "spo2": 98.0,
-    "temp": 36.8
+    "hr": 102,
+    "sbp": 118,
+    "dbp": 50,
+    "rr": 26,
+    "spo2": 93,
+    "temp": 37.2
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-course",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 116,
+        "dbp": 54,
+        "rr": 20,
+        "spo2": 95,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "defer-surgery",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 12,
+          "onsetMinutes": 3,
+          "rampMinutes": 10,
+          "durationMinutes": 40
+        },
+        {
+          "vital": "rr",
+          "delta": 5,
+          "onsetMinutes": 3,
+          "rampMinutes": 10,
+          "durationMinutes": 40
+        },
+        {
+          "vital": "spo2",
+          "delta": -3,
+          "onsetMinutes": 3,
+          "rampMinutes": 10,
+          "durationMinutes": 40
+        },
+        {
+          "vital": "dbp",
+          "delta": -6,
+          "onsetMinutes": 3,
+          "rampMinutes": 10,
+          "durationMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "瓣膜反流未处理：心率、呼吸加快，血氧和舒张压下降。",
+        "en": "With the leaking valve left alone, the pulse and breathing quicken and the saturation and diastolic pressure fall."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

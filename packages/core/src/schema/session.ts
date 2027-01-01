@@ -215,6 +215,8 @@ export interface AttemptRecord {
 export interface InterventionRecord {
   interventionId: string;
   at: number;
+  /** The phase it was given in (absent in sessions saved before it was recorded). */
+  phase?: string;
   appropriateness: "indicated" | "neutral" | "contraindicated";
   /** `SessionState.seq` when it was committed (orders acts of the same minute; absent in sessions saved before). */
   seq?: number;

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "65 岁女性，前壁心梗后室间隔穿孔，机械通气：胸骨左缘震颤、颈静脉充盈、肺底湿啰音与末梢灌注差；心率取自记录的心电图。",
-    "en": "A 65-year-old woman on a ventilator with a rupture of the septum after an anterior infarct: a thrill at the left edge of the breastbone, full neck veins, wet lungs and cool limbs. The heart rate is the one on her recorded ECG."
+    "zh-CN": "65 岁女性，前壁心梗后室间隔穿孔，机械通气：胸骨左缘震颤、颈静脉充盈、肺底湿啰音与末梢灌注差；心率取自记录的心电图。ECMO 过渡期的生命体征取机械支持下的常用值，并可检查腹股沟置管侧以下肢体灌注；原报告未给出任何参数、流量或监测数值。",
+    "en": "A 65-year-old woman on a ventilator with a rupture of the septum after an anterior infarct: a thrill at the left edge of the breastbone, full neck veins, wet lungs and cool limbs. The heart rate is the one on her recorded ECG. During the ECMO bridge the vital signs are those of a supported, ventilated patient and the limbs below the groin cannulae can be checked; the report gives no settings, flows or monitoring values."
   },
   "sources": [
     {
@@ -332,6 +332,70 @@
         "places": [
           "foot-left",
           "foot-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals-bridge",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "在机械支持下测量生命体征",
+        "en": "Measure the vital signs on support"
+      },
+      "finding": {
+        "zh-CN": "体温 36.6 ℃，脉搏 90 次/分，呼吸 16 次/分（呼吸机设定），血压 100–105/62–64 mmHg（VA-ECMO 下搏动性弱），血氧饱和度 97%。",
+        "en": "Temperature 36.6 °C, pulse 90/min, respiratory rate 16/min (set by the ventilator), blood pressure 100–105/62–64 mmHg with little pulsatility on VA-ECMO, SpO₂ 97 %."
+      },
+      "abnormal": true,
+      "phases": [
+        "bridge",
+        "followup"
+      ],
+      "fits": [
+        "bridge-record"
+      ],
+      "sources": [
+        "mi",
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-cannula-limb",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "触摸双足，并检查腹股沟置管处下肢灌注",
+        "en": "Feel both feet and check the limbs below the groin cannulae"
+      },
+      "finding": {
+        "zh-CN": "双足发凉，置管以下足背动脉搏动弱；双足肤色未变，无花斑，穿刺处无渗血。",
+        "en": "Both feet are cool, with weak foot pulses below the cannulae; the colour of both feet is unchanged, with no mottling and no bleeding at the insertion sites."
+      },
+      "abnormal": true,
+      "phases": [
+        "bridge",
+        "followup"
+      ],
+      "fits": [
+        "bridge-record"
+      ],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "foot-left",
+          "foot-right",
+          "groin-left",
+          "groin-right"
         ]
       }
     }

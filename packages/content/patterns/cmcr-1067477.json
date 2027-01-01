@@ -352,27 +352,28 @@
     {
       "id": "typical-oxygen",
       "phases": [
-        "transfer",
-        "after-evacuation",
         "third-admission"
       ],
       "sources": [
         "bts"
       ],
-      "fits": [],
+      "fits": [
+        "obs-third",
+        "general-third"
+      ],
       "risk": "low",
       "kind": "oxygen",
       "scope": "nursing",
       "device": "simple-mask",
       "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
+        "zh-CN": "面罩吸氧，调节氧流量使血氧饱和度维持在 94–98%",
+        "en": "Oxygen by face mask, titrated to a saturation of 94–98 %"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "已开始吸氧并监测血氧；血氧饱和度超过 94% 后逐步调低。",
+        "en": "The oxygen is running and the saturation is watched; it is turned down once she is above 94 %."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "Given during the recorded haemorrhagic shock (blood pressure 53/34 mmHg, pale with cold limbs) and titrated to a target, as the cited guideline asks; it is not given while she is not hypoxaemic.",
       "hand": {
         "act": "mask",
         "places": [

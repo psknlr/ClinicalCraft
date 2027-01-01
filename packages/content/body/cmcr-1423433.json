@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。原报告各阶段均未记录监测数值，故此后每一阶段按当时状态的常用值设定——引流术后血红蛋白 58 g/L、心率偏快，输血后出现循环超负荷，1 个月复查时恢复静息水平。吸氧和静脉呋塞米可缓解超负荷；床旁穿刺血肿会引起出血，快速输入 4 单位红细胞则造成超负荷。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). From the baseline the numbers are set, in each later phase, to the usual ones for his state then — tachycardic after the drainage with a haemoglobin of 58 g/L, overloaded after the transfusion, and back to rest at the one-month review — since the report records no observations at any stage. Oxygen and intravenous furosemide undo the overload; a bedside puncture of the haematoma bleeds, and four units run in fast overload him. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -42,10 +40,196 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-post-drainage",
+      "when": {
+        "phase": "post-drainage"
+      },
+      "setVitals": {
+        "hr": 104,
+        "sbp": 106,
+        "dbp": 64,
+        "rr": 20,
+        "spo2": 97,
+        "temp": 37.3
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-transfusion",
+      "when": {
+        "phase": "transfusion"
+      },
+      "setVitals": {
+        "hr": 102,
+        "sbp": 148,
+        "dbp": 88,
+        "rr": 26,
+        "spo2": 90,
+        "temp": 36.9
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 76,
+        "sbp": 122,
+        "dbp": 76,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "bedside-aspiration",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 28,
+          "onsetMinutes": 2,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "sbp",
+          "delta": -28,
+          "onsetMinutes": 2,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "dbp",
+          "delta": -15,
+          "onsetMinutes": 2,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "rr",
+          "delta": 6,
+          "onsetMinutes": 2,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "en": "The puncture bleeds: within a quarter of an hour the pulse climbs and the blood pressure falls.",
+        "zh-CN": "穿刺部位出血：十几分钟内脉搏加快、血压下降。"
+      }
+    },
+    {
+      "intervention": "rapid-transfusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 30,
+          "onsetMinutes": 15,
+          "rampMinutes": 25,
+          "durationMinutes": 360
+        },
+        {
+          "vital": "dbp",
+          "delta": 15,
+          "onsetMinutes": 15,
+          "rampMinutes": 25,
+          "durationMinutes": 360
+        },
+        {
+          "vital": "hr",
+          "delta": 18,
+          "onsetMinutes": 15,
+          "rampMinutes": 25,
+          "durationMinutes": 360
+        },
+        {
+          "vital": "rr",
+          "delta": 10,
+          "onsetMinutes": 20,
+          "rampMinutes": 25,
+          "durationMinutes": 360
+        },
+        {
+          "vital": "spo2",
+          "delta": -8,
+          "onsetMinutes": 20,
+          "rampMinutes": 25,
+          "durationMinutes": 360
+        }
+      ],
+      "says": {
+        "en": "Half an hour after the four units he is breathless: blood pressure and pulse rise, the breathing quickens and the saturation falls — circulatory overload.",
+        "zh-CN": "4 单位快速输完后半小时，他出现气促：血压、脉搏升高，呼吸增快，血氧下降——循环超负荷。"
+      }
+    },
+    {
+      "intervention": "oxygen",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": 5,
+          "onsetMinutes": 1,
+          "rampMinutes": 4
+        }
+      ],
+      "says": {
+        "en": "The saturation rises on oxygen.",
+        "zh-CN": "吸氧后血氧上升。"
+      }
+    },
+    {
+      "intervention": "furosemide-iv",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -7,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "delta": 6,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "sbp",
+          "delta": -18,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "hr",
+          "delta": -10,
+          "onsetMinutes": 20,
+          "rampMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "He breathes more easily and the saturation comes back up.",
+        "zh-CN": "呼吸转平稳，血氧回升。"
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

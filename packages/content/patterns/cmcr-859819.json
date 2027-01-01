@@ -26,6 +26,12 @@
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
       "kind": "clinical"
+    },
+    {
+      "id": "bts",
+      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
+      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -85,12 +91,12 @@
       "id": "typical-mouth",
       "system": "heent",
       "maneuver": {
-        "zh-CN": "用手电看口腔与咽部",
-        "en": "Look into the mouth and throat with a torch"
+        "zh-CN": "用手电看口腔",
+        "en": "Look into the mouth with a torch"
       },
       "finding": {
-        "zh-CN": "口腔黏膜湿润、完整，咽部不红。",
-        "en": "The mouth is moist and unbroken and the throat is not red."
+        "zh-CN": "口腔黏膜湿润、完整。",
+        "en": "The lining of the mouth is moist and unbroken."
       },
       "abnormal": false,
       "phases": [
@@ -320,8 +326,7 @@
         "draw"
       ],
       "fits": [
-        "cbc",
-        "oxygenation"
+        "cbc"
       ],
       "risk": "low",
       "kind": "procedure",
@@ -339,6 +344,36 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-abg",
+      "phases": [
+        "workup"
+      ],
+      "sources": [
+        "bts"
+      ],
+      "fits": [
+        "oxygenation"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "medical",
+      "name": {
+        "zh-CN": "采动脉血做血气分析",
+        "en": "Take arterial blood for the blood gas"
+      },
+      "response": {
+        "zh-CN": "经桡动脉采血，局部压迫止血，标本立即送检。",
+        "en": "Arterial blood is drawn from the wrist, the site is pressed firmly, and the sample goes straight for analysis."
+      },
+      "safeBecause": "The record names no bleeding disorder, anticoagulant or arm problem; the wrist can be pressed afterwards.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "wrist-right"
         ]
       }
     }

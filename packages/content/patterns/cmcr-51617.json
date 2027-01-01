@@ -22,9 +22,9 @@
       "kind": "reference-range"
     },
     {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
       "kind": "clinical"
     }
   ],
@@ -200,6 +200,67 @@
         ],
         "response": "jerk"
       }
+    },
+    {
+      "id": "typical-heart-followup",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心肺",
+        "en": "Listen to the heart and lungs"
+      },
+      "finding": {
+        "zh-CN": "心律齐，心音正常，未闻及杂音；双肺呼吸音清。",
+        "en": "Regular rhythm, normal heart sounds, no murmur; the lungs are clear."
+      },
+      "abnormal": false,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "followup"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "apex",
+          "lung-base-left"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-growth",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "测量身高和体重",
+        "en": "Measure her height and weight"
+      },
+      "finding": {
+        "zh-CN": "身高 96 cm，体重 13 kg，生长良好。",
+        "en": "Height 96 cm, weight 13 kg; she has grown well."
+      },
+      "abnormal": false,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "followup"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "tape",
+        "places": [
+          "scalp",
+          "foot-right"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -207,33 +268,34 @@
   "inWords": [],
   "treat": [
     {
-      "id": "typical-oxygen",
+      "id": "typical-bloods",
       "phases": [
         "initial",
-        "workup",
-        "discharge"
+        "workup"
       ],
       "sources": [
-        "bts"
+        "draw"
       ],
-      "fits": [],
+      "fits": [
+        "fbc-crp",
+        "chemistry"
+      ],
       "risk": "low",
-      "kind": "oxygen",
+      "kind": "procedure",
       "scope": "nursing",
-      "device": "nasal-cannula",
       "name": {
-        "zh-CN": "鼻导管吸氧",
-        "en": "Oxygen by nasal cannulae"
+        "zh-CN": "静脉采血送检",
+        "en": "Take the blood for the tests"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "采血顺利，标本已送检验科。",
+        "en": "The blood is drawn and sent to the laboratory."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere; the record names no bleeding problem.",
       "hand": {
-        "act": "cannula-nose",
+        "act": "sample",
         "places": [
-          "nose"
+          "forearm-right"
         ]
       }
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。原病例未记录可改变这些数值的处置，故保持记录时的状态。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). The report records nothing that would change these numbers, so they stay as it left them. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。原病例未记录可改变这些数值的处置，除加量镇静催眠药外各阶段保持不变；加量镇静催眠药后呼吸频率与血氧下降，其幅度为教学约定。入院检查和专科门诊时的状态与基线相同，故未另设数值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The report records nothing that would change these numbers, so they stay as they are through the visits, except that more sedative hypnotics slow the breathing and take the saturation down — the size of that is a teaching convention. The admission work-up and the specialist clinic are the same state as the first visit, so no other numbers are set for them. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,30 +22,54 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 98.0,
-    "sbp": 144.0,
-    "dbp": 90.0,
-    "rr": 18.0,
+    "hr": 78.0,
+    "sbp": 118.0,
+    "dbp": 74.0,
+    "rr": 14.0,
     "spo2": 98.0,
-    "temp": 37.5
+    "temp": 36.8
   },
   "trends": [],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "hypnotic-escalation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -3.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 15,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "spo2",
+          "delta": -3.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 15,
+          "durationMinutes": 180
+        }
+      ],
+      "says": {
+        "zh-CN": "加量镇静催眠药后她更嗜睡，呼吸变浅变慢，血氧略降——即病例提示的呼吸抑制风险。",
+        "en": "After the extra sedative she is sleepier, her breathing is slower and shallower and the saturation drifts down — the respiratory depression the case warns of."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "74 岁男性，脾边缘区淋巴瘤治疗前：脾脏明显增大、贫血貌、血小板减少所致瘀点瘀斑，浅表淋巴结不明显肿大。原病例未记录诊断阶段的查体，治疗后的查体仍以原记录为准。",
-    "en": "A 74-year-old man with splenic marginal zone lymphoma before treatment: a very large spleen, pallor, and bruises and pinpoint bleeding from low platelets, without obvious surface nodes. The case records no examination at this stage; the one after treatment stays as recorded."
+    "zh-CN": "74 岁男性，脾边缘区淋巴瘤治疗前：脾脏增大（左肋缘下约 4 横指）、贫血貌、血小板减少所致瘀点瘀斑，浅表淋巴结不明显肿大，床旁未叩及腹腔积液。原病例未记录诊断阶段的查体，治疗后的查体仍以原记录为准。",
+    "en": "A 74-year-old man with splenic marginal zone lymphoma before treatment: an enlarged spleen felt some four finger-breadths below the left costal margin, pallor, and bruises and pinpoint bleeding from low platelets, without obvious surface nodes and with no free fluid detectable at the bedside. The case records no examination at this stage; the one after treatment stays as recorded."
   },
   "sources": [
     {
@@ -220,8 +220,8 @@
         "en": "Feel for the spleen"
       },
       "finding": {
-        "zh-CN": "脾脏明显增大，下缘达脐水平，质韧、表面光滑，左上腹轻压痛。",
-        "en": "The spleen is very large and reaches the level of the navel: firm, smooth and mildly tender under the left ribs."
+        "zh-CN": "脾脏增大，左肋缘下约 4 横指（约 5 cm）可触及，质韧、表面光滑，有轻压痛。",
+        "en": "The spleen is enlarged: its edge is felt about four finger-breadths (some 5 cm) below the left costal margin, firm, smooth and mildly tender."
       },
       "abnormal": true,
       "phases": [
@@ -243,6 +243,33 @@
           "umbilical"
         ],
         "response": "wince"
+      }
+    },
+    {
+      "id": "typical-ascites-pre",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "叩诊两侧腹部，查移动性浊音",
+        "en": "Percuss the flanks for shifting dullness"
+      },
+      "finding": {
+        "zh-CN": "未叩及移动性浊音，床旁未发现腹腔积液。",
+        "en": "No shifting dullness: no free fluid is detected at the bedside."
+      },
+      "abnormal": false,
+      "phases": [
+        "pre"
+      ],
+      "sources": [],
+      "fits": [
+        "abdct"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "flank-left",
+          "flank-right"
+        ]
       }
     },
     {
@@ -450,7 +477,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "An outpatient review in which the case's own blood tests are taken; the record names no infusion and no treatment a cannula would get in the way of.",
       "hand": {
         "act": "cannula",
         "places": [

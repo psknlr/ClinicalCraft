@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时脉搏、呼吸、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the pulse, the breathing rate, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。未处理时脉搏、呼吸、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。各后续阶段按该时段的数值设定：疾病再活动时为低热；移植后因肠道丢失而心率偏快、血压偏低；9 个月复查时为健康儿童的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Untreated, the pulse, the breathing rate and the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. Each later phase is set to the values of that stage: a low-grade fever with the disease active again, a fast pulse and a lower pressure from the gut losses after the transplant, and the usual resting values of a well child at nine months. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 132.0,
@@ -180,7 +178,59 @@
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-reactivation",
+      "when": {
+        "phase": "reactivation"
+      },
+      "setVitals": {
+        "hr": 112,
+        "sbp": 98,
+        "dbp": 58,
+        "rr": 24,
+        "spo2": 97,
+        "temp": 38.0
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-post-transplant",
+      "when": {
+        "phase": "post-transplant"
+      },
+      "setVitals": {
+        "hr": 120,
+        "sbp": 94,
+        "dbp": 54,
+        "rr": 24,
+        "spo2": 97,
+        "temp": 37.5
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 102,
+        "dbp": 62,
+        "rr": 20,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {

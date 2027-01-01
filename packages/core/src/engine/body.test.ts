@@ -81,7 +81,21 @@ describe.each(files)("the typical body of %s", (id) => {
       expect(v.effects, r.intervention).toEqual(r.effects);
       for (const e of r.effects) {
         expect(VITAL_KEYS, e.vital).toContain(e.vital);
-        expect(Math.abs(e.delta ?? 0), `${r.intervention} ${e.vital}`).toBeLessThanOrEqual(e.vital === "temp" ? 1 : e.vital === "rr" ? 6 : 16);
+        // How large a single act may be: a rescue drug and a dangerous one both move a patient a long way (adrenaline in
+        // anaphylaxis, a nitrate in right-ventricular infarction), so the limit is what one act can really do, and the
+        // check below is that where it leaves the patient is still a living body.
+        expect(Math.abs(e.delta ?? 0), `${r.intervention} ${e.vital}`).toBeLessThanOrEqual(e.vital === "temp" ? 2 : e.vital === "rr" ? 25 : e.vital === "spo2" ? 30 : 60);
+        const from = m.baseline[e.vital];
+        if (typeof from === "number") {
+          const to = e.target ?? from + (e.delta ?? 0);
+          // where one act may leave the patient. The saturation may be asked to rise past 100: the engine holds it at 100.
+          const within: Partial<Record<string, [number, number]>> = { hr: [20, 230], sbp: [30, 260], dbp: [15, 160], rr: [4, 80], spo2: [40, 110], temp: [32, 43] };
+          const band = within[e.vital];
+          if (band) {
+            expect(to, `${r.intervention} ${e.vital} ends at`).toBeGreaterThanOrEqual(band[0]);
+            expect(to, `${r.intervention} ${e.vital} ends at`).toBeLessThanOrEqual(band[1]);
+          }
+        }
       }
     }
     for (const x of [...m.trends, ...m.events]) expect(x.id.startsWith(BODY_PREFIX), x.id).toBe(true);
@@ -90,7 +104,17 @@ describe.each(files)("the typical body of %s", (id) => {
   it("shows its numbers on a monitor the learner can read", () => {
     const v = vitalsAt(all, createSession(all));
     expect(v.baselineOnly).toBeUndefined();
-    expect(v.vitals.hr ?? (v.monitorAttached === false && v.spotChecks?.length)).toBeTruthy();
+    // either a number is on the screen from the start, or the learner earns it: the staff's own readings, or a monitor
+    // the recorded path attaches
+    let attached = false;
+    if (v.vitals.hr === undefined && !v.spotChecks?.length) {
+      let s = createSession(all);
+      for (const step of all.solution) {
+        s = reduce(all, s, step as never).state;
+        if (vitalsAt(all, s).vitals.hr !== undefined) attached = true;
+      }
+    }
+    expect(v.vitals.hr ?? (v.monitorAttached === false && v.spotChecks?.length) ?? attached, "nothing the learner can read").toBeTruthy();
   });
 });
 

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "40 岁男性，左侧睾旁纤维性假瘤（良性）：阴囊外的检查寻找转移、激素活性与全身性疾病征象，均为阴性。阴囊检查只以文字说明。 并补充了一项常规查体。",
-    "en": "A 40-year-old man with a benign fibrous pseudotumour beside the left testis: away from the scrotum, a search for spread, hormone effects and generalised disease, all of it negative. The scrotum itself is told in words only. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "40 岁男性，左侧睾旁纤维性假瘤（良性）：阴囊外的检查寻找转移、激素活性与全身性疾病征象，均为阴性；共 13 项为常规床旁查体。阴囊本身（视诊、触诊、透光试验）只以文字说明，不作描画。手术阶段按该层自己写明的“全身麻醉下入睡、机械通气”把病人画成闭眼、带呼吸机的样子——原报告没有记录麻醉方式，这一层的数值与状态均为同龄健康男性的常用情况。",
+    "en": "A 40-year-old man with a benign fibrous pseudotumour beside the left testis: away from the scrotum, a search for spread, hormone effects and generalised disease, all of it negative; thirteen of the findings are the ordinary bedside survey. The scrotum itself — inspection, palpation and transillumination — is told in words only and never drawn. In theatre the patient is drawn as this layer's own words have him, asleep under general anaesthesia and ventilated; the report records no anaesthetic, and these numbers and this state are the usual ones for a healthy man of this age."
   },
   "sources": [
     {
@@ -61,7 +61,8 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "followup"
       ],
       "fits": [],
       "sources": [
@@ -389,18 +390,91 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-vitals-theatre",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "查看麻醉监护仪上的生命体征",
+        "en": "Read the vital signs from the anaesthetic monitor"
+      },
+      "finding": {
+        "zh-CN": "他在全身麻醉下入睡，已行机械通气：体温 36.2 ℃，脉搏 62 次/分，呼吸 12 次/分（机械通气），血压 104/60 mmHg，血氧饱和度 99%（吸氧）。",
+        "en": "He is asleep under general anaesthesia and ventilated: temperature 36.2 °C, pulse 62/min, respiratory rate 12/min (ventilated), blood pressure 104/60 mmHg, SpO₂ 99 % on added oxygen."
+      },
+      "abnormal": false,
+      "phases": [
+        "operation"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-transillumination",
+      "system": "genitourinary",
+      "maneuver": {
+        "zh-CN": "用手电做阴囊肿物透光试验",
+        "en": "Transilluminate the scrotal swelling with a torch"
+      },
+      "finding": {
+        "zh-CN": "肿物透光试验阴性（不透光）。",
+        "en": "The swelling does not transilluminate."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "mass",
+        "ultrasound"
+      ],
+      "sources": [
+        "pseudotumour"
+      ],
+      "hand": {
+        "tool": "private",
+        "places": []
+      }
     }
   ],
   "signs": [],
-  "states": [],
-  "inWords": [],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-vitals-theatre"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "typical-vitals-theatre"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-transillumination",
+      "why": "An intimate examination: never drawn, only told."
+    }
+  ],
   "treat": [
     {
       "id": "typical-iv-line",
       "phases": [
-        "initial",
-        "operation",
-        "followup"
+        "operation"
       ],
       "sources": [
         "pivc"
@@ -417,7 +491,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "A cannula for the anaesthetic and peri-operative fluid on the day of the orchidectomy; the record names no treatment it would get in the way of.",
       "hand": {
         "act": "cannula",
         "places": [
@@ -461,9 +535,7 @@
     {
       "id": "typical-fluids",
       "phases": [
-        "initial",
-        "operation",
-        "followup"
+        "operation"
       ],
       "sources": [
         "fluid"
@@ -480,7 +552,7 @@
         "zh-CN": "开始静脉补液。",
         "en": "The fluid is running."
       },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
+      "safeBecause": "Maintenance fluid around the orchidectomy only; the record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
       "hand": {
         "act": "infuse",
         "places": [

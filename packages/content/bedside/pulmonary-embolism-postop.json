@@ -82,6 +82,28 @@
       "from": [
         "ex-skin"
       ]
+    },
+    {
+      "kind": "wound",
+      "at": [
+        0,
+        2.1,
+        1.5
+      ],
+      "size": [
+        0.09,
+        0.9,
+        0.22
+      ],
+      "strength": 0.75,
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "from": [
+        "ex-abdomen"
+      ]
     }
   ],
   "states": [
@@ -389,7 +411,7 @@
   "inWords": [
     {
       "id": "ex-abdomen",
-      "why": "The midline wound lies under today's dressing; its state is told."
+      "why": "The closed midline incision is drawn; the clips, today's dressing and the old serous stain are told."
     }
   ]
 }

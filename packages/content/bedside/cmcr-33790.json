@@ -48,10 +48,12 @@
   },
   "treat": {
     "cardiac-monitoring": {
-      "act": "shock",
+      "act": "monitor",
       "places": [
         "shoulder-right",
-        "chest-side-left"
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
       ]
     },
     "iv-access": {

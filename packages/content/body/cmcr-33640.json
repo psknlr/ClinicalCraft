@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（1 项来自记录，5 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (1 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。各项生命体征在常用范围内；转归期取 7 岁男童的常用静息值，脉搏略低于入院时记录的 100 次/分——原报告记录输血后腹痛和黑便停止、好转出院，未记录出院时的生命体征。原报告记录他接受了输血，此后腹痛、黑便停止，好转出院，故红细胞输注对报告给出的唯一数值作出反应：心率在约一小时内由记录的 100 次/分降至常用静息值 90 次/分左右。病例中没有其他使生命体征改变的因素——原记录没有描述住院期间病情恶化，胶囊内镜也未见活动性出血。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. Every vital sign is in the usual range; at the outcome phase they are the usual resting values for a boy of 7, with the pulse a little lower than the 100/min recorded on admission, because the report records that after transfusion the abdominal pain and black stools stopped and he was discharged improved. No vital signs at discharge are recorded. The report records that he was transfused and that afterwards the abdominal pain and black stools stopped and he was discharged improved, so the red cells answer the one number the report gives: the pulse eases from the recorded 100/min towards the usual resting 90/min over about an hour. Nothing else in the case moves a vital sign — the record describes no deterioration during the admission, and the capsule study found no active bleeding. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -25,6 +25,12 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "transfusion-hr",
+      "title": "Algiraigri A, Alkhushi N, Elnakeeb M, et al. Safety of erythrocyte transfusion over a short period in pediatric patients assessed using cardiac deformation imaging. Eur J Pediatr 2024;184:84 (PMID 39672939): after transfusion the heart rate fell significantly in children with anaemia",
+      "url": "https://doi.org/10.1007/s00431-024-05912-w",
+      "kind": "clinical"
     }
   ],
   "fits": [
@@ -47,11 +53,47 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 102,
+        "dbp": 60,
+        "rr": 20,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "transfusion",
+      "sources": [
+        "transfusion-hr",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -10.0,
+          "onsetMinutes": 15,
+          "rampMinutes": 60
+        }
+      ],
+      "says": {
+        "zh-CN": "输注红细胞纠正贫血后，代偿性心动过速逐渐缓解：心率在一个多小时内由 100 次/分降至 90 次/分左右，即 7 岁男童的常用静息值。",
+        "en": "As the red cells correct the anaemia the compensatory tachycardia eases: over an hour or so the pulse settles from 100/min towards about 90/min, the usual resting value for a boy of 7."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 57,

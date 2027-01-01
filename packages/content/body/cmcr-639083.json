@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故心率、血压、呼吸、血氧和体温的基线均取该年龄、该状态的常用值，为合成数据（6 项来自常用值）。血糖取原报告记录的数值：低血糖发作时采血为 1.8 mmol/L，此后“多次低于 2.8 mmol/L”，药物治疗期间仍频繁偏低，因此在手术之前模型把血糖保持在这一低值，各次推注葡萄糖后的一过性回升不做模拟（病例各条治疗自述“不模拟其效果”）。血糖只有在读取床旁血糖或低血糖时标本之后才显示。唯一被模拟的治疗反应是局灶部分切除：原报告记录术后病理证实为局灶型，三个月时空腹血糖约 4.4–6.0 mmol/L、餐后约 7 mmol/L；转归阶段的血糖按此设为 4.8 mmol/L。其余阶段（药物治疗、转诊与专科检查、转归）的心率、血压、呼吸、血氧和体温按当时月龄的常用值设定（Fleming 2011），原报告这些阶段均未记录生命体征。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the baseline heart rate, blood pressure, breathing, saturation and temperature are the usual values for this age and state, and are synthetic (6 of them). The blood glucose is the report's own: 1.8 mmol/L in the blood taken during a low, then \"repeatedly below 2.8 mmol/L\", and still frequently low through the medical treatment — so the model holds the glucose at that low value until the operation, and does not simulate the transient rise after a bolus, which the case's own treatment texts say is not simulated. The glucose is shown only once a bedside glucose or the critical sample has been read. The one treatment whose answer is modelled is the focal partial resection, because the report states what happened: histology confirmed focal disease, and at three months the fasting glucose was about 4.4-6.0 mmol/L and the post-meal glucose about 7 mmol/L; the outcome phase is set to 4.8 mmol/L accordingly. At the medical, localisation and outcome phases the other numbers are the usual resting values for her age then (Fleming 2011); the report records no vital signs at any of them. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -16,9 +16,9 @@
       "kind": "reference-range"
     },
     {
-      "id": "fluid",
-      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
+      "id": "focalhi",
+      "title": "Lord K, Dzata E, Snider KE, Gallagher PR, De Leon DD. Clinical presentation and management of children with diffuse and focal hyperinsulinism: a review of 223 cases. J Clin Endocrinol Metab 2013;98:E1786-9 (focal disease: median 27 % pancreatectomy, 94 % needed no treatment afterwards)",
+      "url": "https://doi.org/10.1210/jc.2013-2094",
       "kind": "clinical"
     },
     {
@@ -28,15 +28,18 @@
     }
   ],
   "fits": [
-    "typical-vitals"
+    "critical-sample",
+    "bedside-glucose",
+    "outcome"
   ],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference",
+    "glucose": "recorded"
   },
   "baseline": {
     "hr": 138.0,
@@ -44,70 +47,89 @@
     "dbp": 40.0,
     "rr": 46.0,
     "spo2": 97.0,
-    "temp": 36.6
+    "temp": 36.6,
+    "glucose": 1.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-medical",
+      "when": {
+        "phase": "medical"
+      },
+      "setVitals": {
+        "hr": 142,
+        "sbp": 72,
+        "dbp": 44,
+        "rr": 44,
+        "spo2": 97,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-localisation",
+      "when": {
+        "phase": "localisation"
+      },
+      "setVitals": {
+        "hr": 136,
+        "sbp": 78,
+        "dbp": 46,
+        "rr": 42,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 130,
+        "sbp": 84,
+        "dbp": 50,
+        "rr": 38,
+        "spo2": 98,
+        "temp": 36.8,
+        "glucose": 4.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "dextrose-bolus",
+      "intervention": "partial-pancreatectomy",
       "sources": [
-        "fluid",
+        "focalhi",
         "model"
       ],
       "effects": [
         {
-          "vital": "sbp",
-          "delta": 4.1,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
-        },
-        {
-          "vital": "hr",
-          "delta": -8.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
+          "vital": "glucose",
+          "target": 4.8,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
         }
-      ]
-    },
-    {
-      "intervention": "dextrose-infusion",
-      "sources": [
-        "fluid",
-        "model"
       ],
-      "effects": [
-        {
-          "vital": "sbp",
-          "delta": 4.1,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
-        },
-        {
-          "vital": "hr",
-          "delta": -8.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
-        }
-      ]
-    },
-    {
-      "intervention": "typical-oxygen",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "spo2",
-          "delta": 2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
-        }
-      ]
+      "says": {
+        "zh-CN": "切除局灶病灶后血糖回升并维持在正常范围：原报告记录三个月时空腹血糖约4.4–6.0 mmol/L。",
+        "en": "After the focal lesion is removed the glucose comes up and stays in the usual range: the report records a fasting glucose of about 4.4-6.0 mmol/L at three months."
+      }
     }
   ],
-  "revealedBy": {},
+  "revealedBy": {
+    "glucose": [
+      "bedside-glucose",
+      "critical-sample"
+    ]
+  },
   "alarms": {
     "hr": {
       "low": 76,

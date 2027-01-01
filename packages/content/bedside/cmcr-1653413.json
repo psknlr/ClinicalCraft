@@ -73,7 +73,7 @@
   },
   "treat": {
     "niv-continue": {
-      "act": "ventilator",
+      "act": "mask",
       "places": [
         "mouth"
       ]

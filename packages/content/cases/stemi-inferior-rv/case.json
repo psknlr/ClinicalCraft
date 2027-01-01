@@ -208,7 +208,9 @@
         "zh-CN": "导管室",
         "en": "Cath lab"
       },
-      "location": { "capability": "fluoroscopy" },
+      "location": {
+        "capability": "fluoroscopy"
+      },
       "description": {
         "zh-CN": "导管室已启动、患者转入导管室后的直接PCI。",
         "en": "Primary PCI once the cath lab has been activated and the patient transferred there."
@@ -231,7 +233,9 @@
         "zh-CN": "导管室 · PCI术后",
         "en": "Cath lab — after PCI"
       },
-      "location": { "capability": "fluoroscopy" },
+      "location": {
+        "capability": "fluoroscopy"
+      },
       "description": {
         "zh-CN": "冠脉造影/直接PCI结果出来之后（导管室内）。",
         "en": "After the angiography / primary PCI result is in (still in the cath lab)."
@@ -2070,7 +2074,42 @@
         "en": "Grey and drenched in sweat, right hand pressed over the sternum, distressed and anxious. Alert; speaking in full sentences."
       },
       "abnormal": true,
-      "required": true
+      "required": true,
+      "phases": [
+        "ed",
+        "cath"
+      ]
+    },
+    {
+      "id": "general-after",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "观察一般情况",
+        "en": "General inspection"
+      },
+      "keywords": {
+        "zh-CN": [
+          "一般情况",
+          "外观",
+          "面色",
+          "视诊",
+          "看看病人"
+        ],
+        "en": [
+          "general appearance",
+          "general inspection",
+          "end of the bed",
+          "how unwell"
+        ]
+      },
+      "finding": {
+        "zh-CN": "面色转红润，皮肤干燥温暖，安静平卧，疼痛评分 2 分；神志清楚，能说完整的句子。",
+        "en": "His colour has come back and his skin is warm and dry; he lies quietly, pain 2 out of 10. Alert and speaking in full sentences."
+      },
+      "abnormal": false,
+      "phases": [
+        "post-pci"
+      ]
     },
     {
       "id": "perfusion",
@@ -2188,7 +2227,11 @@
         "en": "At 45°, the JVP is raised about 5 cm above the sternal angle and rises further on inspiration (Kussmaul's sign positive)."
       },
       "abnormal": true,
-      "required": true
+      "required": true,
+      "phases": [
+        "ed",
+        "cath"
+      ]
     },
     {
       "id": "heart",
@@ -3886,7 +3929,12 @@
         "zh-CN": "阿司匹林 300 mg 嚼服（非肠溶片；指南负荷剂量 150–325 mg：ESC 与中国指南 150–300 mg，ACC/AHA 162–325 mg）",
         "en": "Aspirin 300 mg chewed (non-enteric-coated; guideline loading doses 150–325 mg: ESC and Chinese 150–300 mg, ACC/AHA 162–325 mg)"
       },
-      "doseSpec": { "amount": 150, "upTo": 325, "unit": "mg", "route": "PO" },
+      "doseSpec": {
+        "amount": 150,
+        "upTo": 325,
+        "unit": "mg",
+        "route": "PO"
+      },
       "requires": [
         "medications"
       ],
@@ -3925,7 +3973,11 @@
         "zh-CN": "替格瑞洛 180 mg 口服",
         "en": "Ticagrelor 180 mg PO"
       },
-      "doseSpec": { "amount": 180, "unit": "mg", "route": "PO" },
+      "doseSpec": {
+        "amount": 180,
+        "unit": "mg",
+        "route": "PO"
+      },
       "requires": [
         "medications"
       ],
@@ -3964,7 +4016,11 @@
         "zh-CN": "氯吡格雷 600 mg 口服",
         "en": "Clopidogrel 600 mg PO"
       },
-      "doseSpec": { "amount": 600, "unit": "mg", "route": "PO" },
+      "doseSpec": {
+        "amount": 600,
+        "unit": "mg",
+        "route": "PO"
+      },
       "requires": [
         "medications"
       ],
@@ -4025,7 +4081,12 @@
         "zh-CN": "普通肝素 70–100 U/kg 静脉推注，导管室内按ACT追加",
         "en": "UFH 70–100 U/kg IV bolus; further doses by ACT in the cath lab"
       },
-      "doseSpec": { "amount": 70, "upTo": 100, "unit": "unit/kg", "route": "IV" },
+      "doseSpec": {
+        "amount": 70,
+        "upTo": 100,
+        "unit": "unit/kg",
+        "route": "IV"
+      },
       "requires": [
         "medications",
         "iv-access"
@@ -4075,7 +4136,11 @@
         "zh-CN": "依诺肝素 0.5 mg/kg 静脉推注",
         "en": "Enoxaparin 0.5 mg/kg IV bolus"
       },
-      "doseSpec": { "amount": 0.5, "unit": "mg/kg", "route": "IV" },
+      "doseSpec": {
+        "amount": 0.5,
+        "unit": "mg/kg",
+        "route": "IV"
+      },
       "requires": [
         "medications",
         "iv-access"
@@ -4311,7 +4376,12 @@
         "zh-CN": "吗啡 2–4 mg 静脉缓慢推注，必要时5–15分钟后重复（小剂量滴定）",
         "en": "Morphine 2–4 mg slow IV, repeat after 5–15 min if needed (small titrated doses)"
       },
-      "doseSpec": { "amount": 2, "upTo": 4, "unit": "mg", "route": "IV" },
+      "doseSpec": {
+        "amount": 2,
+        "upTo": 4,
+        "unit": "mg",
+        "route": "IV"
+      },
       "requires": [
         "medications",
         "iv-access"
@@ -5092,7 +5162,9 @@
       },
       "kind": "disposition",
       "posture": "lying",
-      "destination": { "capability": "fluoroscopy" },
+      "destination": {
+        "capability": "fluoroscopy"
+      },
       "aliases": {
         "zh-CN": [
           "转运",
@@ -5393,7 +5465,11 @@
         "zh-CN": "肾上腺素 1 mg 静脉推注（可电击心律：ERC流程于第3次电击后、AHA流程于第2次电击后给予，此后每3–5分钟）",
         "en": "Adrenaline 1 mg IV (shockable rhythm: after the 3rd shock in the ERC algorithm or the 2nd shock in the AHA algorithm, then every 3–5 min)"
       },
-      "doseSpec": { "amount": 1, "unit": "mg", "route": "IV" },
+      "doseSpec": {
+        "amount": 1,
+        "unit": "mg",
+        "route": "IV"
+      },
       "requires": [
         "medications",
         "iv-access"
@@ -5424,10 +5500,33 @@
   ],
   "physiology": {
     "monitor": {
-      "attachedWhen": { "any": [{ "intervened": "cardiac-monitoring" }, { "intervened": "transfer-cath-lab" }, { "flag": "vf-arrest" }] },
-      "spotChecks": ["hr", "sbp", "dbp", "rr", "spo2", "temp"]
+      "attachedWhen": {
+        "any": [
+          {
+            "intervened": "cardiac-monitoring"
+          },
+          {
+            "intervened": "transfer-cath-lab"
+          },
+          {
+            "flag": "vf-arrest"
+          }
+        ]
+      },
+      "spotChecks": [
+        "hr",
+        "sbp",
+        "dbp",
+        "rr",
+        "spo2",
+        "temp"
+      ]
     },
-    "revealedBy": { "glucose": ["poc-glucose"] },
+    "revealedBy": {
+      "glucose": [
+        "poc-glucose"
+      ]
+    },
     "baseline": {
       "hr": 54,
       "sbp": 98,

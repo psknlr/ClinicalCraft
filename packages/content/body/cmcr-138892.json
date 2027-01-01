@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。基线为入院时的发热状态；此后各期按原报告所述的病程设定：检查期仍发热，探查期为全身麻醉下的数值，病理期和转归期抗菌治疗无效、病情未缓解。对乙酰氨基酚可暂时退热，抗菌治疗不会使他的体温下降：原报告记录抗菌治疗无效。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The baseline is the febrile state on admission; each later phase is set to the course the report describes: still febrile at the work-up, the usual values under general anaesthesia at the exploration, and no better at the pathology and outcome phases, where antibacterial treatment did not help. Paracetamol brings the temperature down for a few hours; antibacterial treatment does not move his fever, because the report records that it did not help. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,30 +22,156 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 80.0,
-    "sbp": 112.0,
-    "dbp": 68.0,
-    "rr": 17.0,
-    "spo2": 98.0,
-    "temp": 36.8
+    "hr": 98.0,
+    "sbp": 118.0,
+    "dbp": 70.0,
+    "rr": 20.0,
+    "spo2": 96.0,
+    "temp": 38.4
   },
-  "trends": [],
-  "events": [],
+  "trends": [
+    {
+      "id": "typical-temp-drift",
+      "vital": "temp",
+      "perMinute": 0.004,
+      "startMinute": 10,
+      "max": 0.5
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.06,
+      "startMinute": 10,
+      "max": 8
+    }
+  ],
+  "events": [
+    {
+      "id": "typical-work-up",
+      "when": {
+        "phase": "work-up"
+      },
+      "setVitals": {
+        "hr": 98,
+        "sbp": 116,
+        "dbp": 70,
+        "rr": 20,
+        "spo2": 96,
+        "temp": 38.4
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-exploration",
+      "when": {
+        "phase": "exploration"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 105,
+        "dbp": 60,
+        "rr": 12,
+        "spo2": 99,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-pathology",
+      "when": {
+        "phase": "pathology"
+      },
+      "setVitals": {
+        "hr": 104,
+        "sbp": 110,
+        "dbp": 64,
+        "rr": 21,
+        "spo2": 95,
+        "temp": 38.6
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 102,
+        "sbp": 110,
+        "dbp": 64,
+        "rr": 20,
+        "spo2": 95,
+        "temp": 38.5
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "paracetamol",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -0.9,
+          "onsetMinutes": 30,
+          "rampMinutes": 30,
+          "durationMinutes": 240
+        },
+        {
+          "vital": "hr",
+          "delta": -6,
+          "onsetMinutes": 30,
+          "rampMinutes": 30,
+          "durationMinutes": 240
+        }
+      ]
+    },
+    {
+      "intervention": "dexamethasone",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -1.6,
+          "onsetMinutes": 20,
+          "rampMinutes": 40,
+          "durationMinutes": 600
+        },
+        {
+          "vital": "hr",
+          "delta": -10,
+          "onsetMinutes": 20,
+          "rampMinutes": 40,
+          "durationMinutes": 600
+        }
+      ],
+      "says": {
+        "en": "The fever settles within the hour — the steroid has masked it, and the cause is no nearer being found.",
+        "zh-CN": "一小时内体温降下来——这是激素掩盖了发热，病因并没有因此更接近明确。"
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

@@ -26,6 +26,14 @@
       "from": [
         "handover-vitals"
       ]
+    },
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "collapse",
+        "handover-vitals"
+      ]
     }
   ],
   "exam": {

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。数值为 3 岁 9 个月女童的常用静息值，并按原记录的发热（最高 39.5 ℃、一天数次）和血红蛋白 55–80 g/L 作了调整；不处理时体温还会继续小幅上升。甲泼尼龙冲击和 IL-6 阻断会使热退——这正是它们掩盖诊断的方式。原报告结局阶段已无发热，但因贫血心率仍略快。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The numbers themselves are the usual resting values for a girl of 3 years 9 months, adjusted for the fever the record describes (up to 39.5 °C, several times a day) and for a haemoglobin of 55–80 g/L; untreated, the temperature climbs a little further. Pulsed steroid and IL-6 blockade settle the fever — which is how they blur the diagnosis. At the reported outcome she is afebrile with a pulse still a little fast for her anaemia. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,31 +21,96 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 106.0,
-    "sbp": 94.0,
-    "dbp": 54.0,
-    "rr": 24.0,
-    "spo2": 98.0,
-    "temp": 36.8
+    "hr": 128,
+    "sbp": 94,
+    "dbp": 54,
+    "rr": 26,
+    "spo2": 98,
+    "temp": 38.6
   },
-  "trends": [],
-  "events": [],
+  "trends": [
+    {
+      "id": "typical-fever-drift",
+      "vital": "temp",
+      "perMinute": 0.004,
+      "startMinute": 5,
+      "max": 0.9
+    }
+  ],
+  "events": [
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 112,
+        "sbp": 96,
+        "dbp": 56,
+        "rr": 24,
+        "spo2": 98,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "methylpred-pulse",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -1.6,
+          "onsetMinutes": 20,
+          "rampMinutes": 90
+        },
+        {
+          "vital": "hr",
+          "delta": -18,
+          "onsetMinutes": 20,
+          "rampMinutes": 90
+        }
+      ],
+      "says": {
+        "en": "The fever settles — and with it the sign you were following.",
+        "zh-CN": "热退了，而你正要追踪的指标也随之消失。"
+      }
+    },
+    {
+      "intervention": "il-blockade",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -1.5,
+          "onsetMinutes": 40,
+          "rampMinutes": 120
+        }
+      ],
+      "says": {
+        "en": "The fever settles — and with it the sign you were following.",
+        "zh-CN": "热退了，而你正要追踪的指标也随之消失。"
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 64,

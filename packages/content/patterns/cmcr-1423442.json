@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项：入院阶段 4 项，均为正常所见，只涉及原记录未提及的系统；随访阶段 1 项为行走，原记录本身有描述。异常之处以原记录为准。",
+    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here: four normal findings at the admission, for systems the report says nothing about in that phase, and the walk at the follow-up, which the report itself describes. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -23,31 +23,6 @@
     }
   ],
   "exam": [
-    {
-      "id": "typical-squeeze",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "请病人双手同时握住检查者的手指",
-        "en": "Ask the patient to squeeze both of your fingers"
-      },
-      "finding": {
-        "zh-CN": "双手握力正常，两侧相同。",
-        "en": "The grip is normal and the same on both sides."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "ask",
-        "places": [],
-        "ask": "squeeze"
-      }
-    },
     {
       "id": "typical-conj",
       "system": "heent",
@@ -157,11 +132,42 @@
         ],
         "response": "pupils-react"
       }
+    },
+    {
+      "id": "typical-gait-followup",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请他在室内走几步",
+        "en": "Ask him to walk across the room"
+      },
+      "finding": {
+        "zh-CN": "能大步行走。",
+        "en": "He walks with long strides."
+      },
+      "abnormal": false,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "status-followup",
+        "followup"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "walk"
+      }
     }
   ],
   "signs": [],
   "states": [],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-gait-followup",
+      "why": "The figure stays in the bed; the walk is told."
+    }
+  ],
   "treat": [
     {
       "id": "typical-bloods",

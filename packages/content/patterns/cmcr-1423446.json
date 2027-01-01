@@ -5,20 +5,14 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 13 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
+    "en": "The report records few examinations. 13 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -337,6 +331,66 @@
           "lower-belly-right"
         ]
       }
+    },
+    {
+      "id": "typical-vitals-reaction",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "再次测量生命体征",
+        "en": "Measure the vital signs again"
+      },
+      "finding": {
+        "zh-CN": "脉搏约 108 次/分，血压 138/84 mmHg，呼吸 20 次/分，血氧饱和度 98%（未吸氧），体温 36.5 ℃；全身大汗。",
+        "en": "Pulse about 108/min, blood pressure 138/84 mmHg, respiratory rate 20/min, SpO₂ 98 % on air, temperature 36.5 °C; she is drenched in sweat."
+      },
+      "abnormal": true,
+      "phases": [
+        "reaction"
+      ],
+      "fits": [
+        "reaction-signs"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals-recovered",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "处理后复测生命体征",
+        "en": "Measure the vital signs again after treatment"
+      },
+      "finding": {
+        "zh-CN": "脉搏约 78 次/分，血压 130/80 mmHg，呼吸 20 次/分，血氧饱和度 98%（未吸氧），体温 36.5 ℃；汗已止。",
+        "en": "Pulse about 78/min, blood pressure 130/80 mmHg, respiratory rate 20/min, SpO₂ 98 % on air, temperature 36.5 °C; the sweating has stopped."
+      },
+      "abnormal": false,
+      "phases": [
+        "recovered"
+      ],
+      "fits": [
+        "recovered-signs"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -373,37 +427,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "initial",
-        "reaction",
-        "recovered"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     },

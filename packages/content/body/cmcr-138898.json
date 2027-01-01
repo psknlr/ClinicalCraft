@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 6 项，基线即用这些数值；其余 0 项取该年龄、该状态的常用值，为合成数据。入院第5天之前各项在常用范围内；第5天原报告记录发热、呼吸困难、I 型呼吸衰竭，此时按该状态的常用值设定，结局阶段氧合无法维持，进一步恶化——原报告未记录恶化时的生命体征和血气数值。储氧面罩吸氧可提升血氧，但不能恢复正常。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (6 of 6); the other 0 are the usual values for this age and state, and are synthetic. They stay in the usual range until hospital day 5, when the report has him febrile and breathless in type I respiratory failure and they are set to the usual values for that state, and worse again in the closing phase, where his oxygenation could not be maintained; the report records no vital signs or blood-gas values at the deterioration. Reservoir-mask oxygen lifts the saturation without bringing it back to normal. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -23,7 +23,8 @@
     }
   ],
   "fits": [
-    "vitals"
+    "vitals",
+    "heart"
   ],
   "from": {
     "hr": "recorded",
@@ -42,7 +43,40 @@
     "temp": 36.6
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-deterioration",
+      "when": {
+        "phase": "deterioration"
+      },
+      "setVitals": {
+        "hr": 124,
+        "sbp": 100,
+        "dbp": 60,
+        "rr": 32,
+        "spo2": 84,
+        "temp": 38.8
+      },
+      "absolute": true,
+      "severity": "critical"
+    },
+    {
+      "id": "typical-final",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 132,
+        "sbp": 88,
+        "dbp": 52,
+        "rr": 36,
+        "spo2": 80,
+        "temp": 38.6
+      },
+      "absolute": true,
+      "severity": "critical"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -52,12 +86,40 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -2.0,
+          "vital": "spo2",
+          "delta": 9,
           "onsetMinutes": 2,
           "rampMinutes": 5
+        },
+        {
+          "vital": "rr",
+          "delta": -4,
+          "onsetMinutes": 5,
+          "rampMinutes": 10
         }
-      ]
+      ],
+      "says": {
+        "en": "The saturation comes up on the reservoir mask and the breathing eases a little, but it does not reach the usual range.",
+        "zh-CN": "储氧面罩下血氧回升、呼吸稍缓，但仍达不到正常范围。"
+      }
+    },
+    {
+      "intervention": "meropenem",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -0.8,
+          "onsetMinutes": 45,
+          "rampMinutes": 60
+        }
+      ],
+      "says": {
+        "en": "The temperature falls a little over the next hour or two.",
+        "zh-CN": "随后1–2小时体温略有下降。"
+      }
     }
   ],
   "revealedBy": {},

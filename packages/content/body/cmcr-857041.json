@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时呼吸、脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未处理时呼吸和心率加快、血压下降，血氧下降最快，最低至 50%——这正是原记录中心脏骤停前的数值。溶栓或导管取栓清除血栓才能解除右心室梗阻；肝素只能阻止血栓继续形成，去甲肾上腺素只能维持血压，快速大量补液则使病情进一步恶化。重症监护阶段采用原记录的“升压药下血压约 90/40 mmHg”，其余为复苏后机械通气患者的常用值；随访阶段为常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, the breathing rate and the pulse climb, the blood pressure falls and the saturation falls fastest of all, to a floor of 50 % — the figure the record itself gives before the arrest. Clearing the clot, by lysis or at catheter, is what lifts the obstruction off the right ventricle; heparin only stops it growing, noradrenaline only holds the pressure up, and a rapid fluid bolus makes everything worse. In the ICU the numbers are the recorded 90/40 mmHg on vasopressor with the usual values for a ventilated patient after resuscitation, and at follow-up the usual resting ones. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -62,6 +62,9 @@
                 "intervened": "ufh"
               },
               {
+                "intervened": "lmwh"
+              },
+              {
                 "intervened": "noradrenaline"
               },
               {
@@ -69,6 +72,9 @@
               },
               {
                 "intervened": "systemic-lysis"
+              },
+              {
+                "intervened": "catheter-reperfusion"
               }
             ]
           },
@@ -76,10 +82,18 @@
             "not": {
               "any": [
                 {
-                  "intervened": "systemic-lysis"
+                  "intervened": "systemic-lysis",
+                  "valid": false
                 },
                 {
-                  "intervened": "ventilation"
+                  "intervened": "ventilation",
+                  "valid": false
+                },
+                {
+                  "intervened": "fluid-bolus"
+                },
+                {
+                  "intervened": "antiplatelet-load"
                 }
               ]
             }
@@ -93,7 +107,7 @@
       "vital": "hr",
       "perMinute": 0.25,
       "startMinute": 2,
-      "max": 10,
+      "max": 18,
       "until": {
         "all": [
           {
@@ -108,6 +122,9 @@
                 "intervened": "ufh"
               },
               {
+                "intervened": "lmwh"
+              },
+              {
                 "intervened": "noradrenaline"
               },
               {
@@ -115,6 +132,9 @@
               },
               {
                 "intervened": "systemic-lysis"
+              },
+              {
+                "intervened": "catheter-reperfusion"
               }
             ]
           },
@@ -122,10 +142,18 @@
             "not": {
               "any": [
                 {
-                  "intervened": "systemic-lysis"
+                  "intervened": "systemic-lysis",
+                  "valid": false
                 },
                 {
-                  "intervened": "ventilation"
+                  "intervened": "ventilation",
+                  "valid": false
+                },
+                {
+                  "intervened": "fluid-bolus"
+                },
+                {
+                  "intervened": "antiplatelet-load"
                 }
               ]
             }
@@ -139,7 +167,7 @@
       "vital": "sbp",
       "perMinute": -0.222,
       "startMinute": 2,
-      "min": -10,
+      "min": -25,
       "until": {
         "all": [
           {
@@ -154,6 +182,9 @@
                 "intervened": "ufh"
               },
               {
+                "intervened": "lmwh"
+              },
+              {
                 "intervened": "noradrenaline"
               },
               {
@@ -161,6 +192,9 @@
               },
               {
                 "intervened": "systemic-lysis"
+              },
+              {
+                "intervened": "catheter-reperfusion"
               }
             ]
           },
@@ -168,10 +202,18 @@
             "not": {
               "any": [
                 {
-                  "intervened": "systemic-lysis"
+                  "intervened": "systemic-lysis",
+                  "valid": false
                 },
                 {
-                  "intervened": "ventilation"
+                  "intervened": "ventilation",
+                  "valid": false
+                },
+                {
+                  "intervened": "fluid-bolus"
+                },
+                {
+                  "intervened": "antiplatelet-load"
                 }
               ]
             }
@@ -179,9 +221,102 @@
         ]
       },
       "recoverPerMinute": 0.556
+    },
+    {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -1.2,
+      "startMinute": 2,
+      "min": -41,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "oxygen-mask"
+              },
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "ufh"
+              },
+              {
+                "intervened": "lmwh"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "ventilation"
+              },
+              {
+                "intervened": "systemic-lysis"
+              },
+              {
+                "intervened": "catheter-reperfusion"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis",
+                  "valid": false
+                },
+                {
+                  "intervened": "ventilation",
+                  "valid": false
+                },
+                {
+                  "intervened": "fluid-bolus"
+                },
+                {
+                  "intervened": "antiplatelet-load"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.8
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-icu",
+      "when": {
+        "phase": "icu"
+      },
+      "setVitals": {
+        "hr": 112,
+        "sbp": 90,
+        "dbp": 40,
+        "rr": 20,
+        "spo2": 94,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 82,
+        "sbp": 124,
+        "dbp": 74,
+        "rr": 18,
+        "spo2": 96,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -211,24 +346,16 @@
       ],
       "effects": [
         {
-          "vital": "rr",
-          "delta": -5.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        },
-        {
           "vital": "hr",
-          "delta": -15.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        },
-        {
-          "vital": "sbp",
-          "delta": 11.5,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": -5,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
         }
-      ]
+      ],
+      "says": {
+        "en": "Heparin stops the clot growing; over the next hour the pulse eases a little, but it does not unload the right ventricle.",
+        "zh-CN": "肝素阻止血栓继续形成，此后一小时心率略有下降，但不能解除右心室的负荷。"
+      }
     },
     {
       "intervention": "ventilation",
@@ -249,6 +376,132 @@
           "rampMinutes": 5
         }
       ]
+    },
+    {
+      "intervention": "systemic-lysis",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 22,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "hr",
+          "delta": -25,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "rr",
+          "delta": -10,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "delta": 5,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "As the clot lyses the obstruction comes off the right ventricle: the pressure rises, the pulse and breathing settle and the saturation climbs.",
+        "zh-CN": "血栓溶解后右心室梗阻解除：血压回升，心率和呼吸减慢，血氧上升。"
+      }
+    },
+    {
+      "intervention": "catheter-reperfusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 22,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "hr",
+          "delta": -25,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "rr",
+          "delta": -10,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "delta": 5,
+          "onsetMinutes": 15,
+          "rampMinutes": 45
+        }
+      ],
+      "says": {
+        "en": "With the clot cleared at catheter the obstruction comes off the right ventricle: the pressure rises, the pulse and breathing settle and the saturation climbs.",
+        "zh-CN": "导管取栓后右心室梗阻解除：血压回升，心率和呼吸减慢，血氧上升。"
+      }
+    },
+    {
+      "intervention": "noradrenaline",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 18,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        },
+        {
+          "vital": "dbp",
+          "delta": 10,
+          "onsetMinutes": 2,
+          "rampMinutes": 5
+        }
+      ],
+      "says": {
+        "en": "The pressure comes up on noradrenaline, though the obstruction is still there.",
+        "zh-CN": "去甲肾上腺素泵入后血压回升，但梗阻仍未解除。"
+      }
+    },
+    {
+      "intervention": "fluid-bolus",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -14,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "hr",
+          "delta": 10,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "spo2",
+          "delta": -3,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        }
+      ],
+      "says": {
+        "en": "The bolus distends the right ventricle further: the pressure falls, the pulse rises and the saturation slips.",
+        "zh-CN": "快速大量补液使右心室进一步扩张：血压下降，心率加快，血氧下滑。"
+      }
     }
   ],
   "revealedBy": {},

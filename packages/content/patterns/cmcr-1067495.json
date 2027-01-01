@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处共补充 10 项：入院时按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；另 2 项沿用原记录本身的所见——产后的贫血貌，以及原记录最后所述的深昏迷与机械通气状态。异常之处以原记录为准。",
+    "en": "The report records few examinations. 10 are added here: 8 of the ordinary bedside survey on admission, all of them normal findings and only for systems the report says nothing about in that phase, and 2 that carry on what the record itself states — the anaemia after the birth, and the deep coma on the ventilator the record leaves her in. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -239,11 +239,104 @@
         ],
         "sound": "heart"
       }
+    },
+    {
+      "id": "typical-pallor-later",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "观察面色、结膜与手掌色泽",
+        "en": "Look at her face, conjunctivae and palms for colour"
+      },
+      "finding": {
+        "zh-CN": "面色与手掌色泽苍白，结膜偏白；原病例未记录输血。",
+        "en": "Her face and palms are pale and the conjunctivae washed out; the record states no transfusion."
+      },
+      "abnormal": true,
+      "phases": [
+        "postpartum",
+        "icu"
+      ],
+      "fits": [
+        "fbc",
+        "general"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face",
+          "eye-left",
+          "hand-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-state-followup",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "床旁观察她的状态",
+        "en": "Look at her at the bedside"
+      },
+      "finding": {
+        "zh-CN": "仍深昏迷，仍在机械通气，面色苍白。",
+        "en": "Still deeply unconscious, still ventilated and pale."
+      },
+      "abnormal": true,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "icu-consciousness",
+        "icu-inspection",
+        "icu-notes"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face",
+          "mouth"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
-  "inWords": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "typical-pallor-later"
+      ]
+    },
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-state-followup"
+      ]
+    },
+    {
+      "what": "ventilated",
+      "amount": 1,
+      "from": [
+        "typical-state-followup"
+      ]
+    },
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "typical-state-followup"
+      ]
+    }
+  ],
+  "inWords": [
+    {
+      "id": "typical-state-followup",
+      "why": "The record review phase: what is drawn is the state the record leaves her in, and the ventilator itself is told."
+    }
+  ],
   "treat": [
     {
       "id": "typical-bloods",

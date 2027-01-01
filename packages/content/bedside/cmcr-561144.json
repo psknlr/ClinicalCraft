@@ -32,6 +32,13 @@
       "from": [
         "icu-support"
       ]
+    },
+    {
+      "what": "eyes-closed",
+      "amount": 1,
+      "from": [
+        "icu-support"
+      ]
     }
   ],
   "exam": {
@@ -192,7 +199,7 @@
     },
     {
       "id": "icu-support",
-      "why": "The tube and the ventilator hose are drawn; its settings are told."
+      "why": "The tube and the ventilator hose are drawn, and her eyes stay shut; the settings are told."
     }
   ]
 }

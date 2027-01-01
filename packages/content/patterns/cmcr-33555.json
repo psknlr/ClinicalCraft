@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按新生儿常规床旁体格检查补充 7 项，除吸吮一项外均为正常所见，且只涉及原记录在该阶段未提及的系统；吸吮无力依据原记录中的喂养情况和意识状态。异常之处以原记录为准。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey of a newborn are added here, all but one of them normal findings and only for systems the report says nothing about in that phase; the weak suck follows from what the record says of his feeding and his level of consciousness. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -17,6 +17,64 @@
     }
   ],
   "exam": [
+    {
+      "id": "typical-fontanelle",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "触摸前囟",
+        "en": "Feel the soft spot on top of the head"
+      },
+      "finding": {
+        "zh-CN": "前囟约2 cm，平软，不膨隆、不凹陷。",
+        "en": "The soft spot is open, about 2 cm across, flat and soft — not tense and not sunken."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "after-exchange",
+        "before-discharge"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "scalp"
+        ]
+      }
+    },
+    {
+      "id": "typical-suck",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "用戴手套的手指检查吸吮反射",
+        "en": "Offer a clean gloved finger to test his suck"
+      },
+      "finding": {
+        "zh-CN": "吸吮无力，含不住手指。",
+        "en": "He barely sucks on the finger and does not hold on."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission",
+        "after-exchange"
+      ],
+      "fits": [
+        "feeding",
+        "consciousness"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "mouth"
+        ]
+      }
+    },
     {
       "id": "typical-nodes",
       "system": "lymphatic",
@@ -43,33 +101,6 @@
           "jaw-right",
           "supraclavicular-left",
           "supraclavicular-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-veins",
-      "system": "cardiovascular",
-      "maneuver": {
-        "zh-CN": "半卧位观察颈静脉",
-        "en": "Look at the neck veins with the head raised"
-      },
-      "finding": {
-        "zh-CN": "颈静脉不充盈。",
-        "en": "The neck veins are not raised."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "neck-vein-left",
-          "neck-vein-right"
         ]
       }
     },
@@ -104,64 +135,6 @@
       }
     },
     {
-      "id": "typical-lungs",
-      "system": "respiratory",
-      "maneuver": {
-        "zh-CN": "听诊双肺",
-        "en": "Listen to both lungs"
-      },
-      "finding": {
-        "zh-CN": "双肺呼吸音清，两侧对称，无啰音及哮鸣音。",
-        "en": "Breath sounds are clear and equal, with no crackles or wheeze."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "listen",
-        "places": [
-          "lung-upper-left",
-          "lung-upper-right",
-          "lung-base-left",
-          "lung-base-right"
-        ],
-        "sound": "breath"
-      }
-    },
-    {
-      "id": "typical-chestwall",
-      "system": "musculoskeletal",
-      "maneuver": {
-        "zh-CN": "按压胸骨与两侧肋骨",
-        "en": "Press the breastbone and the ribs on both sides"
-      },
-      "finding": {
-        "zh-CN": "胸壁无压痛。",
-        "en": "The chest wall is not tender."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "feel",
-        "places": [
-          "sternum",
-          "chest-side-left",
-          "chest-side-right"
-        ]
-      }
-    },
-    {
       "id": "typical-belly",
       "system": "abdomen",
       "maneuver": {
@@ -169,8 +142,8 @@
         "en": "Feel the abdomen"
       },
       "finding": {
-        "zh-CN": "腹软，无压痛，未触及包块。",
-        "en": "The abdomen is soft and not tender, with no mass."
+        "zh-CN": "腹软，不胀，未触及包块；按压时无痛苦表情。",
+        "en": "The abdomen is soft and not distended; no mass is felt, and he does not grimace when it is pressed."
       },
       "abnormal": false,
       "phases": [
@@ -226,8 +199,8 @@
         "en": "Feel for the liver"
       },
       "finding": {
-        "zh-CN": "肋缘下未触及肝脏。",
-        "en": "The liver is not felt below the ribs."
+        "zh-CN": "右肋缘下约1.5 cm可触及肝缘，质软，为该日龄的正常表现；脾未触及。",
+        "en": "The liver edge is felt about 1.5 cm below the right costal margin and is soft — usual at this age; the spleen is not felt."
       },
       "abnormal": false,
       "phases": [

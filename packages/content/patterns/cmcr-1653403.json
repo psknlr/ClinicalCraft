@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "29 岁经产妇，孕 37 周 2 天，臀位，胎动减少，胎母输血：母体血红蛋白 149 g/L，因此无贫血体征；子宫软、无压痛，胎动触不到。",
-    "en": "A 29-year-old at 37 weeks and 2 days with a breech baby that moves less, from bleeding of the baby’s blood into her own. Her haemoglobin is recorded as 149 g/L, so she is not pale; the womb is soft and not tender, and no movement is felt."
+    "zh-CN": "29 岁经产妇，孕 37 周 2 天，臀位，胎动减少，胎母输血：母体血红蛋白 149 g/L，因此无贫血体征；子宫软、无压痛，胎动触不到。术后一般情况良好，子宫收缩良好、质硬，宫底约平脐，敷料干燥。",
+    "en": "A 29-year-old at 37 weeks and 2 days with a breech baby that moves less, from bleeding of the baby’s blood into her own. Her haemoglobin is recorded as 149 g/L, so she is not pale; the womb is soft and not tender, and no movement is felt. After the operation she is in good condition, with a firm, contracted womb at about the level of the navel and a dry dressing."
   },
   "sources": [
     {
@@ -26,12 +26,6 @@
       "id": "fmh",
       "title": "Kosasa TS et al. Massive fetomaternal hemorrhage preceded by decreased fetal movement. Obstet Gynecol 1993;82:711-4 (PubMed 8378023)",
       "url": "https://pubmed.ncbi.nlm.nih.gov/8378023/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -386,6 +380,62 @@
         ],
         "response": "jerk"
       }
+    },
+    {
+      "id": "typical-postnatal-obs",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量术后生命体征",
+        "en": "Measure the vital signs after the operation"
+      },
+      "finding": {
+        "zh-CN": "体温 37.0 ℃，脉搏 84 次/分，呼吸 16 次/分，血压 112/70 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 37.0 °C, pulse 84/min, respiratory rate 16/min, blood pressure 112/70 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "postnatal"
+      ],
+      "fits": [
+        "maternal-postop"
+      ],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-postnatal-fundus",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "产后触诊宫底",
+        "en": "Feel the top of the womb after the operation"
+      },
+      "finding": {
+        "zh-CN": "子宫收缩良好、质硬，宫底约平脐，敷料干燥。",
+        "en": "The womb is firm and contracted, about at the level of the navel, and the dressing is dry."
+      },
+      "abnormal": false,
+      "phases": [
+        "postnatal"
+      ],
+      "fits": [
+        "maternal-postop"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "umbilical"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -453,37 +503,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "antenatal",
-        "delivery",
-        "postnatal"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     },

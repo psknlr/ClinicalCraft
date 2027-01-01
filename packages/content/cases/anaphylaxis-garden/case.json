@@ -3525,7 +3525,9 @@
       "effects": [
         { "vital": "spo2", "delta": 2, "onsetMinutes": 2, "rampMinutes": 8 },
         { "vital": "rr", "delta": -3, "onsetMinutes": 2, "rampMinutes": 8 },
-        { "vital": "hr", "delta": 6, "onsetMinutes": 2, "rampMinutes": 5, "durationMinutes": 30 }
+        { "vital": "hr", "delta": 6, "onsetMinutes": 2, "rampMinutes": 5, "durationMinutes": 30 },
+        { "vital": "sbp", "delta": -8, "onsetMinutes": 3, "rampMinutes": 8, "durationMinutes": 30 },
+        { "vital": "dbp", "delta": -5, "onsetMinutes": 3, "rampMinutes": 8, "durationMinutes": 30 }
       ],
       "maxDoses": 3,
       "indicatedWhen": { "intervened": "adrenaline-im" },
@@ -3535,8 +3537,8 @@
         "en": "Salbutamol treats only bronchospasm, not laryngeal oedema or shock. Giving it before or instead of adrenaline (treating this as asthma) delays life-saving treatment, and its β2 vasodilator effect can worsen hypotension. Give IM adrenaline first; add salbutamol for bronchospasm that persists afterwards."
       },
       "response": {
-        "zh-CN": "沙丁胺醇5 mg 由便携氧气瓶驱动雾化。约10分钟后哮鸣音减轻，她说‘胸口松一点了’，手抖更明显。（支气管扩张剂用于肾上腺素后仍持续的支气管痉挛，不能代替肾上腺素。）",
-        "en": "Salbutamol 5 mg runs through the cylinder-driven nebuliser. Over about 10 minutes the wheeze eases — 'my chest's looser' — and her tremor increases. (A bronchodilator is for bronchospasm that persists after adrenaline; it never replaces adrenaline.)"
+        "zh-CN": "沙丁胺醇5 mg 由便携氧气瓶驱动雾化。约10分钟后哮鸣音减轻，她说‘胸口松一点了’，手抖更明显；但血压比刚才更低——沙丁胺醇在扩张支气管的同时也扩张血管。（支气管扩张剂用于肾上腺素后仍持续的支气管痉挛，不能代替肾上腺素。）",
+        "en": "Salbutamol 5 mg runs through the cylinder-driven nebuliser. Over about 10 minutes the wheeze eases — 'my chest's looser' — and her tremor increases, but her blood pressure is lower than before: salbutamol opens the airways and the blood vessels alike. (A bronchodilator is for bronchospasm that persists after adrenaline; it never replaces adrenaline.)"
       }
     },
     {

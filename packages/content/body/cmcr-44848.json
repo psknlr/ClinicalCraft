@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "按年龄常用值设定的生命体征为基线（0 项来自记录，6 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (0 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。按原报告的处理不会使其变化；两项危险用药已建模，均使呼吸变慢。随访阶段他已是健康的 2 月龄婴儿，取该月龄的安静常用值，因原报告未记录任何生命体征数值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing moves them while he is treated as the report describes; the two dangerous drug options are modelled, and both slow his breathing. By the follow-up phase he is a well two-month-old, so the usual resting values for that age stand there, since the report records no vital-sign values at all. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -45,11 +45,87 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 140,
+        "sbp": 84,
+        "dbp": 46,
+        "rr": 40,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "diazepam-push",
+      "sources": [
+        "model"
+      ],
+      "says": {
+        "zh-CN": "推注后不久呼吸变慢变浅，血压下降。",
+        "en": "His breathing slows and shallows and the blood pressure falls soon after the push."
+      },
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -16,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "spo2",
+          "delta": -7,
+          "onsetMinutes": 2,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "sbp",
+          "delta": -9,
+          "onsetMinutes": 2,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        }
+      ]
+    },
+    {
+      "intervention": "oral-morphine",
+      "sources": [
+        "model"
+      ],
+      "says": {
+        "zh-CN": "嗜睡加重，呼吸变慢。",
+        "en": "He becomes sleepier and breathes more slowly."
+      },
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -12,
+          "onsetMinutes": 15,
+          "rampMinutes": 20,
+          "durationMinutes": 180
+        },
+        {
+          "vital": "spo2",
+          "delta": -4,
+          "onsetMinutes": 20,
+          "rampMinutes": 20,
+          "durationMinutes": 180
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 77,

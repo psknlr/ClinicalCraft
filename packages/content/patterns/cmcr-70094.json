@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 10 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 10 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，只涉及原记录未提及的系统，均为正常所见；生命体征一项除外，按原记录的发绀、三凹征明显和反应极差设定。异常之处以原记录为准。",
+    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here; all are normal findings for systems the report says nothing about in that phase, except the vital signs, which are set to the cyanosis, marked recession and very poor responsiveness the record describes. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -20,6 +20,12 @@
       "title": "Fleming S, Thompson M, Stevens R, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-18",
       "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
       "kind": "reference-range"
+    },
+    {
+      "id": "shortland",
+      "title": "Shortland DB, Evans DH, Levene MI. Blood pressure measurements in very low birth weight infants over the first week of life. J Perinat Med 1988;16:93-7",
+      "url": "https://doi.org/10.1515/jpme.1988.16.2.93",
+      "kind": "reference-range"
     }
   ],
   "exam": [
@@ -31,17 +37,22 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 131 次/分，呼吸 44 次/分，血压 71/43 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 131/min, respiratory rate 44/min, blood pressure 71/43 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 36.8 ℃，脉搏 172 次/分，呼吸 72 次/分，血压 48/29 mmHg（平均压 35），在原有呼吸支持下血氧饱和度约 78%（原记录未测血氧，此处按所记录的发绀设定）。",
+        "en": "Temperature 36.8 °C, pulse 172/min, respiratory rate 72/min, blood pressure 48/29 mmHg (mean 35), SpO₂ around 78 % on the respiratory support she is already receiving (no saturation is recorded; set to the cyanosis the report describes)."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "deterioration"
       ],
-      "fits": [],
+      "fits": [
+        "colour",
+        "work-of-breathing",
+        "early-notes"
+      ],
       "sources": [
         "clinicalmethods",
-        "fleming"
+        "fleming",
+        "shortland"
       ],
       "hand": {
         "tool": "vitals",
@@ -300,9 +311,54 @@
           "upper-belly-left"
         ]
       }
+    },
+    {
+      "id": "typical-picc-site",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "查看置管部位和该侧上肢",
+        "en": "Look at the line site and the arm it is in"
+      },
+      "finding": {
+        "zh-CN": "导管由右上臂内侧置入，敷料清洁干燥，周围皮肤不红，该侧上肢不肿。",
+        "en": "The line enters on the inner side of the right upper arm; the dressing is clean and dry, the skin around it is not red, and the arm is not swollen."
+      },
+      "abnormal": false,
+      "phases": [
+        "deterioration",
+        "imaging"
+      ],
+      "fits": [
+        "picc-record",
+        "arm"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "upper-arm-right",
+          "forearm-right"
+        ]
+      }
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "kind": "puncture",
+      "place": "upper-arm-right",
+      "size": [
+        0.25,
+        0.3,
+        0.25
+      ],
+      "strength": 0.6,
+      "from": [
+        "typical-picc-site"
+      ]
+    }
+  ],
   "states": [],
   "inWords": []
 }

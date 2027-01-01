@@ -286,7 +286,7 @@
         "zh-CN": "开始吸氧，监测血氧。",
         "en": "The oxygen is running, and the saturation is watched."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "His breathing is not recorded and a cholinergic crisis threatens the respiratory muscles and raises secretions, so oxygen is kept ready and given while the saturation and chest are watched; nothing in the record argues against it.",
       "hand": {
         "act": "mask",
         "places": [

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，只涉及原记录在该阶段未提及的系统：入院时 5 项均为正常所见，第 5 天补充一项腹水体征，依据原记录“出现腹水”。异常之处以原记录为准。",
+    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase: five normal findings at admission, and on day 5 the free fluid in the abdomen, which the record itself reports as new ascites. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -157,10 +157,48 @@
           "upper-belly-right"
         ]
       }
+    },
+    {
+      "id": "typical-ascites",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "检查腹部有无腹水",
+        "en": "Examine the abdomen for free fluid"
+      },
+      "finding": {
+        "zh-CN": "腹部膨隆，移动性浊音阳性。",
+        "en": "The abdomen is full and rounded, with shifting dullness."
+      },
+      "abnormal": true,
+      "phases": [
+        "day5"
+      ],
+      "fits": [
+        "progress-day5"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "percuss",
+        "places": [
+          "umbilical",
+          "flank-left",
+          "flank-right"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "distended",
+      "amount": 0.4,
+      "from": [
+        "typical-ascites"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

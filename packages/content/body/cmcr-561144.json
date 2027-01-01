@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。接上监护仪之前不显示任何数值：原病例各阶段均未记录生命体征，而此前的静态读数会把病房的正常数值一直带到循环衰竭时。病房阶段基线不变。她失去反应时，模型按原记录“呼吸短促”并伴抽搐提高呼吸频率和心率，血氧略有下降；机械通气后呼吸频率回落。原病例各阶段均未记录具体数值，故 ICU 阶段采用镇静、机械通气并吸氧的成人常用值，复诊阶段采用已自主呼吸的 51 岁女性常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing is shown until the monitor is put on: the report records no vital sign at any stage, and the static readings it used to show carried the ward numbers, normal and reassuring, straight into the collapse. On the ward nothing moves the baseline. When she stops responding the model raises the breathing rate and the pulse, as the record's 'short, rapid breaths' with convulsions describes, and drops the saturation a little; ventilation settles the rate. The report records no number at any stage, so the intensive care values are the usual ones for a sedated, ventilated adult on oxygen, and those of the review the usual resting ones for a 51-year-old breathing for herself again. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -42,23 +40,82 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-collapse",
+      "when": {
+        "phase": "collapse"
+      },
+      "setVitals": {
+        "hr": 110,
+        "sbp": 145,
+        "dbp": 88,
+        "rr": 30,
+        "spo2": 92,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "warning",
+      "message": {
+        "zh-CN": "护士：她呼吸又快又浅，心率也上去了。",
+        "en": "Nurse: she's breathing fast and shallow, and her pulse has gone up."
+      }
+    },
+    {
+      "id": "typical-icu",
+      "when": {
+        "phase": "icu"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 125,
+        "dbp": 72,
+        "rr": 14,
+        "spo2": 100,
+        "temp": 36.9
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 120,
+        "dbp": 74,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "intubation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "target": 14.0,
+          "onsetMinutes": 0,
+          "rampMinutes": 2
+        }
+      ]
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "monitor": {
     "attachedWhen": {
       "intervened": "monitoring"
-    },
-    "spotChecks": [
-      "hr",
-      "sbp",
-      "dbp",
-      "rr",
-      "spo2",
-      "temp"
-    ]
+    }
   },
   "minutesPerAction": 2
 }

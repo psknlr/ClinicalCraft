@@ -382,7 +382,7 @@ function onIntervene(ctx: Ctx, a: Action<"intervene">): Outcome {
   const invalid = intervention.checklist === true && appropriateness === "contraindicated";
   // a critical intervention given while contraindicated: the critical safety failure (an invalid attempt gave nothing)
   const critical = appropriateness === "contraindicated" && !invalid && intervention.critical === true;
-  s.interventions.push({ interventionId: intervention.id, at: s.clock, appropriateness, seq: s.seq + 1, ...(invalid ? { invalid: true as const } : {}), ...(ordered ? { ordered } : {}) });
+  s.interventions.push({ interventionId: intervention.id, at: s.clock, phase: s.phase, appropriateness, seq: s.seq + 1, ...(invalid ? { invalid: true as const } : {}), ...(ordered ? { ordered } : {}) });
   ctx.events.push({ type: "intervention.applied", interventionId: intervention.id, appropriateness, ...(invalid ? { invalid: true as const } : {}), ...(critical ? { critical: true as const } : {}) });
   if (invalid) return accepted(actionCost(c, "intervene"));
   for (const flag of intervention.setFlags) {

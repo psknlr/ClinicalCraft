@@ -22,12 +22,6 @@
       "kind": "reference-range"
     },
     {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
-      "kind": "clinical"
-    },
-    {
       "id": "pivc",
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
@@ -94,15 +88,15 @@
       }
     },
     {
-      "id": "typical-veins",
+      "id": "typical-perfusion",
       "system": "cardiovascular",
       "maneuver": {
-        "zh-CN": "半卧位观察颈静脉",
-        "en": "Look at the neck veins with the head raised"
+        "zh-CN": "按压指端，观察毛细血管再充盈",
+        "en": "Press a fingertip and watch the colour come back"
       },
       "finding": {
-        "zh-CN": "颈静脉不充盈。",
-        "en": "The neck veins are not raised."
+        "zh-CN": "按压后颜色立即恢复，手足温暖。",
+        "en": "The colour returns at once; hands and feet are warm."
       },
       "abnormal": false,
       "phases": [
@@ -113,10 +107,10 @@
         "clinicalmethods"
       ],
       "hand": {
-        "tool": "look",
+        "tool": "feel",
         "places": [
-          "neck-vein-left",
-          "neck-vein-right"
+          "fingertip-left",
+          "fingertip-right"
         ]
       }
     },
@@ -269,37 +263,6 @@
         "act": "cannula",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "workup",
-        "endocrine"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "nasal-cannula",
-      "name": {
-        "zh-CN": "鼻导管吸氧",
-        "en": "Oxygen by nasal cannulae"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "cannula-nose",
-        "places": [
-          "nose"
         ]
       }
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统：入院时的常规床旁查体与肠鸣音听诊（其中 5 项在住院检查阶段可以复查，仍为同一次住院），以及抽搐后复测生命体征（可见体温正常）。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase: the bedside survey and the bowel sounds on admission, five of which can be repeated through the work-up, when she is the same inpatient, and the vital signs again after the fit, which show that she has no temperature. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -96,7 +96,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -123,7 +124,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -150,7 +152,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -205,7 +208,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "work-up"
       ],
       "fits": [],
       "sources": [
@@ -220,6 +224,66 @@
           "apex"
         ],
         "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-bowel-sounds",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "听诊腹部肠鸣音",
+        "en": "Listen to the abdomen for bowel sounds"
+      },
+      "finding": {
+        "zh-CN": "肠鸣音存在，频率正常。",
+        "en": "Bowel sounds are present and normal in rate."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission",
+        "work-up"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "umbilical",
+          "lower-belly-right"
+        ],
+        "sound": "bowel"
+      }
+    },
+    {
+      "id": "typical-vitals-seizure",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.8 ℃，脉搏 112 次/分，呼吸 24 次/分，血压 98/58 mmHg，血氧饱和度 98%（未吸氧）。",
+        "en": "Temperature 36.8 °C, pulse 112/min, respiratory rate 24/min, blood pressure 98/58 mmHg, SpO₂ 98 % on air."
+      },
+      "abnormal": false,
+      "phases": [
+        "seizure"
+      ],
+      "fits": [
+        "seizure-event"
+      ],
+      "sources": [
+        "clinicalmethods",
+        "fleming"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
       }
     }
   ],
