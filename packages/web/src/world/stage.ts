@@ -237,6 +237,12 @@ export class Stage {
     return this.life && !this.life.plain && this.quality !== "low" ? CASTERS : 0;
   }
 
+  /** How many ceiling panels really shine: fewer once the picture has been made plain for a slow computer. */
+  get lit(): number {
+    const most = (QUALITY[this.quality] ?? QUALITY.high).lights;
+    return this.life?.software ? Math.min(3, most) : this.life?.plain ? Math.min(6, most) : most;
+  }
+
   /** How it is drawn on this computer now (QA; the page's own settings). */
   get pace(): { density: number; plain: boolean; software: boolean } | null {
     return this.life ? { density: this.life.density, plain: this.life.plain, software: this.life.software } : null;
@@ -369,7 +375,7 @@ export class LightPool {
     this.lightsAt = { x: px, z: pz, level: here, gx: other?.x ?? 0, gz: other?.z ?? 0 };
     const far = (l: LightCandidate, x: number, z: number, at: string): number => Math.hypot(l.x - x, l.z - z) + (levels.multi && (l.level ?? level) !== at ? OTHER_LEVEL_LIGHT : 0);
     const there = other ? levels.at(other.y) : here;
-    const budget = Math.min(ctx.lights.length, (QUALITY[stage.quality] ?? QUALITY.high).lights);
+    const budget = Math.min(ctx.lights.length, stage.lit);
     // pool size only changes with the quality setting (a different light count recompiles shaders)
     const casters = Math.min(budget, stage.casters);
     if (stage.lifelike && ctx.realLights.length && ctx.realLights.filter((l) => l.castShadow).length !== casters) for (const l of ctx.realLights.splice(0)) l.removeFromParent(), l.dispose();
