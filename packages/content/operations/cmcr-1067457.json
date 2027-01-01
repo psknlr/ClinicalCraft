@@ -552,6 +552,10 @@
    "specimen": {
     "zh-CN": "坏死筋膜",
     "en": "the dead fascia"
+   },
+   "pause": {
+    "zh-CN": "覆盖敷料",
+    "en": "you dress the wound"
    }
   }
  },

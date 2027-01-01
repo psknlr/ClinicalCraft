@@ -57,6 +57,12 @@
       -0.03,
       0.022
     ],
+    "words": {
+      "pause": {
+        "zh-CN": "缝合",
+        "en": "you stitch anything"
+      }
+    },
     "anatomy": [
       {
         "id": "right-testis",
