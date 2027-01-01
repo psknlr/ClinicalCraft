@@ -180,3 +180,24 @@ describe("the safety pause names what it comes before", () => {
     expect(t(STAGE_TEXT[stageWords(def, "pause")].how, "en")).toMatch(/clip/i);
   });
 });
+
+describe("the review of an open operation", () => {
+  const content = new URL("../../../content/", import.meta.url);
+  const json = (p: string): any => JSON.parse(readFileSync(new URL(p, content), "utf8"));
+  const play = (id: string, keep: (op: ProcedureOp) => boolean) => {
+    const parsed = parseCase(json(`cases/${id}/case.json`));
+    if (!parsed.ok) throw new Error(`${id} does not parse`);
+    const model = OperationModelSchema.parse(json(`operations/${id}.json`));
+    const o = new Operation({ ...showcase, id, procedure: withOperation(parsed.value, model).procedure!, reference: model.path });
+    for (const op of model.path.slice(opening(model.path).length)) if (keep(op)) o.send(op);
+    return review(o, "en");
+  };
+
+  it.each(["cmcr-1653409", "cmcr-1322371", "cmcr-1067457", "cmcr-33736"])("%s done well is finished, with the view reached and nothing against it", (id) => {
+    expect(play(id, () => true)).toMatchObject({ finished: true, view: { achieved: true }, unsafe: [], injuries: [] });
+  });
+
+  it.each(["cmcr-1322371", "cmcr-33736"])("%s closed with its planes not opened is not finished", (id) => {
+    expect(play(id, (op) => op.op !== "dissect").finished).toBe(false);
+  });
+});

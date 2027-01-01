@@ -237,7 +237,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
           h("h1", null, say(TEXT.reviewTitle)),
           h("p", { class: r.view?.achieved ? "good big" : "bad big" }, say(r.view ? (r.view.achieved ? TEXT.safeView : TEXT.noView) : TEXT.noPause)),
           r.view ? h("ul", null, r.view.criteria.map((x) => h("li", { class: x.held ? "good" : "bad" }, ct(x.name)))) : null,
-          r.finished ? null : h("p", null, say(TEXT.unfinished)),
+          r.finished ? null : h("p", null, say(op.def.approach === "open" ? TEXT.unfinishedOpen : TEXT.unfinished)),
           !r.injuries.length && !r.unsafe.length ? h("p", { class: "good big" }, say(TEXT.clean)) : null,
           r.injuries.length ? [h("h2", null, say(TEXT.injuries)), h("ul", null, r.injuries.map((x) => h("li", { class: "bad" }, `${label("injury", x.kind)}${x.structure ? `: ${x.structure}` : ""} (${say(x.recognised ? TEXT.said : TEXT.unsaid)})`)))] : null,
           r.unsafe.length ? [h("h2", null, say(TEXT.unsafe)), h("ul", null, r.unsafe.map((x) => h("li", { class: "bad" }, `${label("unsafe", x.code)}${x.structure ? `: ${x.structure}` : ""}${x.times > 1 ? ` ×${x.times}` : ""}`)))] : null,

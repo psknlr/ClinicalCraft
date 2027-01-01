@@ -198,6 +198,34 @@ test("a controller walks, finds a patient and works an operation @hospital-opera
   expect(wrong).toEqual([]);
 });
 
+for (const [id, what] of [
+  ["cmcr-1653409", "the lump above the pubic bone"],
+  ["cmcr-1322371", "the testis after the crash"],
+  ["cmcr-1067457", "the second look after the caesarean"],
+  ["cmcr-33736", "the four-compartment fasciotomy"],
+] as const)
+  test(`${what}: played from the ward to the end, and judged finished and clean @hospital-plays`, async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    const wrong = await open(page);
+    await walkIn(page);
+    await goTo(page, id);
+    await expect(page.locator(".ho-prompt button").first()).toBeVisible({ timeout: 60_000 });
+    await page.keyboard.press("KeyE");
+    await page.locator(".ho-box.person button", { hasText: /^Operate/ }).first().click();
+    const frame = page.frameLocator(".ho-operation");
+    await expect(frame.locator("#start")).toBeVisible({ timeout: 180_000 });
+    await frame.locator("#watch").click();
+    await expect(frame.locator(".veil.review")).toBeVisible({ timeout: 6 * 60_000 });
+    console.log(`${id}: ${((await frame.locator(".veil.review").textContent()) ?? "").replace(/\s+/g, " ").slice(0, 400)}`);
+    await picture(page, `played-${id}`);
+    expect(await frame.locator(".veil.review .bad").allTextContents()).toEqual([]);
+    await expect(frame.locator(".veil.review")).not.toContainText(/before it was complete|not completed/);
+    await expect(frame.locator(".veil.review p.good.big")).toHaveCount(2);
+    await page.locator(".ho-leave").click();
+    await expect(page.locator(".ho-over")).toBeHidden({ timeout: 60_000 });
+    expect(wrong).toEqual([]);
+  });
+
 test("two people walk on a divided picture @hospital-two", async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 720 });
   const wrong = await open(page, 2);

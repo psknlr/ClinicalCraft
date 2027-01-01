@@ -127,11 +127,11 @@ jobs:
     # graphics card, so each part has a job of its own.
     name: hospital in a browser (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, operate, two, lift, phone]
+        part: [walk, operate, plays, two, lift, phone]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

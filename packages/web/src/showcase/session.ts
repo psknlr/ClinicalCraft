@@ -169,7 +169,8 @@ export function review(o: Operation, locale: string): Review {
     unsafe: [...unsafe.values()],
     counters: { steps: s.counters.steps, exchanges: s.counters.exchanges, clashes: s.counters.clashes },
     minutes: o.minutes,
-    finished: s.specimen === "extracted" && s.closed,
+    // an operation that takes nothing out is finished when every plane it opens is open and the wound is seen to
+    finished: s.closed && (def.specimen || def.approach !== "open" ? s.specimen === "extracted" : !planeNow(def, o.field())),
     anatomy: variant ? variant.name : null,
   };
 }
