@@ -141,8 +141,8 @@
       "places": [
         "aortic",
         "pulmonary",
-        "tricuspid",
-        "apex"
+        "apex",
+        "lung-mid-right"
       ],
       "sound": "heart-muffled"
     },
@@ -159,10 +159,10 @@
       ]
     },
     "cardiac-monitoring": {
-      "act": "shock",
+      "act": "electrodes",
       "places": [
-        "shoulder-right",
-        "chest-side-left"
+        "shoulder-left",
+        "chest-side-right"
       ]
     },
     "iv-access": {

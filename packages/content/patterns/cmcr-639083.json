@@ -26,12 +26,6 @@
       "title": "Facilitating discharge from hospital of the healthy term infant (its term newborn examination). PMC6242107",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6242107/",
       "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
-      "kind": "clinical"
     }
   ],
   "exam": [
@@ -49,7 +43,8 @@
       "abnormal": false,
       "phases": [
         "first-low",
-        "recurrent"
+        "recurrent",
+        "medical"
       ],
       "fits": [],
       "sources": [
@@ -78,7 +73,8 @@
       "abnormal": true,
       "phases": [
         "first-low",
-        "recurrent"
+        "recurrent",
+        "medical"
       ],
       "fits": [
         "bedside-glucose"
@@ -107,7 +103,8 @@
       "abnormal": false,
       "phases": [
         "first-low",
-        "recurrent"
+        "recurrent",
+        "medical"
       ],
       "fits": [],
       "sources": [
@@ -163,7 +160,8 @@
       "abnormal": true,
       "phases": [
         "first-low",
-        "recurrent"
+        "recurrent",
+        "medical"
       ],
       "fits": [],
       "sources": [
@@ -335,7 +333,8 @@
       "abnormal": true,
       "phases": [
         "first-low",
-        "recurrent"
+        "recurrent",
+        "medical"
       ],
       "fits": [
         "bedside-glucose"
@@ -448,33 +447,31 @@
   "inWords": [],
   "treat": [
     {
-      "id": "typical-oxygen",
+      "id": "typical-warmth",
       "phases": [
         "first-low",
-        "recurrent",
-        "medical"
+        "recurrent"
       ],
       "sources": [
-        "bts"
+        "termbaby"
       ],
       "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
+      "risk": "none",
+      "kind": "other",
       "scope": "nursing",
-      "device": "nasal-cannula",
       "name": {
-        "zh-CN": "鼻导管吸氧",
-        "en": "Oxygen by nasal cannulae"
+        "zh-CN": "包裹保暖",
+        "en": "Wrap her and keep her warm"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "已包裹保暖，监测体温。",
+        "en": "She is wrapped and her temperature is watched."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "Keeping a newborn warm is ordinary care at every cot side; the record names nothing it would get in the way of.",
       "hand": {
-        "act": "cannula-nose",
+        "act": "warm",
         "places": [
-          "nose"
+          "chest-side-right"
         ]
       }
     }

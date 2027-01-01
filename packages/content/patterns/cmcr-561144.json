@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 19 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 19 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 18 项，只涉及原记录未提及的系统。病房阶段均为正常所见；在她呼之不应、正在抽搐时只保留气道观察，其余查体移至 ICU 阶段。唯一的异常所见是原记录所述结局中的左侧肢体无力。其余异常之处以原记录为准。",
+    "en": "The report records few examinations. 18 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase. On the ward they are all normal findings. While she is unresponsive and convulsing only the airway look is offered, and the rest of the survey waits until intensive care. The one abnormal finding is the left-sided weakness the record reports as her outcome. Whatever else is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -364,60 +364,6 @@
       }
     },
     {
-      "id": "typical-vitals-collapse",
-      "system": "vitals",
-      "maneuver": {
-        "zh-CN": "测量生命体征",
-        "en": "Measure the vital signs"
-      },
-      "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
-      },
-      "abnormal": false,
-      "phases": [
-        "collapse"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods",
-        "synthea"
-      ],
-      "hand": {
-        "tool": "vitals",
-        "places": [
-          "upper-arm-right",
-          "fingertip-left",
-          "forehead"
-        ]
-      }
-    },
-    {
-      "id": "typical-squeeze-collapse",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "请病人双手同时握住检查者的手指",
-        "en": "Ask the patient to squeeze both of your fingers"
-      },
-      "finding": {
-        "zh-CN": "双手握力正常，两侧相同。",
-        "en": "The grip is normal and the same on both sides."
-      },
-      "abnormal": false,
-      "phases": [
-        "collapse"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "ask",
-        "places": [],
-        "ask": "squeeze"
-      }
-    },
-    {
       "id": "typical-mouth-collapse",
       "system": "heent",
       "maneuver": {
@@ -456,7 +402,7 @@
       },
       "abnormal": false,
       "phases": [
-        "collapse"
+        "icu"
       ],
       "fits": [],
       "sources": [
@@ -485,7 +431,7 @@
       },
       "abnormal": false,
       "phases": [
-        "collapse"
+        "icu"
       ],
       "fits": [],
       "sources": [
@@ -513,7 +459,7 @@
       },
       "abnormal": false,
       "phases": [
-        "collapse"
+        "icu"
       ],
       "fits": [],
       "sources": [
@@ -539,7 +485,7 @@
       },
       "abnormal": false,
       "phases": [
-        "collapse"
+        "icu"
       ],
       "fits": [],
       "sources": [
@@ -550,6 +496,34 @@
         "places": [
           "upper-belly-left"
         ]
+      }
+    },
+    {
+      "id": "typical-left-weakness",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "请她双手分别握住检查者的手指用力，并依次抬起双下肢",
+        "en": "Ask her to squeeze both of your hands and to lift each leg in turn"
+      },
+      "finding": {
+        "zh-CN": "右侧上下肢活动正常；左侧上下肢肌力明显减弱，勉强抬离床面。",
+        "en": "The right arm and leg move normally; the left arm and leg are weak and lift barely off the bed."
+      },
+      "abnormal": true,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "outcome"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "squeeze",
+        "response": "weak-left"
       }
     }
   ],

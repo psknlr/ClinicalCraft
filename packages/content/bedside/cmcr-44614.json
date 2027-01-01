@@ -64,6 +64,20 @@
       "from": [
         "general-look"
       ]
+    },
+    {
+      "what": "in-pain",
+      "amount": 0.5,
+      "from": [
+        "gait"
+      ]
+    },
+    {
+      "what": "lying-still",
+      "amount": 0.4,
+      "from": [
+        "gait"
+      ]
     }
   ],
   "exam": {

@@ -5,16 +5,10 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与该阶段相符的常规床旁处理，均为合成数据。",
-    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage, all synthetic."
+    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与门诊这一阶段相符的常规床旁处理，均为合成数据。患者为门诊空腹就诊、状态良好，故不补入静脉留置针或吸氧；补入的是本次就诊确有记录的指尖血糖与血酮检测，以及空腹静脉采血。",
+    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage of a clinic visit, all synthetic. He is a well man attending fasting as an outpatient, so no intravenous cannula and no oxygen are offered; what is added is the finger-prick glucose and ketone test the visit itself records, and the fasting venepuncture."
   },
   "sources": [
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
-      "kind": "clinical"
-    },
     {
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
@@ -22,43 +16,14 @@
       "kind": "clinical"
     },
     {
-      "id": "pivc",
-      "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
-      "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "id": "ketone",
+      "title": "Misra S, Oliver NS. Utility of ketone measurement in the prevention, diagnosis and management of diabetic ketoacidosis. Diabet Med 2015;32(1):14-23 (point-of-care capillary beta-hydroxybutyrate; PMID 25307274)",
+      "url": "https://doi.org/10.1111/dme.12604",
       "kind": "clinical"
     }
   ],
   "exam": [],
   "treat": [
-    {
-      "id": "typical-iv-line",
-      "phases": [
-        "initial",
-        "review"
-      ],
-      "sources": [
-        "pivc"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "procedure",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "建立外周静脉通路（留置针）",
-        "en": "Put in a peripheral IV cannula"
-      },
-      "response": {
-        "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
-        "en": "The cannula goes in, blood flashes back, and it is taped down."
-      },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
-      "hand": {
-        "act": "cannula",
-        "places": [
-          "elbow-crease-right"
-        ]
-      }
-    },
     {
       "id": "typical-bloods",
       "phases": [
@@ -93,32 +58,33 @@
       }
     },
     {
-      "id": "typical-oxygen",
+      "id": "typical-poc-glucose",
       "phases": [
         "initial",
         "review"
       ],
       "sources": [
-        "bts"
+        "ketone"
       ],
-      "fits": [],
+      "fits": [
+        "inv-poc"
+      ],
       "risk": "low",
-      "kind": "oxygen",
+      "kind": "procedure",
       "scope": "nursing",
-      "device": "simple-mask",
       "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
+        "zh-CN": "指尖血糖和血酮检测",
+        "en": "Finger-prick capillary glucose and ketones"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "指尖采血，血糖仪读数，试纸按锐器处理。",
+        "en": "The finger is pricked and the meter reads out; the strip goes in the sharps bin."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "The case records a point-of-care capillary glucose and ketone result at this visit; a finger-prick needs no intravenous access.",
       "hand": {
-        "act": "mask",
+        "act": "sample",
         "places": [
-          "mouth"
+          "fingertip-left"
         ]
       }
     }

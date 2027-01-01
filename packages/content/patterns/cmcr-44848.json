@@ -5,20 +5,14 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统（新生儿不查颈静脉，改为末梢灌注）；异常之处以原记录为准。另补一项足跟采血测血糖，使本病例自己记录的血糖可由学习者亲手完成。",
+    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase (a newborn's neck veins cannot be read, so the peripheral circulation is checked instead). Whatever is abnormal is the record's to say. A heel-prick glucose is added as well, so that the case's own glucose result is something the learner takes by hand."
   },
   "sources": [
     {
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     }
   ],
@@ -27,12 +21,12 @@
       "id": "typical-conj",
       "system": "heent",
       "maneuver": {
-        "zh-CN": "翻看眼睑，观察结膜与巩膜",
-        "en": "Draw down the lids and look at the conjunctivae and sclerae"
+        "zh-CN": "翻看眼睑，观察结膜",
+        "en": "Draw down the lids and look at the conjunctivae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "结膜红润。",
+        "en": "The conjunctivae are pink."
       },
       "abnormal": false,
       "phases": [
@@ -106,33 +100,6 @@
       }
     },
     {
-      "id": "typical-veins",
-      "system": "cardiovascular",
-      "maneuver": {
-        "zh-CN": "半卧位观察颈静脉",
-        "en": "Look at the neck veins with the head raised"
-      },
-      "finding": {
-        "zh-CN": "颈静脉不充盈。",
-        "en": "The neck veins are not raised."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "neck-vein-left",
-          "neck-vein-right"
-        ]
-      }
-    },
-    {
       "id": "typical-heart",
       "system": "cardiovascular",
       "maneuver": {
@@ -191,6 +158,33 @@
         ],
         "sound": "breath"
       }
+    },
+    {
+      "id": "typical-perfusion",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压指端，观察毛细血管再充盈",
+        "en": "Press a fingertip and watch the colour come back"
+      },
+      "finding": {
+        "zh-CN": "按压后颜色立即恢复，手足温暖。",
+        "en": "The colour returns at once; hands and feet are warm."
+      },
+      "abnormal": false,
+      "phases": [
+        "admission"
+      ],
+      "fits": [],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "fingertip-left",
+          "fingertip-right"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -198,33 +192,33 @@
   "inWords": [],
   "treat": [
     {
-      "id": "typical-oxygen",
+      "id": "typical-heel-glucose",
       "phases": [
         "admission",
-        "first-results",
-        "csf-imaging"
+        "first-results"
       ],
       "sources": [
-        "bts"
+        "clinicalmethods"
       ],
-      "fits": [],
+      "fits": [
+        "glucose"
+      ],
       "risk": "low",
-      "kind": "oxygen",
+      "kind": "procedure",
       "scope": "nursing",
-      "device": "nasal-cannula",
       "name": {
-        "zh-CN": "鼻导管吸氧",
-        "en": "Oxygen by nasal cannulae"
+        "zh-CN": "足跟采血测末梢血糖",
+        "en": "Capillary blood glucose by heel prick"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "足跟采血完成；读数即本病例记录的血糖结果。",
+        "en": "The heel is pricked and the sample taken; the reading is the case's own glucose result."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "Ordinary bedside care for a newborn with seizures; the record names no bleeding at the heel and no skin break there.",
       "hand": {
-        "act": "cannula-nose",
+        "act": "sample",
         "places": [
-          "nose"
+          "sole-right"
         ]
       }
     }

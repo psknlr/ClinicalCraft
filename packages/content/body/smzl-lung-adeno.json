@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。原病例未记录可改变这些数值的处置，故保持记录时的状态。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). The report records nothing that would change these numbers, so they stay as it left them. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。复评期采用原文记录的那一组生命体征：体温 36.5 ℃、脉搏 78 次/分、呼吸 20 次/分、血压 111/70 mmHg（原文未记录血氧饱和度，取 74 岁男性未吸氧时的常用值）。其余时间无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The re-evaluation phase takes the one set of vital signs the report states — 36.5 °C, pulse 78/min, respiration 20/min, 111/70 mmHg — with the oxygen saturation the usual value for a 74-year-old man breathing air, because the report records none. Nothing else changes these numbers. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals-pre"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 88.0,
@@ -42,10 +40,26 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-post",
+      "when": {
+        "phase": "post"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 111,
+        "dbp": 70,
+        "rr": 20,
+        "spo2": 97,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（4 项来自记录，2 项来自同龄常用值）。未处理时血压、脉搏、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (4 of 6; the rest are the usual values for this age). Untreated, the blood pressure, the pulse, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。转入时出血已减少，故除记录的体温外取 31 岁成年女性的常用值；未处理时血压、脉搏、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。再次清宫后、第三次入院时和随访时按各阶段的情况改设：第三次入院按记录的血压 53/34 mmHg、脉搏 110 次/分，在输血及取出宫颈组织等治疗后回升。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. At transfer the bleeding had lessened, so apart from the recorded temperature the numbers are the usual values of a 31-year-old. Untreated, the blood pressure, the pulse, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. Each later phase is set to its own state: at the third admission the body takes the recorded blood pressure of 53/34 mmHg and pulse of 110/min, and comes back once blood and the removal of the cervical tissue are under way. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -33,18 +33,18 @@
     "obs-transfer"
   ],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
     "rr": "reference",
     "spo2": "reference",
     "temp": "recorded"
   },
   "baseline": {
-    "hr": 110.0,
-    "sbp": 53.0,
-    "dbp": 34.0,
-    "rr": 17,
+    "hr": 96.0,
+    "sbp": 104.0,
+    "dbp": 64.0,
+    "rr": 18,
     "spo2": 98.0,
     "temp": 37.4
   },
@@ -233,8 +233,97 @@
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-after-evacuation",
+      "when": {
+        "phase": "after-evacuation"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 92,
+        "sbp": 106,
+        "dbp": 66,
+        "rr": 18,
+        "spo2": 98,
+        "temp": 37.0
+      },
+      "severity": "info"
+    },
+    {
+      "id": "typical-third-bleed",
+      "when": {
+        "phase": "third-admission"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 110,
+        "sbp": 53,
+        "dbp": 34,
+        "rr": 26,
+        "spo2": 97,
+        "temp": 37.2
+      },
+      "severity": "critical"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 84,
+        "sbp": 110,
+        "dbp": 68,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "severity": "info"
+    }
+  ],
+  "alarms": {
+    "hr": {
+      "low": 50,
+      "high": 120,
+      "criticalLow": 40,
+      "criticalHigh": 140
+    },
+    "sbp": {
+      "low": 90,
+      "high": 160,
+      "criticalLow": 70,
+      "criticalHigh": 180
+    },
+    "rr": {
+      "low": 10,
+      "high": 24,
+      "criticalLow": 8,
+      "criticalHigh": 30
+    }
+  },
   "noise": 1,
+  "monitor": {
+    "attachedWhen": {
+      "any": [
+        {
+          "intervened": "major-haemorrhage-call"
+        },
+        {
+          "intervened": "iv-access"
+        }
+      ]
+    },
+    "spotChecks": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "spo2",
+      "temp"
+    ]
+  },
   "responses": [
     {
       "intervention": "iv-antibiotics",

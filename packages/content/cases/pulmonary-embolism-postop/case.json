@@ -4839,6 +4839,18 @@
           "delta": 2,
           "onsetMinutes": 10,
           "rampMinutes": 15
+        },
+        {
+          "vital": "sbp",
+          "delta": -10,
+          "onsetMinutes": 10,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "dbp",
+          "delta": -5,
+          "onsetMinutes": 10,
+          "rampMinutes": 15
         }
       ],
       "setFlags": [
@@ -5874,6 +5886,26 @@
       }
     ],
     "events": [
+      {
+        "id": "ev-fluid-rv",
+        "when": {
+          "all": [
+            {
+              "intervened": "fluid-bolus"
+            },
+            {
+              "elapsed": {
+                "gte": 12
+              }
+            }
+          ]
+        },
+        "severity": "warning",
+        "message": {
+          "zh-CN": "护士：“那1000 mL已经输完了，可血压不但没上来反而降了，她说更喘了。”",
+          "en": "Nurse: 'That litre's in, but her pressure has come down, not up, and she says she's more breathless.'"
+        }
+      },
       {
         "id": "ev-o2-prompt",
         "when": {

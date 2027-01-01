@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。未干预时各项生命体征均在常用范围内；在管腔仅约十分之一的气道上行镇静下可弯曲支气管镜活检，会使血氧饱和度和血压下降、心率和呼吸增快。随访阶段原记录没有任何测量值，故采用 42 岁健康女性的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range while the stenosis is left alone; a flexible bronchoscopy with biopsies under sedation, through an airway at about a tenth of its calibre, drops the saturation and the pressure and drives up the pulse and the breathing. At the follow-up, which the report describes without a single measurement, the usual resting values for a well woman of 42 are set. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -42,10 +40,63 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 76,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "flexible-sedation-biopsy",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -14,
+          "onsetMinutes": 2,
+          "rampMinutes": 6
+        },
+        {
+          "vital": "hr",
+          "delta": 30,
+          "onsetMinutes": 2,
+          "rampMinutes": 6
+        },
+        {
+          "vital": "rr",
+          "delta": 10,
+          "onsetMinutes": 2,
+          "rampMinutes": 6
+        },
+        {
+          "vital": "sbp",
+          "delta": -20,
+          "onsetMinutes": 4,
+          "rampMinutes": 8
+        }
+      ],
+      "says": {
+        "zh-CN": "进镜和活检后几分钟，她血氧下降、呼吸费力：狭窄的气道被水肿和出血堵住了。",
+        "en": "Minutes after the scope and the biopsy she desaturates and fights for breath: the narrowed airway is blocked by swelling and blood."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

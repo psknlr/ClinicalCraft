@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。未处理时体温缓慢向异常方向升高，最高至原记录的 38.5 ℃；给予丙种球蛋白或阿司匹林后逐步回落。出院当天与 3 年后随访时原记录没有生命体征的测量值，故分别采用约 45 日龄健康婴儿和 3 岁 3 个月健康幼儿的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. Untreated, the temperature drifts slowly further from the usual range, up to the 38.5 °C the report records, and comes back once immunoglobulin or aspirin is given. The report gives no vital sign on the day of discharge or at the follow-up three years on, so the usual values for a well infant of about 45 days and for a well child of 3 years 3 months are set for those phases. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,14 +22,15 @@
     }
   ],
   "fits": [
-    "typical-vitals"
+    "cardiorespiratory",
+    "general"
   ],
   "from": {
     "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
+    "sbp": "reference",
+    "dbp": "reference",
     "rr": "recorded",
-    "spo2": "recorded",
+    "spo2": "reference",
     "temp": "recorded"
   },
   "baseline": {
@@ -46,27 +47,54 @@
       "vital": "temp",
       "perMinute": 0.009,
       "startMinute": 2,
-      "max": 0.4,
+      "max": 1.1,
       "until": {
         "any": [
-          {
-            "intervened": "iv-access"
-          },
           {
             "intervened": "ivig"
           },
           {
             "intervened": "aspirin-acute"
-          },
-          {
-            "intervened": "aspirin-low"
           }
         ]
       },
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-discharge",
+      "when": {
+        "phase": "discharge"
+      },
+      "setVitals": {
+        "hr": 132,
+        "sbp": 78,
+        "dbp": 46,
+        "rr": 38,
+        "spo2": 99,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 104,
+        "sbp": 96,
+        "dbp": 58,
+        "rr": 22,
+        "spo2": 99,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -77,11 +105,21 @@
       "effects": [
         {
           "vital": "temp",
-          "delta": -0.3,
+          "target": 37.0,
           "onsetMinutes": 8,
-          "rampMinutes": 22
+          "rampMinutes": 30
+        },
+        {
+          "vital": "hr",
+          "delta": -14,
+          "onsetMinutes": 8,
+          "rampMinutes": 30
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "此后数小时内体温逐渐降至正常，心率随之下降。",
+        "en": "Over the next hours the fever settles and the pulse comes down with it."
+      }
     }
   ],
   "revealedBy": {},

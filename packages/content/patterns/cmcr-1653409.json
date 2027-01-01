@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "15 岁女孩，浅表性血管黏液瘤：须排除 Carney 综合征，故检查唇、眼与皮肤色素斑、甲状腺和心脏，均正常；与原记录“其余检查无异常”一致。 并补充了一项常规查体。",
-    "en": "A 15-year-old girl with a superficial angiomyxoma. Carney complex has to be ruled out, so the lips, eyes and skin are searched for spots and the thyroid and heart examined: all normal, in keeping with her record that the rest of the examination was unremarkable. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "15 岁女孩，浅表性血管黏液瘤。此处仅补充一两项常规查体；本例是否有色素斑或其他病灶，原记录未写明，本文件也不作判断。",
+    "en": "A 15-year-old girl with a superficial angiomyxoma. One or two of the ordinary bedside survey are added; nothing in this file says whether she has pigmentation or other lesions, which the record does not state."
   },
   "sources": [
     {
@@ -25,18 +25,6 @@
       "id": "clinicalmethods",
       "title": "Walker HK, Hall WD, Hurst JW, editors. Clinical Methods: The History, Physical, and Laboratory Examinations. 3rd edition. NCBI Bookshelf NBK201",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK201/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
-      "kind": "clinical"
-    },
-    {
-      "id": "pivc",
-      "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
-      "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
       "kind": "clinical"
     }
   ],
@@ -66,64 +54,6 @@
           "upper-arm-right",
           "fingertip-left",
           "forehead"
-        ]
-      }
-    },
-    {
-      "id": "typical-lips",
-      "system": "skin",
-      "maneuver": {
-        "zh-CN": "看口唇与面部皮肤",
-        "en": "Look at the lips and the skin of the face"
-      },
-      "finding": {
-        "zh-CN": "口唇、眼睑与面部无点状褐色或黑色色素斑。",
-        "en": "No small brown or black spots on the lips, eyelids or face."
-      },
-      "abnormal": false,
-      "phases": [
-        "initial"
-      ],
-      "fits": [
-        "other-exam"
-      ],
-      "sources": [
-        "angiomyxoma"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "mouth",
-          "face"
-        ]
-      }
-    },
-    {
-      "id": "typical-conj",
-      "system": "heent",
-      "maneuver": {
-        "zh-CN": "翻看眼睑，观察结膜与巩膜",
-        "en": "Draw down the lids and look at the conjunctivae and sclerae"
-      },
-      "finding": {
-        "zh-CN": "结膜红润，内眦处无色素斑。",
-        "en": "The conjunctivae are pink, with no pigment at the inner corners."
-      },
-      "abnormal": false,
-      "phases": [
-        "initial"
-      ],
-      "fits": [
-        "other-exam"
-      ],
-      "sources": [
-        "angiomyxoma"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "eye-left",
-          "eye-right"
         ]
       }
     },
@@ -281,8 +211,8 @@
         "en": "Look at and feel the skin of the forearms and shins"
       },
       "finding": {
-        "zh-CN": "前臂与小腿无色素斑，未触及其他皮下肿块。",
-        "en": "No pigmented spots on the forearms or shins, and no other lump under the skin."
+        "zh-CN": "前臂与小腿皮肤温暖、完整。",
+        "en": "The skin of the forearms and shins is warm and intact."
       },
       "abnormal": false,
       "phases": [
@@ -291,9 +221,7 @@
       "fits": [
         "other-exam"
       ],
-      "sources": [
-        "angiomyxoma"
-      ],
+      "sources": [],
       "hand": {
         "tool": "feel",
         "places": [
@@ -312,8 +240,8 @@
         "en": "Look at the hands, fingers and nails"
       },
       "finding": {
-        "zh-CN": "双手大小与身材相称，无杵状指，无色素斑。",
-        "en": "The hands are in proportion to her build, with no clubbing and no spots."
+        "zh-CN": "双手大小与身材相称，无杵状指。",
+        "en": "The hands are in proportion to her build, with no clubbing."
       },
       "abnormal": false,
       "phases": [
@@ -386,70 +314,69 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-scar",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "征得同意并有陪检者在场，查看并触摸瘢痕及其周围",
+        "en": "With her consent and a chaperone present, look at and feel the scar and the area around it"
+      },
+      "finding": {
+        "zh-CN": "耻骨上方瘢痕平软；瘢痕及周围未触及肿块。",
+        "en": "A flat, soft scar above the pubic bone; no lump is felt in it or around it."
+      },
+      "abnormal": false,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "followup-status",
+        "followup"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "private",
+        "places": []
+      }
     }
   ],
   "signs": [],
   "states": [],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-scar",
+      "why": "She is 21 and the scar is just above the pubic bone: it is told, not drawn."
+    }
+  ],
   "treat": [
     {
-      "id": "typical-iv-line",
+      "id": "typical-wound-dressing",
       "phases": [
-        "initial",
-        "excision",
-        "followup"
+        "excision"
       ],
       "sources": [
-        "pivc"
+        "clinicalmethods"
       ],
-      "fits": [],
-      "risk": "low",
+      "fits": [
+        "excision"
+      ],
+      "risk": "none",
       "kind": "procedure",
       "scope": "nursing",
       "name": {
-        "zh-CN": "建立外周静脉通路（留置针）",
-        "en": "Put in a peripheral IV cannula"
+        "zh-CN": "处理切口敷料",
+        "en": "Dress the excision wound"
       },
       "response": {
-        "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
-        "en": "The cannula goes in, blood flashes back, and it is taped down."
+        "zh-CN": "切口已用清洁敷料覆盖；原记录未描述切口情况。",
+        "en": "The wound is covered with a clean dressing; the record says nothing of the wound itself."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "The record states the lump was excised, so a wound exists; dressing it commits the patient to nothing and needs no dose or decision.",
       "hand": {
-        "act": "cannula",
+        "act": "dress",
         "places": [
-          "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "initial",
-        "excision",
-        "followup"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
+          "suprapubic"
         ]
       }
     }

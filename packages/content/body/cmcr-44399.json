@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（1 项来自记录，5 项来自同龄常用值）。未处理时脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (1 of 6; the rest are the usual values for this age). Untreated, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。未处理时脉搏继续下降，趋向报告记录的入院 2 小时最低 47 次/分；只有阿托品能使其回升，每次给药后 1–2 分钟起效；再次给予抗胆碱酯酶药则使其重新下降。入院 2 小时、病程和结局三个阶段采用记录中的最低心率，其余未记录的数值取 9 岁儿童的常用安静值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. Untreated, the pulse falls further, towards the 47/min the report records at two hours, and only atropine turns it round, within a minute or two of each dose; a further anticholinesterase drives it down again. The two-hour, course and outcome phases carry the recorded nadir and, where the report gives no number, the usual resting values for a 9-year-old. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -50,26 +50,13 @@
     {
       "id": "typical-hr-drift",
       "vital": "hr",
-      "perMinute": -0.25,
+      "perMinute": -0.5,
       "startMinute": 2,
-      "min": -10,
+      "min": -27,
       "until": {
         "all": [
           {
-            "any": [
-              {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "atropine"
-              },
-              {
-                "intervened": "isotonic-fluids"
-              },
-              {
-                "intervened": "atropine"
-              }
-            ]
+            "intervened": "atropine"
           },
           {
             "not": {
@@ -91,7 +78,56 @@
       "recoverPerMinute": 0.625
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-two-hours",
+      "when": {
+        "phase": "two-hours"
+      },
+      "setVitals": {
+        "hr": 47,
+        "sbp": 103,
+        "dbp": 61,
+        "rr": 19,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-course",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 92,
+        "sbp": 103,
+        "dbp": 61,
+        "rr": 19,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 84,
+        "sbp": 103,
+        "dbp": 61,
+        "rr": 19,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -102,11 +138,46 @@
       "effects": [
         {
           "vital": "hr",
-          "delta": 8.95,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": 16.0,
+          "onsetMinutes": 1,
+          "rampMinutes": 3,
+          "durationMinutes": 90
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "静脉阿托品 1–2 分钟内起效，心率上升；未达效应时按病例所述每 5 分钟加倍追加。",
+        "en": "IV atropine lifts the rate within a minute or two; if that is not enough, the dose is doubled every five minutes as the case says."
+      }
+    },
+    {
+      "intervention": "neostigmine-dose",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -16.0,
+          "onsetMinutes": 15,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "spo2",
+          "delta": -5.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 25
+        },
+        {
+          "vital": "rr",
+          "delta": -4.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 25
+        }
+      ],
+      "says": {
+        "zh-CN": "再给抗胆碱酯酶药后，心率进一步下降，呼吸变慢、血氧下降。",
+        "en": "A further anticholinesterase slows the pulse further and the breathing with it, and the saturation falls."
+      }
     }
   ],
   "revealedBy": {},

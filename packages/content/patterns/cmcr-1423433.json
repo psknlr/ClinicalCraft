@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 13 项：多数为原记录未提及系统的正常所见；睑结膜苍白依据记录的血红蛋白（入院 86 g/L、术后 58 g/L），引流术后和输血后两组生命体征按当时状态的常用值补充（原报告各阶段均未记录监测数值）。异常之处以原记录为准。",
+    "en": "The report records few examinations. 13 of the ordinary bedside survey are added here: most are normal findings for systems the report says nothing about in that phase; the pale conjunctivae follow the recorded haemoglobin (86 g/L on admission, 58 g/L after the operation), and the two later sets of vital signs are the usual ones for his state at that moment, since the report records no observations at any stage. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -51,6 +51,68 @@
         "admission"
       ],
       "fits": [],
+      "sources": [
+        "clinicalmethods",
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals-post-drainage",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 37.3 ℃，脉搏 104 次/分，呼吸 20 次/分，血压 106/64 mmHg，血氧饱和度 97%（未吸氧）。",
+        "en": "Temperature 37.3 °C, pulse 104/min, respiratory rate 20/min, blood pressure 106/64 mmHg, SpO₂ 97 % on air."
+      },
+      "abnormal": true,
+      "phases": [
+        "post-drainage"
+      ],
+      "fits": [
+        "obs-chart"
+      ],
+      "sources": [
+        "clinicalmethods",
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals-transfusion",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "测量生命体征",
+        "en": "Measure the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.9 ℃，脉搏 102 次/分，呼吸 26 次/分，血压 148/88 mmHg，血氧饱和度 90%（未吸氧）。",
+        "en": "Temperature 36.9 °C, pulse 102/min, respiratory rate 26/min, blood pressure 148/88 mmHg, SpO₂ 90 % on air."
+      },
+      "abnormal": true,
+      "phases": [
+        "transfusion"
+      ],
+      "fits": [
+        "obs-chart"
+      ],
       "sources": [
         "clinicalmethods",
         "synthea"
@@ -126,14 +188,17 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "睑结膜苍白，巩膜无黄染。",
+        "en": "The conjunctivae look pale; the sclerae are white."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
-        "admission"
+        "admission",
+        "post-drainage"
       ],
-      "fits": [],
+      "fits": [
+        "fbc"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -342,7 +407,15 @@
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.5,
+      "from": [
+        "typical-conj"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

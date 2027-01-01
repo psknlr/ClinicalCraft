@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时呼吸缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the breathing rate drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。心率和血氧饱和度未记录；此处的心率取与记录的呼吸 40 次/分相符的 12 岁常用值，并非实测。未处理时呼吸和心率缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。住院第 3 天、手术后与随访三个阶段的数值为该年龄、该状态下的常用值（原病例未记录这三个阶段的生命体征）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. The pulse and the saturation are not recorded; the pulse used is the usual one for a 12-year-old with the recorded breathing rate of 40/min, not a measurement. Untreated, the breathing rate and the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The numbers on day 3 of the admission, after the operation and at follow-up are the usual ones for a 12-year-old in that state, because the report records no observations for those three phases. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -33,7 +33,7 @@
     "temp": "reference"
   },
   "baseline": {
-    "hr": 84.0,
+    "hr": 118.0,
     "sbp": 110.0,
     "dbp": 70.0,
     "rr": 40.0,
@@ -77,9 +77,76 @@
         ]
       },
       "recoverPerMinute": 0.25
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.2,
+      "startMinute": 5,
+      "max": 20,
+      "until": {
+        "any": [
+          {
+            "intervened": "oxygen"
+          },
+          {
+            "intervened": "cardiac-surgery"
+          }
+        ]
+      },
+      "recoverPerMinute": 0.4
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-ward-now",
+      "when": {
+        "phase": "ward"
+      },
+      "setVitals": {
+        "hr": 96,
+        "sbp": 108,
+        "dbp": 66,
+        "rr": 24,
+        "spo2": 96,
+        "temp": 37.2
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-operation-now",
+      "when": {
+        "phase": "operation"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 110,
+        "dbp": 68,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome-now",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 17,
+        "spo2": 99,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {

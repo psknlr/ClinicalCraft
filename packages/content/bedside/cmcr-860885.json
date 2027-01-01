@@ -7,14 +7,14 @@
     {
       "kind": "necrosis",
       "at": [
-        -3.94,
-        2.13,
-        2.72
+        -4.5,
+        2.03,
+        2.64
       ],
       "size": [
-        0.08,
-        0.2,
-        0.14
+        0.07,
+        0.12,
+        0.2
       ],
       "strength": 1,
       "from": [
@@ -379,7 +379,7 @@
   "inWords": [
     {
       "id": "hand-skin",
-      "why": "Tight, firm skin is felt, not seen: told."
+      "why": "Tight, firm skin is felt, not seen: told, together with how cold the hands are, which the history records and no picture can show."
     },
     {
       "id": "raynaud",

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（1 项来自记录，5 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (1 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。各项生命体征在常用范围内；转归期取 7 岁男童的常用静息值，脉搏略低于入院时记录的 100 次/分——原报告记录输血后腹痛和黑便停止、好转出院，未记录出院时的生命体征。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. Every vital sign is in the usual range; at the outcome phase they are the usual resting values for a boy of 7, with the pulse a little lower than the 100/min recorded on admission, because the report records that after transfusion the abdominal pain and black stools stopped and he was discharged improved. No vital signs at discharge are recorded. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -47,11 +47,27 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 102,
+        "dbp": 60,
+        "rr": 20,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 57,

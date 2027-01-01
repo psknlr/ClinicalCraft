@@ -26,9 +26,6 @@
     "abdomen": {
       "tool": "feel",
       "places": [
-        "epigastrium",
-        "umbilical",
-        "lower-belly-left",
         "lower-belly-right"
       ],
       "response": "wince"
@@ -154,7 +151,7 @@
   "inWords": [
     {
       "id": "abdomen",
-      "why": "The mass only \"may be palpable\", so none is drawn: told."
+      "why": "The mass only \"may be palpable\", so none is drawn: told. The pain is localised to the right lower abdomen, so only that place is examined and answers."
     }
   ]
 }

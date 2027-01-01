@@ -7,14 +7,14 @@
     {
       "kind": "bruise",
       "at": [
-        1.2,
-        1.9,
-        0.55
+        1.12,
+        2.1,
+        0.75
       ],
       "size": [
-        0.6,
-        0.8,
-        0.8
+        0.75,
+        1.0,
+        0.9
       ],
       "strength": 1,
       "from": [
@@ -146,7 +146,7 @@
   "inWords": [
     {
       "id": "bruising",
-      "why": "Only the bruise on the left side of the waist is drawn; the buttocks stay covered and are told."
+      "why": "The bruising of the left side of the waist is on the far flank, away from the bedside view, and both buttocks stay covered: all of it is told."
     },
     {
       "id": "mass",

@@ -116,8 +116,8 @@
         "en": "Look at the front of the chest"
       },
       "finding": {
-        "zh-CN": "胸骨正中见一条陈旧的愈合手术瘢痕。",
-        "en": "A long, old, healed surgical scar runs down the middle of the breastbone."
+        "zh-CN": "前胸见 22 年前心脏手术遗留的陈旧愈合瘢痕。",
+        "en": "An old, healed surgical scar on the chest from the heart operation 22 years ago."
       },
       "abnormal": true,
       "phases": [
@@ -407,6 +407,68 @@
           "foot-right"
         ]
       }
+    },
+    {
+      "id": "typical-veins-postop",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "床头抬高 30°，颈静脉不再怒张。",
+        "en": "With the head raised 30 degrees the neck veins are no longer distended."
+      },
+      "abnormal": false,
+      "phases": [
+        "postop",
+        "followup"
+      ],
+      "fits": [
+        "op-record"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-legs-postop",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "按压双侧小腿与脚踝，检查水肿",
+        "en": "Press the shins and ankles for oedema"
+      },
+      "finding": {
+        "zh-CN": "水肿大部分消退，按压脚踝仅留浅凹陷。",
+        "en": "The swelling has largely settled; pressing the ankles leaves only a shallow pit."
+      },
+      "abnormal": false,
+      "phases": [
+        "postop",
+        "followup"
+      ],
+      "fits": [
+        "op-record"
+      ],
+      "sources": [
+        "tricuspid"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "shin-left",
+          "shin-right",
+          "ankle-left",
+          "ankle-right"
+        ]
+      }
     }
   ],
   "signs": [],
@@ -436,7 +498,7 @@
   "inWords": [
     {
       "id": "typical-scar",
-      "why": "The scar is under the gown and told."
+      "why": "The scar is under the gown and told; the record does not state which incision the first operation used."
     },
     {
       "id": "typical-veins",
@@ -501,7 +563,7 @@
         "zh-CN": "开始吸氧，监测血氧。",
         "en": "The oxygen is running, and the saturation is watched."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "He describes chest tightness on exertion; the record gives no saturation, and the oxygen is titrated to 94-98 % rather than given for breathlessness (BTS 2017).",
       "hand": {
         "act": "mask",
         "places": [
@@ -531,7 +593,7 @@
         "zh-CN": "已加盖毛毯保暖。",
         "en": "A blanket goes over them."
       },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "safeBecause": "Ordinary comfort care that can be taken away at once; the record gives no temperature and nothing that a blanket would get in the way of.",
       "hand": {
         "act": "warm",
         "places": [

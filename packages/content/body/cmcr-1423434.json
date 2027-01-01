@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。各项记录的生命体征均在常用范围内，原文未记录本次住院中可改变这些数值的情况，故不设漂移，也不设治疗后的变化。各后续阶段按该时段的数值设定：术后第8天房颤复发时原文记录心率 81 次/分，其余为该年龄女性瓣膜手术后病房及出院当日的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Every recorded vital sign is in the usual range, and the report records nothing in this admission that moves them, so nothing drifts and no treatment changes the numbers. Each later phase is set to the values of that day: the heart rate of 81/min the report gives when atrial fibrillation recurred on postoperative day 8, and otherwise the usual ward values for a woman of this age after valve surgery and on the day she went home. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -41,80 +41,62 @@
     "spo2": 98.0,
     "temp": 36.4
   },
-  "trends": [
+  "trends": [],
+  "events": [
     {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10,
-      "until": {
-        "all": [
-          {
-            "any": [
-              {
-                "intervened": "amiodarone"
-              },
-              {
-                "intervened": "warfarin-reduce"
-              },
-              {
-                "intervened": "digoxin-reduce"
-              },
-              {
-                "intervened": "hold-warfarin"
-              },
-              {
-                "intervened": "restart-warfarin"
-              }
-            ]
-          },
-          {
-            "not": {
-              "any": [
-                {
-                  "intervened": "warfarin-continue"
-                }
-              ]
-            }
-          }
-        ]
+      "id": "typical-postop",
+      "when": {
+        "phase": "postop"
       },
-      "recoverPerMinute": 0.556
-    }
-  ],
-  "events": [],
-  "noise": 1,
-  "responses": [
-    {
-      "intervention": "amiodarone",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "sbp",
-          "delta": -8.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        }
-      ]
+      "setVitals": {
+        "hr": 81,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 18,
+        "spo2": 96,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
     },
     {
-      "intervention": "typical-oxygen",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "rr",
-          "delta": -2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
-        }
-      ]
+      "id": "typical-haematuria",
+      "when": {
+        "phase": "haematuria"
+      },
+      "setVitals": {
+        "hr": 86,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 115,
+        "dbp": 72,
+        "rr": 17,
+        "spo2": 98,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
     }
   ],
+  "noise": 1,
+  "responses": [],
   "revealedBy": {},
   "minutesPerAction": 2
 }

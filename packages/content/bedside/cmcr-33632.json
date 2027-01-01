@@ -162,8 +162,10 @@
       ]
     },
     "iv-air-care": {
-      "act": "team",
-      "places": []
+      "act": "apply",
+      "places": [
+        "elbow-crease-right"
+      ]
     },
     "immunology-referral": {
       "act": "call",

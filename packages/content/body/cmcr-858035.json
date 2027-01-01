@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（2 项来自记录，4 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (2 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 2 项，基线即用这些数值；其余 4 项取该年龄、该状态的常用值，为合成数据。未处理时心率和呼吸频率上升、血氧饱和度下降；开始抗凝后逐步恢复。对血小板 58×10⁹/L、痰中带血的患者溶栓会引起出血：血压下降、心率上升。入院以后原记录没有生命体征的测量值，故后续阶段分别采用 30 岁女性接受治疗中和 3 个月后的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (2 of 6); the other 4 are the usual values for this age and state, and are synthetic. Untreated, her heart rate and breathing rise and her oxygen saturation falls; they settle once she is anticoagulated. Thrombolysis given to a woman with a platelet count of 58 × 10⁹/L and blood in her sputum bleeds her: the pressure falls and the pulse rises. The report records no vital sign after admission, so the usual resting values for a woman of 30 on treatment, and three months on, are set for the later phases. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -43,23 +43,20 @@
   },
   "trends": [
     {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.25,
       "startMinute": 2,
-      "max": 10,
+      "max": 25,
       "until": {
         "all": [
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "lmwh"
               },
               {
-                "intervened": "warfarin"
+                "intervened": "ufh"
               }
             ]
           },
@@ -74,25 +71,136 @@
           }
         ]
       },
-      "recoverPerMinute": 0.556
+      "recoverPerMinute": 0.6
+    },
+    {
+      "id": "typical-spo2-drift",
+      "vital": "spo2",
+      "perMinute": -0.05,
+      "startMinute": 2,
+      "min": -6,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "lmwh"
+              },
+              {
+                "intervened": "ufh"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.12
+    },
+    {
+      "id": "typical-rr-drift",
+      "vital": "rr",
+      "perMinute": 0.06,
+      "startMinute": 2,
+      "max": 6,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "lmwh"
+              },
+              {
+                "intervened": "ufh"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "systemic-lysis"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.15
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-workup",
+      "when": {
+        "phase": "workup"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 126,
+        "dbp": 78,
+        "rr": 17,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 118,
+        "dbp": 76,
+        "rr": 15,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "lmwh",
+      "intervention": "systemic-lysis",
       "sources": [
         "model"
       ],
       "effects": [
         {
           "vital": "sbp",
-          "delta": -9.0,
+          "delta": -35,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 30,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "spo2",
+          "delta": -4,
           "onsetMinutes": 8,
-          "rampMinutes": 22
+          "rampMinutes": 15
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "阿替普酶输注中途出现出血：心率上升、血压下降。此为教学约定——本病例没有记录溶栓治疗。",
+        "en": "Part-way through the alteplase she bleeds: her pulse rises and her blood pressure falls. A teaching convention — this case records no thrombolysis."
+      }
     }
   ],
   "revealedBy": {},

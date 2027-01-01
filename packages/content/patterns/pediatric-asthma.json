@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与该阶段相符的常规床旁处理，均为合成数据。",
-    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage, all synthetic."
+    "zh-CN": "该病例记录中可动手处理的内容很少：这里补入与该阶段相符的常规床旁处理，均为合成数据。在治疗和准备离院期间不提供常规留置针和抽血；只有在恶化阶段、记录中的升级治疗需要静脉通路时才出现。",
+    "en": "The record holds few things to do by hand: these are the ordinary bedside treatments that go with this stage, all synthetic. No routine cannula or bloods are offered while he is being treated and prepared for discharge; they appear only in the deterioration phase, where the record's own escalation needs a vein."
   },
   "sources": [
     {
@@ -32,9 +32,7 @@
     {
       "id": "typical-iv-line",
       "phases": [
-        "arrival",
-        "reassess",
-        "discharge"
+        "critical"
       ],
       "sources": [
         "pivc"
@@ -51,7 +49,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "Only where the record's own escalation needs a vein (IV magnesium in the deterioration phase); this child needs no routine cannula.",
       "hand": {
         "act": "cannula",
         "places": [
@@ -62,9 +60,7 @@
     {
       "id": "typical-bloods",
       "phases": [
-        "arrival",
-        "reassess",
-        "discharge"
+        "critical"
       ],
       "sources": [
         "draw"
@@ -85,7 +81,7 @@
         "zh-CN": "采血顺利，标本已送检验科。",
         "en": "The blood is drawn and sent to the laboratory."
       },
-      "safeBecause": "The case orders laboratory tests, so the blood has to be taken from somewhere.",
+      "safeBecause": "Only where the record's own escalation is under way; the case marks a blood gas and a full blood count low-value in a child without life-threatening features.",
       "hand": {
         "act": "sample",
         "places": [

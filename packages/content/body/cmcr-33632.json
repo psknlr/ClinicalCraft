@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。血氧饱和度完全不显示：原记录写明未测，故监护仪只显示其余各项。各项生命体征在常用范围内，原病例记录的处理均不改变这些数值；对强化病灶行穿刺活检会引起出血，脉搏加快、血压下降。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The oxygen saturation is not shown at all: the record says it was not measured, so the monitor carries every other vital sign and not that one. Every vital sign is in the usual range and nothing the record does moves them; a needle biopsy of the enhancing lesion makes him bleed, and the pulse climbs as the pressure falls. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
     "spo2": "reference",
-    "temp": "recorded"
+    "temp": "reference"
   },
   "baseline": {
     "hr": 88.0,
@@ -43,8 +41,73 @@
   "trends": [],
   "events": [],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "lung-biopsy",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 45.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "sbp",
+          "delta": -26.0,
+          "onsetMinutes": 3,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "dbp",
+          "delta": -16.0,
+          "onsetMinutes": 3,
+          "rampMinutes": 5,
+          "durationMinutes": 45
+        },
+        {
+          "vital": "rr",
+          "delta": 14.0,
+          "onsetMinutes": 2,
+          "rampMinutes": 4,
+          "durationMinutes": 45
+        }
+      ],
+      "says": {
+        "zh-CN": "他咯出血来，脉搏加快，血压下降。",
+        "en": "He coughs up blood; his pulse climbs and his blood pressure falls."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
-  "minutesPerAction": 2
+  "minutesPerAction": 2,
+  "monitor": {
+    "attachedWhen": {
+      "any": [
+        {
+          "phase": "admission"
+        },
+        {
+          "phase": "workup"
+        },
+        {
+          "phase": "confirmation"
+        },
+        {
+          "phase": "outcome"
+        }
+      ]
+    },
+    "measures": [
+      "hr",
+      "sbp",
+      "dbp",
+      "rr",
+      "temp"
+    ]
+  }
 }

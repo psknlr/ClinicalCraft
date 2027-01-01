@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（1 项来自记录，5 项来自同龄常用值）。未处理时脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (1 of 6; the rest are the usual values for this age). Untreated, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 1 项，基线即用这些数值；其余 5 项取该年龄、该状态的常用值，为合成数据。未处理时脉搏缓慢向异常方向变化，纠正贫血后逐步回落；快速大量输血则引起循环超负荷。术后与随访阶段取 12 岁男孩恢复顺利时的常用值（原报告称其“术后恢复好”，未记录术后观察数值）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (1 of 6); the other 5 are the usual values for this age and state, and are synthetic. Untreated, the pulse drifts slowly further from the usual range and comes back once the anaemia is corrected; a fast, large transfusion instead overloads him. After the operation and at the clinic review the numbers are the usual ones for a 12-year-old who, as the report says, recovered well, since no post-operative observations are recorded. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -31,6 +31,12 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "taco",
+      "title": "Wiersum-Osselton JC, Whitaker B, Grey S, et al. Revised international surveillance case definition of transfusion-associated circulatory overload. Lancet Haematol 2019;6:e350-e358",
+      "url": "https://doi.org/10.1016/S2352-3026(19)30080-8",
+      "kind": "clinical"
     }
   ],
   "fits": [
@@ -94,7 +100,40 @@
       "recoverPerMinute": 0.625
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-after-surgery",
+      "when": {
+        "phase": "after-surgery"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 110,
+        "dbp": 66,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 110,
+        "dbp": 68,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -111,6 +150,43 @@
           "rampMinutes": 12
         }
       ]
+    },
+    {
+      "intervention": "rapid-transfusion",
+      "sources": [
+        "taco",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": 10,
+          "onsetMinutes": 8,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "spo2",
+          "delta": -8,
+          "onsetMinutes": 8,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 20,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "sbp",
+          "delta": 15,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "zh-CN": "呼吸加快、血氧下降：快速大量输血引起循环超负荷。",
+        "en": "He breathes faster and his saturation falls: circulatory overload from a fast, large transfusion."
+      }
     }
   ],
   "revealedBy": {},

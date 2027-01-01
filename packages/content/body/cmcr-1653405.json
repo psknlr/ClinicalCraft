@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。在对她穿刺之前数值保持稳定：穿刺后脉搏略快、血压略降；再次穿刺这一出血的肿块则使血压明显下降。Kang 等报道 33 例此类穿刺中 3 例发生严重出血，故此处下降的幅度与全部变化的速率均为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing moves them until a needle is put into her: the core biopsy leaves her a little faster and a little lower, and a second pass into the bleeding tumour drops her pressure. Kang et al. found severe bleeding after 3 of 33 such biopsies, so the size of that fall is a teaching convention, not a measured course, as are the rates of every change here."
   },
   "sources": [
     {
@@ -20,18 +20,22 @@
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
+    },
+    {
+      "id": "kang",
+      "title": "Kang TW et al. Safety of percutaneous biopsy for hepatic angiosarcoma: results of a multicenter Korean survey. J Vasc Interv Radiol 2016;27:846-51 (severe bleeding after 3 of 33 biopsies)",
+      "url": "https://doi.org/10.1016/j.jvir.2016.01.148",
+      "kind": "clinical"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 88.0,
@@ -41,35 +45,7 @@
     "spo2": 97.0,
     "temp": 36.6
   },
-  "trends": [
-    {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10,
-      "until": {
-        "all": [
-          {
-            "intervened": "core-biopsy"
-          },
-          {
-            "not": {
-              "any": [
-                {
-                  "intervened": "core-biopsy"
-                },
-                {
-                  "intervened": "repeat-biopsy"
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "recoverPerMinute": 0.556
-    }
-  ],
+  "trends": [],
   "events": [],
   "noise": 1,
   "responses": [
@@ -81,17 +57,86 @@
       "effects": [
         {
           "vital": "sbp",
-          "delta": -7.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "delta": -8,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "dbp",
+          "delta": -6,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "hr",
+          "delta": 6,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "rr",
+          "delta": 1,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "spo2",
+          "delta": -1,
+          "onsetMinutes": 4,
+          "rampMinutes": 12
+        },
+        {
+          "vital": "temp",
+          "delta": 0.2,
+          "onsetMinutes": 20,
+          "rampMinutes": 30
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "穿刺后脉搏略快、血压略降：高出血风险操作后的常见变化。",
+        "en": "After the biopsy the pulse is a little faster and the pressure a little lower: the usual change after a high-bleeding-risk procedure."
+      }
+    },
+    {
+      "intervention": "repeat-biopsy",
+      "sources": [
+        "kang",
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -22,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 16,
+          "onsetMinutes": 6,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "zh-CN": "她面色变苍白、血压下降：第二次穿刺针道出血。",
+        "en": "She becomes pale and her blood pressure falls: bleeding from the second needle track."
+      }
     }
   ],
   "revealedBy": {},
   "monitor": {
     "attachedWhen": {
-      "intervened": "post-biopsy-obs"
+      "any": [
+        {
+          "intervened": "post-biopsy-obs"
+        },
+        {
+          "intervened": "core-biopsy"
+        },
+        {
+          "phase": "diagnosis"
+        }
+      ]
     },
     "spotChecks": [
       "hr",

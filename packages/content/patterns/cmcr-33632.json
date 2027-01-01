@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "12 岁男孩，STAT3 高 IgE 综合征合并右肺血管异常（类型未定）：右下胸血管杂音、高腭弓、乳牙滞留、关节过伸与轻度脊柱侧弯；未见遗传性出血性毛细血管扩张症的皮肤黏膜红点。原记录血氧饱和度未测，此处亦不补写。 并补充了一项常规查体。",
-    "en": "A 12-year-old boy with STAT3 hyper-IgE syndrome and an abnormal vessel in the right lung: a bruit low on the right, a high palate, a milk tooth that has stayed, loose joints and a slight curve of the spine, without the red spots of hereditary telangiectasia. His record says oxygen saturation was not measured, and none is made up here. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "12 岁男孩，STAT3 高 IgE 综合征合并右肺血管异常（类型未定）：右侧胸部血管杂音、乳牙滞留、关节过伸。脊柱侧弯、毛细血管扩张与面部特征均在原记录的“未知”之列，此处不补充。原记录血氧饱和度未测，此处亦不补写，监护仪也不显示该项。并补充了一项常规查体。",
+    "en": "A 12-year-old boy with STAT3 hyper-IgE syndrome and an abnormal vessel in the right lung: a bruit over the right side of the chest, a milk tooth that has stayed and loose joints. The record lists scoliosis, telangiectasia and the facial features among the things it does not state, so none of them is added here. His record says oxygen saturation was not measured, and none is made up here; the monitor does not carry one either. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -14,12 +14,6 @@
       "title": "Fleming S et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-8",
       "url": "https://doi.org/10.1016/S0140-6736(10)62226-X",
       "kind": "reference-range"
-    },
-    {
-      "id": "pavf",
-      "title": "Swanson KL et al. Pulmonary arteriovenous fistulas: Mayo Clinic experience, 1982-1997. Mayo Clin Proc 1999;74:671-80",
-      "url": "https://doi.org/10.4065/74.7.671",
-      "kind": "clinical"
     },
     {
       "id": "stat3",
@@ -34,21 +28,9 @@
       "kind": "clinical"
     },
     {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
-      "kind": "clinical"
-    },
-    {
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
-      "kind": "clinical"
-    },
-    {
-      "id": "fluid",
-      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
       "kind": "clinical"
     }
   ],
@@ -87,12 +69,12 @@
       "id": "typical-bruit",
       "system": "respiratory",
       "maneuver": {
-        "zh-CN": "听诊右肺底，嘱深吸气",
-        "en": "Listen at the base of the right lung as he breathes in deeply"
+        "zh-CN": "听诊右侧胸部，嘱深吸气",
+        "en": "Listen over the right side of the chest as he breathes in deeply"
       },
       "finding": {
-        "zh-CN": "右肺底闻及柔和的吹风样血管杂音，深吸气时增强。",
-        "en": "A soft blowing bruit at the base of the right lung, louder when he breathes in deeply."
+        "zh-CN": "右侧胸部可闻及柔和的吹风样血管杂音，深吸气时稍增强；据此不能判断由哪些血管供血。",
+        "en": "A soft blowing bruit over the right side of the chest, a little louder when he breathes in deeply. It does not say which vessels feed it."
       },
       "abnormal": true,
       "phases": [
@@ -103,9 +85,7 @@
       "fits": [
         "ct"
       ],
-      "sources": [
-        "pavf"
-      ],
+      "sources": [],
       "hand": {
         "tool": "listen",
         "places": [
@@ -183,8 +163,8 @@
         "en": "Look into the mouth and throat with a torch"
       },
       "finding": {
-        "zh-CN": "腭弓高；一枚乳牙仍在，后方恒牙已萌出。无出血点。",
-        "en": "The palate is high-arched, and one milk tooth is still in place with the adult tooth behind it. No bleeding point."
+        "zh-CN": "一枚乳牙仍在，后方恒牙已萌出。无出血点。",
+        "en": "One milk tooth is still in place with the adult tooth behind it. No bleeding point."
       },
       "abnormal": true,
       "phases": [
@@ -195,41 +175,10 @@
       "fits": [
         "teeth"
       ],
-      "sources": [
-        "stat3"
-      ],
+      "sources": [],
       "hand": {
         "tool": "torch",
         "places": [
-          "mouth"
-        ]
-      }
-    },
-    {
-      "id": "typical-telangiectasia",
-      "system": "skin",
-      "maneuver": {
-        "zh-CN": "看鼻部、口唇与舌部有无小红点",
-        "en": "Look at the nose, lips and tongue for red spots"
-      },
-      "finding": {
-        "zh-CN": "鼻部、口唇与舌部未见毛细血管扩张所致的小红点。",
-        "en": "No small red vessel spots on the nose, lips or tongue."
-      },
-      "abnormal": false,
-      "phases": [
-        "admission",
-        "workup",
-        "confirmation"
-      ],
-      "fits": [],
-      "sources": [
-        "pavf"
-      ],
-      "hand": {
-        "tool": "look",
-        "places": [
-          "nose",
           "mouth"
         ]
       }
@@ -278,7 +227,6 @@
       },
       "abnormal": true,
       "phases": [
-        "admission",
         "workup",
         "confirmation"
       ],
@@ -293,35 +241,6 @@
           "hand-right",
           "elbow-left",
           "elbow-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-spine",
-      "system": "musculoskeletal",
-      "maneuver": {
-        "zh-CN": "手伸到背后，自上而下按压脊柱",
-        "en": "Slide a hand under the back and press down the spine"
-      },
-      "finding": {
-        "zh-CN": "胸段脊柱轻度向右侧弯，无压痛。",
-        "en": "The upper spine curves slightly to the right; it is not tender."
-      },
-      "abnormal": true,
-      "phases": [
-        "admission",
-        "workup",
-        "confirmation"
-      ],
-      "fits": [],
-      "sources": [
-        "stat3"
-      ],
-      "hand": {
-        "tool": "feel",
-        "places": [
-          "flank-left",
-          "flank-right"
         ]
       }
     },
@@ -434,10 +353,6 @@
   "states": [],
   "inWords": [
     {
-      "id": "typical-spine",
-      "why": "The curve is under the gown and told."
-    },
-    {
       "id": "typical-joints",
       "why": "How far the joints bend is told; the hand only moves them."
     }
@@ -474,67 +389,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "workup",
-        "confirmation"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
-        ]
-      }
-    },
-    {
-      "id": "typical-fluids",
-      "phases": [
-        "admission",
-        "workup",
-        "confirmation"
-      ],
-      "sources": [
-        "fluid"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "fluid",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "静脉输注晶体液",
-        "en": "Run intravenous crystalloid"
-      },
-      "response": {
-        "zh-CN": "开始静脉补液。",
-        "en": "The fluid is running."
-      },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
-      "hand": {
-        "act": "infuse",
-        "places": [
-          "forearm-right"
         ]
       }
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按新生儿常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
+    "en": "The report records few examinations. 8 of the ordinary newborn bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -74,12 +74,12 @@
       "id": "typical-pulses",
       "system": "cardiovascular",
       "maneuver": {
-        "zh-CN": "同时触摸双侧桡动脉",
-        "en": "Feel both wrist pulses together"
+        "zh-CN": "同时触摸双侧肱动脉和股动脉",
+        "en": "Feel the brachial and femoral pulses on both sides"
       },
       "finding": {
-        "zh-CN": "双侧桡动脉搏动对称、同步，节律整齐。",
-        "en": "The two wrist pulses are equal, in time with each other and regular."
+        "zh-CN": "双侧肱动脉和股动脉搏动均易触及，强弱一致。",
+        "en": "The brachial and femoral pulses are easily felt and equal on both sides."
       },
       "abnormal": false,
       "phases": [
@@ -92,21 +92,23 @@
       "hand": {
         "tool": "feel",
         "places": [
-          "wrist-left",
-          "wrist-right"
+          "elbow-crease-left",
+          "elbow-crease-right",
+          "groin-left",
+          "groin-right"
         ]
       }
     },
     {
-      "id": "typical-veins",
-      "system": "cardiovascular",
+      "id": "typical-fontanelle",
+      "system": "neurological",
       "maneuver": {
-        "zh-CN": "半卧位观察颈静脉",
-        "en": "Look at the neck veins with the head raised"
+        "zh-CN": "安静状态下触摸前囟",
+        "en": "Feel the anterior fontanelle with the baby settled"
       },
       "finding": {
-        "zh-CN": "颈静脉不充盈。",
-        "en": "The neck veins are not raised."
+        "zh-CN": "前囟平软，不隆起也不凹陷。",
+        "en": "The anterior fontanelle is soft and flat, neither bulging nor sunken."
       },
       "abnormal": false,
       "phases": [
@@ -117,10 +119,9 @@
         "clinicalmethods"
       ],
       "hand": {
-        "tool": "look",
+        "tool": "feel",
         "places": [
-          "neck-vein-left",
-          "neck-vein-right"
+          "scalp"
         ]
       }
     },

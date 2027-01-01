@@ -4,7 +4,22 @@
   "caseVersion": "1.1.0",
   "raise": 25,
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.4,
+      "from": [
+        "general"
+      ]
+    },
+    {
+      "what": "lying-still",
+      "amount": 0.5,
+      "from": [
+        "general"
+      ]
+    }
+  ],
   "exam": {
     "general": {
       "tool": "speak",
@@ -37,10 +52,12 @@
   },
   "treat": {
     "monitor-defib": {
-      "act": "shock",
+      "act": "monitor",
       "places": [
         "shoulder-right",
-        "chest-side-left"
+        "shoulder-left",
+        "chest-side-left",
+        "fingertip-left"
       ]
     },
     "iv-access": {

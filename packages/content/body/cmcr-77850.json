@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。发作间期各项生命体征均在常用范围内。收入监护病床后，调阅其心律记录时，监护仪上出现原文所述的一次发作且不能自行终止，只有电除颤能终止它。其后及随访时取该年龄女性重新服用 β 受体阻滞剂后的常用静息值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Between the attacks every vital sign is in the usual range. On the monitored bed, once her recorded rhythm strip is read, one of the runs the report describes plays out on the monitor and does not stop by itself: only the shock ends it. Afterwards, and at the follow-up, the values are the usual resting ones for a woman of this age on a restarted beta-blocker. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -42,11 +40,95 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-torsade-run",
+      "when": {
+        "all": [
+          {
+            "phase": "monitored"
+          },
+          {
+            "read": "rhythm",
+            "phase": "monitored"
+          }
+        ]
+      },
+      "setVitals": {
+        "rhythm": "ventricular-tachycardia",
+        "hr": 210,
+        "sbp": 50,
+        "dbp": 30
+      },
+      "absolute": true,
+      "setFlags": [],
+      "message": {
+        "zh-CN": "监护仪：多形性室速持续不止——她已瘫软，腕部摸不到脉搏。",
+        "en": "Monitor: a polymorphic run that is not stopping - she has slumped back and there is no pulse at the wrist."
+      },
+      "speaker": "monitor",
+      "severity": "critical"
+    },
+    {
+      "id": "typical-torsade-ends",
+      "when": {
+        "intervened": "defibrillation"
+      },
+      "setVitals": {
+        "rhythm": "sinus",
+        "hr": 80,
+        "sbp": 112,
+        "dbp": 68
+      },
+      "absolute": true,
+      "setFlags": [],
+      "message": {
+        "zh-CN": "监护仪：电击后恢复窦性心律，她正在转醒。",
+        "en": "Monitor: sinus rhythm after the shock; she is rousing."
+      },
+      "speaker": "monitor",
+      "severity": "info"
+    },
+    {
+      "id": "typical-recovery",
+      "when": {
+        "phase": "recovery"
+      },
+      "setVitals": {
+        "rhythm": "sinus",
+        "hr": 62,
+        "sbp": 108,
+        "dbp": 66,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "rhythm": "sinus",
+        "hr": 64,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "monitor": {
     "attachedWhen": {
       "intervened": "monitor-defib"

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "68 岁男性，前降支近段次全闭塞所致前壁心梗：出汗、面色苍白、第四心音，尚无心衰与休克；两臂血压相同，不支持主动脉夹层。 并补充了一项常规查体。",
-    "en": "A 68-year-old man with an anterior infarct from a nearly blocked left anterior descending artery: sweating, pale, with a fourth heart sound, but not in heart failure or shock. Equal pressures in both arms speak against a torn aorta. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "68 岁男性，前降支近段次全闭塞所致前壁心梗：出汗、面色苍白、第四心音，尚无心衰与休克；两臂血压相同，不支持主动脉夹层。胸痛反复的数小时内另列一次复测生命体征；置入支架 1 周后心脏与双肺底听诊均无异常。并补充了一项常规查体。",
+    "en": "A 68-year-old man with an anterior infarct from a nearly blocked left anterior descending artery: sweating, pale, with a fourth heart sound, but not in heart failure or shock. Equal pressures in both arms speak against a torn aorta. A second set of observations is added for the hours in which the pain keeps returning, and a week after the stent the heart and lung bases are quiet. One or two of the ordinary bedside survey are added as well."
   },
   "sources": [
     {
@@ -32,12 +32,6 @@
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
-      "kind": "clinical"
-    },
-    {
-      "id": "fluid",
-      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
       "kind": "clinical"
     }
   ],
@@ -84,7 +78,34 @@
       },
       "abnormal": false,
       "phases": [
-        "arrival",
+        "arrival"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-vitals-course",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "复测生命体征",
+        "en": "Repeat the vital signs"
+      },
+      "finding": {
+        "zh-CN": "体温 36.7 ℃，脉搏 98 次/分，呼吸 22 次/分，血压 130/80 mmHg，血氧饱和度 95%（未吸氧）。",
+        "en": "Temperature 36.7 °C, pulse 98/min, respiratory rate 22/min, blood pressure 130/80 mmHg, SpO₂ 95 % on air."
+      },
+      "abnormal": false,
+      "phases": [
         "course"
       ],
       "fits": [],
@@ -113,8 +134,7 @@
       },
       "abnormal": false,
       "phases": [
-        "arrival",
-        "course"
+        "arrival"
       ],
       "fits": [],
       "sources": [
@@ -413,6 +433,66 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-heart-week",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "听诊心脏各瓣膜区",
+        "en": "Listen to the heart at each valve area"
+      },
+      "finding": {
+        "zh-CN": "心律齐，第二心音分裂较宽，未闻及新发杂音及心包摩擦音。",
+        "en": "Regular rhythm, a widely split second sound, no new murmur and no rub."
+      },
+      "abnormal": false,
+      "phases": [
+        "cath-week"
+      ],
+      "fits": [
+        "ecg"
+      ],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "apex"
+        ],
+        "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-lungs-week",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺底",
+        "en": "Listen to both lung bases"
+      },
+      "finding": {
+        "zh-CN": "双肺底呼吸音清、对称，未闻及啰音。",
+        "en": "Breath sounds are clear and equal at both bases, with no crackles."
+      },
+      "abnormal": false,
+      "phases": [
+        "cath-week"
+      ],
+      "fits": [],
+      "sources": [
+        "mi"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "breath"
+      }
     }
   ],
   "signs": [],
@@ -472,36 +552,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-fluids",
-      "phases": [
-        "arrival",
-        "course",
-        "cath-week"
-      ],
-      "sources": [
-        "fluid"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "fluid",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "静脉输注晶体液",
-        "en": "Run intravenous crystalloid"
-      },
-      "response": {
-        "zh-CN": "开始静脉补液。",
-        "en": "The fluid is running."
-      },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
-      "hand": {
-        "act": "infuse",
-        "places": [
-          "forearm-right"
         ]
       }
     }

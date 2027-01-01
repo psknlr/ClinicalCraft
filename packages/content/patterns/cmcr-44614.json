@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。 并补充了一项常规查体。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，只涉及原记录未提及的系统；除睑结膜苍白和大腿、胫骨压痛（依据原记录的贫血貌、贫血和腿痛）外均为正常所见。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase. All are normal findings except the pale conjunctivae and the tender thighs and shins, which follow the pallor, the anaemia and the leg pain the record states. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -56,14 +56,17 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "睑结膜苍白；巩膜无黄染。",
+        "en": "The conjunctivae are pale; the sclerae are not yellow."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "general-look",
+        "fbc"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -238,6 +241,39 @@
           "apex"
         ],
         "sound": "heart"
+      }
+    },
+    {
+      "id": "typical-leg-tenderness",
+      "system": "musculoskeletal",
+      "maneuver": {
+        "zh-CN": "轻压双侧大腿与胫骨",
+        "en": "Press gently over both thighs and shins"
+      },
+      "finding": {
+        "zh-CN": "按压双侧大腿和胫骨时她皱眉喊疼；局部皮肤不红不热，关节无肿胀。",
+        "en": "She winces when the thighs and shins are pressed; the skin over them is not red or hot and the joints are not swollen."
+      },
+      "abnormal": true,
+      "phases": [
+        "admission"
+      ],
+      "fits": [
+        "leg-pain",
+        "gait"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "thigh-left",
+          "thigh-right",
+          "shin-left",
+          "shin-right"
+        ],
+        "response": "wince"
       }
     }
   ],

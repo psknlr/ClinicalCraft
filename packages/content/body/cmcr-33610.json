@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项生命体征在常用范围内，本病例中无变化；但若在评估气道与循环之前给予镇静或施行手术，模型会按本病例自身的风险说明出现气道梗阻与循环衰竭。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range and nothing in this case moves it, except that sedation or an operation before the airway and the circulation have been assessed brings on the airway obstruction and circulatory collapse the case's own harm text describes. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 82.0,
@@ -41,11 +39,49 @@
     "temp": 36.6
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-collapse",
+      "when": {
+        "all": [
+          {
+            "decided": "source-search"
+          },
+          {
+            "any": [
+              {
+                "intervened": "sedation"
+              },
+              {
+                "intervened": "resection"
+              }
+            ]
+          },
+          {
+            "not": {
+              "intervened": "airway-assessment"
+            }
+          }
+        ]
+      },
+      "setVitals": {
+        "hr": 135,
+        "sbp": 72,
+        "dbp": 40,
+        "rr": 8,
+        "spo2": 80
+      },
+      "absolute": true,
+      "severity": "critical",
+      "message": {
+        "zh-CN": "护士：“他的血氧在往下掉，气道不通畅，马上请麻醉科到场！”",
+        "en": "Nurse: \"His saturation is dropping and his breathing is obstructed — we need anaesthesia here now.\""
+      }
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 55,

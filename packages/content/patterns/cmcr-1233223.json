@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作 EDSS 2，按典型表现写为左侧视神经功能受损与轻度长束体征（锥体束征及足趾振动觉减退）。原记录只给出评分，未写明体征。 并补充了一项常规查体。",
-    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are a left optic nerve deficit and mild long-tract signs. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "26 岁男性，复发缓解型多发性硬化。首诊神经系统检查无异常（EDSS 0），逐项为正常；第二次发作原记录仅有 EDSS 2 分，按典型表现写为轻度、双侧对称的体征（膝反射活跃、足趾振动觉减退）。原记录未说明受累眼别、耳别和侧别，故不作设定。另补充若干项常规查体。",
+    "en": "A 26-year-old man with relapsing-remitting multiple sclerosis. At the first visit his neurological examination is recorded as normal (EDSS 0) and is set out sign by sign. At the second episode only the score, EDSS 2, is recorded; the typical signs written for it are mild and the same on both sides (brisk knee reflexes, weaker vibration at the toes). Which eye, ear or side was affected is not recorded, so none is made up. Ordinary items of the bedside survey are added as well."
   },
   "sources": [
     {
@@ -25,12 +25,6 @@
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
-      "kind": "clinical"
-    },
-    {
-      "id": "fluid",
-      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
       "kind": "clinical"
     },
     {
@@ -115,6 +109,33 @@
           "ear-left",
           "ear-right"
         ]
+      }
+    },
+    {
+      "id": "typical-eyemove",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "嘱患者双眼跟随手指移动",
+        "en": "Ask him to follow your finger with his eyes"
+      },
+      "finding": {
+        "zh-CN": "双眼各方向运动充分、协调，无复视，无眼球震颤。",
+        "en": "The eyes move fully and together in every direction; no double vision and no nystagmus."
+      },
+      "abnormal": false,
+      "phases": [
+        "first-visit"
+      ],
+      "fits": [
+        "neuro-exam"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "follow-finger"
       }
     },
     {
@@ -321,36 +342,6 @@
       }
     },
     {
-      "id": "typical-pupils-2",
-      "system": "heent",
-      "maneuver": {
-        "zh-CN": "用手电交替照射双眼",
-        "en": "Swing the torch from one eye to the other"
-      },
-      "finding": {
-        "zh-CN": "双侧瞳孔等大；光从右眼移到左眼时，两侧瞳孔反而略散大（左侧相对性瞳孔传入障碍）。",
-        "en": "The pupils are equal, but when the light swings from the right eye to the left, both widen a little (a left relative afferent defect)."
-      },
-      "abnormal": true,
-      "phases": [
-        "second-episode"
-      ],
-      "fits": [
-        "presenting-2"
-      ],
-      "sources": [
-        "ms"
-      ],
-      "hand": {
-        "tool": "torch",
-        "places": [
-          "eye-left",
-          "eye-right"
-        ],
-        "response": "pupils-react"
-      }
-    },
-    {
       "id": "typical-fundi-2",
       "system": "heent",
       "maneuver": {
@@ -438,14 +429,14 @@
       "id": "typical-plantar-2",
       "system": "neurological",
       "maneuver": {
-        "zh-CN": "划足底，查右侧跖反射",
-        "en": "Stroke the right sole: plantar response"
+        "zh-CN": "划足底，查跖反射",
+        "en": "Stroke the soles: plantar responses"
       },
       "finding": {
-        "zh-CN": "右侧拇趾背伸。",
-        "en": "The right big toe turns up."
+        "zh-CN": "双侧足趾向下屈曲。",
+        "en": "The toes turn down on both sides."
       },
-      "abnormal": true,
+      "abnormal": false,
       "phases": [
         "second-episode"
       ],
@@ -458,9 +449,10 @@
       "hand": {
         "tool": "feel",
         "places": [
+          "sole-left",
           "sole-right"
         ],
-        "response": "plantar-up"
+        "response": "plantar-down"
       }
     },
     {
@@ -554,10 +546,6 @@
   "states": [],
   "inWords": [
     {
-      "id": "typical-pupils-2",
-      "why": "A widening this slight is told; the drawn pupils only answer the light."
-    },
-    {
       "id": "typical-fundi",
       "why": "The back of the eye is not drawn; the finding is told."
     }
@@ -566,7 +554,6 @@
     {
       "id": "typical-iv-line",
       "phases": [
-        "first-visit",
         "second-episode",
         "third-episode"
       ],
@@ -585,7 +572,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "He is seen as an outpatient; a cannula is put in only if the relapse course has to be given intravenously.",
       "hand": {
         "act": "cannula",
         "places": [
@@ -624,36 +611,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-fluids",
-      "phases": [
-        "first-visit",
-        "second-episode",
-        "third-episode"
-      ],
-      "sources": [
-        "fluid"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "fluid",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "静脉输注晶体液",
-        "en": "Run intravenous crystalloid"
-      },
-      "response": {
-        "zh-CN": "开始静脉补液。",
-        "en": "The fluid is running."
-      },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
-      "hand": {
-        "act": "infuse",
-        "places": [
-          "forearm-right"
         ]
       }
     }

@@ -5966,7 +5966,22 @@
       },
       "requires": [],
       "risk": "low",
-      "effects": [],
+      "effects": [
+        {
+          "vital": "pain",
+          "delta": 2,
+          "onsetMinutes": 5,
+          "rampMinutes": 10,
+          "durationMinutes": 60
+        },
+        {
+          "vital": "hr",
+          "delta": 8,
+          "onsetMinutes": 5,
+          "rampMinutes": 10,
+          "durationMinutes": 60
+        }
+      ],
       "setFlags": [
         "laxative-given"
       ],
@@ -5978,8 +5993,8 @@
         "en": "Laxatives or enemas in an undiagnosed acute abdomen with localised peritonism raise intraluminal pressure, may precipitate perforation of an inflamed segment and break the fast — and there is no evidence of constipation."
       },
       "response": {
-        "zh-CN": "护士核对医嘱时提出疑问：“他是右下腹压痛，要通便吗？”",
-        "en": "The nurse queries the order: 'He's tender in the right iliac fossa — are we sure about a laxative?'"
+        "zh-CN": "护士核对医嘱时提出疑问：“他是右下腹压痛，要通便吗？”给药后他腹部绞痛加重、蜷得更紧，比之前更疼。",
+        "en": "The nurse queries the order: 'He's tender in the right iliac fossa — are we sure about a laxative?' Given anyway, he cramps, curls up tighter and the pain is worse than before."
       }
     },
     {

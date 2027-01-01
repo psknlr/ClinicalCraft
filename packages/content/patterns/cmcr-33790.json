@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 11 项，只涉及原记录未提及的系统。多数为正常所见；其中几项依据原记录推断：房颤 5 年相应的心律绝对不齐、下壁合并右室梗死相应的颈静脉怒张，以及第 3 天心力衰竭相应的颈静脉轻度充盈和双肺底细湿啰音。",
+    "en": "The report records few examinations. 11 of the ordinary bedside survey are added here, only for systems the report says nothing about in that phase. Most are normal findings; a few follow what the record itself holds — the irregularly irregular pulse of five years of atrial fibrillation, the raised neck veins that go with an inferior infarction reaching the right ventricle, and on day 3 the mild venous filling and basal crackles of the recorded heart failure."
   },
   "sources": [
     {
@@ -16,9 +16,9 @@
       "kind": "clinical"
     },
     {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
+      "id": "goldstein",
+      "title": "Goldstein JA. Acute right ventricular infarction. Cardiol Clin 2012;30:219-232",
+      "url": "https://doi.org/10.1016/j.ccl.2012.03.002",
       "kind": "clinical"
     },
     {
@@ -170,16 +170,21 @@
         "en": "Look at the neck veins with the head raised"
       },
       "finding": {
-        "zh-CN": "颈静脉不充盈。",
-        "en": "The neck veins are not raised."
+        "zh-CN": "半卧位可见颈静脉怒张。",
+        "en": "The neck veins are distended with the head raised."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "ed"
       ],
-      "fits": [],
+      "fits": [
+        "vitals",
+        "right-chest-leads",
+        "lungs"
+      ],
       "sources": [
-        "clinicalmethods"
+        "clinicalmethods",
+        "goldstein"
       ],
       "hand": {
         "tool": "look",
@@ -197,14 +202,16 @@
         "en": "Listen to the heart at each valve area"
       },
       "finding": {
-        "zh-CN": "心律齐，心音清楚，无杂音及额外心音。",
-        "en": "Regular rhythm and clear heart sounds, with no murmur or added sound."
+        "zh-CN": "心律绝对不齐，心音强弱不等，未闻及杂音及额外心音。",
+        "en": "The rhythm is irregularly irregular and the heart sounds vary in intensity; no murmur or added sound."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "ed"
       ],
-      "fits": [],
+      "fits": [
+        "pmh"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -216,7 +223,7 @@
           "tricuspid",
           "apex"
         ],
-        "sound": "heart"
+        "sound": "heart-irregular"
       }
     },
     {
@@ -275,10 +282,85 @@
           "lower-belly-right"
         ]
       }
+    },
+    {
+      "id": "typical-veins-day3",
+      "system": "cardiovascular",
+      "maneuver": {
+        "zh-CN": "半卧位观察颈静脉",
+        "en": "Look at the neck veins with the head raised"
+      },
+      "finding": {
+        "zh-CN": "颈静脉轻度充盈。",
+        "en": "The neck veins are mildly distended."
+      },
+      "abnormal": true,
+      "phases": [
+        "day3"
+      ],
+      "fits": [
+        "status-day3",
+        "natriuretic-peptide"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-lungs-day3",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "听诊双肺底",
+        "en": "Listen to both lung bases"
+      },
+      "finding": {
+        "zh-CN": "双肺底可闻及细湿啰音。",
+        "en": "Fine crackles at both lung bases."
+      },
+      "abnormal": true,
+      "phases": [
+        "day3"
+      ],
+      "fits": [
+        "status-day3"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "crackles"
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "breathless",
+      "amount": 0.35,
+      "from": [
+        "typical-lungs-day3"
+      ]
+    },
+    {
+      "what": "neck-veins-full",
+      "amount": 0.6,
+      "from": [
+        "typical-veins"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {
@@ -312,37 +394,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-oxygen",
-      "phases": [
-        "ed",
-        "cath-lab",
-        "post-aspiration"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
         ]
       }
     }

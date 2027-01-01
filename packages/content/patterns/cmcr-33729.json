@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少，且没有记录任何生命体征。此处按常规床旁体格检查补充 8 项：多数为原记录未提及系统的正常所见；生命体征为合成数据，按原记录的心衰表现（端坐呼吸、颈静脉充盈、双肺底湿啰音、重度主动脉瓣反流）设定，不代表休克；检查回报和治疗阶段的苍白与颈静脉充盈沿用原记录的体征。异常之处以原记录为准。",
+    "en": "The report records few examinations and no vital signs at all. 8 of the ordinary bedside survey are added here: most are normal findings for systems the report says nothing about in that phase; the vital signs are synthetic, set to fit the heart failure the record describes (orthopnoea, distended neck veins, basal crackles, severe aortic regurgitation) and do not show shock; and the pallor and full neck veins of the later phases are the record's own signs, still there. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -16,16 +16,15 @@
       "kind": "clinical"
     },
     {
-      "id": "synthea",
-      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
-      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
-      "kind": "synthetic-data",
-      "licence": "Apache-2.0"
-    },
-    {
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
+    },
+    {
+      "id": "acute-ar",
+      "title": "Chasapi A et al. Clinical and echocardiographic predictors of decompensation in acute severe aortic regurgitation due to infective endocarditis. Echocardiography 2021 (PubMed)",
+      "url": "https://doi.org/10.1111/echo.15028",
       "kind": "clinical"
     }
   ],
@@ -38,17 +37,21 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 37.2 ℃，脉搏 102 次/分，呼吸 26 次/分，血压 118/50 mmHg，血氧饱和度 93%（未吸氧）。",
+        "en": "Temperature 37.2 °C, pulse 102/min, respiratory rate 26/min, blood pressure 118/50 mmHg, SpO₂ 93 % on air."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "admission"
       ],
-      "fits": [],
+      "fits": [
+        "breathless-now",
+        "neck-veins",
+        "lungs",
+        "tte"
+      ],
       "sources": [
-        "clinicalmethods",
-        "synthea"
+        "acute-ar"
       ],
       "hand": {
         "tool": "vitals",
@@ -197,10 +200,82 @@
         ],
         "sound": "bowel"
       }
+    },
+    {
+      "id": "typical-colour-later",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "再看皮肤、口唇和睑结膜的颜色",
+        "en": "Look again at the colour of her skin, lips and inner eyelids"
+      },
+      "finding": {
+        "zh-CN": "皮肤、黏膜仍苍白。",
+        "en": "Her skin and mucous membranes are still pale."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup",
+        "course"
+      ],
+      "fits": [
+        "pallor"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "torch",
+        "places": [
+          "face",
+          "mouth",
+          "eye-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-veins-later",
+      "system": "neck",
+      "maneuver": {
+        "zh-CN": "再看颈静脉",
+        "en": "Look at the neck veins again"
+      },
+      "finding": {
+        "zh-CN": "靠坐时颈静脉仍充盈。",
+        "en": "The neck veins are still full with her propped up."
+      },
+      "abnormal": true,
+      "phases": [
+        "workup"
+      ],
+      "fits": [
+        "neck-veins",
+        "tte"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "neck-vein-left",
+          "neck-vein-right"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.6,
+      "from": [
+        "typical-colour-later"
+      ]
+    },
+    {
+      "what": "neck-veins-full",
+      "amount": 0.8,
+      "from": [
+        "typical-veins-later"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {

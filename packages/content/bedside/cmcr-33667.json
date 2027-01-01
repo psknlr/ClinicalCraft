@@ -4,7 +4,15 @@
   "caseVersion": "1.1.0",
   "raise": 15,
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pupil-right-large",
+      "amount": 0.25,
+      "from": [
+        "pupils"
+      ]
+    }
+  ],
   "exam": {
     "visual-behaviour": {
       "tool": "torch",

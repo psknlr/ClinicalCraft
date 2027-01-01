@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时血压、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the blood pressure, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。未处理时血压、体温缓慢向异常方向变化；给予原记录的治疗（全身糖皮质激素）后逐步回落，单纯建立静脉通路或外用药不能扭转病情。再次使用布洛芬后体温、心率上升，血压下降。第 5 天、第 25 天和随访阶段的数值按该阶段设定：第 5 天按原记录“热已退”设为不发热，第 25 天再次发热，随访时为恢复后的数值；原报告均未记录具体读数。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. Untreated, the blood pressure and the temperature drift slowly further from the usual range, and come back once the recorded treatment — a systemic corticosteroid — is given; a cannula or an emollient does not turn the illness round. Re-exposure to ibuprofen drives the temperature and pulse up and the pressure down. The numbers for day 5, day 25 and the follow-up visit are set to that phase: afebrile on day 5, as the record says the fever has subsided, febrile again on day 25, and a recovered young woman's at follow-up; the report gives no reading for any of them. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -53,12 +53,6 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "topical-steroid-emollient"
-              },
-              {
                 "intervened": "systemic-corticosteroid"
               },
               {
@@ -90,12 +84,6 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "topical-steroid-emollient"
-              },
-              {
                 "intervened": "systemic-corticosteroid"
               },
               {
@@ -117,28 +105,87 @@
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-day5",
+      "when": {
+        "phase": "day5"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 102,
+        "dbp": 60,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.9
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-day25",
+      "when": {
+        "phase": "day25"
+      },
+      "setVitals": {
+        "hr": 96,
+        "sbp": 106,
+        "dbp": 64,
+        "rr": 18,
+        "spo2": 98,
+        "temp": 38.6
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 76,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 14,
+        "spo2": 99,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "topical-steroid-emollient",
+      "intervention": "oral-ibuprofen",
       "sources": [
         "model"
       ],
       "effects": [
         {
-          "vital": "sbp",
-          "delta": 8.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "vital": "temp",
+          "delta": 1.2,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
         },
         {
-          "vital": "temp",
-          "delta": -0.9,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
+          "vital": "hr",
+          "delta": 22,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
+        },
+        {
+          "vital": "sbp",
+          "delta": -14,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
         }
-      ]
+      ],
+      "says": {
+        "zh-CN": "再次用药后病情反复：体温、心率上升，血压下降。",
+        "en": "The reaction flares on re-exposure: the temperature and pulse climb and the pressure falls."
+      }
     }
   ],
   "revealedBy": {},

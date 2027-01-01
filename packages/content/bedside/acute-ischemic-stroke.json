@@ -286,6 +286,18 @@
     {
       "id": "fundoscopy",
       "why": "No picture of the fundus is made up; the finding is told."
+    },
+    {
+      "id": "tone-reflexes",
+      "why": "The plantar responses cannot be shown beside the tendon jerks; the finding tells them."
+    },
+    {
+      "id": "visual-fields",
+      "why": "A quadrant field defect cannot be drawn on the patient; the finding tells it."
+    },
+    {
+      "id": "airway",
+      "why": "The drooling from the right corner of the mouth has no sign of its own; the finding tells it."
     }
   ]
 }

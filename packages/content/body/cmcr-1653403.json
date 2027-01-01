@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。各项基线数值均在常用范围内，原文未记录可改变这些数值的情况。各后续阶段按该时段的常用值设定：顺利的剖宫产术中、术后第0–1天、产后第7天恢复良好时，均取29岁健康女性的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every baseline value is in the usual range, and the report records nothing that moves it. Each later phase is set to the usual values for a healthy 29-year-old at that point: during an uncomplicated caesarean, on day 0-1 after it, and a week later, recovered. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -17,27 +17,19 @@
       "licence": "Apache-2.0"
     },
     {
-      "id": "fluid",
-      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
-      "kind": "clinical"
-    },
-    {
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 86.0,
@@ -48,25 +40,61 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
-  "noise": 1,
-  "responses": [
+  "events": [
     {
-      "intervention": "typical-fluids",
-      "sources": [
-        "fluid",
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "hr",
-          "delta": -6.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
-        }
-      ]
+      "id": "typical-delivery",
+      "when": {
+        "phase": "delivery"
+      },
+      "setVitals": {
+        "hr": 92,
+        "sbp": 110,
+        "dbp": 66,
+        "rr": 14,
+        "spo2": 99,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-postnatal",
+      "when": {
+        "phase": "postnatal"
+      },
+      "setVitals": {
+        "hr": 84,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 37.0
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 76,
+        "sbp": 115,
+        "dbp": 72,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
     }
   ],
+  "noise": 1,
+  "responses": [],
   "revealedBy": {},
   "minutesPerAction": 2
 }

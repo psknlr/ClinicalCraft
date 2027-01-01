@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；其中 5 项在检查阶段和复发阶段（仍为同一次住院）可以复查。异常之处以原记录为准。",
+    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase; five of them can be repeated through the workup and the relapse, when she is the same inpatient. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -73,7 +73,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "relapse"
       ],
       "fits": [],
       "sources": [
@@ -102,7 +104,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "relapse"
       ],
       "fits": [],
       "sources": [
@@ -155,7 +159,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "relapse"
       ],
       "fits": [],
       "sources": [
@@ -182,7 +188,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "relapse"
       ],
       "fits": [],
       "sources": [
@@ -264,7 +272,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup",
+        "relapse"
       ],
       "fits": [],
       "sources": [
@@ -360,24 +370,26 @@
       "sources": [
         "bts"
       ],
-      "fits": [],
+      "fits": [
+        "breathlessness"
+      ],
       "risk": "low",
       "kind": "oxygen",
       "scope": "nursing",
-      "device": "simple-mask",
+      "device": "nasal-cannula",
       "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
+        "zh-CN": "先测血氧饱和度，低于目标范围时才给氧",
+        "en": "Measure the oxygen saturation, and give oxygen only if it is below target"
       },
       "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
+        "zh-CN": "已测血氧饱和度。只有低于 94% 时才经鼻导管吸氧，并滴定到 94%–98%。",
+        "en": "Her saturation is measured. Oxygen goes on by nasal cannula only if it is below 94 %, titrated to 94-98 %."
       },
-      "safeBecause": "The record describes breathlessness or laboured breathing.",
+      "safeBecause": "BTS 2017 prescribes oxygen to a target saturation range for hypoxaemia, not for breathlessness; this case records no saturation, so it is measured before anything is given.",
       "hand": {
-        "act": "mask",
+        "act": "cannula-nose",
         "places": [
-          "mouth"
+          "nose"
         ]
       }
     }

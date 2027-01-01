@@ -68,7 +68,9 @@
       "tool": "listen",
       "places": [
         "umbilical"
-      ]
+      ],
+      "sound": "heart",
+      "rate": 145
     },
     "postpartum-consciousness": {
       "tool": "speak",
@@ -184,7 +186,7 @@
   "inWords": [
     {
       "id": "fetal-heart",
-      "why": "The baby's heart is not what the stethoscope's sound plays (that goes at the mother's own rate); its rate is told."
+      "why": "The baby is not drawn; the stethoscope over the uterus plays its heart at its own rate, 145/min, not the mother's."
     },
     {
       "id": "icu-inspection",

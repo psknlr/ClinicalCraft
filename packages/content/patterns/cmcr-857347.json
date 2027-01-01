@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 7 项：其中 6 项为正常所见，只涉及原记录未提及的系统；口唇和舌面干燥与原记录的烦渴、体重下降、呕吐和电解质结果相符。其余异常之处以原记录为准。",
+    "en": "The report records few examinations. 7 of the ordinary bedside survey are added here. Six are normal findings, only for systems the report says nothing about in that phase; the dry lips and tongue follow from the thirst, the weight loss, the vomiting and the electrolytes the report records. Whatever else is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -112,14 +112,19 @@
         "en": "Look into the mouth and throat with a torch"
       },
       "finding": {
-        "zh-CN": "口腔黏膜湿润、完整，咽部不红。",
-        "en": "The mouth is moist and unbroken and the throat is not red."
+        "zh-CN": "口唇和舌面干燥，口腔黏膜完整，咽部不红。",
+        "en": "The lips and tongue are dry; the mucosa is unbroken and the throat is not red."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "ed"
       ],
-      "fits": [],
+      "fits": [
+        "thirst",
+        "weight-loss",
+        "vomiting",
+        "electrolytes"
+      ],
       "sources": [
         "clinicalmethods"
       ],

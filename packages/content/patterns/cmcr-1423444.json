@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉与痛觉减退，踝阵挛；脾大为乙肝肝硬化所致，原病史已提及。 并补充了一项常规查体。",
-    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep and sharp feeling in the legs, and beats of clonus at the ankles. The large spleen, from hepatitis B cirrhosis, is in his history. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "63 岁男性，长期服用阿德福韦致范可尼综合征、低磷骨软化，伴脊髓病：肋骨与腰椎压痛，双下肢深感觉减退，足和小腿痛觉减退，踝阵挛；原病例未记录有无感觉平面，也未记录上肢情况，故均不补充。脾大为乙肝肝硬化所致，原病史已提及。并补充了一项常规查体；5 个月后复诊阶段可再请他行走观察。",
+    "en": "A 63-year-old man with Fanconi syndrome and soft bones from years of adefovir, and a myelopathy: tender ribs and spine, loss of deep feeling in the legs and duller sharp feeling in the feet and lower legs, and beats of clonus at the ankles. The record does not say whether he had a sensory level or whether his arms were normal, so neither is drawn in. The large spleen, from hepatitis B cirrhosis, is in his history. One or two of the ordinary bedside survey are added as well, and at the review five months later he is asked to walk again."
   },
   "sources": [
     {
@@ -44,6 +44,12 @@
       "id": "pivc",
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
+      "kind": "clinical"
+    },
+    {
+      "id": "sensation",
+      "title": "Newman G. How To Assess Sensation. Merck Manual Professional (position and vibration sense travel in the dorsal column)",
+      "url": "https://www.merckmanuals.com/professional/neurologic-disorders/neurologic-examination/how-to-assess-sensation",
       "kind": "clinical"
     }
   ],
@@ -183,10 +189,11 @@
         "workup"
       ],
       "fits": [
-        "neurophysiology"
+        "neurophysiology",
+        "presenting"
       ],
       "sources": [
-        "myelopathy"
+        "sensation"
       ],
       "hand": {
         "tool": "fork",
@@ -219,7 +226,7 @@
         "presenting"
       ],
       "sources": [
-        "myelopathy"
+        "sensation"
       ],
       "hand": {
         "tool": "move",
@@ -237,8 +244,8 @@
         "en": "Test sharp touch from the feet upwards"
       },
       "finding": {
-        "zh-CN": "双下肢至下腹部痛觉减退，左侧较重；上肢正常。",
-        "en": "Sharp touch is dulled over both legs up to the lower abdomen, more on the left; the arms are normal."
+        "zh-CN": "双足和小腿痛觉减退，左侧较重。",
+        "en": "Sharp touch is dulled in both feet and lower legs, more on the left."
       },
       "abnormal": true,
       "phases": [
@@ -249,20 +256,14 @@
         "numbness-spread",
         "presenting"
       ],
-      "sources": [
-        "adefovir"
-      ],
+      "sources": [],
       "hand": {
         "tool": "pin",
         "places": [
           "foot-left",
           "foot-right",
           "shin-left",
-          "shin-right",
-          "thigh-left",
-          "thigh-right",
-          "lower-belly-left",
-          "lower-belly-right"
+          "shin-right"
         ]
       }
     },
@@ -408,11 +409,41 @@
         ],
         "sound": "heart"
       }
+    },
+    {
+      "id": "typical-gait-followup",
+      "system": "neurological",
+      "maneuver": {
+        "zh-CN": "再次观察他走路",
+        "en": "Watch him walk again"
+      },
+      "finding": {
+        "zh-CN": "行走正常。",
+        "en": "He walks normally."
+      },
+      "abnormal": false,
+      "phases": [
+        "followup"
+      ],
+      "fits": [
+        "outcome"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "ask",
+        "places": [],
+        "ask": "walk"
+      }
     }
   ],
   "signs": [],
   "states": [],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-gait-followup",
+      "why": "The figure stays in the bed; the walk is told."
+    }
+  ],
   "treat": [
     {
       "id": "typical-iv-line",

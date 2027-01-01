@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（2 项来自记录，4 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (2 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 2 项，基线即用这些数值；其余 4 项取该年龄、该状态的常用值，为合成数据。各项生命体征在其年龄的常用范围内；本病例提示应避免的两项治疗会使其变化：恢复降压药后血压进一步下降，使用磺脲类后出现低血糖的交感反应。格列齐特缓释片的低血糖本需数小时才出现，此处压缩为约 100 分钟起效，为教学约定。三个月复诊时白蛋白由 24.7 降至 19.9 g/L、利钠肽由 1926 升至 2026 ng/L，提示心脏受累加重，故该阶段按脉搏略快、血压略低的常用值改设（原病例没有记录这次复诊的生命体征）。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (2 of 6); the other 4 are the usual values for this age and state, and are synthetic. Every vital sign is in the usual range for his age; the two treatments this case warns against move it — restarting the antihypertensive takes the pressure lower still, and a sulfonylurea brings the sympathetic response of hypoglycaemia. A modified-release sulfonylurea takes hours to do that, and the onset here is compressed to about 100 minutes as a teaching convention. At the three-month review the albumin has fallen from 24.7 to 19.9 g/L and the natriuretic peptide risen from 1926 to 2026 ng/L, which the report read as worsening cardiac involvement, so that phase is set to the usual values for it — a slightly faster pulse and a slightly lower pressure (the record gives no vital signs for the visit). The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -42,10 +42,97 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-review",
+      "when": {
+        "phase": "review"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 88,
+        "sbp": 95,
+        "dbp": 58,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup-review",
+      "when": {
+        "phase": "followup"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 88,
+        "sbp": 95,
+        "dbp": 58,
+        "rr": 18,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "bp-lowering",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -18.0,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
+        },
+        {
+          "vital": "dbp",
+          "delta": -10.0,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
+        },
+        {
+          "vital": "hr",
+          "delta": 8.0,
+          "onsetMinutes": 30,
+          "rampMinutes": 60
+        }
+      ],
+      "says": {
+        "zh-CN": "恢复降压药后血压进一步下降、心率代偿性增快——他停药后本就只有 100/60 mmHg，并有头晕、眼前发黑。",
+        "en": "After the antihypertensive is restarted the pressure falls further and the pulse rises to compensate — off all of them he was already only 100/60 mmHg, with dizziness and his vision going black."
+      }
+    },
+    {
+      "intervention": "glucose-lowering",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 20.0,
+          "onsetMinutes": 100,
+          "rampMinutes": 60
+        },
+        {
+          "vital": "sbp",
+          "delta": -8.0,
+          "onsetMinutes": 100,
+          "rampMinutes": 60
+        }
+      ],
+      "says": {
+        "zh-CN": "数小时后他出汗、心率增快——磺脲类在空腹血糖约 4 mmol/L、食欲差的消瘦老人身上引起低血糖，且可持续较久。",
+        "en": "Hours later he is sweating and his pulse has climbed — the sympathetic response to the hypoglycaemia a sulfonylurea causes in a wasted older man whose fasting glucose is already about 4 mmol/L."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

@@ -589,7 +589,7 @@ describe("intervene with the order as written: its dose against the preset", () 
   it("gives an equivalent dose in other units, recorded with the order as written", () => {
     const { state, events } = play(withPreset, [order("IM adrenaline 500 micrograms")], started);
     expect(state.interventions).toEqual([
-      { interventionId: "epi", at: 0, appropriateness: "neutral", seq: 2, ordered: { text: "IM adrenaline 500 micrograms", dose: { amount: 500, unit: "microgram", route: "IM" } } },
+      { interventionId: "epi", at: 0, phase: "arrival", appropriateness: "neutral", seq: 2, ordered: { text: "IM adrenaline 500 micrograms", dose: { amount: 500, unit: "microgram", route: "IM" } } },
     ]);
     expect(ofType(events, "dose.error")).toEqual([]);
     expect(state.doseErrors).toBeUndefined();
@@ -653,7 +653,7 @@ describe("intervene with the order as written: its dose against the preset", () 
 
   it("an order without a dose, or an intervention without a preset, gives the preset as before", () => {
     const { state } = play(withPreset, [order("give the adrenaline now")], started);
-    expect(state.interventions).toEqual([{ interventionId: "epi", at: 0, appropriateness: "neutral", seq: 2, ordered: { text: "give the adrenaline now" } }]);
+    expect(state.interventions).toEqual([{ interventionId: "epi", at: 0, phase: "arrival", appropriateness: "neutral", seq: 2, ordered: { text: "give the adrenaline now" } }]);
     // the fixture's own adrenaline has no doseSpec: the stated dose is kept, not checked
     const unchecked = play(SIM, [{ type: "start" }, order("IM adrenaline 5 mg")]).state;
     expect(unchecked.interventions.map((x) => [x.interventionId, x.ordered?.dose])).toEqual([["epi", { amount: 5, unit: "mg", route: "IM" }]]);

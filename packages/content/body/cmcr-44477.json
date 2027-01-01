@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。未处理时脉搏、血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Untreated, the pulse, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。呼吸频率未记录；30 次/分是 13 岁儿童为 HCO₃⁻ 4.2 mmol/L 代偿时的常用值，与记录的“呼吸深长”相符，并随胰岛素纠正酸中毒而逐步减慢。未处理时脉搏、血压缓慢向异常方向变化，给予本病例记录的补液后逐步回落；而胰岛素静推、碳酸氢钠或限制饮水则使其向相反方向变化。病房、评估和随访阶段原记录没有生命体征，按病情稳定后 13 岁儿童的常用安静值设定。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. The breathing rate is not recorded; 30/min is the usual rate for a 13-year-old compensating for a bicarbonate of 4.2 mmol/L, matching the recorded deep breathing, and it eases as the insulin corrects the acidosis. Untreated, the pulse and the blood pressure drift slowly further from the usual range and come back once the case's own fluids are given, while an insulin bolus, bicarbonate or withheld water drive them the wrong way. On the ward, at the assessment and at the follow-up the report records no vital sign, so those phases carry the usual resting values for a 13-year-old who has settled. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -42,7 +42,7 @@
     "hr": 102.0,
     "sbp": 95.0,
     "dbp": 60.0,
-    "rr": 17.5,
+    "rr": 30.0,
     "spo2": 98.0,
     "temp": 36.8
   },
@@ -134,7 +134,56 @@
       "recoverPerMinute": 0.556
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-ward",
+      "when": {
+        "phase": "ward"
+      },
+      "setVitals": {
+        "hr": 86,
+        "sbp": 105,
+        "dbp": 65,
+        "rr": 18,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-assessment",
+      "when": {
+        "phase": "assessment"
+      },
+      "setVitals": {
+        "hr": 86,
+        "sbp": 105,
+        "dbp": 65,
+        "rr": 18,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 105,
+        "dbp": 65,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -190,6 +239,96 @@
           "rampMinutes": 12
         }
       ]
+    },
+    {
+      "intervention": "insulin-infusion",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "rr",
+          "delta": -6.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "胰岛素输注后酸中毒逐步纠正，深大呼吸随之减轻。",
+        "en": "As the insulin infusion corrects the acidosis the deep breathing slowly eases."
+      }
+    },
+    {
+      "intervention": "insulin-bolus",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -16.0,
+          "onsetMinutes": 30,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "sbp",
+          "delta": 16.0,
+          "onsetMinutes": 30,
+          "rampMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "此后心率变慢、血压升高——正是神经观察所要警惕的脑水肿征象。",
+        "en": "The pulse then slows and the pressure rises - the very signs of cerebral oedema the neurological observations are set to catch."
+      }
+    },
+    {
+      "intervention": "sodium-bicarbonate",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": -16.0,
+          "onsetMinutes": 40,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "sbp",
+          "delta": 16.0,
+          "onsetMinutes": 40,
+          "rampMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "此后心率变慢、血压升高——正是神经观察所要警惕的脑水肿征象。",
+        "en": "The pulse then slows and the pressure rises - the very signs of cerebral oedema the neurological observations are set to catch."
+      }
+    },
+    {
+      "intervention": "fluid-restriction",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 16.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 30
+        },
+        {
+          "vital": "sbp",
+          "delta": -12.0,
+          "onsetMinutes": 20,
+          "rampMinutes": 30
+        }
+      ],
+      "says": {
+        "zh-CN": "限水后脱水加重：心率加快，血压下降。",
+        "en": "With water withheld the dehydration deepens: the pulse climbs and the pressure falls."
+      }
     }
   ],
   "revealedBy": {},

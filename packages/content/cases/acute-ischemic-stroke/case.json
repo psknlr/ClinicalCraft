@@ -2178,7 +2178,8 @@
       },
       "abnormal": true,
       "phases": [
-        "ed"
+        "ed",
+        "angio"
       ]
     },
     {
@@ -5008,6 +5009,29 @@
       },
       "requires": [],
       "risk": "moderate",
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -5,
+          "onsetMinutes": 1,
+          "rampMinutes": 2,
+          "durationMinutes": 8
+        },
+        {
+          "vital": "rr",
+          "delta": 4,
+          "onsetMinutes": 1,
+          "rampMinutes": 2,
+          "durationMinutes": 8
+        },
+        {
+          "vital": "hr",
+          "delta": 10,
+          "onsetMinutes": 1,
+          "rampMinutes": 2,
+          "durationMinutes": 8
+        }
+      ],
       "setFlags": [
         "oral-intake-given"
       ],

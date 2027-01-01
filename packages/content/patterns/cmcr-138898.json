@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 4 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 4 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 5 项：其中 3 项为原记录未提及系统的正常所见；睑结膜苍白依据原记录的贫血貌和血红蛋白，第5天起的苍白、发热面容与呼吸困难依据原记录当天的病情变化。异常之处以原记录为准。",
+    "en": "The report records few examinations. 5 of the ordinary bedside survey are added here: three are normal findings for systems the report says nothing about, the pale conjunctivae follow the record's own anaemic appearance and haemoglobin, and the pallor, febrile flush and laboured breathing of the last two phases follow the deterioration the record describes that day. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -56,14 +56,18 @@
         "en": "Draw down the lids and look at the conjunctivae and sclerae"
       },
       "finding": {
-        "zh-CN": "结膜红润，巩膜无黄染。",
-        "en": "The conjunctivae are pink and the sclerae white."
+        "zh-CN": "睑结膜苍白，巩膜无黄染，未见结膜下出血。",
+        "en": "The conjunctivae are pale; the sclerae are white, with no bleeding under them."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
-        "initial"
+        "initial",
+        "workup"
       ],
-      "fits": [],
+      "fits": [
+        "general",
+        "blood"
+      ],
       "sources": [
         "clinicalmethods"
       ],
@@ -126,10 +130,64 @@
           "thyroid"
         ]
       }
+    },
+    {
+      "id": "typical-appearance-late",
+      "system": "general",
+      "maneuver": {
+        "zh-CN": "床旁观察一般情况、面色与呼吸",
+        "en": "Look at him from the end of the bed: colour, breathing and effort"
+      },
+      "finding": {
+        "zh-CN": "面色苍白，发热时面颊潮红；呼吸浅快费力，吸氧下仍未缓解。",
+        "en": "He is pale, with the flush of fever on his cheeks; his breathing is fast, shallow and laboured, and the oxygen does not settle it."
+      },
+      "abnormal": true,
+      "phases": [
+        "deterioration",
+        "followup"
+      ],
+      "fits": [
+        "distress-day5",
+        "general",
+        "blood"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face",
+          "neck"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
+  "states": [
+    {
+      "what": "pale",
+      "amount": 0.7,
+      "from": [
+        "typical-appearance-late"
+      ]
+    },
+    {
+      "what": "breathless",
+      "amount": 0.9,
+      "from": [
+        "typical-appearance-late"
+      ]
+    },
+    {
+      "what": "flushed",
+      "amount": 0.4,
+      "from": [
+        "typical-appearance-late"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {
@@ -163,6 +221,38 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
+        ]
+      }
+    },
+    {
+      "id": "typical-monitor",
+      "phases": [
+        "deterioration",
+        "followup"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "fits": [
+        "distress-day5",
+        "abg"
+      ],
+      "risk": "none",
+      "kind": "monitoring",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "接心电监护",
+        "en": "Put him on the monitor"
+      },
+      "response": {
+        "zh-CN": "监护已接好，心率、血压、呼吸和血氧持续显示并观察。",
+        "en": "The monitor is on: pulse, blood pressure, breathing and saturation are displayed and watched."
+      },
+      "safeBecause": "Ordinary nursing care for a patient who has suddenly become febrile and breathless; it commits him to no treatment and the record names nothing it would get in the way of.",
+      "hand": {
+        "act": "monitor",
+        "places": [
+          "sternum"
         ]
       }
     }

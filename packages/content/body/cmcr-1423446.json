@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未补液时，呕吐腹泻 3 天使脉搏缓慢上升，补液后回落。发作期和恢复期的心率、血压，以及恢复输注左氧氟沙星后心率再次增快，均为教学约定的数值——原病例没有记录两次发作时的生命体征。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, three days of vomiting and diarrhoea let the pulse creep up, and rehydration brings it back. The pulse and pressure of the episode and of the recovery, and the rise in pulse when the levofloxacin is restarted, are a teaching convention: the record gives no vital signs during either episode. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -43,84 +43,88 @@
   },
   "trends": [
     {
-      "id": "typical-sbp-drift",
-      "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10,
+      "id": "typical-hr-dry",
+      "vital": "hr",
+      "perMinute": 0.15,
+      "startMinute": 5,
+      "max": 14,
       "until": {
-        "all": [
+        "intervened": "iv-rehydration"
+      },
+      "recoverPerMinute": 0.5
+    }
+  ],
+  "events": [
+    {
+      "id": "typical-hypo-adrenergic",
+      "when": {
+        "phase": "reaction"
+      },
+      "absolute": true,
+      "setVitals": {
+        "hr": 108,
+        "sbp": 138,
+        "dbp": 84
+      },
+      "severity": "warning"
+    },
+    {
+      "id": "typical-hypo-settles",
+      "when": {
+        "any": [
           {
-            "any": [
-              {
-                "intervened": "potassium-replacement"
-              },
-              {
-                "intervened": "iv-dextrose"
-              },
-              {
-                "intervened": "glucose-infusion"
-              }
-            ]
+            "intervened": "iv-dextrose"
           },
           {
-            "not": {
-              "any": [
-                {
-                  "intervened": "restart-levofloxacin"
-                }
-              ]
-            }
+            "intervened": "glucose-infusion"
+          },
+          {
+            "phase": "recovered"
           }
         ]
       },
-      "recoverPerMinute": 0.556
+      "absolute": true,
+      "setVitals": {
+        "hr": 78,
+        "sbp": 130,
+        "dbp": 80
+      },
+      "severity": "info"
     }
   ],
-  "events": [],
   "noise": 1,
   "responses": [
     {
-      "intervention": "potassium-replacement",
+      "intervention": "iv-rehydration",
       "sources": [
         "model"
       ],
       "effects": [
         {
-          "vital": "sbp",
-          "delta": -9.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        }
-      ]
-    },
-    {
-      "intervention": "typical-oxygen",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "rr",
-          "delta": -2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
-        }
-      ]
-    },
-    {
-      "intervention": "typical-warm",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "temp",
-          "delta": 0.3,
+          "vital": "hr",
+          "delta": -8.0,
           "onsetMinutes": 10,
           "rampMinutes": 30
         }
       ]
+    },
+    {
+      "intervention": "restart-levofloxacin",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 30.0,
+          "onsetMinutes": 5,
+          "rampMinutes": 3
+        }
+      ],
+      "says": {
+        "zh-CN": "恢复输注约 5 分钟后她再次大汗、心率增快——即记录中的第二次发作，血糖 1.9 mmol/L。",
+        "en": "About five minutes after the infusion restarts she is sweating and tachycardic again — the recorded second episode, glucose 1.9 mmol/L."
+      }
     }
   ],
   "revealedBy": {},

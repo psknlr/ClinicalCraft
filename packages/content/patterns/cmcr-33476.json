@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 9 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 9 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 8 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。手部视诊只看右手，因原记录已写明左桡动脉搏动消失、左上肢血压测不出。",
+    "en": "The report records few examinations. 8 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say. Only the right hand is looked at, because the record already states that the left radial pulse cannot be felt and the blood pressure on the left cannot be measured."
   },
   "sources": [
     {
@@ -29,31 +29,6 @@
   ],
   "exam": [
     {
-      "id": "typical-squeeze",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "请病人双手同时握住检查者的手指",
-        "en": "Ask the patient to squeeze both of your fingers"
-      },
-      "finding": {
-        "zh-CN": "双手握力正常，两侧相同。",
-        "en": "The grip is normal and the same on both sides."
-      },
-      "abnormal": false,
-      "phases": [
-        "arrival"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "ask",
-        "places": [],
-        "ask": "squeeze"
-      }
-    },
-    {
       "id": "typical-hands",
       "system": "general",
       "maneuver": {
@@ -61,23 +36,23 @@
         "en": "Look at the hands, fingers and nails"
       },
       "finding": {
-        "zh-CN": "双手温暖，无杵状指，甲下无出血点。",
-        "en": "The hands are warm; no clubbing, and no bleeding under the nails."
+        "zh-CN": "右手温暖，无杵状指，甲下未见出血点。",
+        "en": "The right hand is warm; no clubbing, and no bleeding under the nails."
       },
       "abnormal": false,
       "phases": [
         "arrival"
       ],
-      "fits": [],
+      "fits": [
+        "pulses"
+      ],
       "sources": [
         "clinicalmethods"
       ],
       "hand": {
         "tool": "look",
         "places": [
-          "hand-left",
           "hand-right",
-          "fingertip-left",
           "fingertip-right"
         ]
       }

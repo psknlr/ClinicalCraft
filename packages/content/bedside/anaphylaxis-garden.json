@@ -427,7 +427,7 @@
     "adrenaline-iv-bolus": {
       "act": "inject",
       "places": [
-        "forearm-right"
+        "elbow-crease-left"
       ]
     },
     "adrenaline-sc": {
@@ -472,13 +472,13 @@
     "iv-cannula": {
       "act": "cannula",
       "places": [
-        "elbow-crease-right"
+        "elbow-crease-left"
       ]
     },
     "fluid-bolus": {
       "act": "infuse",
       "places": [
-        "forearm-right"
+        "elbow-crease-left"
       ]
     },
     "salbutamol-neb": {
@@ -496,13 +496,13 @@
     "chlorphenamine-iv": {
       "act": "inject",
       "places": [
-        "forearm-right"
+        "elbow-crease-left"
       ]
     },
     "hydrocortisone-iv": {
       "act": "inject",
       "places": [
-        "forearm-right"
+        "elbow-crease-left"
       ]
     },
     "transfer-ed": {

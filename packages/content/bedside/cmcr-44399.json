@@ -31,8 +31,8 @@
       ]
     },
     {
-      "what": "convulsing",
-      "amount": 0.22,
+      "what": "tremor",
+      "amount": 0.5,
       "from": [
         "neuromuscular"
       ]
@@ -170,7 +170,7 @@
   "inWords": [
     {
       "id": "neuromuscular",
-      "why": "Jerks of the limbs are drawn; which muscles twitch is told."
+      "why": "The twitching of the limbs is drawn; which muscles twitch is told."
     },
     {
       "id": "abdomen",

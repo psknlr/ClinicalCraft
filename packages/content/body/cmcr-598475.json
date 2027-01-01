@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。本病例记录的治疗不改变这些数值；对这样大量便血的患者给予治疗剂量抗凝，则心率上升、血压下降。随访阶段取 38 岁缓解期患者的常用安静值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Nothing in the case's own treatment moves them; treatment-dose anticoagulation in a woman passing this much blood drives the pulse up and the pressure down. At the follow-up they are the usual resting values for a 38-year-old in remission. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 80.0,
@@ -42,10 +40,57 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 116,
+        "dbp": 72,
+        "rr": 15,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "therapeutic-anticoagulation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 16.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 40
+        },
+        {
+          "vital": "sbp",
+          "delta": -16.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 40
+        },
+        {
+          "vital": "dbp",
+          "delta": -12.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "治疗剂量抗凝后便血加重：心率上升，血压下降。",
+        "en": "With treatment-dose anticoagulation the bleeding worsens: the pulse climbs and the pressure falls."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

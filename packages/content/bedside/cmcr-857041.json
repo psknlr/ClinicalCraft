@@ -65,6 +65,20 @@
       "from": [
         "general-icu"
       ]
+    },
+    {
+      "what": "eyes-closed",
+      "amount": 1,
+      "from": [
+        "general-icu"
+      ]
+    },
+    {
+      "what": "drowsy",
+      "amount": 0.9,
+      "from": [
+        "general-icu"
+      ]
     }
   ],
   "exam": {

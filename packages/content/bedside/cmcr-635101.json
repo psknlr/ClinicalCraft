@@ -62,7 +62,8 @@
     "iv-access": {
       "act": "cannula",
       "places": [
-        "forearm-right"
+        "forearm-right",
+        "forearm-left"
       ]
     },
     "cardiac-monitoring": {
@@ -83,7 +84,7 @@
     "friii": {
       "act": "infuse",
       "places": [
-        "forearm-right"
+        "forearm-left"
       ]
     },
     "monitoring-plan": {

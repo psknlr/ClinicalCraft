@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（5 项来自记录，1 项来自同龄常用值）。未处理时呼吸、脉搏、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (5 of 6; the rest are the usual values for this age). Untreated, the breathing rate, the pulse, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 5 项，基线即用这些数值；其余 1 项取该年龄、该状态的常用值，为合成数据。未处理时呼吸、脉搏、体温缓慢向异常方向变化，血压逐渐下降；进入“到达数小时后”阶段时，监护仪显示感染性休克的一组常用数值——原报告只写“感染性休克”，未记录该阶段的具体数值。手术与随访两个阶段的数值同样为该状态下的常用值（全麻机械通气下清创中；以及“共住院403天，治愈出院”后的随访）。原病例声明不模拟抗菌药物与吸氧的效果，故模型只保留补液的循环反应。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (5 of 6); the other 1 are the usual values for this age and state, and are synthetic. Untreated, the breathing rate, the pulse and the temperature drift slowly further from the usual range and the blood pressure falls; on entering the \"a few hours after arrival\" phase the monitor shows the usual numbers for septic shock, because the report says only \"she is in septic shock\" and records no numbers for that phase. The numbers in theatre and at follow-up are likewise the usual ones for that state — anaesthetised and ventilated during the debridement, and recovered after the 403-day admission the report describes. The case states that it does not simulate the effect of the antibiotics or of the oxygen, so the model keeps only the circulatory answer to fluid. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -53,7 +53,7 @@
       "vital": "rr",
       "perMinute": 0.1,
       "startMinute": 2,
-      "max": 4,
+      "max": 10,
       "until": {
         "all": [
           {
@@ -65,13 +65,10 @@
                 "intervened": "oxygen"
               },
               {
-                "intervened": "broad-antibiotics"
-              },
-              {
                 "intervened": "fluid-bolus"
               },
               {
-                "intervened": "urinary-catheter"
+                "intervened": "emergency-exploration"
               },
               {
                 "intervened": "noradrenaline"
@@ -117,13 +114,10 @@
                 "intervened": "oxygen"
               },
               {
-                "intervened": "broad-antibiotics"
-              },
-              {
                 "intervened": "fluid-bolus"
               },
               {
-                "intervened": "urinary-catheter"
+                "intervened": "emergency-exploration"
               },
               {
                 "intervened": "noradrenaline"
@@ -169,13 +163,10 @@
                 "intervened": "oxygen"
               },
               {
-                "intervened": "broad-antibiotics"
-              },
-              {
                 "intervened": "fluid-bolus"
               },
               {
-                "intervened": "urinary-catheter"
+                "intervened": "emergency-exploration"
               },
               {
                 "intervened": "noradrenaline"
@@ -203,25 +194,162 @@
         ]
       },
       "recoverPerMinute": 0.022
+    },
+    {
+      "id": "typical-sbp-drift",
+      "vital": "sbp",
+      "perMinute": -0.4,
+      "startMinute": 5,
+      "min": -32,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "oxygen"
+              },
+              {
+                "intervened": "fluid-bolus"
+              },
+              {
+                "intervened": "emergency-exploration"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "hydrocortisone"
+              },
+              {
+                "intervened": "planned-relook"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "observe-on-antibiotics"
+                },
+                {
+                  "intervened": "delay-until-off-pressors"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.5
+    },
+    {
+      "id": "typical-dbp-drift",
+      "vital": "dbp",
+      "perMinute": -0.3,
+      "startMinute": 5,
+      "min": -26,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "iv-access"
+              },
+              {
+                "intervened": "oxygen"
+              },
+              {
+                "intervened": "fluid-bolus"
+              },
+              {
+                "intervened": "emergency-exploration"
+              },
+              {
+                "intervened": "noradrenaline"
+              },
+              {
+                "intervened": "hydrocortisone"
+              },
+              {
+                "intervened": "planned-relook"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "observe-on-antibiotics"
+                },
+                {
+                  "intervened": "delay-until-off-pressors"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.4
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-shock-now",
+      "when": {
+        "phase": "deterioration"
+      },
+      "setVitals": {
+        "hr": 145,
+        "sbp": 78,
+        "dbp": 44,
+        "rr": 24,
+        "spo2": 92,
+        "temp": 38.6
+      },
+      "absolute": true,
+      "severity": "critical",
+      "message": {
+        "zh-CN": "护士：“血压掉到78/44了，下肢花斑已经到膝盖。”",
+        "en": "Nurse: \"Her pressure has dropped — 78 over 44, and her legs are mottled to the knees.\""
+      }
+    },
+    {
+      "id": "typical-theatre-now",
+      "when": {
+        "phase": "theatre"
+      },
+      "setVitals": {
+        "hr": 130,
+        "sbp": 92,
+        "dbp": 50,
+        "rr": 16,
+        "spo2": 97,
+        "temp": 38.0
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup-now",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 82,
+        "sbp": 112,
+        "dbp": 70,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
-    {
-      "intervention": "oxygen",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "rr",
-          "delta": -2.0,
-          "onsetMinutes": 2,
-          "rampMinutes": 5
-        }
-      ]
-    },
     {
       "intervention": "fluid-bolus",
       "sources": [
@@ -234,32 +362,6 @@
           "delta": -8.0,
           "onsetMinutes": 3,
           "rampMinutes": 12
-        }
-      ]
-    },
-    {
-      "intervention": "broad-antibiotics",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "rr",
-          "delta": -5.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        },
-        {
-          "vital": "hr",
-          "delta": -15.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        },
-        {
-          "vital": "temp",
-          "delta": -0.9,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
         }
       ]
     },

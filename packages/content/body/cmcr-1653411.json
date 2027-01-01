@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时血压缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the blood pressure drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。近段血管持续闭塞时血压下降、心率上升；启动导管室后两者逐步回落，而溶栓、先做 CT 或推迟造影则不会使其回落。硝酸甘油使血压下降约半小时，溶栓药使血压进一步下降。各后续阶段按该时段的数值设定：造影前胸痛反复时，以及置入支架 1 周后病房内恢复良好时。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). While the proximal artery stays shut the pressure falls and the pulse rises; both settle back once the catheter laboratory is activated, and they do not settle on fibrinolysis, a CT first or a deferred angiogram. A nitrate lowers the pressure for about half an hour, and the lytic drops it further. Each later phase is set to the values of that stage: the recurring pain before angiography, and a recovered man on the ward a week after the stent. The rates and sizes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -17,27 +17,19 @@
       "licence": "Apache-2.0"
     },
     {
-      "id": "fluid",
-      "title": "Elia J, Diwan M, Deshpande R, et al. Perioperative Fluid Management and Volume Assessment. Anesthesiol Clin 2023;41:191-208 (preload, stroke volume and perfusion)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
-      "kind": "clinical"
-    },
-    {
       "id": "model",
       "title": "ClinicalCraft teaching model: an untreated abnormal vital sign drifts slowly further from the usual range, and returns towards it once the case's own treatment is given. The rates and sizes are a teaching convention, not a measured course.",
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 94.0,
@@ -51,87 +43,139 @@
     {
       "id": "typical-sbp-drift",
       "vital": "sbp",
-      "perMinute": 0.222,
-      "startMinute": 2,
-      "max": 10,
+      "perMinute": -0.3,
+      "startMinute": 5,
+      "min": -25,
       "until": {
         "all": [
           {
-            "any": [
-              {
-                "intervened": "aspirin"
-              },
-              {
-                "intervened": "iv-access"
-              },
-              {
-                "intervened": "ufh"
-              }
-            ]
+            "intervened": "activate-cath-lab"
           },
           {
             "not": {
               "any": [
                 {
                   "intervened": "fibrinolysis"
+                },
+                {
+                  "intervened": "ct-first"
+                },
+                {
+                  "intervened": "defer-angiography"
                 }
               ]
             }
           }
         ]
       },
-      "recoverPerMinute": 0.556
+      "recoverPerMinute": 0.6
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.25,
+      "startMinute": 5,
+      "max": 20,
+      "until": {
+        "intervened": "activate-cath-lab"
+      },
+      "recoverPerMinute": 0.5
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-course",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 98,
+        "sbp": 130,
+        "dbp": 80,
+        "rr": 22,
+        "spo2": 95,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-cath-week",
+      "when": {
+        "phase": "cath-week"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 120,
+        "dbp": 72,
+        "rr": 16,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 74,
+        "sbp": 120,
+        "dbp": 72,
+        "rr": 16,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "setFlags": [],
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
-      "intervention": "aspirin",
+      "intervention": "gtn",
       "sources": [
         "model"
       ],
       "effects": [
         {
           "vital": "sbp",
-          "delta": -13.0,
-          "onsetMinutes": 8,
-          "rampMinutes": 22
-        }
-      ]
-    },
-    {
-      "intervention": "oxygen",
-      "sources": [
-        "model"
-      ],
-      "effects": [
-        {
-          "vital": "spo2",
-          "delta": 2.0,
+          "delta": -12.0,
           "onsetMinutes": 2,
-          "rampMinutes": 5
+          "rampMinutes": 5,
+          "durationMinutes": 30
         },
         {
-          "vital": "rr",
-          "delta": -2.0,
+          "vital": "hr",
+          "delta": 5.0,
           "onsetMinutes": 2,
-          "rampMinutes": 5
+          "rampMinutes": 5,
+          "durationMinutes": 30
         }
       ]
     },
     {
-      "intervention": "typical-fluids",
+      "intervention": "fibrinolysis",
       "sources": [
-        "fluid",
         "model"
       ],
       "effects": [
         {
+          "vital": "sbp",
+          "delta": -15.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        },
+        {
           "vital": "hr",
-          "delta": -8.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
+          "delta": 12.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
         }
       ]
     }

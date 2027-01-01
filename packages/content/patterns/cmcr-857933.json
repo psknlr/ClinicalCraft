@@ -29,12 +29,6 @@
       "kind": "clinical"
     },
     {
-      "id": "fluid",
-      "title": "Perioperative fluid management. Anesthesiol Clin 2023 (PubMed)",
-      "url": "https://doi.org/10.1016/j.anclin.2022.10.010",
-      "kind": "clinical"
-    },
-    {
       "id": "pivc",
       "title": "Marsh N et al. Peripheral intravenous catheter infection and failure: a systematic review and meta-analysis. Int J Nurs Stud 2024 (PubMed)",
       "url": "https://doi.org/10.1016/j.ijnurstu.2023.104673",
@@ -50,8 +44,8 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg。",
+        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg."
       },
       "abnormal": false,
       "phases": [
@@ -66,7 +60,6 @@
         "tool": "vitals",
         "places": [
           "upper-arm-right",
-          "fingertip-left",
           "forehead"
         ]
       }
@@ -84,7 +77,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "procedure",
+        "treatment"
       ],
       "fits": [],
       "sources": [
@@ -109,7 +104,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "procedure",
+        "treatment"
       ],
       "fits": [],
       "sources": [
@@ -136,7 +133,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "procedure",
+        "treatment"
       ],
       "fits": [],
       "sources": [
@@ -162,7 +161,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "procedure",
+        "treatment"
       ],
       "fits": [],
       "sources": [
@@ -190,7 +191,9 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "procedure",
+        "treatment"
       ],
       "fits": [],
       "sources": [
@@ -272,36 +275,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-fluids",
-      "phases": [
-        "admission",
-        "procedure",
-        "treatment"
-      ],
-      "sources": [
-        "fluid"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "fluid",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "静脉输注晶体液",
-        "en": "Run intravenous crystalloid"
-      },
-      "response": {
-        "zh-CN": "开始静脉补液。",
-        "en": "The fluid is running."
-      },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
-      "hand": {
-        "act": "infuse",
-        "places": [
-          "forearm-right"
         ]
       }
     }

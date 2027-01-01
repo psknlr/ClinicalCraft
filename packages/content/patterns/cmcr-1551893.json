@@ -61,7 +61,8 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "followup"
       ],
       "fits": [],
       "sources": [
@@ -389,18 +390,76 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-vitals-theatre",
+      "system": "vitals",
+      "maneuver": {
+        "zh-CN": "查看麻醉监护仪上的生命体征",
+        "en": "Read the vital signs from the anaesthetic monitor"
+      },
+      "finding": {
+        "zh-CN": "体温 36.2 ℃，脉搏 62 次/分，呼吸 12 次/分（机械通气），血压 104/60 mmHg，血氧饱和度 99%（吸氧）。",
+        "en": "Temperature 36.2 °C, pulse 62/min, respiratory rate 12/min (ventilated), blood pressure 104/60 mmHg, SpO₂ 99 % on added oxygen."
+      },
+      "abnormal": false,
+      "phases": [
+        "operation"
+      ],
+      "fits": [],
+      "sources": [
+        "synthea"
+      ],
+      "hand": {
+        "tool": "vitals",
+        "places": [
+          "upper-arm-right",
+          "fingertip-left",
+          "forehead"
+        ]
+      }
+    },
+    {
+      "id": "typical-transillumination",
+      "system": "genitourinary",
+      "maneuver": {
+        "zh-CN": "用手电做阴囊肿物透光试验",
+        "en": "Transilluminate the scrotal swelling with a torch"
+      },
+      "finding": {
+        "zh-CN": "肿物透光试验阴性（不透光）。",
+        "en": "The swelling does not transilluminate."
+      },
+      "abnormal": true,
+      "phases": [
+        "initial"
+      ],
+      "fits": [
+        "mass",
+        "ultrasound"
+      ],
+      "sources": [
+        "pseudotumour"
+      ],
+      "hand": {
+        "tool": "private",
+        "places": []
+      }
     }
   ],
   "signs": [],
   "states": [],
-  "inWords": [],
+  "inWords": [
+    {
+      "id": "typical-transillumination",
+      "why": "An intimate examination: never drawn, only told."
+    }
+  ],
   "treat": [
     {
       "id": "typical-iv-line",
       "phases": [
-        "initial",
-        "operation",
-        "followup"
+        "operation"
       ],
       "sources": [
         "pivc"
@@ -417,7 +476,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "A cannula for the anaesthetic and peri-operative fluid on the day of the orchidectomy; the record names no treatment it would get in the way of.",
       "hand": {
         "act": "cannula",
         "places": [
@@ -461,9 +520,7 @@
     {
       "id": "typical-fluids",
       "phases": [
-        "initial",
-        "operation",
-        "followup"
+        "operation"
       ],
       "sources": [
         "fluid"
@@ -480,7 +537,7 @@
         "zh-CN": "开始静脉补液。",
         "en": "The fluid is running."
       },
-      "safeBecause": "The record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
+      "safeBecause": "Maintenance fluid around the orchidectomy only; the record names no heart failure, kidney failure, dialysis, cirrhosis or fluid overload.",
       "hand": {
         "act": "infuse",
         "places": [

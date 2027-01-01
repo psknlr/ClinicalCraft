@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "74 岁女性，类风湿关节炎 15 年未规范治疗，肺内类风湿结节：肘部皮下结节、腕部尺骨头突出、贫血貌；类风湿因子 2010 IU/mL、血红蛋白 95 g/L 为原记录。",
-    "en": "A 74-year-old woman with 15 years of largely untreated rheumatoid arthritis and rheumatoid nodules in the lungs: nodules at the elbows, prominent wrist bones and pallor. Her rheumatoid factor of 2010 IU/mL and haemoglobin of 95 g/L are recorded."
+    "zh-CN": "74 岁女性，类风湿关节炎 15 年未规范治疗，肺内类风湿结节：肘部皮下结节、腕部尺骨头突出、贫血貌；类风湿因子 2010 IU/mL、血红蛋白 95 g/L 为原记录。原病例未记录血氧饱和度，故此处的生命体征一项不给该数值。复发与再发阶段可再次听诊双肺，并可在排除结核前按防护要求留取痰标本。异常之处以原记录为准。",
+    "en": "A 74-year-old woman with 15 years of largely untreated rheumatoid arthritis and rheumatoid nodules in the lungs: nodules at the elbows, prominent wrist bones and pallor. Her rheumatoid factor of 2010 IU/mL and haemoglobin of 95 g/L are recorded. The case records no oxygen saturation, so the typical observations give none. At the relapse and at the recurrence the lungs can be listened to again, and a sputum sample can be collected with the precautions that hold until tuberculosis is excluded. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -20,18 +20,6 @@
       "id": "ranodule",
       "title": "Extensive Subcutaneous Rheumatoid Nodules Reflecting High Burden of Disease Activity. PMC13305904",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13305904/",
-      "kind": "clinical"
-    },
-    {
-      "id": "rahand",
-      "title": "Rheumatoid Arthritis (hand and wrist). PMC3578374",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3578374/",
-      "kind": "clinical"
-    },
-    {
-      "id": "bts",
-      "title": "O'Driscoll BR et al. British Thoracic Society guideline for oxygen use in adults in healthcare and emergency settings. BMJ Open Respir Res 2017 (PubMed)",
-      "url": "https://doi.org/10.1136/bmjresp-2016-000170",
       "kind": "clinical"
     },
     {
@@ -50,6 +38,12 @@
       "id": "warmth",
       "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
       "kind": "teaching-model"
+    },
+    {
+      "id": "tb",
+      "title": "Lewinsohn DM, Leonard MK, LoBue PA, et al. Official ATS/IDSA/CDC clinical practice guidelines: diagnosis of tuberculosis in adults and children. Clin Infect Dis 2017;64(2):e1-e33 (PMID 27932390)",
+      "url": "https://doi.org/10.1093/cid/ciw694",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -61,8 +55,8 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 37.3 ℃，脉搏 90 次/分，呼吸 20 次/分，血压 126/74 mmHg，血氧饱和度 94%（未吸氧）。",
-        "en": "Temperature 37.3 °C, pulse 90/min, respiratory rate 20/min, blood pressure 126/74 mmHg, SpO₂ 94 % on air."
+        "zh-CN": "体温 37.3 ℃，脉搏 90 次/分，呼吸 20 次/分，血压 126/74 mmHg；本病例未记录血氧饱和度。",
+        "en": "Temperature 37.3 °C, pulse 90/min, respiratory rate 20/min, blood pressure 126/74 mmHg; oxygen saturation is not recorded in this case."
       },
       "abnormal": false,
       "phases": [
@@ -210,9 +204,7 @@
         "rheumatoid",
         "hands"
       ],
-      "sources": [
-        "rahand"
-      ],
+      "sources": [],
       "hand": {
         "tool": "move",
         "places": [
@@ -352,6 +344,39 @@
           "ankle-right"
         ]
       }
+    },
+    {
+      "id": "typical-lungs-later",
+      "system": "respiratory",
+      "maneuver": {
+        "zh-CN": "再次听诊双肺",
+        "en": "Listen to the lungs again"
+      },
+      "finding": {
+        "zh-CN": "双肺仍可闻及细湿啰音，与入院时相似。",
+        "en": "Fine crackles are heard over both lungs, as on admission."
+      },
+      "abnormal": true,
+      "phases": [
+        "first-course",
+        "recurrence"
+      ],
+      "sources": [],
+      "fits": [
+        "chest-auscultation",
+        "status-relapse",
+        "status-recurrence"
+      ],
+      "hand": {
+        "tool": "listen",
+        "places": [
+          "lung-upper-left",
+          "lung-upper-right",
+          "lung-base-left",
+          "lung-base-right"
+        ],
+        "sound": "crackles"
+      }
     }
   ],
   "signs": [
@@ -465,37 +490,6 @@
       }
     },
     {
-      "id": "typical-oxygen",
-      "phases": [
-        "admission",
-        "first-course",
-        "biopsy"
-      ],
-      "sources": [
-        "bts"
-      ],
-      "fits": [],
-      "risk": "low",
-      "kind": "oxygen",
-      "scope": "nursing",
-      "device": "simple-mask",
-      "name": {
-        "zh-CN": "面罩吸氧",
-        "en": "Oxygen by face mask"
-      },
-      "response": {
-        "zh-CN": "开始吸氧，监测血氧。",
-        "en": "The oxygen is running, and the saturation is watched."
-      },
-      "safeBecause": "The saturation recorded is 94%, below the usual target.",
-      "hand": {
-        "act": "mask",
-        "places": [
-          "mouth"
-        ]
-      }
-    },
-    {
       "id": "typical-warm",
       "phases": [
         "admission",
@@ -517,11 +511,44 @@
         "zh-CN": "已加盖毛毯保暖。",
         "en": "A blanket goes over them."
       },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "safeBecause": "A blanket is comfort only; it asks nothing of the body, changes no treatment and can be taken off at once. Nothing in this record says she is cold.",
       "hand": {
         "act": "warm",
         "places": [
           "sternum"
+        ]
+      }
+    },
+    {
+      "id": "typical-sputum",
+      "phases": [
+        "admission",
+        "first-course",
+        "recurrence"
+      ],
+      "sources": [
+        "tb"
+      ],
+      "fits": [
+        "sputum-tb",
+        "sputum-culture"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "留取痰标本",
+        "en": "Collect a sputum sample"
+      },
+      "response": {
+        "zh-CN": "关门、医护佩戴医用防护口罩，患者将痰咳入标本盒，标本已送检。",
+        "en": "She coughs into the container behind a closed door, staff wearing respirators; the sample goes to the laboratory."
+      },
+      "safeBecause": "She coughs up sputum already; nothing is given or put into her, and staff are protected until tuberculosis is excluded.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "mouth"
         ]
       }
     }

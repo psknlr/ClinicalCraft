@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时脉搏、呼吸、体温缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the pulse, the breathing rate, the temperature drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。未处理时脉搏、呼吸、体温缓慢向异常方向变化；给予本病例记录的抗菌治疗后逐步回落。免疫科评估期和随访期为感染完全控制后 4 岁男童的常用静息值——原报告记录感染于住院第 9 天完全消退，此后未再因重症感染住院。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Untreated, the pulse, the breathing rate, the temperature drift slowly further from the usual range, and come back once the case's own antibacterial treatment is given. At the immunology and follow-up phases they are the usual resting values for a well boy of 4, because the report records that the infection had fully settled by day 9 and that he has not been admitted with a severe infection since. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -21,16 +21,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 142.0,
@@ -51,9 +49,6 @@
         "all": [
           {
             "any": [
-              {
-                "intervened": "iv-access"
-              },
               {
                 "intervened": "vancomycin"
               },
@@ -89,9 +84,6 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "vancomycin"
               },
               {
@@ -126,9 +118,6 @@
           {
             "any": [
               {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "vancomycin"
               },
               {
@@ -153,7 +142,40 @@
       "recoverPerMinute": 0.022
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-immunology",
+      "when": {
+        "phase": "immunology"
+      },
+      "setVitals": {
+        "hr": 104,
+        "sbp": 96,
+        "dbp": 58,
+        "rr": 22,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 104,
+        "sbp": 96,
+        "dbp": 58,
+        "rr": 22,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -179,6 +201,32 @@
           "delta": -0.9,
           "onsetMinutes": 8,
           "rampMinutes": 22
+        }
+      ]
+    },
+    {
+      "intervention": "directed-abx",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "temp",
+          "delta": -0.9,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        },
+        {
+          "vital": "hr",
+          "delta": -14.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        },
+        {
+          "vital": "rr",
+          "delta": -3.0,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
         }
       ]
     }

@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。门诊与术后复诊时各项生命体征均在常用范围内；手术阶段原记录没有测量值，故采用 40 岁健康男性全身麻醉下的常用值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Every vital sign is in the usual range at the clinic and at the post-operative visit; the report records nothing from theatre, so the usual values of a healthy man of 40 under general anaesthesia are set for the operation phase. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 72.0,
@@ -42,10 +40,42 @@
     "temp": 36.5
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-theatre",
+      "when": {
+        "phase": "operation"
+      },
+      "setVitals": {
+        "hr": 62,
+        "sbp": 104,
+        "dbp": 60,
+        "rr": 12,
+        "spo2": 99,
+        "temp": 36.2
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-after-operation",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 72,
+        "sbp": 124,
+        "dbp": 78,
+        "rr": 14,
+        "spo2": 98,
+        "temp": 36.5
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "minutesPerAction": 2
 }

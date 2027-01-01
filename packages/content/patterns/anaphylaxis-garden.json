@@ -20,6 +20,11 @@
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
       "kind": "clinical"
+    },
+    {
+      "id": "warmth",
+      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
+      "kind": "teaching-model"
     }
   ],
   "exam": [
@@ -83,7 +88,40 @@
       "hand": {
         "act": "sample",
         "places": [
-          "elbow-crease-right"
+          "elbow-crease-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-warm",
+      "phases": [
+        "scene",
+        "collapsed",
+        "treated"
+      ],
+      "sources": [
+        "warmth"
+      ],
+      "fits": [
+        "ex-circ-scene",
+        "ex-circ-collapsed"
+      ],
+      "risk": "none",
+      "kind": "other",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "保暖（加盖毛毯）",
+        "en": "Keep her warm"
+      },
+      "response": {
+        "zh-CN": "给她盖上毯子，手仍然是凉的。",
+        "en": "A blanket goes over her; her hands are still cold."
+      },
+      "safeBecause": "She is shocked with cold clammy hands and lying on the ground outdoors; a blanket asks nothing of the body and can be taken off at once.",
+      "hand": {
+        "act": "warm",
+        "places": [
+          "sternum"
         ]
       }
     }

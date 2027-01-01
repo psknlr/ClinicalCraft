@@ -389,7 +389,26 @@
       }
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "kind": "lump",
+      "at": [
+        0,
+        2.6,
+        1.5
+      ],
+      "size": [
+        0.95,
+        1.1,
+        0.35
+      ],
+      "strength": 0.5,
+      "raised": 12,
+      "from": [
+        "typical-belly-look"
+      ]
+    }
+  ],
   "states": [
     {
       "what": "distended",

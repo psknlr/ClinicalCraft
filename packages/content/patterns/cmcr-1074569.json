@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "55 岁女性，乙状结肠癌肝转移，体力状态 0，肝功能与血常规无异常：除已记录的检查外，寻找转移征象，均为阴性。 并补充了一项常规查体。",
-    "en": "A 55-year-old woman, fully active, with sigmoid cancer and liver metastases and normal blood and liver tests: a search for signs of spread beyond what is recorded, all of it negative. One or two of the ordinary bedside survey are added as well."
+    "zh-CN": "55 岁女性，乙状结肠癌肝转移，体力状态 0，肝功能与血常规无异常：除已记录的检查外，寻找转移征象，均为阴性；另按常规补充床旁查体。随访各阶段可见已愈合的腹部手术瘢痕（原记录的机器人乙状结肠切除术与两次肝切除术）。异常之处以原记录为准。",
+    "en": "A 55-year-old woman, fully active, with sigmoid cancer and liver metastases and normal blood and liver tests: a search for signs of spread beyond what is recorded, all of it negative, with some of the ordinary bedside survey added as well. At the later visits the healed abdominal wounds of the operations the record names — the robot-assisted sigmoid resection and the two liver operations — can be seen. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -55,7 +55,10 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "conversion",
+        "surveillance",
+        "followup"
       ],
       "fits": [],
       "sources": [
@@ -83,7 +86,10 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "conversion",
+        "surveillance",
+        "followup"
       ],
       "fits": [
         "fbc",
@@ -222,7 +228,10 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "conversion",
+        "surveillance",
+        "followup"
       ],
       "fits": [
         "abdomen"
@@ -278,7 +287,10 @@
       },
       "abnormal": false,
       "phases": [
-        "initial"
+        "initial",
+        "conversion",
+        "surveillance",
+        "followup"
       ],
       "fits": [],
       "sources": [],
@@ -341,16 +353,107 @@
         "places": [],
         "ask": "squeeze"
       }
+    },
+    {
+      "id": "typical-belly-wounds",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "观察腹部手术切口",
+        "en": "Look at the abdominal wounds"
+      },
+      "finding": {
+        "zh-CN": "腹部手术切口均已愈合：肠道手术的数个穿刺孔瘢痕和一条小的取标本切口，另有肝脏手术的上腹部瘢痕；切口闭合、色淡平整，无切口疝，无压痛。",
+        "en": "Healed surgical wounds on the abdomen: small port scars and a short extraction wound from the bowel operation, with an upper abdominal scar from the liver operation; all closed, pale and flat, with no hernia or tenderness."
+      },
+      "abnormal": true,
+      "phases": [
+        "surveillance",
+        "followup"
+      ],
+      "fits": [
+        "op-pathology",
+        "hepatectomy-record"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "epigastrium",
+          "umbilical"
+        ]
+      }
+    },
+    {
+      "id": "typical-belly-ports",
+      "system": "abdomen",
+      "maneuver": {
+        "zh-CN": "观察腹部手术切口",
+        "en": "Look at the abdominal wounds"
+      },
+      "finding": {
+        "zh-CN": "腹部可见机器人手术的数个穿刺孔瘢痕和一条小的取标本切口，均已愈合、色淡平整，无切口疝，无压痛。",
+        "en": "Small healed port scars from the robot-assisted operation and a short extraction wound on the abdomen, all pale and flat, with no hernia or tenderness."
+      },
+      "abnormal": true,
+      "phases": [
+        "conversion"
+      ],
+      "fits": [
+        "op-pathology"
+      ],
+      "sources": [
+        "clinicalmethods"
+      ],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "umbilical"
+        ]
+      }
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "kind": "scar",
+      "place": "epigastrium",
+      "size": [
+        0.9,
+        0.12,
+        0.3
+      ],
+      "strength": 0.7,
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "from": [
+        "typical-belly-wounds"
+      ]
+    },
+    {
+      "kind": "scar",
+      "place": "umbilical",
+      "size": [
+        0.18,
+        0.12,
+        0.25
+      ],
+      "strength": 0.6,
+      "from": [
+        "typical-belly-wounds",
+        "typical-belly-ports"
+      ]
+    }
+  ],
   "states": [],
   "inWords": [],
   "treat": [
     {
       "id": "typical-iv-line",
       "phases": [
-        "initial",
         "conversion",
         "surveillance"
       ],
@@ -369,7 +472,7 @@
         "zh-CN": "留置针顺利置入，回血良好，固定妥善。",
         "en": "The cannula goes in, blood flashes back, and it is taped down."
       },
-      "safeBecause": "Ordinary bedside care for an admitted patient; the record names no treatment it would get in the way of.",
+      "safeBecause": "She attends the day unit for fortnightly intravenous chemotherapy, so venous access is part of that visit; the record names no bleeding problem or treatment it would get in the way of.",
       "hand": {
         "act": "cannula",
         "places": [

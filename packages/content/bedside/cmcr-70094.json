@@ -88,8 +88,10 @@
       ]
     },
     "thoracentesis": {
-      "act": "team",
-      "places": []
+      "act": "needle",
+      "places": [
+        "chest-side-right"
+      ]
     },
     "remove-picc": {
       "act": "apply",

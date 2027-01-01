@@ -41,7 +41,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup"
       ],
       "fits": [],
       "sources": [
@@ -66,7 +67,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup"
       ],
       "fits": [],
       "sources": [
@@ -93,7 +95,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup"
       ],
       "fits": [],
       "sources": [
@@ -148,7 +151,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup"
       ],
       "fits": [],
       "sources": [
@@ -176,7 +180,8 @@
       },
       "abnormal": false,
       "phases": [
-        "admission"
+        "admission",
+        "workup"
       ],
       "fits": [],
       "sources": [
@@ -307,7 +312,7 @@
         "zh-CN": "已加盖毛毯保暖。",
         "en": "A blanket goes over them."
       },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
+      "safeBecause": "A blanket is comfort only: it asks nothing of the body and can be taken off at once. This record holds no temperature, so nothing is claimed about whether she is cold.",
       "hand": {
         "act": "warm",
         "places": [

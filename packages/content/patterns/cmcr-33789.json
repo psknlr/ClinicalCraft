@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的查体较少。此处按常规床旁体格检查补充 6 项，均为正常所见，只涉及原记录未提及的系统；异常之处以原记录为准。",
-    "en": "The report records few examinations. 6 of the ordinary bedside survey are added here, all of them normal findings and only for systems the report says nothing about in that phase. Whatever is abnormal is the record's to say."
+    "zh-CN": "原病例记录的查体较少，且没有记录任何生命体征。此处按常规床旁体格检查补充 7 项：其中 4 项为原记录未提及系统的正常所见；生命体征为合成数据，按原记录复苏后的表现（自主呼吸微弱、四肢冰冷发绀、心音遥远）设定；介入和术后阶段的昏迷与肢端发绀沿用原记录的体征。除颤电极按镜面右位心镜像放置，但真正需要电击时不应为寻找最佳位置而延误。异常之处以原记录为准。",
+    "en": "The report records few examinations and no vital signs at all. 7 of the ordinary bedside survey are added here: four are normal findings for systems the report says nothing about in that phase; the vital signs are synthetic, set to fit what the record describes after the arrest (weak spontaneous breathing, cold cyanosed limbs, distant heart sounds); and the coma and cold blue hands and feet of the later phases are the record's own signs, still there. The defibrillator pads are mirrored for her mirror-image dextrocardia — but a shock is never delayed to find the perfect place. Whatever is abnormal is the record's to say."
   },
   "sources": [
     {
@@ -16,22 +16,16 @@
       "kind": "clinical"
     },
     {
-      "id": "synthea",
-      "title": "Synthea synthetic patient generator, biometrics.yml (adult vital-sign ranges)",
-      "url": "https://github.com/synthetichealth/synthea/blob/master/src/main/resources/biometrics.yml",
-      "kind": "synthetic-data",
-      "licence": "Apache-2.0"
-    },
-    {
       "id": "draw",
       "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
       "url": "https://doi.org/10.1111/jan.14078",
       "kind": "clinical"
     },
     {
-      "id": "warmth",
-      "title": "A teaching convention of this simulation: keeping a cold patient warm at the bedside, with no claim about this patient",
-      "kind": "teaching-model"
+      "id": "post-arrest",
+      "title": "Nolan JP et al. European Resuscitation Council and European Society of Intensive Care Medicine guidelines 2025: post-resuscitation care. Intensive Care Med 2025 (PubMed)",
+      "url": "https://doi.org/10.1007/s00134-025-08117-3",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -43,17 +37,21 @@
         "en": "Measure the vital signs"
       },
       "finding": {
-        "zh-CN": "体温 36.8 ℃，脉搏 80 次/分，呼吸 17 次/分，血压 112/68 mmHg，血氧饱和度 98%（未吸氧）。",
-        "en": "Temperature 36.8 °C, pulse 80/min, respiratory rate 17/min, blood pressure 112/68 mmHg, SpO₂ 98 % on air."
+        "zh-CN": "体温 35.8 ℃，脉搏 108 次/分，呼吸 8 次/分，浅弱，血压 86/52 mmHg，血氧饱和度 84%（未吸氧）。",
+        "en": "Temperature 35.8 °C, pulse 108/min, respiratory rate 8/min and shallow, blood pressure 86/52 mmHg, SpO₂ 84 % on air."
       },
-      "abnormal": false,
+      "abnormal": true,
       "phases": [
         "post-rosc"
       ],
-      "fits": [],
+      "fits": [
+        "breathing",
+        "limbs",
+        "heart-sounds",
+        "ecg"
+      ],
       "sources": [
-        "clinicalmethods",
-        "synthea"
+        "post-arrest"
       ],
       "hand": {
         "tool": "vitals",
@@ -62,31 +60,6 @@
           "fingertip-left",
           "forehead"
         ]
-      }
-    },
-    {
-      "id": "typical-squeeze",
-      "system": "neurological",
-      "maneuver": {
-        "zh-CN": "请病人双手同时握住检查者的手指",
-        "en": "Ask the patient to squeeze both of your fingers"
-      },
-      "finding": {
-        "zh-CN": "双手握力正常，两侧相同。",
-        "en": "The grip is normal and the same on both sides."
-      },
-      "abnormal": false,
-      "phases": [
-        "post-rosc"
-      ],
-      "fits": [],
-      "sources": [
-        "clinicalmethods"
-      ],
-      "hand": {
-        "tool": "ask",
-        "places": [],
-        "ask": "squeeze"
       }
     },
     {
@@ -152,8 +125,8 @@
         "en": "Feel the thyroid gland"
       },
       "finding": {
-        "zh-CN": "甲状腺不大，未触及结节，随吞咽活动。",
-        "en": "The thyroid is not enlarged, has no lump and moves on swallowing."
+        "zh-CN": "甲状腺不大，未触及结节。",
+        "en": "The thyroid is not enlarged and has no lump."
       },
       "abnormal": false,
       "phases": [
@@ -178,8 +151,8 @@
         "en": "Feel for the liver"
       },
       "finding": {
-        "zh-CN": "肋缘下未触及肝脏。",
-        "en": "The liver is not felt below the ribs."
+        "zh-CN": "双侧肋缘下均未触及肝脏下缘。",
+        "en": "No liver edge is felt below either costal margin."
       },
       "abnormal": false,
       "phases": [
@@ -192,13 +165,149 @@
       "hand": {
         "tool": "feel",
         "places": [
-          "upper-belly-right"
+          "upper-belly-right",
+          "upper-belly-left"
+        ]
+      }
+    },
+    {
+      "id": "typical-coma-later",
+      "system": "mental-status",
+      "maneuver": {
+        "zh-CN": "再次呼唤她",
+        "en": "Call her name again"
+      },
+      "finding": {
+        "zh-CN": "仍意识不清，呼之不应，双眼闭合。",
+        "en": "Still unconscious; she does not respond to her name, and her eyes are closed."
+      },
+      "abnormal": true,
+      "phases": [
+        "cath-lab",
+        "post-pci",
+        "outcome"
+      ],
+      "fits": [
+        "responsiveness"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "speak",
+        "places": [],
+        "response": "cannot"
+      }
+    },
+    {
+      "id": "typical-limbs-later",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "再摸摸她的手脚",
+        "en": "Feel her hands and feet again"
+      },
+      "finding": {
+        "zh-CN": "手脚仍凉，肢端发绀。",
+        "en": "Her hands and feet are still cold and bluish."
+      },
+      "abnormal": true,
+      "phases": [
+        "cath-lab",
+        "post-pci"
+      ],
+      "fits": [
+        "limbs",
+        "urine-output"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "feel",
+        "places": [
+          "hand-left",
+          "hand-right",
+          "foot-left",
+          "foot-right"
         ]
       }
     }
   ],
-  "signs": [],
-  "states": [],
+  "signs": [
+    {
+      "kind": "blue",
+      "at": [
+        4.55,
+        1.85,
+        2.5
+      ],
+      "size": [
+        0.7,
+        0.95,
+        1.25
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-limbs-later"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        -4.55,
+        1.85,
+        2.5
+      ],
+      "size": [
+        0.7,
+        0.95,
+        1.25
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-limbs-later"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        2.15,
+        -7.9,
+        1.1
+      ],
+      "size": [
+        0.65,
+        0.75,
+        1.3
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-limbs-later"
+      ]
+    },
+    {
+      "kind": "blue",
+      "at": [
+        -2.15,
+        -7.9,
+        1.1
+      ],
+      "size": [
+        0.65,
+        0.75,
+        1.3
+      ],
+      "strength": 0.5,
+      "from": [
+        "typical-limbs-later"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "what": "unconscious",
+      "amount": 1,
+      "from": [
+        "typical-coma-later"
+      ]
+    }
+  ],
   "inWords": [],
   "treat": [
     {
@@ -232,36 +341,6 @@
         "act": "sample",
         "places": [
           "elbow-crease-right"
-        ]
-      }
-    },
-    {
-      "id": "typical-warm",
-      "phases": [
-        "post-rosc",
-        "cath-lab",
-        "post-pci"
-      ],
-      "sources": [
-        "warmth"
-      ],
-      "fits": [],
-      "risk": "none",
-      "kind": "other",
-      "scope": "nursing",
-      "name": {
-        "zh-CN": "保暖（加盖毛毯）",
-        "en": "Keep the patient warm"
-      },
-      "response": {
-        "zh-CN": "已加盖毛毯保暖。",
-        "en": "A blanket goes over them."
-      },
-      "safeBecause": "Keeping a cold patient warm asks nothing of the body and can be undone at once.",
-      "hand": {
-        "act": "warm",
-        "places": [
-          "sternum"
         ]
       }
     }

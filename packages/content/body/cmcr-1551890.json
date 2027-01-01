@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时血压、血氧饱和度缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the blood pressure, the oxygen saturation drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。未处理时血压、血氧饱和度缓慢向异常方向变化、心率逐渐加快；给予本病例记录的循环支持后逐步回落。过渡期与转出期的数值取机械支持下该年龄的常用值，因原报告未给出任何参数、流量或监测数值。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). Untreated, the blood pressure and the oxygen saturation drift slowly further from the usual range and the pulse quickens, and they come back once the case's own circulatory support is given. The numbers of the bridge and transfer-out phases are the usual ones for a supported, ventilated woman of this age, because the report gives no settings, flows or monitoring values. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,16 +22,14 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 93.0,
@@ -45,9 +43,9 @@
     {
       "id": "typical-sbp-drift",
       "vital": "sbp",
-      "perMinute": -0.222,
+      "perMinute": -0.45,
       "startMinute": 2,
-      "min": -10,
+      "min": -28,
       "until": {
         "all": [
           {
@@ -60,9 +58,6 @@
               },
               {
                 "intervened": "va-ecmo"
-              },
-              {
-                "intervened": "crrt"
               }
             ]
           },
@@ -82,9 +77,9 @@
     {
       "id": "typical-spo2-drift",
       "vital": "spo2",
-      "perMinute": -0.075,
+      "perMinute": -0.12,
       "startMinute": 2,
-      "min": -3,
+      "min": -8,
       "until": {
         "all": [
           {
@@ -97,9 +92,6 @@
               },
               {
                 "intervened": "va-ecmo"
-              },
-              {
-                "intervened": "crrt"
               }
             ]
           },
@@ -115,9 +107,76 @@
         ]
       },
       "recoverPerMinute": 0.188
+    },
+    {
+      "id": "typical-hr-drift",
+      "vital": "hr",
+      "perMinute": 0.3,
+      "startMinute": 2,
+      "max": 25,
+      "until": {
+        "all": [
+          {
+            "any": [
+              {
+                "intervened": "vasoactive"
+              },
+              {
+                "intervened": "iabp"
+              },
+              {
+                "intervened": "va-ecmo"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "intervened": "repeat-lysis"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recoverPerMinute": 0.75
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-bridge",
+      "when": {
+        "phase": "bridge"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 100,
+        "dbp": 62,
+        "rr": 16,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-followup",
+      "when": {
+        "phase": "followup"
+      },
+      "setVitals": {
+        "hr": 90,
+        "sbp": 105,
+        "dbp": 64,
+        "rr": 16,
+        "spo2": 97,
+        "temp": 36.6
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -139,6 +198,112 @@
           "rampMinutes": 22
         }
       ]
+    },
+    {
+      "intervention": "iabp",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "dbp",
+          "delta": 12,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "sbp",
+          "delta": 4,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "hr",
+          "delta": -5,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ]
+    },
+    {
+      "intervention": "va-ecmo",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 12,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "dbp",
+          "delta": 18,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "spo2",
+          "delta": 4,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ]
+    },
+    {
+      "intervention": "fluid-bolus",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "spo2",
+          "delta": -4,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        },
+        {
+          "vital": "sbp",
+          "delta": -6,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 8,
+          "onsetMinutes": 3,
+          "rampMinutes": 10
+        }
+      ],
+      "says": {
+        "zh-CN": "快速补液后血氧下降、心率加快、血压不升反降：肺淤血加重，衰竭的左心室不能耐受这一前负荷。",
+        "en": "After the bolus the saturation falls, the pulse quickens and the pressure drops rather than rises: the congestion deepens and the failing ventricle does not tolerate the load."
+      }
+    },
+    {
+      "intervention": "repeat-lysis",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -12,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        },
+        {
+          "vital": "hr",
+          "delta": 10,
+          "onsetMinutes": 10,
+          "rampMinutes": 20
+        }
+      ],
+      "says": {
+        "zh-CN": "第二次溶栓后血压进一步下降、心率加快：出血风险增加，低心排未获纠正。",
+        "en": "After the second fibrinolytic dose the pressure falls further and the pulse quickens: the bleeding risk rises and the low output is no better."
+      }
     }
   ],
   "revealedBy": {},

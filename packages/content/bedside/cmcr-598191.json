@@ -207,6 +207,9 @@
       "from": [
         "eyes",
         "day25-eyes"
+      ],
+      "through": [
+        "day5"
       ]
     },
     {

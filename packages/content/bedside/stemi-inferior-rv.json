@@ -141,6 +141,13 @@
       "places": [
         "wrist-right"
       ]
+    },
+    "general-after": {
+      "tool": "look",
+      "places": [
+        "face",
+        "sternum"
+      ]
     }
   },
   "treat": {
@@ -160,7 +167,7 @@
       ]
     },
     "defib-pads": {
-      "act": "shock",
+      "act": "electrodes",
       "places": [
         "shoulder-right",
         "chest-side-left"

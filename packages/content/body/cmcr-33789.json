@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "原病例未记录生命体征，故基线各项均取该年龄、该状态的常用值，为合成数据（0 项来自记录，6 项来自常用值）。数值按原记录复苏后的表现取常用值——自主呼吸微弱、四肢冰冷发绀、心音遥远；此后每一阶段按当时状态设定：导管室内已行机械通气，介入术后无尿、酸中毒和 DIC 加重，结局阶段进一步恶化。延迟开通血管或因瞳孔表现而停止积极治疗会使各项进一步恶化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The report records none of the vital signs, so the whole baseline is the usual values for this age and state, and is synthetic (0 of 6 from the report). The numbers themselves are the usual ones for what the record describes just after the resuscitation — weak spontaneous breathing, cold cyanosed limbs, distant heart sounds — and in each later phase they are set to the usual ones for her state then: ventilated in the catheter laboratory, worse after the procedure when she is anuric with acidosis and DIC, and worse again at the end. Waiting to open the artery, or stopping because of her pupils, makes them worse. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -22,31 +22,126 @@
       "kind": "teaching-model"
     }
   ],
-  "fits": [
-    "typical-vitals"
-  ],
+  "fits": [],
   "from": {
-    "hr": "recorded",
-    "sbp": "recorded",
-    "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "hr": "reference",
+    "sbp": "reference",
+    "dbp": "reference",
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
-    "hr": 80.0,
-    "sbp": 112.0,
-    "dbp": 68.0,
-    "rr": 17.0,
-    "spo2": 98.0,
-    "temp": 36.8
+    "hr": 108,
+    "sbp": 86,
+    "dbp": 52,
+    "rr": 8,
+    "spo2": 84,
+    "temp": 35.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-cath-lab",
+      "when": {
+        "phase": "cath-lab"
+      },
+      "setVitals": {
+        "hr": 110,
+        "sbp": 84,
+        "dbp": 50,
+        "rr": 14,
+        "spo2": 95,
+        "temp": 35.8
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-post-pci",
+      "when": {
+        "phase": "post-pci"
+      },
+      "setVitals": {
+        "hr": 116,
+        "sbp": 82,
+        "dbp": 46,
+        "rr": 16,
+        "spo2": 94,
+        "temp": 36.2
+      },
+      "absolute": true,
+      "severity": "warning"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 120,
+        "sbp": 74,
+        "dbp": 42,
+        "rr": 16,
+        "spo2": 92,
+        "temp": 36.2
+      },
+      "absolute": true,
+      "severity": "critical"
+    }
+  ],
   "noise": 1,
-  "responses": [],
+  "responses": [
+    {
+      "intervention": "defer-angiography",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -10,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 12,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "zh-CN": "闭塞的血管没有开通，缺血继续：血压下降，心率加快。",
+        "en": "The artery stays closed and the ischaemia goes on: the pressure falls and the pulse quickens."
+      }
+    },
+    {
+      "intervention": "withhold-on-pupils",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -10,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        },
+        {
+          "vital": "hr",
+          "delta": 12,
+          "onsetMinutes": 5,
+          "rampMinutes": 15
+        }
+      ],
+      "says": {
+        "zh-CN": "停止积极治疗，缺血和低灌注继续：血压下降。",
+        "en": "With active treatment stopped, ischaemia and poor perfusion go on: the pressure falls."
+      }
+    }
+  ],
   "revealedBy": {},
-  "stable": true,
   "monitor": {
     "attachedWhen": {
       "intervened": "cardiac-monitoring"

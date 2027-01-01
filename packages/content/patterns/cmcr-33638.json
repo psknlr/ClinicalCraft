@@ -20,6 +20,12 @@
       "title": "Citrin Deficiency. GeneReviews, NCBI Bookshelf NBK1181",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK1181/",
       "kind": "clinical"
+    },
+    {
+      "id": "draw",
+      "title": "Coventry LL et al. Drawing blood from peripheral intravenous cannula compared with venepuncture: a systematic review and meta-analysis. J Adv Nurs 2019 (PubMed)",
+      "url": "https://doi.org/10.1111/jan.14078",
+      "kind": "clinical"
     }
   ],
   "exam": [
@@ -300,9 +306,80 @@
           "ankle-right"
         ]
       }
+    },
+    {
+      "id": "typical-skin-outcome",
+      "system": "skin",
+      "maneuver": {
+        "zh-CN": "再次观察皮肤和眼白的颜色",
+        "en": "Look at his skin and the whites of his eyes again"
+      },
+      "finding": {
+        "zh-CN": "仍有黄疸。",
+        "en": "He is still jaundiced."
+      },
+      "abnormal": true,
+      "phases": [
+        "outcome"
+      ],
+      "fits": [
+        "skin-review",
+        "outcome"
+      ],
+      "sources": [],
+      "hand": {
+        "tool": "look",
+        "places": [
+          "face",
+          "forearm-right",
+          "shin-right"
+        ]
+      }
     }
   ],
   "signs": [],
-  "states": [],
-  "inWords": []
+  "states": [
+    {
+      "what": "yellow",
+      "amount": 0.65,
+      "from": [
+        "typical-skin-outcome"
+      ]
+    }
+  ],
+  "inWords": [],
+  "treat": [
+    {
+      "id": "typical-bloods",
+      "phases": [
+        "arrival",
+        "workup"
+      ],
+      "sources": [
+        "draw"
+      ],
+      "fits": [
+        "lft",
+        "coag"
+      ],
+      "risk": "low",
+      "kind": "procedure",
+      "scope": "nursing",
+      "name": {
+        "zh-CN": "采集入院血标本",
+        "en": "Take the admission bloods"
+      },
+      "response": {
+        "zh-CN": "血标本已采集送检；报告随病例自身的化验结果回报。",
+        "en": "The sample is taken and sent; the reports come back with the case's own results."
+      },
+      "safeBecause": "The case itself orders these tests; the record names no bleeding, no line and nothing that argues against a peripheral sample.",
+      "hand": {
+        "act": "sample",
+        "places": [
+          "elbow-crease-right"
+        ]
+      }
+    }
+  ]
 }

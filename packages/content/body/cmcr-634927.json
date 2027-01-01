@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（6 项来自记录，0 项来自同龄常用值）。未处理时脉搏缓慢向异常方向变化；给予本病例记录的治疗后逐步回落。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (6 of 6; the rest are the usual values for this age). Untreated, the pulse drift slowly further from the usual range, and come back once the case's own treatment is given. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。未处理时脉搏缓慢向异常方向变化，补生理盐水和补钾后逐步回落；过早使用胰岛素、快速输注低渗液、禁水均使病情加重；口服补水需约 1 小时吸收后才起效。病房、去氨加压素和结局阶段取 50 岁女性在相应状态下的安静常用值，因入院后未记录任何生命体征。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. Untreated, the pulse drifts slowly further from the usual range and comes back on saline and potassium; insulin given too early, fast hypotonic fluid and withholding water each make her worse, and water by mouth works only over the hour it takes to absorb. The ward, desmopressin and outcome phases hold the usual resting values for a 50-year-old at those stages, because no vital signs are recorded after arrival. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -29,15 +29,16 @@
     }
   ],
   "fits": [
-    "typical-vitals"
+    "bp",
+    "pulse"
   ],
   "from": {
     "hr": "recorded",
     "sbp": "recorded",
     "dbp": "recorded",
-    "rr": "recorded",
-    "spo2": "recorded",
-    "temp": "recorded"
+    "rr": "reference",
+    "spo2": "reference",
+    "temp": "reference"
   },
   "baseline": {
     "hr": 104.0,
@@ -59,25 +60,10 @@
           {
             "any": [
               {
-                "intervened": "airway"
-              },
-              {
-                "intervened": "iv-access"
-              },
-              {
                 "intervened": "saline"
               },
               {
                 "intervened": "potassium"
-              },
-              {
-                "intervened": "lmwh"
-              },
-              {
-                "intervened": "free-water"
-              },
-              {
-                "intervened": "desmopressin"
               }
             ]
           },
@@ -101,7 +87,56 @@
       "recoverPerMinute": 0.625
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-ward",
+      "when": {
+        "phase": "ward"
+      },
+      "setVitals": {
+        "hr": 88,
+        "sbp": 120,
+        "dbp": 74,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.8
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-desmopressin",
+      "when": {
+        "phase": "desmopressin"
+      },
+      "setVitals": {
+        "hr": 80,
+        "sbp": 118,
+        "dbp": 72,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    },
+    {
+      "id": "typical-outcome",
+      "when": {
+        "phase": "outcome"
+      },
+      "setVitals": {
+        "hr": 78,
+        "sbp": 120,
+        "dbp": 75,
+        "rr": 16,
+        "spo2": 98,
+        "temp": 36.7
+      },
+      "absolute": true,
+      "severity": "info"
+    }
+  ],
   "noise": 1,
   "responses": [
     {
@@ -128,11 +163,83 @@
       "effects": [
         {
           "vital": "hr",
-          "delta": -8.0,
-          "onsetMinutes": 3,
-          "rampMinutes": 12
+          "delta": -8,
+          "onsetMinutes": 45,
+          "rampMinutes": 60
         }
       ]
+    },
+    {
+      "intervention": "insulin",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": -20,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        },
+        {
+          "vital": "hr",
+          "delta": 14,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        }
+      ],
+      "says": {
+        "zh-CN": "血糖骤降、血容量向细胞内转移：血压下降、心率加快。",
+        "en": "The glucose falls away and water shifts into the cells: her pressure drops and her pulse rises."
+      }
+    },
+    {
+      "intervention": "rapid-hypotonic",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "sbp",
+          "delta": 25,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        },
+        {
+          "vital": "hr",
+          "delta": -15,
+          "onsetMinutes": 10,
+          "rampMinutes": 30
+        }
+      ],
+      "says": {
+        "zh-CN": "血压升高而心率变慢：降钠过快引起脑水肿的表现。",
+        "en": "The pressure rises while the pulse slows: the pattern of cerebral oedema from lowering the sodium too fast."
+      }
+    },
+    {
+      "intervention": "water-deprivation",
+      "sources": [
+        "model"
+      ],
+      "effects": [
+        {
+          "vital": "hr",
+          "delta": 18,
+          "onsetMinutes": 15,
+          "rampMinutes": 40
+        },
+        {
+          "vital": "sbp",
+          "delta": -15,
+          "onsetMinutes": 15,
+          "rampMinutes": 40
+        }
+      ],
+      "says": {
+        "zh-CN": "继续丢失自由水而不予补充：心率更快，血压下降。",
+        "en": "Free water keeps pouring out and none goes in: the pulse climbs and the pressure falls."
+      }
     }
   ],
   "revealedBy": {},

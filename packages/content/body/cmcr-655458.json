@@ -5,8 +5,8 @@
   "synthetic": true,
   "clinicianReviewed": false,
   "pattern": {
-    "zh-CN": "原病例记录的生命体征为基线（3 项来自记录，3 项来自同龄常用值）。各项生命体征在常用范围内，本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
-    "en": "The baseline is the patient's own recorded vital signs where the report states them (3 of 6; the rest are the usual values for this age). Every vital sign is in the usual range, and nothing in this case moves it. The rates and sizes of these changes are a teaching convention, not a measured course."
+    "zh-CN": "报告记录了其中 3 项，基线即用这些数值；其余 3 项取该年龄、该状态的常用值，为合成数据。第 4 天起，记录提到低热和反应变差：体温升至 37.9 ℃，心率和呼吸随之加快，血压略低于入院时。其余情况下本病例中无变化。变化的速率与幅度为教学约定，非该患者的实测过程。",
+    "en": "The baseline uses the report's own numbers where it states them (3 of 6); the other 3 are the usual values for this age and state, and are synthetic. From day 4 the record states a low-grade fever and reduced responsiveness: the temperature rises to 37.9 °C with the pulse and breathing of a febrile newborn, and the blood pressure sits a little below the admission value. Nothing else in the case moves them. The rates and sizes of these changes are a teaching convention, not a measured course."
   },
   "sources": [
     {
@@ -16,9 +16,9 @@
       "kind": "reference-range"
     },
     {
-      "id": "childbp",
-      "title": "Matossian D. Pediatric Hypertension. Pediatr Ann 2018;47:e499-e503 (2017 AAP normative blood-pressure tables)",
-      "url": "https://doi.org/10.3928/19382359-20181119-01",
+      "id": "newbornbp",
+      "title": "Versmold HT, Kitterman JA, Phibbs RH, Gregory GA, Tooley WH. Aortic blood pressure during the first 12 hours of life in infants with birth weight 610 to 4,220 grams. Pediatrics 1981;67(5):607-13 (newborn blood-pressure ranges, term infants included)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7254989/",
       "kind": "reference-range"
     },
     {
@@ -47,11 +47,27 @@
     "temp": 36.8
   },
   "trends": [],
-  "events": [],
+  "events": [
+    {
+      "id": "typical-course-fever",
+      "when": {
+        "phase": "course"
+      },
+      "setVitals": {
+        "hr": 158,
+        "sbp": 66,
+        "dbp": 38,
+        "rr": 46,
+        "spo2": 96,
+        "temp": 37.9
+      },
+      "absolute": true,
+      "severity": "warning"
+    }
+  ],
   "noise": 1,
   "responses": [],
   "revealedBy": {},
-  "stable": true,
   "alarms": {
     "hr": {
       "low": 76,

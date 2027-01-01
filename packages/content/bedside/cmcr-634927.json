@@ -72,7 +72,7 @@
       ]
     },
     "monitoring": {
-      "act": "sign",
+      "act": "catheter",
       "places": []
     },
     "lmwh": {
@@ -136,5 +136,10 @@
       ]
     }
   },
-  "inWords": []
+  "inWords": [
+    {
+      "id": "monitoring",
+      "why": "The catheter is never drawn; it and the hourly fluid chart are told."
+    }
+  ]
 }
