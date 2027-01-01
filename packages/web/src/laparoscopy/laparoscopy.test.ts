@@ -12,7 +12,7 @@ import { FORCE_AT, give, Hand, HOLD_S, pullForce } from "./hands.js";
 import { netBuffers, surfaceNets } from "./nets.js";
 import { LEAST_DENSITY, Pacer } from "./pace.js";
 import type { Hit, Target } from "./pick.js";
-import { clipPositions, onSpecimen, tubeField, tubeGeometry, type TubeSpec } from "./vessels.js";
+import { CLIP_CLEARANCE, CLIP_DEPTH, clipKeepOut, clipPositions, GAP, onSpecimen, tubeField, tubeGeometry, type TubeSpec } from "./vessels.js";
 
 const hit = (target: Target, at = new Vector3()): Hit => ({ target, rest: at, depth: 0.08 });
 const DT = 1 / 60;
@@ -183,6 +183,28 @@ describe("a divided tube", () => {
     const at = clipPositions(3, 0.03, true);
     expect(at.filter((u) => u < 0.5)).toHaveLength(1);
     expect(at.filter((u) => u > 0.5)).toHaveLength(2);
+  });
+
+  it("keeps every clip clear of the tube that joins an end, and still off the cut", () => {
+    // the case's cystic duct: 17.1 mm, 2.4 mm radius, three clips, the common bile duct (3.1 mm) at u = 1
+    const L = 0.01711, CBD = 0.0031;
+    const at = clipPositions(3, L, true, [0, CBD]);
+    expect(at.filter((u) => u < 0.5)).toHaveLength(1); // one clip goes with the gallbladder
+    expect(at.filter((u) => u > 0.5)).toHaveLength(2); // two stay on the stump
+    for (const u of at) {
+      expect((1 - u) * L).toBeGreaterThanOrEqual(CBD + CLIP_DEPTH / 2 + CLIP_CLEARANCE - 1e-9); // off the joined duct
+      expect(Math.abs(u - 0.5) * L).toBeGreaterThanOrEqual(GAP / 2 + CLIP_DEPTH / 2 - 1e-9); // off the cut faces
+      expect(u).toBeGreaterThan(0);
+      expect(u).toBeLessThan(1);
+    }
+    const stump = at.filter((u) => u > 0.5).sort((x, y) => x - y);
+    expect((stump[1] - stump[0]) * L).toBeGreaterThan(CLIP_DEPTH); // two clips, not one on top of the other
+    expect((stump[1] - stump[0]) * L).toBeLessThanOrEqual(0.002); // packed close, as a short stump asks
+    expect(clipKeepOut(CBD, L)).toBeCloseTo(0.004075, 6);
+    expect(clipKeepOut(0, L)).toBeCloseTo(0.03 * L, 6); // a free end keeps only its own margin
+    const free = clipPositions(3, L, true); // the same duct with nothing joining it
+    expect(Math.max(...free)).toBeCloseTo(1 - 0.03, 6); // only its own margin from the end
+    expect(Math.max(...at)).toBeLessThan(Math.max(...free)); // the joined duct pulls the clips back
   });
 });
 

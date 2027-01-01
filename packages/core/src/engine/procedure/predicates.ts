@@ -35,7 +35,9 @@ export function evaluateProcedure(def: ProcedureDefinition | undefined, s: Proce
     return p.valid ? valid : pauses.length > 0 && !valid;
   }
   if ("injury" in p) {
-    const hits = s.injuries.filter((i) => p.injury === "any" || i.kind === p.injury);
+    let hits = s.injuries.filter((i) => p.injury === "any" || i.kind === p.injury);
+    // `controlled` is a leak's (absent elsewhere: an injury nothing in the field closes again is not controlled)
+    if (p.controlled != null) hits = hits.filter((i) => (i.controlled === true) === p.controlled);
     if (p.recognised == null) return hits.length > 0;
     return hits.some((i) => i.recognised === p.recognised);
   }

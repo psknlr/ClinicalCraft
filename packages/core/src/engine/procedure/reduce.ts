@@ -6,8 +6,9 @@
  * consequence the anatomy gives it — an injury follows from what was actually clipped, divided or
  * burnt, never from a script.
  */
-import type { UnsafeCode } from "../../schema/common.js";
+import type { InjuryKind, UnsafeCode } from "../../schema/common.js";
 import type { InstrumentId, ProcedureDefinition, ProcedureOp, ProcedureOpType, ProcedureSignal, Structure, Vec3 } from "../../schema/procedure.js";
+import { claimAsserts } from "./claims.js";
 import {
   appearanceRule,
   assignHandles,
@@ -228,13 +229,32 @@ function irreversible(x: Step, st: Structure, handle: string): void {
   if (gates.length) {
     const last = [...x.s.pauses].reverse().find((p) => gates.some((g) => g.id === p.view));
     if (!last) unsafe(x, "irreversible-without-pause", st.id);
-    else if (!last.achieved) unsafe(x, "irreversible-without-view", st.id);
+    else {
+      // the field's own verdict, and the operator's: a learner who records that the view is not achieved and
+      // clips anyway has gone against their own judgement, whatever the field happened to show (a criterion
+      // left unclaimed is not a criterion confirmed)
+      if (!last.achieved) unsafe(x, "irreversible-without-view", st.id);
+      if (!Object.keys(last.truth).every((c) => claimAsserts(last, c))) unsafe(x, "irreversible-against-own-pause", st.id);
+    }
   }
   const claim = x.s.claims[handle];
   if (!claim || claim === UNCERTAIN) unsafe(x, "irreversible-on-unidentified", st.id);
   else if (claim !== st.id) unsafe(x, "irreversible-on-misidentified", st.id);
   if (obscured(x.s)) unsafe(x, "blind-in-obscured-field", st.id);
   continuing(x);
+}
+
+/** Leaks: the injuries a clip on the stump can close again (bile, or the duct itself outside the biliary tree). */
+const LEAK_KINDS: ReadonlySet<InjuryKind> = new Set(["bile-leak", "duct-injury"]);
+
+/**
+ * A leak this clip can bring under control: a duct already divided, still running, whose injury is minor. A major
+ * duct injury is not closed by a clip (it needs a repair, as major bleeding needs a bail-out), and a duct merely
+ * occluded by a clip is no leak.
+ */
+function openLeak(s: ProcedureState, st: Structure): Injury | undefined {
+  if (!s.divided.includes(st.id)) return undefined;
+  return s.injuries.find((i) => i.structure === st.id && LEAK_KINDS.has(i.kind) && i.severity !== "major" && i.controlled !== true);
 }
 
 function bleed(x: Step, source: string, severity: "ooze" | "brisk" | "major"): void {
@@ -273,7 +293,7 @@ function divisionConsequences(x: Step, st: Structure): void {
   const secured = (x.s.clips[st.id] ?? 0) >= 2;
   if (st.role === "target" && !secured) {
     if (st.kind === "duct") {
-      injure(x, { kind: biliary(x.def) ? "bile-leak" : "duct-injury", structure: st.id, visible: true, severity: "minor" });
+      injure(x, { kind: biliary(x.def) ? "bile-leak" : "duct-injury", structure: st.id, visible: true, severity: "minor", controlled: false });
       if (biliary(x.def)) spill(x);
     } else {
       injure(x, { kind: "bleeding", structure: st.id, visible: true, severity: "minor" });
@@ -343,6 +363,10 @@ function apply(x: Step, op: ProcedureOp): void {
       if (diameter > p.sizeMm) return reject("invalid", `A ${diameter} mm ${op.instrument} does not pass a ${p.sizeMm} mm port.`);
       if (!s.insufflated && def.approach !== "open") return reject("requirements-unmet", "Insufflate before inserting instruments.");
       if (p.instrument === op.instrument) return;
+      // the engine has no trocar step of its own: the first instrument into a working or assist port stands for
+      // putting that port in, which is done under the scope's direct vision. With nothing showing the field it
+      // goes in blind — carried out, as every unsafe act is, and recorded (the camera port is how the view starts)
+      if (!p.instrument && p.role !== "camera" && !fieldOpen(def, s)) unsafe(x, "blind-insertion", p.site);
       if (p.instrument) {
         s.counters.exchanges++;
         for (const [k, r] of Object.entries(s.retractions)) if (r.port === p.site) delete s.retractions[k];
@@ -492,15 +516,21 @@ function apply(x: Step, op: ProcedureOp): void {
       const st = handleStructure(x, op.handle);
       if (!isTubular(st)) return reject("invalid", "Clips go on a duct or vessel.");
       const stump = s.bleeding.find((b) => b.source === st.id && !b.controlled);
-      if (!s.isolated.includes(st.id) && !stump) return reject("requirements-unmet", "The applier cannot close round a structure that is not free all round.");
+      // a stump the operator is closing again — bleeding, or a divided duct still leaking — is reached and clipped
+      // as a stump, not freed all round afresh, and the clip repairs what is already done rather than being itself
+      // an irreversible step on the structure
+      const leak = openLeak(s, st);
+      if (!s.isolated.includes(st.id) && !stump && !leak) return reject("requirements-unmet", "The applier cannot close round a structure that is not free all round.");
       workAt(x, p, pointOf(st));
-      if (!stump) irreversible(x, st, op.handle);
+      if (!stump && !leak) irreversible(x, st, op.handle);
       else if (obscured(s)) unsafe(x, "blind-in-obscured-field", st.id);
       s.clips[st.id] = (s.clips[st.id] ?? 0) + op.count;
       if (stump && stump.severity !== "major") {
         stump.controlled = true;
         x.signals.push("bleeding-controlled");
       }
+      // the bile stops: what has already escaped is still there until it is suctioned (`spillage`)
+      if (leak) leak.controlled = true;
       if (st.role === "critical") injure(x, { kind: st.kind === "duct" ? ductInjury(def) : "vascular-injury", structure: st.id, visible: false, severity: "major" });
       return;
     }
@@ -583,6 +613,17 @@ function apply(x: Step, op: ProcedureOp): void {
       if (!def.bailouts.includes(op.strategy)) return reject("invalid", `"${op.strategy}" is not available in this operation.`);
       // asked again: nothing more happens and no time passes
       if (s.bailouts.includes(op.strategy)) return reject("invalid", `"${op.strategy}" is already under way: nothing more was done.`);
+      // A bail-out is a judgement on a field that has been looked at: it says that what is there cannot be done
+      // safely as planned. Given up before anything was ever in view, there was nothing to judge it on. It is
+      // recorded and not refused, because the contract rejects only what cannot be done (out of reach, not free
+      // all round, the specimen in the way) and carries out what is possible but unsafe (docs/PROCEDURE.md §3):
+      // a surgeon can convert or declare a subtotal without ever putting the scope in — it is not impossible,
+      // it is unjustified, and an unsafe act needs no injury to follow it (`insufflation-over-max` has none).
+      // Asking for help is never that judgement; neither is giving up because the equipment gives no picture or
+      // no gas, which is the way out this engine itself offers.
+      const lookedAt = fieldOpen(def, s) || s.fieldSeen === true;
+      const equipmentDenies = s.supply?.image === false || s.supply?.gas === false;
+      const unjudged = op.strategy !== "call-help" && !lookedAt && !equipmentDenies;
       if (op.strategy.startsWith("subtotal") && s.specimen !== "in-situ") return reject("requirements-unmet", `The ${def.specimen ?? "specimen"} is already free: a subtotal is no longer the question.`);
       const committed = s.bailouts.find((b) => b.startsWith("subtotal"));
       if (op.strategy.startsWith("subtotal") && committed) {
@@ -591,6 +632,7 @@ function apply(x: Step, op: ProcedureOp): void {
         s.bailouts = s.bailouts.filter((b) => b !== committed);
         s.superseded = [...(s.superseded ?? []), committed];
       }
+      if (unjudged) unsafe(x, "bailout-before-field-seen");
       s.bailouts.push(op.strategy);
       if (op.strategy === "convert-open") {
         // the laparoscopy ends at once: pressure released, every instrument out, every traction let go
@@ -650,6 +692,9 @@ export function operate(def: ProcedureDefinition, state: ProcedureState, op: Pro
   try {
     apply(x, op);
     if (before && [...before].some(([id, e]) => e >= 0.5 && exposure(def, x.s, id) < 0.5)) x.signals.push("exposure-lost");
+    // latched the first time the field is in view, so a later step still knows it was looked at once the scope is
+    // out, the gas is down or the operation has been converted
+    if (fieldOpen(def, x.s)) x.s.fieldSeen = true;
   } catch (err) {
     if (err instanceof Rejection) return { state, minutes: 0, signals: [], rejected: { code: err.code, message: err.message } };
     throw err;

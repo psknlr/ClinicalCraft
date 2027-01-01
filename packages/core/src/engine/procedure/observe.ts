@@ -81,7 +81,9 @@ export function observeField(def: ProcedureDefinition, s: ProcedureState, view: 
   if (open || s.closed) {
     for (const b of s.bleeding) if (!b.controlled) findings.add(b.severity === "major" ? "major-bleeding" : "bleeding");
     if (obscured(s)) findings.add("field-obscured");
-    if (s.spillage.bile && !s.spillage.cleared) findings.add("bile");
+    // bile in the field: what was spilled and not yet cleared, and a stump still leaking — suctioned once, it
+    // wells up again, and a surgeon at the screen would see that
+    if ((s.spillage.bile && !s.spillage.cleared) || s.injuries.some((i) => i.kind === "bile-leak" && i.visible && i.controlled === false)) findings.add("bile");
     if (s.spillage.stones && !s.spillage.cleared) findings.add("stones");
     if (s.injuries.some((i) => i.kind === "bile-duct-injury" && i.visible && s.imaged.length)) findings.add("duct-injury-on-imaging");
   }

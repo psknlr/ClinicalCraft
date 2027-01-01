@@ -108,7 +108,13 @@ export const UnsafeCodeSchema = z.enum([
   "irreversible-without-view",
   "irreversible-on-unidentified",
   "irreversible-on-misidentified",
+  /** An irreversible step after a pause whose own claims say the gating view was not achieved. */
+  "irreversible-against-own-pause",
   "blind-in-obscured-field",
+  /** The first instrument into a working or assist port while nothing shows the field: it goes in blind. */
+  "blind-insertion",
+  /** The operation given up before the field had ever been looked at: a judgement made on nothing seen. */
+  "bailout-before-field-seen",
   "energy-near-hidden-hazard",
   "excessive-traction",
   "continued-after-injury",
@@ -124,7 +130,8 @@ export const ProcedurePredicateSchema = z.union([
   z.object({ criterion: IdSchema }).strict(),
   /** A safety pause documented `documented`; `valid`: every criterion claimed true and truly met. */
   z.object({ documented: IdSchema, valid: z.boolean().optional() }).strict(),
-  z.object({ injury: z.union([InjuryKindSchema, z.literal("any")]), recognised: z.boolean().optional() }).strict(),
+  /** `controlled`: a leak at a divided stump closed again (only a leak can be brought under control — `Injury.controlled`). */
+  z.object({ injury: z.union([InjuryKindSchema, z.literal("any")]), recognised: z.boolean().optional(), controlled: z.boolean().optional() }).strict(),
   z.object({ unsafe: z.union([UnsafeCodeSchema, z.literal("any")]) }).strict(),
   z.object({ clipped: IdSchema, minCount: z.number().int().min(1).optional() }).strict(),
   z.object({ divided: IdSchema }).strict(),
