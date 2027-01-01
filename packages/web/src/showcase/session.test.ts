@@ -5,7 +5,8 @@
 import { t, type FieldView, type ProcedureDefinition, type ProcedureOp } from "@clinicalcraft/core";
 import { describe, expect, it } from "vitest";
 import { lapCholeCase } from "../ui/panels/__fixtures__/lap-chole-sit.js";
-import { opening, Operation, review, stageOf, type ShowcaseCase, planeNow } from "./session.js";
+import { opening, Operation, OPEN_STAGES, review, specimenName, stageOf, stageWords, type ShowcaseCase, planeNow } from "./session.js";
+import { STAGE_TEXT } from "./text.js";
 
 const c = lapCholeCase();
 const steps = (n: number, region: string, energy = false): ProcedureOp[] => Array.from({ length: n }, () => ({ op: "dissect", port: "C", region, energy }));
@@ -125,5 +126,15 @@ describe("an open operation's stages", () => {
   it("never asks an open operation to free, name or clip ducts", () => {
     const v = open([{ id: "skin", dissection: "begun", exposure: "good" }]);
     expect(["free", "name", "clip", "divide", "triangle", "plate", "bed"]).not.toContain(stageOf(def, v));
+  });
+
+  it("never speaks of a gallbladder or a port in an open operation, and names what comes out", () => {
+    for (const st of OPEN_STAGES) {
+      const words = STAGE_TEXT[stageWords(def, st)];
+      expect(`${t(words.title, "en")} ${t(words.how, "en")}`).not.toMatch(/gallbladder|\bport\b/i);
+      expect(`${t(words.title, "zh-CN")} ${t(words.how, "zh-CN")}`).not.toMatch(/胆囊|孔取出/);
+    }
+    const lump = { ...def, specimen: "lump", anatomy: [{ id: "lump", name: { en: "The lump", "zh-CN": "皮下肿物" } }] } as unknown as ProcedureDefinition;
+    expect(specimenName(lump, "en")).toBe("the lump");
   });
 });

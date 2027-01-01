@@ -14,7 +14,7 @@ import { identifyChoices, isCounting, label, labelList, safetyPauseOp } from "..
 import { padLine, padRing, type PadWatch } from "../bedside/pad.js";
 import { surgeryHud, type SurgeryHud } from "../ui/panels/surgery-hud.js";
 import { lapScene } from "../ui/panels/surgery-scene.js";
-import { OPEN_STAGES, Operation, planeNow, review, stageOf, STAGES, type ShowcaseCase, type Stage } from "./session.js";
+import { OPEN_STAGES, Operation, planeNow, review, specimenName, stageOf, stageWords, STAGES, type ShowcaseCase, type Stage } from "./session.js";
 import { STAGE_TEXT, TEXT } from "./text.js";
 
 declare global {
@@ -157,7 +157,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
       const order: readonly Stage[] = open ? OPEN_STAGES : STAGES;
       const plane = open ? planeNow(op.def, v) : undefined;
       // a wound that is left open on purpose is dressed, not closed, and the page says so where it matters
-      const base = stage === "close" && op.def.wound === "left-open" ? STAGE_TEXT.leaveOpen : STAGE_TEXT[stage];
+      const base = STAGE_TEXT[stageWords(op.def, stage)];
       // in an open operation the guide names the plane the hands are on
       const text = plane && (stage === "work" || stage === "hold") ? { title: plane.name, how: base.how } : base;
       const n = order.indexOf(stage);
@@ -167,7 +167,7 @@ export function start(root: HTMLElement, c: ShowcaseCase, model: ArrayBuffer | n
         guide,
         h("div", { class: "steps", "aria-hidden": "true" }, order.map((_, i) => h("i", { class: n >= 0 && i < n ? "done" : i === n ? "now" : "" }))),
         h("h2", null, say(text.title)),
-        h("p", null, say(text.how)),
+        h("p", null, say(text.how, { what: specimenName(op.def, getLocale()) })),
         noticed ? h("p", { class: "noticed" }, tr("surgery.status.signals", { signals: noticed })) : null,
         h(
           "div",
