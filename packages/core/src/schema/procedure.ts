@@ -314,7 +314,15 @@ export const ProcedureDefinitionSchema = z
      * Words for this operation where the engine's own are a gallbladder's: `spill` is what escapes when the
      * specimen is opened (for a lump: its contents in the wound), `specimen` what the specimen is called.
      */
-    words: z.object({ spill: LocalizedTextSchema.optional(), specimen: LocalizedTextSchema.optional() }).strict().optional(),
+    words: z
+      .object({
+        spill: LocalizedTextSchema.optional(),
+        specimen: LocalizedTextSchema.optional(),
+        /** What the safety pause comes before in this operation, where nothing is clipped: "you take the lump out". */
+        pause: LocalizedTextSchema.optional(),
+      })
+      .strict()
+      .optional(),
     anatomy: z.array(StructureSchema).min(1),
     regions: z.array(RegionSchema).min(1),
     portSites: z.array(PortSiteSchema).min(2),

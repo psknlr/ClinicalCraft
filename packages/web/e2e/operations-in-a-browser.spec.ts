@@ -111,7 +111,7 @@ test("@operations tissue can be taken hold of by hand, and the page shows how ha
   const box = (await page.locator(".stage-canvas").boundingBox())!;
   let grip: [number, number] | null = null;
   let held = "";
-  // once the lump is found there is nothing more to look for: a sweep of the whole field takes many minutes here
+  // once the lump is found there is nothing more to look for, and each step costs a frame: the sweep is coarse
   for (let y = 0.28; y < 0.8 && !/lump/i.test(held); y += 0.065)
     for (let x = 0.22; x < 0.82; x += 0.055) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);

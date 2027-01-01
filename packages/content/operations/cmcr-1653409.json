@@ -60,6 +60,10 @@
       "specimen": {
         "zh-CN": "肿物",
         "en": "the lump"
+      },
+      "pause": {
+        "zh-CN": "取出肿物",
+        "en": "you take the lump out"
       }
     },
     "target": [

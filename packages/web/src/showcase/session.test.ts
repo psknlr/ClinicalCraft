@@ -2,10 +2,11 @@
  * The stand-alone operation page's session: the case's own engine decides every step; the coach reads only
  * what the operator can see; the review tells what really happened.
  */
-import { t, type FieldView, type ProcedureDefinition, type ProcedureOp } from "@clinicalcraft/core";
+import { OperationModelSchema, parseCase, resolveProcedure, t, withOperation, type FieldView, type ProcedureDefinition, type ProcedureOp } from "@clinicalcraft/core";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lapCholeCase } from "../ui/panels/__fixtures__/lap-chole-sit.js";
-import { opening, Operation, OPEN_STAGES, review, specimenName, stageOf, stageWords, type ShowcaseCase, planeNow } from "./session.js";
+import { opening, Operation, OPEN_STAGES, review, specimenName, stageOf, stageWhat, stageWords, type ShowcaseCase, planeNow } from "./session.js";
 import { STAGE_TEXT } from "./text.js";
 
 const c = lapCholeCase();
@@ -136,5 +137,46 @@ describe("an open operation's stages", () => {
     }
     const lump = { ...def, specimen: "lump", anatomy: [{ id: "lump", name: { en: "The lump", "zh-CN": "皮下肿物" } }] } as unknown as ProcedureDefinition;
     expect(specimenName(lump, "en")).toBe("the lump");
+  });
+});
+
+describe("the safety pause names what it comes before", () => {
+  const content = new URL("../../../content/", import.meta.url);
+  const json = (p: string): any => JSON.parse(readFileSync(new URL(p, content), "utf8"));
+  const ids = ["cmcr-1653409", "cmcr-1322371", "cmcr-1067457", "cmcr-33736"];
+  const defOf = (id: string): ProcedureDefinition => {
+    const parsed = parseCase(json(`cases/${id}/case.json`));
+    if (!parsed.ok) throw new Error(`${id} does not parse`);
+    const model = OperationModelSchema.parse(json(`operations/${id}.json`));
+    const merged = withOperation(parsed.value, model);
+    return resolveProcedure(merged.procedure!, null);
+  };
+  /** An operation clips only if it is given something to clip with. */
+  const clips = (def: ProcedureDefinition) => def.instruments.some((i) => i.id === "clip-applier");
+
+  it.each(ids)("%s says what its pause comes before, and speaks of clipping only if it clips", (id) => {
+    const def = defOf(id);
+    const words = stageWords(def, "pause");
+    const line = STAGE_TEXT[words];
+    const en = t(line.how, "en").replaceAll("{what}", stageWhat(def, words, "en"));
+    const zh = t(line.how, "zh-CN").replaceAll("{what}", stageWhat(def, words, "zh-CN"));
+    for (const [said, locale] of [[en, "en"], [zh, "zh-CN"]] as const) {
+      const what = stageWhat(def, words, locale);
+      expect(said).not.toMatch(/\{what\}/);
+      if (t(line.how, locale).includes("{what}")) {
+        expect(what.length).toBeGreaterThan(1);
+        expect(said).toContain(what);
+      }
+    }
+    if (!clips(def)) {
+      expect(en).not.toMatch(/clip/i);
+      expect(zh).not.toMatch(/夹/);
+      expect(t(def.words!.pause!, "en").length).toBeGreaterThan(3);
+    }
+  });
+
+  it("keeps the clipping words where something is clipped", () => {
+    const def = { approach: "laparoscopic", instruments: [{ id: "clip-applier" }] } as unknown as ProcedureDefinition;
+    expect(t(STAGE_TEXT[stageWords(def, "pause")].how, "en")).toMatch(/clip/i);
   });
 });

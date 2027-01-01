@@ -50,13 +50,15 @@ export const TEXT = {
   only: w("This page judges the operation only. The full case, from history to recovery, runs in ClinicalCraft.", "此页只评判手术部分。从问诊到恢复的完整病例在 ClinicalCraft 中进行。"),
 } as const;
 
-export const STAGE_TEXT: Record<Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen", { title: LocalizedText; how: LocalizedText }> = {
+export const STAGE_TEXT: Record<Stage | "leaveOpen" | "bagOpen" | "outOpen" | "closeOpen" | "pauseBefore", { title: LocalizedText; how: LocalizedText }> = {
   expose: { title: w("Open the triangle", "展开胆囊三角"), how: w("With the grasper, take the neck of the gallbladder and draw it to the patient's left, a little down. That is the right of the screen.", "用抓钳夹住胆囊颈部，向患者左侧并略向下牵拉，也就是画面的右侧。") },
   triangle: { title: w("Clear the triangle", "清除三角内组织"), how: w("Take the dissector in your right hand and stroke the fat away. Ducts and vessels appear as you go.", "右手用分离钳来回划动，清除脂肪。管道会随分离逐渐显露。") },
   plate: { title: w("Lift the neck off the liver", "将胆囊颈部与肝床分开"), how: w("Go on until the lower third of the gallbladder is off its bed.", "继续分离，直到胆囊下三分之一离开胆囊床。") },
   free: { title: w("Free what enters the gallbladder", "游离进入胆囊的结构"), how: w("Hold the dissector on each duct or vessel you believe goes into the gallbladder until it is free all round.", "将分离钳按在你认为进入胆囊的每根管道上，直到游离一周。") },
   name: { title: w("Name them", "逐一辨认"), how: w("Click each one you freed and say what it is. The field will not tell you.", "点选每根已游离的管道，说出它是什么。术野不会给出答案。") },
   pause: { title: w("Stop and look", "停下来看清楚"), how: w("Record the safety pause before you clip anything.", "上夹之前，先记录安全暂停。") },
+  /** The same pause in an operation that clips nothing: it names what it comes before instead. */
+  pauseBefore: { title: w("Stop and look", "停下来看清楚"), how: w("Record the safety pause before {what}.", "{what}之前，先记录安全暂停。") },
   clip: { title: w("Clip", "上夹"), how: w("Take the clip applier. Two clips on each structure at least, three on a duct.", "换施夹器。每根结构至少两枚夹，胆管三枚。") },
   divide: { title: w("Divide between the clips", "在夹子之间离断"), how: w("Take the scissors and hold them on each clipped structure.", "换剪刀，按住每根已上夹的结构。") },
   bed: { title: w("Take it off the liver", "从肝床剥离胆囊"), how: w("Draw the gallbladder up with the grasper, then stroke along the bed with the hook.", "用抓钳将胆囊向上牵起，再用电钩沿胆囊床来回划动。") },
